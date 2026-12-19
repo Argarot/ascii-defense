@@ -8,7 +8,7 @@ description: Sort an incoming round of feedback from Daniil — a thought dump, 
 A round of feedback arrives as prose in Daniil's numbering. Worked as prose,
 every item costs him the same attention — and most of them should cost him
 none. This skill is the intake: it sorts the round, opens the tracker's
-items, asks him **one** batched question, and starts work.
+items, asks one decision at a time and starts independent work.
 
 Rules 1–3 of [CONTRIBUTING.md §6](../../../CONTRIBUTING.md)
 are what this executes. Read them if any judgement below is unclear.
@@ -27,7 +27,7 @@ the request index is indexed by it.
 | bucket | the test | what happens |
 |---|---|---|
 | **defect** | it lies, breaks, or **contradicts a rule already written down** — PRD, ARCHITECTURE, a shipped gate, the repo's own claims | fixed this session without asking. He sees one line, not a list |
-| **call** | it needs his taste, and **no written rule decides it** | goes into the one question (step 3) |
+| **call** | a major design choice or a question that needs Daniil's judgement | present individually with a recommendation (step 3) |
 | **scope** | new work; nothing about what exists is at fault | an issue with today's date. Not this session |
 
 Apply CONTRIBUTING §6 rules 1 and 7. Choose implementation details inside
@@ -122,7 +122,7 @@ these rules. It was worked as ten prose items; it sorts into three buckets:
 | 10 | the creative page | scope | new; became PRD §21 |
 
 **Three defects he never needed to see. Six scope items, none of which had to
-happen that day. Two calls — one question.**
+happen that day. Two calls.**
 
 Those defaults describe the historical round. Under the current agreement,
 open calls need an explicit answer.

@@ -12,8 +12,9 @@ repeated fix round means. Read both.
 Start with [AGENTS.md](AGENTS.md) and the [handoff](docs/HANDOFF.md).
 Use the [start-session procedure](.claude/skills/start-session/SKILL.md)
 to verify the checkout, review open decisions, run `npm run gate` before
-development and brief Daniil in a fresh planning conversation. Wait for his
-go in that case. Continue an agreed plan without a second approval.
+development and give a short brief on vague restarts in a new chat. Pause
+for Daniil's go in that case. For a clear request or an identifiable
+approved plan, proceed without a second approval.
 
 Read the following before development.
 
@@ -390,20 +391,20 @@ before any of it is worked, and the bucket decides who sees it.
 Choose implementation details independently inside approved scope. Use
 rule 7 for measurable tuning. If an apparent fix would change the game's
 identity, core mechanics or progression, separate that proposal from the
-defect and ask Daniil first. A new mechanic needs approval even if the lab
-can predict how well it will perform.
+defect and ask Daniil first. Agents can test an idea independently under
+the [experiment rules](AGENTS.md). Such a test does not expand the ledger
+or authorize adopting a new mechanic.
 
-### 2. Calls are asked once, in one window
+### 2. Ask one decision at a time
 
-Every call a session needs is asked in **one batched question at the session's
-start**, before any code. Not trickled as they arise, not at the end.
+Identify the choices that actually need Daniil's judgement. Use the
+question tool when available, giving a recommendation and the main
+trade-off for each. Ask the most consequential question first and let
+the answer inform the next one. Keep independent work moving.
 
-The exception is a fork that only appears mid-build and would waste the rest
-of the session if guessed wrong — that one stops the work and gets asked. A
-call that merely *would be nice* to have answered waits for the next window.
-
-*Prevents:* ad-hoc availability, which feels helpful and makes him the
-bottleneck for a whole day's work.
+Challenge a proposal that conflicts with a design pillar or the evidence.
+Explain why and offer an alternative. Reconsider on the merits, never to
+mirror a preference. Follow Daniil's informed decision.
 
 ### 3. Only explicit decisions change direction
 
@@ -491,6 +492,11 @@ gh issue list --label call --label blocks-ship
 normal Tuesday.
 
 ### 7. A question measurement can answer is never a call
+
+Use [AGENTS.md](AGENTS.md) to choose when and how to test. Test an expensive
+assumption early. For cheap, reversible changes, it can be faster to build
+and play first. Use simulation when it answers the question. Measurements of
+survival or income alone cannot tell us whether a choice feels interesting.
 
 Rule 1 says a call is something no *written rule* decides. That was too loose,
 and it let five balance questions sit in Daniil's queue for a week. The test has

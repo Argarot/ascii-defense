@@ -5,10 +5,13 @@ Replace this snapshot when the stopping point changes. Follow
 
 ## Verified starting point
 
-- GitHub `main` at `282bce6` contains Rework I. Run Setup → **REWORK PROTOTYPE**
+- The game baseline at `282bce6` contains Rework I. Run Setup → **REWORK PROTOTYPE**
   enables scarce build pads, digging, a clear bonus and the courier. It defaults
   to off. [The roadmap](ROADMAP.md) lists Rework II next.
-- This handoff accompanies documentation changes only. The earlier local
+- The `docs/agent-continuity` branch updates the working agreement. Only
+  documentation changed. Verification covers documentation consistency,
+  local links and patch application. Check the remote for merge status.
+- The earlier local
   commits `dd4350e` (game fixes) and `210ea70` (design and lab notes) were absent
   from the fresh clone. Earlier test results cannot establish the state of
   this checkout.

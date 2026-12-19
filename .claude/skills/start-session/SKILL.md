@@ -80,67 +80,35 @@ If the gate is red *before* you have written anything, that is the state of
 
 | what arrived | what to do |
 |---|---|
-| **"go"**, or nothing | Build **ROADMAP's "The next session"**. It is written so that this is enough |
+| **"go" or "continue" without a clear task in a fresh chat** | Brief Daniil on the proposed next step and wait for his go (step 5) |
 | **a numbered list** of feedback | Invoke the **`triage-round`** skill *before* touching any of it |
-| **a specific ask** | Do that. If it is more than a trivial edit, plan first and stop (CLAUDE.md) |
+| **a specific ask or an identifiable approved plan** | Verify the checkout and proceed directly to step 6. Ask only about unresolved choices that affect the work. |
 | **nothing is planned** | The previous wrap failed its own rule. Propose a session, sized to a day, and wait |
 | **the NEXT row is a design review**, or `doc-drift` says one is overdue | Invoke the **`design-review`** skill. It needs him in the conversation - a bare "go" does not start it |
 | **a long autonomous session** ("build all night") | Count what is hanging first (CONTRIBUTING §6 rule 10). If the work would mostly rest on unanswered calls, open gates or guessed defaults, **say so before accepting** and propose the shorter session |
 
-## 5. Brief him, and STOP
+## 5. Brief Daniil on a vague restart
 
-**This is a checkpoint, not a status line.** Print the brief below and wait.
-Do not start building, do not open a branch, do not "begin while he reads".
+Keep the brief short. Lead with any mismatch between the handoff and the
+actual checkout. Include the following.
 
-Daniil, 2026-09-17: *"If I start a new chat in this space and just type 'go' I
-have no clue what's about to happen, no bueno."* He is not asking to make the
-decision again — the plan is already approved in the roadmap. He is asking to
-**see that the right context loaded** before a day's work runs on it. One round
-trip buys that, and "go" is still the whole of his reply.
+- Verified branch, commit, checks and the last relevant change.
+- Proposed next step, its basis in the roadmap or handoff and how to test it.
+- The main unresolved decision or risk, with a recommendation if needed.
 
-**Give evidence, never a claim.** "I read the postmortem" is worthless; the
-newest finding quoted back is proof. If a fact below is wrong, he spots it in
-seconds — which is the entire point.
+Use the question tool when available. Wait for Daniil to confirm or amend
+the scope before starting work. A clear request or an approved plan already
+identifies the scope and skips this checkpoint.
 
-Keep it to roughly the shape and length below. It is scanned, not read.
-
-```
-## Session brief — <date>
-
-**Loaded**
-- CONTRIBUTING §6 — <n> rules, newest: <rule n, in five words>
-- POSTMORTEM — last session was <date>; newest finding: <one line>
-- ROADMAP — last shipped: <ledger row>; newest decision: <D-number, five words>
-- PRD — read whole, <n> lines; the pillar or section today's work touches: <one line>
-- golden hash <n> · live <url>
-- design review: <n> of 6 done rows since <date> · hanging: <n> calls, <n> open "his eye" gates
-
-**Tree** — main @ <sha>, clean/dirty, `npm run gate` <green|RED>
-**Queue** — <n> calls (<n> blocks-ship) · <n> defects · <n> scope
-**Pending decisions** — <which work depends on them, or "none">
-
-**This session** — <name from the ledger's NEXT row>
-1. <PR> — <its proof>
-2. …
-
-**Your part** — <"nothing", or the one thing>
-**Risk wanting your verdict** — <one line, or "none">
-
-Say "go", or amend.
-```
-
-**Anything that looks wrong goes at the top, not in its slot.** A red gate on a
-clean tree, a plan that cites a deleted document, a call overdue by three
-sessions, a golden hash that moved without a reason — these are the cases his
-visibility exists for. Lead with them and say what you propose to do about
-them; do not bury the finding under a tidy brief.
+If the checks fail or a plan references missing work, lead with that
+finding and describe what you propose to do about it.
 
 **Where the four facts actually live**, because getting one wrong in the brief
 is worse than not printing it — a wrong fact reads as loaded context:
 
 ```bash
 grep -c '^### [0-9]*\.' CONTRIBUTING.md            # how many §6 rules
-grep '^## ' POSTMORTEM.md | tail -1               # the last session logged
+if test -f POSTMORTEM.md; then grep '^## ' POSTMORTEM.md | tail -1; fi
 grep -o '^| D[0-9]* |' docs/ROADMAP.md \
   | grep -o 'D[0-9]*' | sort -t D -k2 -n | tail -1   # newest decision
 grep -n 'hashState()).toBe' packages/engine/src/sim/replay.test.ts
@@ -167,8 +135,9 @@ approved scope is a contract and a silently-widened one is not approved.
   tuning and dominance belong to the lab: state the target, derive the number,
   ship it with the evidence. Asking Daniil for a number when no target exists
   is the lazy move wearing diligence.
-- **Append findings to `POSTMORTEM.md` as they happen**, each naming where it
-  was installed or marked `(narrative)`. Not reconstructed at the end.
+- Append findings to the private `POSTMORTEM.md` when available. Preserve
+  project-relevant lessons in the appropriate tracked guide or test so a
+  fresh checkout can use them.
 
 ## 7. Close with the wrap
 

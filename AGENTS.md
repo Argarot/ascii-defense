@@ -18,9 +18,10 @@ or in the linked guides. Keep the current stopping point in
    present, the current and next session sections and NEXT row of the
    [roadmap](docs/ROADMAP.md), and the full [PRD](docs/PRD.md).
    A clean clone lacks the private log. Say so and use the tracked evidence.
-4. For a fresh planning session, brief Daniil on the verified state, proposed
-   scope and decisions he needs to make, then wait for his go. A continuation
-   of an approved plan needs no second go.
+4. For a vague restart in a fresh chat ("go" or "continue"), give a short
+   brief on the verified state, proposed next step and unresolved decisions.
+   Wait for Daniil's go. For a clear request or an identifiable approved
+   plan, verify the checkout and proceed without asking again.
 
 ## Where decisions live
 
@@ -46,6 +47,21 @@ or in the linked guides. Keep the current stopping point in
   in the roadmap and update the PRD when the rules change. Follow
   CONTRIBUTING §6 for triage and decision records.
 
+## Collaborate on design
+
+- Challenge weak proposals, including your own. Cite the relevant design
+  pillar, playtest or measurement, explain the cost and suggest an alternative.
+  Treat disagreement as a reason to recheck the evidence. Never change your
+  assessment just to agree with Daniil. Explain what changed your mind.
+- Ask one decision at a time using the question tool when available. Offer
+  a recommendation and its trade-off. Respect Daniil's informed choice and
+  carry it out. Reopen it only if new evidence or constraints matter.
+- During development, agents may initiate small, reversible experiments
+  within the current milestone. State the hypothesis, isolate the change
+  behind an off-by-default switch and describe how to test and remove it.
+  Keep existing saves and the default game intact. Report the result before
+  proposing adoption. A request for concept work alone stays conceptual.
+
 ## Work and verify
 
 - Keep each change reviewable on its own branch. When people or agents work
@@ -55,6 +71,15 @@ or in the linked guides. Keep the current stopping point in
 - Preserve deterministic 20 Hz simulation, named RNG streams and the separation
   of simulation from presentation. Check save and replay compatibility when
   changing state. Record the seed, mode and relevant settings for gameplay bugs.
+- Choose when to test by asking what it would cost to be wrong. For a large
+  change with an uncertain premise, test that premise with the smallest
+  useful prototype, calculation or playtest before committing to a full
+  implementation or simulation. For a cheap, reversible change, implement
+  it and try it in play. Explain the choice when it affects scope or timing.
+- Own QA. Match the evidence to the claim. A regression test can catch a
+  recurring bug, a browser playthrough can reveal confusing feedback, and
+  matched map seeds can show whether balance moved. State what you observed,
+  what is still uncertain and where Daniil's judgement about feel matters.
 - Use Node 22+ and `npm ci` for a fresh development checkout. Run the focused
   regression test and `npm run gate` for code changes. For documentation, run
   `node tools/doc-drift.mjs` and check changed links. Report skipped checks.
@@ -73,6 +98,12 @@ Daniil's explicit sign-off after playtesting. Approval of a prototype or
 praise for one part of it does not authorize that switch.
 
 ## Leave a resumable checkpoint
+
+Commit and push the working branch at meaningful milestones and before a
+long pause, even if the work is unfinished. Mark incomplete work clearly
+on the branch or draft PR. Keep it off `main`. At a pause, leave enough
+information to resume from the remote branch without the current chat.
+Give Daniil a short summary of the result, verification and next decision.
 
 Follow the [wrap procedure](.claude/skills/wrap-session/SKILL.md) for a full
 session. When the stopping point changes, replace the handoff with a short

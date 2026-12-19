@@ -93,6 +93,12 @@ the final reply. Label anything that recurred on a theme today
 
 ## 2. Docs, in dependency order
 
+At milestones and before a long pause, follow the
+[checkpoint rules](../../../AGENTS.md). Push incomplete work to its branch
+and record its status there. Only merge completed, verified work. Refresh
+[the handoff](../../../docs/HANDOFF.md) when the stopping point changes.
+Keep the summary to Daniil short. Link to details on the branch or PR.
+
 Each file has ONE job. Update in this order so later files can reference
 earlier ones:
 
@@ -203,7 +209,8 @@ earlier ones:
   main).
 - Final reply to Daniil, in this shape (agreement rule 1 decides what he
   reads and what he only counts):
-  1. the cache-busted live link first;
+  1. a link to the verified build for live changes, or the branch or PR for
+     work that has not shipped.
   2. **defects as ONE rolled-up line** — *"nine defects fixed: his 1, 2, 4,
      9, 11 and four found in passing (#210)"* — never itemised. He does not
      audit these; itemising them is what made every item cost the same
@@ -262,5 +269,5 @@ generated board (`demoMap` in the lab, or `__ad.cellAt` in the pane). PRD
   issue count, decides what a session contains.
 - Ask at genuine forks with the question tool BEFORE building. Producing a
   wrong artifact costs a round-trip; asking costs a sentence.
-- Sessions end with something Daniil can SEE at the live URL, led by that
-  link, cache-busted.
+- For player-facing changes, lead with the cache-busted live URL once the
+  deployment is verified. For other work, link the relevant artifact.
