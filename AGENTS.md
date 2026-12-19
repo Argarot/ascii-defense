@@ -8,7 +8,8 @@ or in the linked guides. Keep the current stopping point in
 
 1. Check `git status -sb`, `git log -1 --oneline` and the handoff. Compare its
    reference with the actual checkout and relevant PRs. Preserve existing edits.
-   Flag missing work before relying on it.
+   Flag missing work before relying on it. Check the current scope in the
+   handoff before acting on the roadmap or using any standing authority.
 2. Identify the requested outcome. For a design discussion, keep alternatives
    conceptual. For a bug report, establish the expected behaviour and reproduce
    the failure. A request can contain both.
