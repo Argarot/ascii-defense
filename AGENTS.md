@@ -33,11 +33,18 @@ or in the linked guides. Keep the current stopping point in
 | How is it built? | [Architecture](docs/ARCHITECTURE.md) and [generated catalogue](docs/CATALOGUE.md) |
 | What actually shipped? | The merged tree, release or deployed build. Verify the relevant version. |
 
-Apply the defect, call and scope rules in CONTRIBUTING §6. Fix contradictions
-with written rules. Bring questions of taste to Daniil. Keep exploratory ideas
-out of the committed plan. Only apply a decision default when the specific
-question, default and deadline were communicated under §6. A playtest remark
-or brainstorm alone never meets that test.
+## Who decides
+
+- Daniil explicitly approves changes to the game's identity, core mechanics
+  and progression. A recommendation, silence, a new session or a generic
+  "go" cannot settle an open design decision. Continue independent work.
+- Agents decide implementation details and fix defects within approved
+  scope. Reproduce the problem and cite the expected behaviour. When the
+  choice would change what players can do or what the game rewards in a
+  substantial way, explain the trade-off and ask first.
+- Keep proposed ideas separate from accepted decisions. Record the latter
+  in the roadmap and update the PRD when the rules change. Follow
+  CONTRIBUTING §6 for triage and decision records.
 
 ## Work and verify
 
@@ -52,6 +59,19 @@ or brainstorm alone never meets that test.
   regression test and `npm run gate` for code changes. For documentation, run
   `node tools/doc-drift.mjs` and check changed links. Report skipped checks.
 
+## Publish the work
+
+Agents handle GitHub end to end. Push a focused branch and open a PR. Check
+that the PR head matches the tested commit and all required checks have passed.
+Squash-merge approved work without another prompt. Never push directly to
+`main`, bypass failing checks or assume missing checks passed. Verify the
+merged files on `origin/main` and the Pages deployment before reporting live
+changes. If access fails, preserve the work and identify the permission needed.
+
+An opt-in experiment can ship disabled. Making it the default requires
+Daniil's explicit sign-off after playtesting. Approval of a prototype or
+praise for one part of it does not authorize that switch.
+
 ## Leave a resumable checkpoint
 
 Follow the [wrap procedure](.claude/skills/wrap-session/SKILL.md) for a full
@@ -60,6 +80,6 @@ snapshot. Include the verified base or PR, what changed, checks and gaps, any
 unresolved decision and one concrete next action. Link to the records above.
 Keep transcripts, credentials and private notes out of Git.
 
-Distinguish local, pushed, merged and deployed work. Verify the remote reference
-after an authorized push. For local-only work, provide a patch or bundle with
-its base commit. A new workspace can only recover what it can access.
+Distinguish local, pushed, merged and deployed work. Verify the remote branch
+after pushing. If blocked, provide a backup patch or bundle with its base
+commit and resume publication once access returns. The agent owns the push.

@@ -1,6 +1,6 @@
 ---
 name: start-session
-description: Open a working session on ASCII Defense in a NEW, EMPTY conversation with no prior context — read the right four things (the PRD whole among them), mint the calls whose deadline has passed, prove the tree is green, then BRIEF Daniil on what loaded and what is about to be built and WAIT for his go. Run it when a fresh chat opens, including one that opens with just "go". Do NOT run it to continue work in a conversation that already holds the context (e.g. "go with the next session" right after a wrap) — there the wrap's plan is the brief and his "go" is the go.
+description: Open a fresh ASCII Defense session, load the project agreement, check pending decisions, verify the tree and brief Daniil. Use the continuation path for an approved plan already in context.
 ---
 
 # Open the working day
@@ -21,31 +21,26 @@ and his "go" is the answer to it. Running the skill there costs him a second
 When continuing, do only the two things that fall due regardless of who is
 reading, then build:
 
-1. **Mint the overdue calls** (step 2 below) — the deadline is the start of
-   the next session whether or not the chat is new.
+1. **Review unresolved decisions** (step 2). Keep dependent work on hold.
 2. **`npm run gate` on a clean, synced `main`** (step 3) — skip it only if the
    wrap's own final gate ran minutes ago on the same commit.
 
-No brief, no checkpoint. Say in one line what was minted, and start PR 1.
-
-It exists because the start of a session had no procedure. `triage-round` fires
-only when a numbered list arrives; the wrap fires at the end; a session that
-opened with "go" went straight to building, so the steps that belong at a
-session's *start* — minting the calls whose deadline just passed, proving the
-tree is green before touching it — happened whenever someone remembered.
+Proceed with the agreed work once the checks pass. Flag changes that affect
+the plan.
 
 ---
 
-## 1. Read exactly four things
+## 1. Load project context
 
-Not the whole doc set. These four, in order:
+Start with [AGENTS.md](../../../AGENTS.md) and the
+[handoff](../../../docs/HANDOFF.md). Verify the branch, commits and any
+outstanding PRs. Then read the following in order.
 
 1. **[CONTRIBUTING.md](../../../CONTRIBUTING.md)** — the invariants, the traps,
    and **§6, how a session runs**. §6 is the one that changes behaviour; the
    rest is reference you will come back to.
-2. **`POSTMORTEM.md`, its last two sections** (gitignored, this machine only) —
-   what broke last session and what is half-fixed. Read it again before pushing
-   back on Daniil, and again when a second fix round on one subsystem starts.
+2. **`POSTMORTEM.md`, its last two sections** if available. This private
+   file is absent in a clean clone. Use tracked evidence when it is missing.
 3. **[docs/ROADMAP.md](../../../docs/ROADMAP.md)** — "Where the project is
    today", "The next session", then the ledger's NEXT row.
 
@@ -58,29 +53,13 @@ Not the whole doc set. These four, in order:
 Everything else is reference, opened when the work needs it: ARCHITECTURE for
 how it is built, CATALOGUE (generated) for what is in it right now.
 
-## 2. Mint the calls whose deadline has passed
+## 2. Review open decisions
 
-**This is the moment the deadline in CONTRIBUTING §6 rule 3 falls due** — "the
-start of the next session" is *now*. Do it before anything else, because a call
-that stays open is a decision nobody made.
-
-```bash
-gh issue list --label call --state open
-```
-
-For every call asked in a previous session and still unanswered:
-
-- write its **default** into `docs/ROADMAP.md`'s decision table with today's
-  date and the words **"by default, unanswered"**, giving it the next free
-  D-number;
-- close the issue citing that row.
-
-It is a decision from that moment — reversible like any other, never again an
-open question. Skipping this is how twenty-five items tagged "his judgement"
-accumulated once already.
-
-**A call asked *today* is not overdue.** Only ones that have already had a
-session's grace.
+Run `gh issue list --label call --state open` or use the GitHub connector.
+For each relevant issue, check whether Daniil gave an explicit answer.
+Apply [CONTRIBUTING §6 rule 3](../../../CONTRIBUTING.md). A recommendation
+remains a proposal across sessions. Leave unanswered issues open, identify
+the work they block and proceed with independent approved work.
 
 ## 3. Prove the tree before you touch it
 
@@ -138,7 +117,7 @@ Keep it to roughly the shape and length below. It is scanned, not read.
 
 **Tree** — main @ <sha>, clean/dirty, `npm run gate` <green|RED>
 **Queue** — <n> calls (<n> blocks-ship) · <n> defects · <n> scope
-**Minted on open** — <the calls whose deadline passed, or "none">
+**Pending decisions** — <which work depends on them, or "none">
 
 **This session** — <name from the ledger's NEXT row>
 1. <PR> — <its proof>
