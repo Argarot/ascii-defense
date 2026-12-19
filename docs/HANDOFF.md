@@ -1,44 +1,33 @@
 # ASCII Defense handoff
 
-Replace this snapshot when the stopping point changes. Follow
-[AGENTS.md](../AGENTS.md) for the project rules.
+## Current scope — design discussion and documentation only
 
-## Current scope — infrastructure only
-
-Daniil wants to agree on what to build and how before game work starts.
 Keep gameplay changes, bug fixes, prototypes and agent assignments on hold
-until he approves the scope and approach. This includes opt-in experiments.
-The roadmap's NEXT row describes future work and does not lift this hold.
+until Daniil approves what to build and how. The roadmap's NEXT row and the
+standing experiment rules do not lift this hold.
 
-## Verified starting point
+## Resume with terrain and collectible tiles
 
-- The game baseline at `282bce6` contains Rework I. Run Setup → **REWORK PROTOTYPE**
-  enables scarce build pads, digging, a clear bonus and the courier. It defaults
-  to off. [The roadmap](ROADMAP.md) lists Rework II next.
-- The `docs/agent-continuity` branch updates the working agreement. Only
-  documentation changed. Verification covers documentation consistency,
-  local links and patch application. Check the remote for merge status.
-- Earlier local commits `dd4350e` (game fixes) and `210ea70` (design and lab
-  notes) were absent
-  from the fresh clone. Earlier test results cannot establish the state of
-  this checkout.
+Read [the shared agreement](../AGENTS.md) and
+[the discovery notes](design/identity-and-relics.md). Start with the
+[map comparison](design/identity-and-relics.md#where-to-resume). How much
+of the buildable terrain should a collectible tile guarantee when it enters
+a generated map? Give a recommendation and its trade-off. Use the question
+tool one question at a time and leave it open until Daniil replies.
 
-## Open design question
+## Checkpoint
 
-Playtest feedback favours fewer buildable cells. Prospecting is still in
-question. The desired tension is spending Scrap on a miner now versus upgrading
-a tower before the next wave.
+- [D58–D60](ROADMAP.md#decisions) capture the six pillars, the run loop
+  and relic design. Preserve Earned Absurdity when discussing rare dense
+  clusters. The nine-cell cannon is a possibility worth protecting.
+- Documentation only, based on `a7b9130` after [PR #427](https://github.com/Argarot/ascii-defense/pull/427).
+  Check the current branch and CI before relying on this snapshot. Design
+  examples remain untested. The [PRD](PRD.md) and game are unchanged.
+- The baseline `282bce6` contains Rework I behind the off-by-default
+  **REWORK PROTOTYPE** switch. Its existing digging system differs from
+  the crystal concept in the discovery notes.
 
-One proposal separates visible tiered ore veins from rare crystal-covered
-build pads. Diverting tower fire could clear a crystal while enemies advance.
-The comparison with the current digging system is exploratory.
-No replacement mechanic or change to the [PRD](PRD.md) has been approved.
-
-## Next action
-
-Discuss the proposed scope and approach with Daniil before planning any
-implementation. Record his decision here when the scope changes.
-
-For later reference, the missing work was on `fix/terrain-and-run-consistency`
-and exported as `ascii-defense.patch` against `282bce6`. Its reported fixes,
-including pre-wave mining and digging timers, remain unverified.
+Earlier local work on `fix/terrain-and-run-consistency` (`dd4350e` and
+`210ea70`, exported as `ascii-defense.patch` against `282bce6`) was absent
+from the fresh clone. The reported fixes, including pre-wave mining and
+digging timers, remain unverified.
