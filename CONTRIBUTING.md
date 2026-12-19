@@ -9,26 +9,20 @@ repeated fix round means. Read both.
 
 ## Before writing any code today
 
-**Run the `start-session` skill** — it is the procedure and it owns the steps
-that belong at a session's start: these reads, minting the calls whose deadline
-has just fallen due, proving the tree with `npm run gate`, and then **briefing
-Daniil on what loaded and stopping for his go**. It briefs before it builds, so
-he can see the right context loaded rather than take it on trust. **That is
-for a new, empty conversation only.** Continuing in a conversation that already
-holds the context — "go with the next session" after a wrap — the wrap's plan
-is the brief and his "go" is the go: mint the overdue calls, prove the gate,
-build (the skill says so itself, under "When NOT to run this"). The reads
-below are its step 1, repeated here because a context that never loads the
-skill still needs them.
+Start with [AGENTS.md](AGENTS.md) and the [handoff](docs/HANDOFF.md).
+Use the [start-session procedure](.claude/skills/start-session/SKILL.md)
+to verify the checkout, review open decisions, run `npm run gate` before
+development and give a short brief on vague restarts in a new chat. Pause
+for Daniil's go in that case. For a clear request or an identifiable
+approved plan, proceed without a second approval.
+
+Read the following before development.
 
 1. This file, end to end.
-2. **`POSTMORTEM.md`, its last two sections.** Gitignored, so it is on this
-   machine only. It is where the current fragilities are recorded — what broke
-   last session and what is half-fixed. Read it again at two other moments:
-   **before pushing back on Daniil** (to find out whether that argument has
-   already been had and settled), and **when a second fix round on one
-   subsystem is starting** (§6 rule 4 says stop and write a spec — the log is
-   where you find out whether that subsystem has a history of exactly this).
+2. **`POSTMORTEM.md`, its last two sections, when available.** This private
+   log is gitignored. Revisit it before challenging a prior decision or
+   beginning a second fix round on one subsystem (§6 rule 4). In a clean
+   clone, rely on the handoff, issues and Git history.
 3. [docs/ROADMAP.md](docs/ROADMAP.md) — "Where the project is today" and "The
    next session", then the ledger's NEXT row.
 
@@ -391,43 +385,40 @@ before any of it is worked, and the bucket decides who sees it.
 | bucket | test | who acts |
 |---|---|---|
 | **defect** | it lies, breaks, or **contradicts a rule already written down** (PRD, ARCHITECTURE, this repo's own claims) | the dev, without asking. Daniil sees a one-line roll-up, never the list |
-| **call** | it needs his taste, and **no written rule decides it** — names, prices, ladders, feel | Daniil. This is his only queue |
+| **call** | a major design decision or an unresolved choice that needs Daniil's judgement | Daniil decides explicitly, with a recommendation from the agent |
 | **scope** | new work, not a fault in what exists | nobody today. It gets an issue with a date and waits |
 
-**The boundary is the load-bearing part.** "Contradicts a written rule" is
-the whole test. If no rule covers it, it is a call — do not quietly decide it
-as a defect. Silently "fixing" an uncovered question is how the game becomes
-something he did not choose, discovered three sessions later.
+Choose implementation details independently inside approved scope. Use
+rule 7 for measurable tuning. If an apparent fix would change the game's
+identity, core mechanics or progression, separate that proposal from the
+defect and ask Daniil first. Agents can test an idea independently under
+the [experiment rules](AGENTS.md). Such a test does not expand the ledger
+or authorize adopting a new mechanic.
 
-*Prevents:* a prose list of twenty items where each one costs the same
-attention, and most should have cost none.
+### 2. Ask one decision at a time
 
-### 2. Calls are asked once, in one window
+Identify the choices that actually need Daniil's judgement. Use the
+question tool when available, giving a recommendation and the main
+trade-off for each. Ask the most consequential question first and let
+the answer inform the next one. Keep independent work moving.
 
-Every call a session needs is asked in **one batched question at the session's
-start**, before any code. Not trickled as they arise, not at the end.
+Challenge a proposal that conflicts with a design pillar or the evidence.
+Explain why and offer an alternative. Reconsider on the merits, never to
+mirror a preference. Follow Daniil's informed decision.
 
-The exception is a fork that only appears mid-build and would waste the rest
-of the session if guessed wrong — that one stops the work and gets asked. A
-call that merely *would be nice* to have answered waits for the next window.
+### 3. Only explicit decisions change direction
 
-*Prevents:* ad-hoc availability, which feels helpful and makes him the
-bottleneck for a whole day's work.
+Give Daniil the choice, a recommendation and the trade-off. Leave unanswered
+calls open across sessions and carry on with independent work. A generic
+"go" starts agreed work. It cannot turn a recommendation into approval,
+including for older issues that specify a deadline or default.
 
-### 3. Every call carries a default, and silence mints it
+Record the decision and rationale under a stable D-number in the roadmap,
+update the PRD when the rules change, then close the issue with a reference
+to the decision. Preserve historical decisions made under the earlier rule.
 
-No call is ever asked without a stated default and a deadline. The deadline is
-**the start of the next session**.
-
-Unanswered by then → the default is taken, and it is **minted as a decision**
-in the WBS decision table with its date and the words "by default, unanswered".
-It is then a real decision: reversible like any other, but never re-opened as
-an open question.
-
-Work never waits on him. "Go" is always enough.
-
-*Prevents:* twenty-five items tagged "his judgement" accumulating across
-sessions with nothing forcing them closed.
+Agents own the branch, PR and squash merge after checks pass. Enabling an
+experiment by default requires explicit sign-off from Daniil after playtesting.
 
 ### 4. Two rounds on one subsystem, then a spec — not a third patch
 
@@ -502,6 +493,11 @@ normal Tuesday.
 
 ### 7. A question measurement can answer is never a call
 
+Use [AGENTS.md](AGENTS.md) to choose when and how to test. Test an expensive
+assumption early. For cheap, reversible changes, it can be faster to build
+and play first. Use simulation when it answers the question. Measurements of
+survival or income alone cannot tell us whether a choice feels interesting.
+
 Rule 1 says a call is something no *written rule* decides. That was too loose,
 and it let five balance questions sit in Daniil's queue for a week. The test has
 a second half:
@@ -510,9 +506,9 @@ a second half:
 > `scope` (go and measure) or `defect` (the number contradicts a stated
 > target). Only if **no rule and no measurement** can settle it is it a `call`.
 
-Balance, tuning, difficulty and dominance are **never** calls. The dev states
-the target, derives the number, ships it with the evidence, and Daniil nudges
-only if it is way off. In his words, 2026-09-17:
+For balance, tuning, difficulty and dominance within an approved design,
+the dev states the target, derives the number and ships it with the evidence.
+Daniil described this responsibility on 2026-09-17.
 
 > *"You are being lazy and using me as QA, you should be able to do it
 > yourself. I only nudge you if you are way off, but I shouldn't be the

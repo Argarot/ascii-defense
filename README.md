@@ -132,6 +132,12 @@ tests), `bot` (reserved). ESLint enforces the layer boundaries and the
 determinism bans; CI runs lint, typecheck, unit + browser tests, content
 validation, codegen drift and build on every PR.
 
+## Working on the game
+
+Start with the [project guide](AGENTS.md) and the
+[latest handoff](docs/HANDOFF.md). [CONTRIBUTING.md](CONTRIBUTING.md)
+describes the engineering and design rules.
+
 ## Running it
 
 ```bash

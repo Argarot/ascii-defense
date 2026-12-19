@@ -161,16 +161,13 @@ pads feel — PRs 1, 3 and 5 — and the briefing and the Cores wait, because th
 are designed for a map he has not yet said is the game (CONTRIBUTING §6 rule 10:
 the dev says so rather than building on it).
 
-**Biggest risk — and it wants his verdict, not his silence.** After this
-session the switch hides ten pieces, not four, and **nobody plays the old game
-by hand any more** while every band, the ladder and the stranger's protocol
-still describe it. *Default: once he says the pads are right, the APP's default
-flips to ON in PR 0 — run setup still offers OFF — and the ENGINE's default
-stays off, so the lab and the bands stand until Rework IV deletes the old path.*
-**Expensive if wrong:** flipped too early, the live build is a game no
-measurement describes; flipped too late, Rework II and III are tuned by eye on
-a path he never plays. *"Flip it after my runs"*, *"keep it off until the
-re-fit"*, or something else — one sentence.
+**Release decision.** Rework II would put ten features behind the switch,
+while existing balance bands, the ladder and the stranger test describe
+the original game. Keep the prototype off by default in both the app and
+engine. Changing the app default needs Daniil's explicit sign-off after
+playtesting. Positive feedback about build pads alone cannot authorize it.
+Turning the switch on too soon would leave the default game unmeasured.
+Waiting too long risks tuning later work on a mode few people play.
 
 ---
 
@@ -854,14 +851,12 @@ is frozen in [docs/history/wbs-2026-09-11.md](history/wbs-2026-09-11.md).
 | `9.31` | D28: where meta progression and money live (browser plus backend, a desktop… |  |
 | `9.32` | Frames per sprite vs procedural animation: an experiment sprite at 4/8/16… |  |
 
-## Decisions (block future work — resolve by the deadline, not before)
+## Decisions
 
-*Minted decisions stay here — they are the plan. The **open** ones (D25, D27)
-are also `call` issues in the tracker, because an unanswered decision is a
-queue item: `gh issue list --label call`. When one is answered, its row here
-is the record and the issue closes. A call answered by silence is minted here
-too, with the date and "by default, unanswered" ([the working
-agreement](../CONTRIBUTING.md), rule 3).*
+Record approved decisions here. Track outstanding questions as `call`
+issues. Close each issue when its resolution is recorded. Historical entries
+marked "by default, unanswered" describe the former process. Follow the
+[current agreement](../CONTRIBUTING.md) §6 rule 3 for open decisions.
 
 | ID | Decision | Deadline | Owner |
 |---|---|---|---|
@@ -974,5 +969,5 @@ gh issue list --label call --label blocks-ship   # what beta waits on
 gh issue list --label call                       # everything awaiting his taste
 ```
 
-Every call carries a stated default and is minted as a decision above if it
-goes unanswered past the next session (rule 3), so work never waits on him.
+Give each open call a recommendation. Continue independent work while
+Daniil considers it. Silence leaves the decision open.

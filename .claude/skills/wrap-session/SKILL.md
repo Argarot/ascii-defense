@@ -58,18 +58,14 @@ writing anything:
 - **Close what shipped.** `gh issue close N --comment "<PR>"` for every issue
   today's PRs answered. An issue left open after its fix merged is worse than
   no tracker.
-- **Minting is not done here.** A call's deadline is *the start of the next
-  session* (§6 rule 3), so the `start-session` skill mints it, at the moment the
-  deadline actually falls due. This step used to duplicate that with different
-  timing, which meant the rule had two readings and neither was authoritative.
-  At the wrap, only **check** whether any call has now had its session of grace,
-  and say so in the reply so the next session knows what it inherits.
+- **Review open decisions.** Apply CONTRIBUTING §6 rule 3. Keep unresolved
+  questions open. Link the decision record when Daniil has answered.
 - **File what today produced.** New defects and scope born today become
   issues, not HANDOVER bullets. Under the **content freeze** scope gets
   `later` and does not enter the ledger.
 - Check the queue is short: `gh issue list --label call --label blocks-ship`.
   If that is more than a handful, say so in the final reply — it means calls
-  are being created faster than they are minted.
+  are being created faster than they are resolved.
 
 ## 1c. Count the rounds
 
@@ -97,14 +93,20 @@ the final reply. Label anything that recurred on a theme today
 
 ## 2. Docs, in dependency order
 
+At milestones and before a long pause, follow the
+[checkpoint rules](../../../AGENTS.md). Push incomplete work to its branch
+and record its status there. Only merge completed, verified work. Refresh
+[the handoff](../../../docs/HANDOFF.md) when the stopping point changes.
+Keep the summary to Daniil short. Link to details on the branch or PR.
+
 Each file has ONE job. Update in this order so later files can reference
 earlier ones:
 
 1. **docs/ROADMAP.md** — the one plan document. Add items born today to the
    **item tree** with a fresh id (ids are stable forever); **never write an
    item's state** — `node tools/plan-state.mjs` renders done-vs-open from the
-   tracker, and a hand-typed checkbox is the drift this merge removed. Minted
-   defaults go in the decision table (step 1b). Strike completed ledger rows
+   tracker, and a hand-typed checkbox is the drift this merge removed. Approved
+   decisions go in the decision table (step 1b). Strike completed ledger rows
    (`~~N~~ DONE (PRs)`) and ensure the next open row states contents AND gate,
    concretely enough that Daniil can just say "go". **Planned rows are NAMED,
    never numbered** (agreement rule 5) — do not renumber anything, do not add a
@@ -207,13 +209,14 @@ earlier ones:
   main).
 - Final reply to Daniil, in this shape (agreement rule 1 decides what he
   reads and what he only counts):
-  1. the cache-busted live link first;
+  1. a link to the verified build for live changes, or the branch or PR for
+     work that has not shipped.
   2. **defects as ONE rolled-up line** — *"nine defects fixed: his 1, 2, 4,
      9, 11 and four found in passing (#210)"* — never itemised. He does not
      audit these; itemising them is what made every item cost the same
      attention;
   3. **calls itemised in HIS numbering**, each with what was decided and
-     whether that was his answer or the default taken;
+     what still needs his explicit approval,
   4. **scope as a count and a query**, not a list;
   5. anything planned-but-NOT-BUILT marked explicitly (absence otherwise
      reads as a bug);
@@ -233,10 +236,9 @@ names:
   meaningful progress every time, not just minor cosmetic stuff". Six
   small fixes are not a session; one theme with visible results is;
 - the gate, as his judgement on the live build;
-- what he has to do (art, decisions), **every one with a stated default** so
-  "go" is enough when he has no amendment. A call with no default may not
-  ship in a plan (agreement rule 3); each is also a `call` issue, and it
-  mints itself at the next wrap if he says nothing;
+- decisions that need his judgement, each with a recommendation, a
+  trade-off and a linked `call` issue. State which work can proceed while
+  he considers the question.
 - the biggest risk and what it makes expensive later if built wrong — and
   **ask him to rule on that risk specifically**, in one sentence: *"that risk
   is real, do X instead"* or *"accepted"*. Agreed with him on 2026-08-17, used
@@ -267,5 +269,5 @@ generated board (`demoMap` in the lab, or `__ad.cellAt` in the pane). PRD
   issue count, decides what a session contains.
 - Ask at genuine forks with the question tool BEFORE building. Producing a
   wrong artifact costs a round-trip; asking costs a sentence.
-- Sessions end with something Daniil can SEE at the live URL, led by that
-  link, cache-busted.
+- For player-facing changes, lead with the cache-busted live URL once the
+  deployment is verified. For other work, link the relevant artifact.

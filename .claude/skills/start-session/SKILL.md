@@ -1,6 +1,6 @@
 ---
 name: start-session
-description: Open a working session on ASCII Defense in a NEW, EMPTY conversation with no prior context — read the right four things (the PRD whole among them), mint the calls whose deadline has passed, prove the tree is green, then BRIEF Daniil on what loaded and what is about to be built and WAIT for his go. Run it when a fresh chat opens, including one that opens with just "go". Do NOT run it to continue work in a conversation that already holds the context (e.g. "go with the next session" right after a wrap) — there the wrap's plan is the brief and his "go" is the go.
+description: Open a fresh ASCII Defense session, load the project agreement, check pending decisions, verify the tree and brief Daniil. Use the continuation path for an approved plan already in context.
 ---
 
 # Open the working day
@@ -21,31 +21,26 @@ and his "go" is the answer to it. Running the skill there costs him a second
 When continuing, do only the two things that fall due regardless of who is
 reading, then build:
 
-1. **Mint the overdue calls** (step 2 below) — the deadline is the start of
-   the next session whether or not the chat is new.
+1. **Review unresolved decisions** (step 2). Keep dependent work on hold.
 2. **`npm run gate` on a clean, synced `main`** (step 3) — skip it only if the
    wrap's own final gate ran minutes ago on the same commit.
 
-No brief, no checkpoint. Say in one line what was minted, and start PR 1.
-
-It exists because the start of a session had no procedure. `triage-round` fires
-only when a numbered list arrives; the wrap fires at the end; a session that
-opened with "go" went straight to building, so the steps that belong at a
-session's *start* — minting the calls whose deadline just passed, proving the
-tree is green before touching it — happened whenever someone remembered.
+Proceed with the agreed work once the checks pass. Flag changes that affect
+the plan.
 
 ---
 
-## 1. Read exactly four things
+## 1. Load project context
 
-Not the whole doc set. These four, in order:
+Start with [AGENTS.md](../../../AGENTS.md) and the
+[handoff](../../../docs/HANDOFF.md). Verify the branch, commits and any
+outstanding PRs. Then read the following in order.
 
 1. **[CONTRIBUTING.md](../../../CONTRIBUTING.md)** — the invariants, the traps,
    and **§6, how a session runs**. §6 is the one that changes behaviour; the
    rest is reference you will come back to.
-2. **`POSTMORTEM.md`, its last two sections** (gitignored, this machine only) —
-   what broke last session and what is half-fixed. Read it again before pushing
-   back on Daniil, and again when a second fix round on one subsystem starts.
+2. **`POSTMORTEM.md`, its last two sections** if available. This private
+   file is absent in a clean clone. Use tracked evidence when it is missing.
 3. **[docs/ROADMAP.md](../../../docs/ROADMAP.md)** — "Where the project is
    today", "The next session", then the ledger's NEXT row.
 
@@ -58,29 +53,13 @@ Not the whole doc set. These four, in order:
 Everything else is reference, opened when the work needs it: ARCHITECTURE for
 how it is built, CATALOGUE (generated) for what is in it right now.
 
-## 2. Mint the calls whose deadline has passed
+## 2. Review open decisions
 
-**This is the moment the deadline in CONTRIBUTING §6 rule 3 falls due** — "the
-start of the next session" is *now*. Do it before anything else, because a call
-that stays open is a decision nobody made.
-
-```bash
-gh issue list --label call --state open
-```
-
-For every call asked in a previous session and still unanswered:
-
-- write its **default** into `docs/ROADMAP.md`'s decision table with today's
-  date and the words **"by default, unanswered"**, giving it the next free
-  D-number;
-- close the issue citing that row.
-
-It is a decision from that moment — reversible like any other, never again an
-open question. Skipping this is how twenty-five items tagged "his judgement"
-accumulated once already.
-
-**A call asked *today* is not overdue.** Only ones that have already had a
-session's grace.
+Run `gh issue list --label call --state open` or use the GitHub connector.
+For each relevant issue, check whether Daniil gave an explicit answer.
+Apply [CONTRIBUTING §6 rule 3](../../../CONTRIBUTING.md). A recommendation
+remains a proposal across sessions. Leave unanswered issues open, identify
+the work they block and proceed with independent approved work.
 
 ## 3. Prove the tree before you touch it
 
@@ -101,67 +80,35 @@ If the gate is red *before* you have written anything, that is the state of
 
 | what arrived | what to do |
 |---|---|
-| **"go"**, or nothing | Build **ROADMAP's "The next session"**. It is written so that this is enough |
+| **"go" or "continue" without a clear task in a fresh chat** | Brief Daniil on the proposed next step and wait for his go (step 5) |
 | **a numbered list** of feedback | Invoke the **`triage-round`** skill *before* touching any of it |
-| **a specific ask** | Do that. If it is more than a trivial edit, plan first and stop (CLAUDE.md) |
+| **a specific ask or an identifiable approved plan** | Verify the checkout and proceed directly to step 6. Ask only about unresolved choices that affect the work. |
 | **nothing is planned** | The previous wrap failed its own rule. Propose a session, sized to a day, and wait |
 | **the NEXT row is a design review**, or `doc-drift` says one is overdue | Invoke the **`design-review`** skill. It needs him in the conversation - a bare "go" does not start it |
 | **a long autonomous session** ("build all night") | Count what is hanging first (CONTRIBUTING §6 rule 10). If the work would mostly rest on unanswered calls, open gates or guessed defaults, **say so before accepting** and propose the shorter session |
 
-## 5. Brief him, and STOP
+## 5. Brief Daniil on a vague restart
 
-**This is a checkpoint, not a status line.** Print the brief below and wait.
-Do not start building, do not open a branch, do not "begin while he reads".
+Keep the brief short. Lead with any mismatch between the handoff and the
+actual checkout. Include the following.
 
-Daniil, 2026-09-17: *"If I start a new chat in this space and just type 'go' I
-have no clue what's about to happen, no bueno."* He is not asking to make the
-decision again — the plan is already approved in the roadmap. He is asking to
-**see that the right context loaded** before a day's work runs on it. One round
-trip buys that, and "go" is still the whole of his reply.
+- Verified branch, commit, checks and the last relevant change.
+- Proposed next step, its basis in the roadmap or handoff and how to test it.
+- The main unresolved decision or risk, with a recommendation if needed.
 
-**Give evidence, never a claim.** "I read the postmortem" is worthless; the
-newest finding quoted back is proof. If a fact below is wrong, he spots it in
-seconds — which is the entire point.
+Use the question tool when available. Wait for Daniil to confirm or amend
+the scope before starting work. A clear request or an approved plan already
+identifies the scope and skips this checkpoint.
 
-Keep it to roughly the shape and length below. It is scanned, not read.
-
-```
-## Session brief — <date>
-
-**Loaded**
-- CONTRIBUTING §6 — <n> rules, newest: <rule n, in five words>
-- POSTMORTEM — last session was <date>; newest finding: <one line>
-- ROADMAP — last shipped: <ledger row>; newest decision: <D-number, five words>
-- PRD — read whole, <n> lines; the pillar or section today's work touches: <one line>
-- golden hash <n> · live <url>
-- design review: <n> of 6 done rows since <date> · hanging: <n> calls, <n> open "his eye" gates
-
-**Tree** — main @ <sha>, clean/dirty, `npm run gate` <green|RED>
-**Queue** — <n> calls (<n> blocks-ship) · <n> defects · <n> scope
-**Minted on open** — <the calls whose deadline passed, or "none">
-
-**This session** — <name from the ledger's NEXT row>
-1. <PR> — <its proof>
-2. …
-
-**Your part** — <"nothing", or the one thing>
-**Risk wanting your verdict** — <one line, or "none">
-
-Say "go", or amend.
-```
-
-**Anything that looks wrong goes at the top, not in its slot.** A red gate on a
-clean tree, a plan that cites a deleted document, a call overdue by three
-sessions, a golden hash that moved without a reason — these are the cases his
-visibility exists for. Lead with them and say what you propose to do about
-them; do not bury the finding under a tidy brief.
+If the checks fail or a plan references missing work, lead with that
+finding and describe what you propose to do about it.
 
 **Where the four facts actually live**, because getting one wrong in the brief
 is worse than not printing it — a wrong fact reads as loaded context:
 
 ```bash
 grep -c '^### [0-9]*\.' CONTRIBUTING.md            # how many §6 rules
-grep '^## ' POSTMORTEM.md | tail -1               # the last session logged
+if test -f POSTMORTEM.md; then grep '^## ' POSTMORTEM.md | tail -1; fi
 grep -o '^| D[0-9]* |' docs/ROADMAP.md \
   | grep -o 'D[0-9]*' | sort -t D -k2 -n | tail -1   # newest decision
 grep -n 'hashState()).toBe' packages/engine/src/sim/replay.test.ts
@@ -188,8 +135,9 @@ approved scope is a contract and a silently-widened one is not approved.
   tuning and dominance belong to the lab: state the target, derive the number,
   ship it with the evidence. Asking Daniil for a number when no target exists
   is the lazy move wearing diligence.
-- **Append findings to `POSTMORTEM.md` as they happen**, each naming where it
-  was installed or marked `(narrative)`. Not reconstructed at the end.
+- Append findings to the private `POSTMORTEM.md` when available. Preserve
+  project-relevant lessons in the appropriate tracked guide or test so a
+  fresh checkout can use them.
 
 ## 7. Close with the wrap
 
