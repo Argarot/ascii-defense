@@ -10,31 +10,17 @@ This agenda gives no authorization to build or delegate.
 
 ## 1. Visual identity and rendering
 
-**Starting brief.** Daniil wants smooth animation at a minimum of 30 fps,
-more detail without block characters and an efficient way to animate tower
-variants, relics and interactions. Use Stone Story RPG as a reference for
-expressive character motion. Develop original artwork.
-
-- Inspect the [current renderer](../../packages/render/src/GLTerm.ts),
-  [art pipeline](../ASSETS.md) and existing tower animations. Separate
-  display frame rate, the 20 Hz simulation and authored animation poses.
-  Keep the existing 60 fps target in view. Establish the test hardware,
-  board load, game speed and frame pacing needed for the minimum.
-- Compare smaller bitmap glyphs, independently scaled interface text and
-  a zoomable battlefield. Judge silhouettes, moving targets and effects
-  on a busy board at actual display size. Define which symbols and layers
-  preserve the game's ASCII identity.
-- Compare authored key poses, animated reusable parts and procedural
-  effects. A relic should be able to alter firing cadence without requiring
-  a new animation for every tower and relic combination.
-- Decide whether the logical map should depend on screen size. Today
-  [board sizing](../../packages/app/src/boardSize.ts) follows the viewport,
-  which can prevent a saved run from fitting after a resolution change.
-
-**Outcome:** an agreed visual direction, camera and scaling requirements,
-reference views and criteria for retaining or extending WebGL2.
+[Visual direction and reference frames](visual-direction.md) record the
+agreed battlefield grid, motion, camera, selection and map sizing. During
+a future technical review, assess the existing renderer against a crowded
+board at normal size. Specify hardware, board load, game speed and frame
+pacing. Check save and resume across display sizes. Exact map dimensions
+belong with the generation discussion.
 
 ## 2. Interface and menus
+
+**Resume here.** Use [separate activity screens](visual-direction.md#separate-activity-screens).
+Show the three visual treatments before asking for a choice.
 
 Walk through the existing title, run setup, Workshop, Codex, settings and
 results. Map the journey from collecting a reward to researching, upgrading
