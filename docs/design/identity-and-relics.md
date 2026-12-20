@@ -1,6 +1,6 @@
 # ASCII Defense · Identity and relics
 
-**Design discovery, 2026-12-19 · [Roadmap D58–D60](../ROADMAP.md#decisions)**
+**Design discovery, updated 2026-12-20 · [Roadmap D58–D63](../ROADMAP.md#decisions)**
 
 This records the direction Daniil chose for a future design. The
 [PRD](../PRD.md) still describes the existing game and planned rework.
@@ -29,7 +29,8 @@ pride in reading the terrain and discovering a surprising build.
 Imagine finding nine buildable cells in a square. Put a cannon in the middle,
 imprint attack speed underneath it, then give up all eight surrounding tower
 positions to point eight more speed relics at it. You needed the terrain,
-nine matching relics, the right shapes and an Imprint modifier.
+nine matching relics, the right shapes and either an empty socket or a
+full central relic with an Imprint modifier.
 
 ```text
 ×  │  ×      Each outer glyph is a speed relic.
@@ -48,13 +49,14 @@ before weakening the payoff. A spectacular outlier alone is no reason for a cap.
 
 ## The standard run
 
-1. **Prepare.** Choose handcrafted tiles from the collection. Equip consumables
+1. **Prepare.** Manage the active pool of minted tiles. Equip consumables
    from a catalogue larger than the available slots. Select any applicable
    researched ruleset options.
-2. **Read the map.** Generate a fresh battlefield with a guaranteed random
-   subset of the chosen tiles in randomized positions. Show the entire layout
-   before wave one. Roads stay fixed. The player adapts by building, opening
-   cells and using the drops the run provides.
+2. **Read the map.** A fresh map draws eligible tiles from the
+   [standard pool](tiles-and-ground.md#standard-generation-and-the-editor).
+   A minted copy can appear at most once, with no guaranteed appearances.
+   Show the entire layout before wave one. Roads stay fixed. The player
+   adapts by building, opening cells and using the drops the run provides.
 3. **Spend Scrap.** Towers, upgrades and miners compete for the same money.
    A miner extracts tiered ore for future use. Ore cannot be spent in combat.
 4. **Adapt.** Make room for local relics, exploit terrain opened by combat
@@ -145,38 +147,24 @@ completion a choice even when all the pieces are available.
 ### Modifier drops
 
 Modifiers transform a relic. Recipes have a minimum coverage requirement.
-A larger footprint can pay for a smaller recipe. The following thresholds
-and rarities are working examples.
+A larger footprint can pay for a smaller recipe. Line and Expansion requirements
+remain illustrative. Imprint requires a full ring.
 
 | Modifier | Example minimum | Direction |
 | --- | --- | --- |
 | Rotate | 2 | Common loot only. Swap `–` with `│` or `+` with `×`. No free rotation or guaranteed starter copy. |
 | Line | 2 | Extend along an axis. Exact length and orientation rules remain open. |
-| Imprint | 4 | Consume the relic to permanently infuse one cell for this run. |
+| Imprint | 8 | Combine with a full `*` in inventory. Apply the prepared imprint to a cell with capacity. |
 | Expansion | 8 | A possible legendary drop that reaches beyond the immediate neighbours. |
 
-An **imprint** frees the cell for construction and affects only its occupant.
-The imprint stays put for the run and can stack with every relevant nearby
-aura. Its value is fitting another bonus into a crowded defence. A mobile aura
-can instead serve several towers and move when the fight shifts.
-
-**Still to settle** — one imprint per cell, persistence through tower sales,
-when modifiers can be applied, inventory limits, modifier combinations and
-whether imprints replace existing boon ground. Set dual relics aside. A
-late research unlock and legendary modifier are a possible future route.
+An **imprint** remains on the cell for the run, affects only its occupant
+and stacks with nearby auras. A socket can accept any relic shape directly.
+See [ground and capacity rules](tiles-and-ground.md#an-imprint-stays-with-the-cell)
+for the two ways to imprint. Inventory limits, modifier combinations and
+other modifier timings remain open. Defer dual relics.
 
 ## Where to resume
 
-Start with terrain and collectible tiles. Compare two candidate maps with the
-same number of buildable cells. One scatters them along roads. The other puts
-some in small groups with an occasional dense pocket. Mark the viable tower
-positions, where each relic glyph would be useful, and which crystal could
-complete a cluster. This is a discussion exercise.
-
-The first design choice is how much of that geometry a collected tile carries
-into generation. A tile could guarantee a particular set of build cells or
-only the road shape, leaving the generator to place the cells. That choice
-affects whether a player can plan a rare build or reliably force one.
-
-Later topics include tile acquisition and crafting, the editor, ore tiers,
-tech progression, tower availability, doctrine drafts, interface and rewards.
+Read [Cells, the Tilesmith and special ground](tiles-and-ground.md) for
+the follow-up decisions and [the discussion roadmap](discussion-roadmap.md)
+for the next topics. The [handoff](../HANDOFF.md) records current scope.
