@@ -57,9 +57,9 @@ or in the linked guides. Keep the current stopping point in
 - Settle the strategic pillars first. When two goals conflict, illustrate
   the trade-off with a concrete player decision. Keep detailed tuning and
   presentation choices for later unless they affect the strategic choice.
-- Ask one question at a time in ordinary chat, at the end of the reply.
-  Give a recommendation and its main cost first. Do not use a question
-  popup. Daniil can answer when ready. Leave unanswered decisions open.
+- Put questions at the end of an ordinary chat reply. Group related
+  questions when useful. Give a recommendation and the main trade-off
+  for each. Avoid question popups. Leave unanswered decisions open.
   Revisit settled decisions only when new evidence or constraints matter.
 - The lead agent is Daniil's point of contact. Delegate independent
   subtasks to specialists when useful. Give each a clear question, scope

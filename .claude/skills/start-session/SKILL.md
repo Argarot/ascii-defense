@@ -96,7 +96,7 @@ actual checkout. Include the following.
 - Proposed next step, its basis in the roadmap or handoff and how to test it.
 - The main unresolved decision or risk, with a recommendation if needed.
 
-End the brief with one question in ordinary chat. Wait for Daniil to confirm or amend
+End the brief with any questions in ordinary chat. Wait for Daniil to confirm or amend
 the scope before starting work. A clear request or an approved plan already
 identifies the scope and skips this checkpoint.
 

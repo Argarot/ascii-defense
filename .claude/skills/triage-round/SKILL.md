@@ -8,7 +8,7 @@ description: Sort an incoming round of feedback from Daniil — a thought dump, 
 A round of feedback arrives as prose in Daniil's numbering. Worked as prose,
 every item costs him the same attention — and most of them should cost him
 none. This skill is the intake: it sorts the round, opens the tracker's
-items, asks one decision at a time and starts independent work.
+items, groups related questions and starts independent work.
 
 Rules 1–3 of [CONTRIBUTING.md §6](../../../CONTRIBUTING.md)
 are what this executes. Read them if any judgement below is unclear.

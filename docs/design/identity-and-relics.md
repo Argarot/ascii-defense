@@ -1,6 +1,6 @@
 # ASCII Defense · Identity and relics
 
-**Design discovery, updated 2026-12-20 · [Roadmap D58–D63](../ROADMAP.md#decisions)**
+**Design discovery, updated 2026-12-21 · [Roadmap D58–D63](../ROADMAP.md#decisions)**
 
 This records the direction Daniil chose for a future design. The
 [PRD](../PRD.md) still describes the existing game and planned rework.
@@ -17,7 +17,7 @@ pride in reading the terrain and discovering a surprising build.
 
 | Pillar | What it means in play |
 | --- | --- |
-| Spatial strategy | A scarce build cell can hold a tower or make several others stronger. |
+| Spatial strategy | A prime build cell can hold a tower or make several others stronger. |
 | Build discovery | A drop can change which part of the map is worth defending most heavily. |
 | Economic tension | Buying a miner now means facing the next wave with less firepower. |
 | Meaningful progression | Research makes existing tools stronger and opens new ways to play. |
@@ -66,8 +66,10 @@ before weakening the payoff. A spectacular outlier alone is no reason for a cap.
 
 ### Crystals and scarce cells
 
-Keep the playtest finding that fewer buildable positions made decisions
-more interesting. The proposed replacement for prospecting treats a crystal
+The playtest found value in scarce positions. [D70](terrain-and-progression.md#three-elevations)
+allows more buildable ground while making the best positions depend on
+the road, height and neighbouring relics. The proposed replacement for
+prospecting treats a crystal
 as a stationary enemy with the **lowest automatic targeting priority**.
 Towers with spare shots gradually open possibilities. Manual targeting
 orders are unnecessary.
@@ -84,7 +86,9 @@ loadout. Aim for noticeable permanent power gains alongside more strategic
 options. Veterans should outgrow earlier challenges while still having
 meaningful placement and mining choices on appropriate difficulties.
 
-Research also unlocks **Variants**, optional changes to how a run works.
+[Core components and Heat](terrain-and-progression.md#progression-and-core-choices)
+give research a role in run setup. The earlier **Variants** concept covers
+optional changes to how a run works.
 They can be easier, harder or simply different. Candidate settings include
 fixed or generated layouts, tower availability, permanent research and
 extra bonuses. Which settings belong in the base game, how they combine
