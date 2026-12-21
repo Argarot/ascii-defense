@@ -395,11 +395,11 @@ defect and ask Daniil first. Agents can test an idea independently under
 the [experiment rules](AGENTS.md). Such a test does not expand the ledger
 or authorize adopting a new mechanic.
 
-### 2. Ask one decision at a time
+### 2. Ask about strategic decisions in chat
 
 Follow the [design discussion rules](AGENTS.md#collaborate-on-design).
-Ask the most consequential question at the end of the reply and let
-the answer inform the next one. Keep independent work moving.
+Group related questions at the end of a reply when useful. Wait on
+dependent decisions and keep independent work moving.
 
 Challenge a proposal that conflicts with a design pillar or the evidence.
 Explain why and offer an alternative. Reconsider on the merits, never to

@@ -48,8 +48,8 @@ look. They establish no performance result for the game.
   A click always selects the ground cell under the pointer. Select a tower
   by its base, even when its barrel extends over a neighbouring cell.
 - Use panning for now. Revisit a strategic overhead view after playtesting.
-- Standard runs have a standard logical map size. Variants and custom maps
-  can change it. With the same seed and run inputs, changing monitors or
+- [Island shape and dimensions](terrain-and-progression.md#the-island)
+  belong to generation. With the same seed and run inputs, changing monitors or
   resizing the window should leave the map and minted tile opportunities
   intact. This changes the direction of [viewport-based sizing](../../packages/app/src/boardSize.ts).
   Choose the dimensions when reviewing generation and panning together.

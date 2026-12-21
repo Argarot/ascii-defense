@@ -1,6 +1,6 @@
 # Discussion roadmap
 
-**2026-12-20 · Planning only** · [Current handoff](../HANDOFF.md)
+**2026-12-21 · Planning only** · [Current handoff](../HANDOFF.md)
 
 Start from the working game. For each topic, show what already exists,
 identify a specific conflict with the [design pillars](identity-and-relics.md),
@@ -10,6 +10,10 @@ Specialists may review the design under the [working agreement](../../AGENTS.md#
 Implementation remains on hold.
 
 ## Strategic priorities
+
+Resume with [how towers fire at low roads](terrain-and-progression.md#next-discussion).
+Then examine foundations on socketed or imprinted ground. Keep the 15 px
+rise and corner sub-tiles as proposals for comparison.
 
 Before detailed screen design, use the [existing pillars](identity-and-relics.md#the-feeling-were-after)
 to test decisions where two goals pull in different directions. The following

@@ -2,40 +2,30 @@
 
 ## Current scope — design discussion and documentation only
 
-Specialists may review the design in parallel and report to the lead.
-Keep game changes, bug fixes and prototypes on hold until Daniil approves
-what to build and how. The roadmap's NEXT row does not lift this hold.
+Keep implementation, game fixes and prototypes on hold until Daniil
+approves what to build and how. The roadmap's NEXT development row stays
+paused. Follow the [working agreement](../AGENTS.md#collaborate-on-design).
+The lead coordinates specialist reviews. Related questions can go together
+at the end of an ordinary reply, with recommendations and trade-offs.
 
-## Resume with strategic priorities
+## Resume with range and line of sight
 
-Start with the [strategic discussion](design/discussion-roadmap.md#strategic-priorities).
-The first proposed topic is how much intervention a standard wave should
-demand. Free, immediate relic movement is settled. The expected benefit
-of continual movement is open.
-
-Follow the [working agreement](../AGENTS.md#collaborate-on-design). The
-lead gives one recommendation and its trade-off, then asks one question
-at the end of a normal reply. Leave it open for Daniil to answer in chat.
-
-Later, compare [three interface treatments](design/visual-direction.md#separate-activity-screens)
-using the same menu and a separate Inventory example. Keep separate
-screens for different activities. The menu style remains open.
+Use [one low road, one ridge and two tower types](design/terrain-and-progression.md#next-discussion)
+to explore elevation. Compare reach with actual firing lines at all three
+levels. Keep camera visibility separate. Then consider whether foundations
+can coexist with sockets and imprints. The 15 px rise and internal corner
+sub-tiles are proposals. Neither was tested in the comparison.
 
 ## Checkpoint
 
-- Verified base `ab1a6cf` after [PR #430](https://github.com/Argarot/ascii-defense/pull/430).
-  This update changes the collaboration process and discussion order only.
-- [D64–D67](ROADMAP.md#decisions) and the [visual notes](design/visual-direction.md)
-  preserve the direction and two reference frames. In-game performance,
-  occlusion and smaller-screen usability remain untested.
-- D58–D63 cover [identity and relics](design/identity-and-relics.md) and
-  [tiles and ground](design/tiles-and-ground.md). D62 supersedes guaranteed
-  custom tiles. D63 sets both imprint routes and capacity.
-- The baseline `282bce6` contains Rework I behind the off-by-default
-  **REWORK PROTOTYPE** switch. Its existing digging system differs from
-  the crystal concept in the discovery notes.
-
-Earlier local work on `fix/terrain-and-run-consistency` (`dd4350e` and
-`210ea70`, exported as `ascii-defense.patch` against `282bce6`) was absent
-from the fresh clone. The reported fixes, including pre-wave mining and
-digging timers, remain unverified.
+- Verified base `b1cd21b` after [PR #431](https://github.com/Argarot/ascii-defense/pull/431).
+  [D68–D72](ROADMAP.md#decisions) record Core components, Heat, irregular
+  islands, heights, foundations and relics. The [reference frames](design/terrain-and-progression.md#what-the-visual-study-measured)
+  cover one staged island. No game changes or balance tests this session.
+- [Earlier pillars](design/identity-and-relics.md), [minting and sockets](design/tiles-and-ground.md),
+  [visual direction](design/visual-direction.md) and the [discussion roadmap](design/discussion-roadmap.md)
+  remain relevant. Reconcile the new direction with [PRD §32](PRD.md) before
+  development. The existing opt-in prototype still uses digging.
+- Earlier local fixes on `fix/terrain-and-run-consistency` (`dd4350e` and
+  `210ea70`, exported as `ascii-defense.patch` against `282bce6`) were absent
+  from the fresh clone. Pre-wave mining and digging timer fixes remain unverified.

@@ -106,6 +106,10 @@ read once, end to end: is it the game?
 
 ## The next session
 
+**Design discussion only.** Resume with [range and line of sight](design/terrain-and-progression.md#next-discussion).
+The development plan below remains paused under the [handoff](HANDOFF.md).
+
+
 *Named by the ledger's **NEXT** row below — that row owns the name, this
 section owns the plan. Daniil's entire next input should be able to be the
 word "go".*
@@ -860,6 +864,11 @@ marked "by default, unanswered" describe the former process. Follow the
 
 | ID | Decision | Deadline | Owner |
 |---|---|---|---|
+| D72 | **Relics ignore elevation** (Daniil, 2026-12-21). Preserve adjacency and shape across all heights. [Tower firing lines](design/terrain-and-progression.md#next-discussion) remain open. | Design direction only | closed |
+| D71 | **Foundations on vacant ground** (Daniil, 2026-12-21). The first on rough ground opens it at the same height. On ordinary ground or another foundation, [raise one level](design/terrain-and-progression.md#foundations) up to the cap. Never retrofit under a tower. | Design direction only | closed |
+| D70 | **Three elevations** (Daniil, 2026-12-21). Roll heights each run, including on minted tiles. Roads stay at the bottom. Allow more buildable space than D59 assumed. Keep a tower's footprint through upgrades. [Visual comparison](design/terrain-and-progression.md#what-the-visual-study-measured). | Design direction only | closed |
+| D69 | **Irregular islands** (Daniil, 2026-12-21). Favour [useful space at the default angle](design/terrain-and-progression.md#the-island) while keeping D65's display independence and the eastern Core. Fixed default tile weights carry no minimum share. | Design direction only | closed |
+| D68 | **Core components and Heat** (Daniil, 2026-12-21). Use shared permanent research. The central component sets base rules. Beating Hard unlocks optional [Heat on Hard](design/terrain-and-progression.md#progression-and-core-choices) for score and improved collectible rarity odds. | Design direction only | closed |
 | D67 | **Separate screens for different activities** (Daniil, 2026-12-20). This corrects the earlier combined home screen choice. Show [interface alternatives](design/visual-direction.md#separate-activity-screens) before choosing a style. | Design direction only | closed |
 | D66 | **Read the build on the board** (Daniil, 2026-12-20). Give every tower upgrade a visible part. Keep [relic connections](design/visual-direction.md#reading-a-build) visible, highlight coverage on inspection and make imprints legible under towers. | Design direction only | closed |
 | D65 | **Separate camera and map size** (Daniil, 2026-12-20). Use a [tilted, pannable view](design/visual-direction.md#camera-and-map-size) starting at 22° turn with linked tilt. Select ground cells. Standard runs use a common map size across displays. Variants and custom maps can vary it. | Design direction only | closed |

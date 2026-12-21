@@ -1,6 +1,6 @@
 # Cells, the Tilesmith and special ground
 
-**Design discovery · 2026-12-20 · [D61–D63](../ROADMAP.md#decisions)**
+**Design discovery · 2026-12-21 · [D61–D63](../ROADMAP.md#decisions)**
 
 This records design choices for future work. The [current game](../PRD.md)
 still uses its existing tile loadout, road tools and boon effects. The
@@ -21,9 +21,10 @@ can invest in a favourite formation without knowing when it will appear.
   occupies an edge, leaving both cells available for road. Keep existing
   tile boundary connections and route validation. Revisit selective gates
   only if enemy interactions give players a reason to separate traffic.
-- A finished tile preserves the entire authored layout. Blank spaces become
-  bedrock. There are no wildcard cells or randomly filled blanks. Preserve
-  authored pads through the generator's terrain pass.
+- A finished tile preserves authored cell types and layout. Blanks stay
+  rough and can be opened with [foundations](terrain-and-progression.md#foundations).
+  No wildcard cells or random replacements. Roll elevation each run while
+  preserving road connections and authored pads.
 - Cells are committed to the minted copy. Each cell's type and every barrier
   contribute to its fee. Concentrating expensive pieces on one tile should
   be disproportionately expensive. Build on the existing itemized pricing
@@ -46,7 +47,8 @@ Each active copy increases the chance of drawing that design where it fits.
 Drawing a copy removes it from the pool for this map only. With three
 copies the player can see zero to three appearances. All three are available
 again next run. The result must respect the existing connection and route
-constraints. Default weights and the sampling algorithm remain open.
+constraints. Default tiles have fixed weights and no guaranteed share.
+Exact values and the sampling algorithm remain open.
 
 Deep in the tech tree, unlock a map editor where the player can deliberately
 assemble a whole battlefield from minted tiles. Decide editor copy limits,
@@ -90,6 +92,8 @@ and damage. Ordinary deployed relics remain freely movable during combat.
 
 ## Still open
 
+- [Foundations on socketed or imprinted cells](terrain-and-progression.md#foundations).
+  Preserve the capacity rules above while exploring construction order.
 - How often cells drop, how miners yield them, and how to avoid unlimited
   duplication of valuable terrain. Dismantling refunds, ore costs, recipes
   and upgrading cells already embedded in a tile need a separate decision.
