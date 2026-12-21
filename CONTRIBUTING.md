@@ -397,9 +397,8 @@ or authorize adopting a new mechanic.
 
 ### 2. Ask one decision at a time
 
-Identify the choices that actually need Daniil's judgement. Use the
-question tool when available, giving a recommendation and the main
-trade-off for each. Ask the most consequential question first and let
+Follow the [design discussion rules](AGENTS.md#collaborate-on-design).
+Ask the most consequential question at the end of the reply and let
 the answer inform the next one. Keep independent work moving.
 
 Challenge a proposal that conflicts with a design pillar or the evidence.

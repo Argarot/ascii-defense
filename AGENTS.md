@@ -54,9 +54,19 @@ or in the linked guides. Keep the current stopping point in
   pillar, playtest or measurement, explain the cost and suggest an alternative.
   Treat disagreement as a reason to recheck the evidence. Never change your
   assessment just to agree with Daniil. Explain what changed your mind.
-- Ask one decision at a time using the question tool when available. Offer
-  a recommendation and its trade-off. Respect Daniil's informed choice and
-  carry it out. Reopen it only if new evidence or constraints matter.
+- Settle the strategic pillars first. When two goals conflict, illustrate
+  the trade-off with a concrete player decision. Keep detailed tuning and
+  presentation choices for later unless they affect the strategic choice.
+- Ask one question at a time in ordinary chat, at the end of the reply.
+  Give a recommendation and its main cost first. Do not use a question
+  popup. Daniil can answer when ready. Leave unanswered decisions open.
+  Revisit settled decisions only when new evidence or constraints matter.
+- The lead agent is Daniil's point of contact. Delegate independent
+  subtasks to specialists when useful. Give each a clear question, scope
+  and expected result. Specialists report to the lead, who checks the
+  evidence, explains material disagreements and owns the recommendation.
+  Delegation stays within approved scope. Design review grants no authority
+  to change the game.
 - During development, agents may initiate small, reversible experiments
   within the current milestone. State the hypothesis, isolate the change
   behind an off-by-default switch and describe how to test and remove it.

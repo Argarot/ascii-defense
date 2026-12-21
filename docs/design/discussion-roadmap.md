@@ -6,7 +6,27 @@ Start from the working game. For each topic, show what already exists,
 identify a specific conflict with the [design pillars](identity-and-relics.md),
 and explain the benefit and cost of changing it. Keep existing behaviour
 where it serves the goal. Record decisions separately from suggestions.
-This agenda gives no authorization to build or delegate.
+Specialists may review the design under the [working agreement](../../AGENTS.md#collaborate-on-design).
+Implementation remains on hold.
+
+## Strategic priorities
+
+Before detailed screen design, use the [existing pillars](identity-and-relics.md#the-feeling-were-after)
+to test decisions where two goals pull in different directions. The following
+are discussion prompts, with no answers assumed.
+
+- **During a wave.** Consider a two-lane defence where a player can move
+  a relic once to rescue a lane or shuttle it repeatedly to save Scrap.
+  Establish how much attention a standard run should demand.
+- **Between runs.** Consider a narrow defeat that earns the last barrier
+  for a tile. Decide how quickly players should be able to retry and how
+  much preparation they should expect.
+- **After long-term investment.** Consider a veteran who owns many copies
+  of a favourite tile. Decide how much uncertainty should remain in their
+  opening build and first mining decision.
+
+Keep settled mechanics in place while discussing these priorities. Defer
+exact numbers, artwork and controls until the experience is clear.
 
 ## 1. Visual identity and rendering
 
@@ -19,7 +39,7 @@ belong with the generation discussion.
 
 ## 2. Interface and menus
 
-**Resume here.** Use [separate activity screens](visual-direction.md#separate-activity-screens).
+Use [separate activity screens](visual-direction.md#separate-activity-screens).
 Show the three visual treatments before asking for a choice.
 
 Walk through the existing title, run setup, Workshop, Codex, settings and

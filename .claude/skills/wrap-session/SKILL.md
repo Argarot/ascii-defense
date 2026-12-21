@@ -267,7 +267,8 @@ generated board (`demoMap` in the lab, or `__ad.cellAt` in the pane). PRD
   started again. "All bugs fixed" is unreachable and grinds. What a stranger
   did not notice is not ship-blocking — which is why the scorecard, not the
   issue count, decides what a session contains.
-- Ask at genuine forks with the question tool BEFORE building. Producing a
-  wrong artifact costs a round-trip; asking costs a sentence.
+- Resolve genuine design forks before building. Follow the
+  [design discussion rules](../../../AGENTS.md#collaborate-on-design)
+  and leave unanswered decisions open in the handoff.
 - For player-facing changes, lead with the cache-busted live URL once the
   deployment is verified. For other work, link the relevant artifact.

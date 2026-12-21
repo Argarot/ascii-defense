@@ -2,31 +2,32 @@
 
 ## Current scope — design discussion and documentation only
 
-Keep gameplay changes, bug fixes, prototypes and agent assignments on hold
-until Daniil approves what to build and how. The roadmap's NEXT row and the
-standing experiment rules do not lift this hold.
+Specialists may review the design in parallel and report to the lead.
+Keep game changes, bug fixes and prototypes on hold until Daniil approves
+what to build and how. The roadmap's NEXT row does not lift this hold.
 
-## Resume with interface and menus
+## Resume with strategic priorities
 
-Start with [the discussion roadmap](design/discussion-roadmap.md) §2.
-Daniil wants **separate screens for different activities**. This corrects
-the earlier combined home screen answer. The menu hierarchy and visual
-style remain open. Show the same menu and a separate Inventory example in
-[three visual treatments](design/visual-direction.md#separate-activity-screens)
-before asking for a choice. Keep the discussion at the level of major
-decisions. Leave fine art tuning for playtesting.
+Start with the [strategic discussion](design/discussion-roadmap.md#strategic-priorities).
+The first proposed topic is how much intervention a standard wave should
+demand. Free, immediate relic movement is settled. The expected benefit
+of continual movement is open.
 
-Use the question tool one decision at a time, with a recommendation and
-trade-off. Leave it open until Daniil answers or asks to move on.
+Follow the [working agreement](../AGENTS.md#collaborate-on-design). The
+lead gives one recommendation and its trade-off, then asks one question
+at the end of a normal reply. Leave it open for Daniil to answer in chat.
+
+Later, compare [three interface treatments](design/visual-direction.md#separate-activity-screens)
+using the same menu and a separate Inventory example. Keep separate
+screens for different activities. The menu style remains open.
 
 ## Checkpoint
 
-- Based on `5a14f46` after [PR #429](https://github.com/Argarot/ascii-defense/pull/429).
-  [D64–D67](ROADMAP.md#decisions) and the [visual notes](design/visual-direction.md)
-  preserve the direction and two reference frames. The studies were separate
-  from the game. No renderer, PRD or release defaults changed.
-- Check documentation drift, links and PR checks for this checkpoint.
-  In-game performance, occlusion and smaller-screen usability remain untested.
+- Verified base `ab1a6cf` after [PR #430](https://github.com/Argarot/ascii-defense/pull/430).
+  This update changes the collaboration process and discussion order only.
+- [D64–D67](ROADMAP.md#decisions) and the [visual notes](design/visual-direction.md)
+  preserve the direction and two reference frames. In-game performance,
+  occlusion and smaller-screen usability remain untested.
 - D58–D63 cover [identity and relics](design/identity-and-relics.md) and
   [tiles and ground](design/tiles-and-ground.md). D62 supersedes guaranteed
   custom tiles. D63 sets both imprint routes and capacity.
