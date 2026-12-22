@@ -106,7 +106,9 @@ read once, end to end: is it the game?
 
 ## The next session
 
-**Design discussion only.** Resume with [range and line of sight](design/terrain-and-progression.md#next-discussion).
+**Design discussion only.** Start with the [redesign brief](design/redesign-brief.md).
+Compare the two references and define how ASCII Defence should play and
+look. The current balance is evidence for that discussion.
 The development plan below remains paused under the [handoff](HANDOFF.md).
 
 
@@ -864,7 +866,11 @@ marked "by default, unanswered" describe the former process. Follow the
 
 | ID | Decision | Deadline | Owner |
 |---|---|---|---|
-| D72 | **Relics ignore elevation** (Daniil, 2026-12-21). Preserve adjacency and shape across all heights. [Tower firing lines](design/terrain-and-progression.md#next-discussion) remain open. | Design direction only | closed |
+| D76 | **Distinct identity and visual overhaul** (Daniil, 2026-12-22). Compare Tower Dominion and Infinitode 2 from the [player’s perspective](design/redesign-brief.md). Plan a near-complete graphical rework. Keep the existing balance as reference. | Design direction only | closed |
+| D75 | **Build commitment and difficulty** (Daniil, 2026-12-22). Support both concentrated and distributed defences. Keep later pivots viable at rising cost. [Tower synergy alone](design/redesign-brief.md#agreed-design-targets) can beat Standard and should almost never beat Hard. Reopen the relic and doctrine choices. | Design direction only | closed |
+| D74 | **Continuous waves** (Daniil, 2026-12-22). Allow early calls after enough clearance. Reward saved time without the separate clear bonus. Keep ordinary actions off pause. See [pacing](design/redesign-brief.md#agreed-design-targets). | Design direction only | closed |
+| D73 | **Cosmetic height and usable ground** (Daniil, 2026-12-22). Replace D70–D72’s mechanical height and raising rules. Keep the island visually full. [Foundations](design/terrain-and-progression.md#foundations) open vacant rough ground at rising cost. Leave density tunable. | Design direction only | closed |
+| D72 | **Relics ignore elevation** (Daniil, 2026-12-21). Preserve adjacency and shape across all heights. See D73 for the cosmetic height decision. | Design direction only | closed |
 | D71 | **Foundations on vacant ground** (Daniil, 2026-12-21). The first on rough ground opens it at the same height. On ordinary ground or another foundation, [raise one level](design/terrain-and-progression.md#foundations) up to the cap. Never retrofit under a tower. | Design direction only | closed |
 | D70 | **Three elevations** (Daniil, 2026-12-21). Roll heights each run, including on minted tiles. Roads stay at the bottom. Allow more buildable space than D59 assumed. Keep a tower's footprint through upgrades. [Visual comparison](design/terrain-and-progression.md#what-the-visual-study-measured). | Design direction only | closed |
 | D69 | **Irregular islands** (Daniil, 2026-12-21). Favour [useful space at the default angle](design/terrain-and-progression.md#the-island) while keeping D65's display independence and the eastern Core. Fixed default tile weights carry no minimum share. | Design direction only | closed |

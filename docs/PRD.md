@@ -18,10 +18,10 @@ now, and what it replaced lives in `docs/history/`
   running game that the rework will change carries one line saying so. When a
   ledger row of the rework ships, its part of §32 is folded into the section it
   changes and the old text moves to history.
-- **Future design direction.** [D68–D72](ROADMAP.md#decisions) describe
-  [Core components, Heat, irregular islands, three elevations and foundations](design/terrain-and-progression.md).
-  Relic patterns ignore elevation. Reconcile this direction with §32 before
-  implementation. The [design hold](HANDOFF.md) remains in effect.
+- **Future design direction.** [D68–D76](ROADMAP.md#decisions) and the
+  [redesign brief](design/redesign-brief.md) cover the intended experience,
+  visual overhaul, Core choices, terrain, pacing and build variety. Reconcile
+  them with §32 before development. The [design hold](HANDOFF.md) remains.
 - **Section numbers are stable.** Code comments, tests and issues cite them
   (`PRD sec 4.5`, `§28.1`); a section whose content moved keeps its number and
   says where it went.
