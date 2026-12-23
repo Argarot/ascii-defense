@@ -1,46 +1,55 @@
-# What makes a run of ASCII Defence worth replaying?
+# What makes a battle of ASCII Defence worth replaying?
 
-**Design checkpoint · 2026-12-22 · [D73–D76](../ROADMAP.md#decisions)**
+**Phase I closed · 2026-12-23 · [D78–D81](../ROADMAP.md#decisions)**
 
-The brief is a substantial redesign with a near-complete graphical overhaul.
-Use the current game to learn what works. Its tower roster, balance and
-art direction are all open to change. Keep implementation on
-[hold](../HANDOFF.md).
+Defend a living mechanical island drawn in type. Read the roads, combine
+familiar equipment in unexpected ways and watch an ordinary tower turn a
+losing fight around. A player should want another battle even after they
+have unlocked everything.
 
-## Start here next time
+This is the creative direction for a substantial redesign. The
+[current build](../PRD.md) is evidence. Its roster, balance and artwork
+can change. [Implementation remains on hold](../HANDOFF.md).
 
-Compare the same moment in each reference game through Daniil's experience.
-A wave is getting dangerously close, there is enough money for one purchase,
-and the player has spotted an unexpected opportunity. What would they notice,
-choose and see happen in ASCII Defence? Follow that decision into the late
-game and the next run. Bring a recommendation and the trade-off before
-opening another mechanics discussion.
+## Where the player creates
 
-| Reference | What to carry forward | Risk to avoid |
-| --- | --- | --- |
-| Tower Dominion | Terrain, adapting to a draft and discovering an interaction that makes an ordinary tower extraordinary | Different openings that all accumulate the same winning late build |
-| Infinitode 2 | Readable management screens, the risk of buying a miner, tiered ore, deep research and a collection that shapes future maps | Investment in favourites making a newly tried tower feel useless for hours |
-| ASCII Defence | A player recognises a formation they minted, reads the rest of a generated island and exploits an unexpected combination on it | A collection of systems the player must administer before the defence gets interesting |
+The player invents a defence on the battlefield. Give them a small set of
+understandable behaviours that can recur across towers, enemies, relics
+and terrain. A player who recognises an interaction should be able to
+exploit it in a new setting. Random opportunities can change a plan while
+leaving room for judgement and recovery.
 
-The last row is a working example of the game's own identity. A minted
-tile is never guaranteed. Keep that first run rewarding even without a
-collection. Use the references to understand experiences. Avoid building a feature
-checklist.
+Imagine two streams of enemies. When they merge before a bend, a gunner
+covering both stretches can carry the defence. Move the junction downstream
+and half the enemies bypass that gun. It might now break up the first pack
+early so a second position can finish both streams. The telling difference
+is what the player watches, fears and buys next. This is a design example,
+not a playtest result or a prescribed tower.
+
+Tower Dominion inspired the pleasure of making an ordinary tower exceptional.
+Daniil found that different openings eventually converged. Infinitode 2
+made him weigh immediate survival against future gain, but investing in
+favourites discouraged switching. Preserve those pleasures while protecting
+late variety and the ability to try unfamiliar equipment. A collection,
+recipe book or currency balance should never be required to enjoy wave one.
 
 ## The moment the art must sell
 
-Enemies advance further every wave. A player recognises the danger, buys
-an upgrade or triggers an occasional active ability, then watches the
-defence push the front back. Give that relief time to register. A player
-may already be thinking about risking their next Scrap on a miner.
+A pack passes a landmark it never reached before. The player commits their
+last Scrap. A mechanism engages, its firing rhythm changes and the next
+pack breaks before the landmark. For a moment the road to the Core lies
+empty. Give that relief time to register. Daniil also enjoyed the timing
+and spectacle of an occasional active ability. Its delivery remains open.
 
-Treat the [visual direction](visual-direction.md) as central to the pitch.
-A dense, animated global character grid, a tilted and pannable island and
-readable effects should show the danger, the intervention and its payoff
-even in a busy fight. Keep at least 30 visible motion updates per second
-as the target. Separate activity screens should make progression legible
-without requiring a codex. Reuse working internals where they help.
-Settle the experience before camera tuning or a tower-by-tower art pass.
+Aim for a living mechanical miniature. Natural landmarks make islands
+recognisable. Articulated parts reveal what the machines do. Prioritise the
+threat, intervention and result over decorative motion or overlapping
+effects. A viewer should be able to follow that sequence even with sound off.
+
+Keep the [visual direction](visual-direction.md) central to the redesign,
+including one dense global glyph grid, phased motion targeting at least 30
+visible updates per second and a tilted, pannable island. Timing, palette
+and individual effects still need evaluation. Keep activity screens separate.
 
 ## Agreed design targets
 
@@ -57,35 +66,48 @@ Settle the experience before camera tuning or a tower-by-tower art pass.
   win Standard without relics or doctrines. That feat should be almost
   impossible on Hard. A specific lucky drop should not become the only
   exciting route. Keep the [earned absurdity](identity-and-relics.md#the-feeling-were-after)
-  of a spectacular build.
+  of a spectacular build. Protect strategic variety in ordinary runs even
+  when that means limiting how reliably a favourite build can be assembled.
 - **Terrain.** Keep the island full while making good positions matter.
   [Cosmetic relief and foundations](terrain-and-progression.md#foundations)
   replace mechanical elevation. The percentage ready at the start is open.
 - **Pacing.** Continuous waves with voluntary early calls after sufficient
   clearance. Reward time saved and drop the separate proposed clear bonus.
   No ordinary gameplay actions while paused. Explore 1×, 2× and 3× with
-  2× typical and roughly 25–40 minutes at 1×. Exact pacing, mining
-  compensation and any crafting pause still need testing.
+  2× typical and roughly 25–40 minutes at 1×. Exact pacing remains open.
+
+## Between battles
+
+- Each battle stands on its own. Prefer choosing an island and playing
+  immediately. Use a standard Core in normal play. Alternative Cores could
+  belong in special modifiers or a future editor.
+- A cycle gives continuity. Both victory and defeat move it forward. Allow
+  extraordinary temporary power while preserving long-term progress across
+  resets. Leave the mechanism, duration and rewards open.
+- The game should remain compelling after all unlocks. A permanent unlock
+  should never teach players to avoid experimenting. Preserve the tension
+  of risking resources for future gain even for veterans if an economy
+  returns. Combat must first stand on its own.
 
 ## Reopened or undecided
 
-The previous [relic patterns](identity-and-relics.md) and
-[socket rules](tiles-and-ground.md) are alternatives under review. The
-latest candidate uses three shards from the start, any triple valid,
-probably unordered. Three identical shards might create a Core effect.
-Other relics could cover all eight neighbours. Placed relics would live
-on the map. Direct use of a shard in a socket is another possibility.
+**Parked means no implementation commitment.** This takes precedence over
+earlier plans wherever they assume the following systems. Preserve the
+ideas for comparison. Revisit one only when a specific player decision
+needs it and a simpler approach falls short.
 
-Enemy affinities, rare finds, pickup deadlines, limited inventory, ore
-salvage, research gates and whether separate doctrines add value remain
-unsettled. Test whether any proposed system changes a player's decisions
-enough to justify learning it. Avoid compulsory grinding, paid relief
-from friction and excessive currencies or menus.
+| Area | Ideas set aside | Reason |
+| --- | --- | --- |
+| Economy | Miners, ore tiers, shards, laboratories, aspects, direct research | Several ways to make the same trade. A permanent reward alone loses value after the last unlock. |
+| Progression | Separate or combined research and Forge, fixed blueprints, acquisition and enemy affinities | A second unlock tree can repeat the first. More unlocks can dilute interesting drops. |
+| In-battle discoveries | Exact [relic shapes and fusion](identity-and-relics.md), three-shard recipes, sockets, imprints, standalone doctrines and consumable loadouts | Keep the goal of discovering interactions. Which rules help the player improvise remains open. |
+| Setup and challenge | Core components and selection, Heat, Variants, enemy responses to research, cycle extensions and escalation rules | Avoid compulsory setup and penalties for learning. Territory competition and a strategic arms race are out of the current direction. |
+| World and terrain | [Tilesmith and minted terrain](tiles-and-ground.md), full-map editor, biome effects, technology-specific terrain bonuses and world map rules | Authorship during a battle comes first. Parking player-made tiles leaves the internal 5×5 generator decision open. |
 
-Water near a Laser and mountains near a vein are examples to explore.
-Whether terrain replaces Core bonuses, and whether effects are innate or
-chosen through upgrades, remain open. Revisit free Tilesmith scenery if it
-ever gains economic value.
+These are design hypotheses, not a development queue. Avoid grind,
+paid relief from friction, excessive currencies and mandatory housekeeping.
+The [Phase II opening review](discussion-roadmap.md#phase-ii-opening-review)
+starts with one battle.
 
 ## What the current game taught us
 

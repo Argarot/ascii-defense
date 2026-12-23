@@ -77,13 +77,14 @@ spending more time on individual details.
 ## Separate activity screens
 
 Daniil corrected the earlier home screen choice. **Give different activities
-their own screens.** Keep Research, Tilesmith and Inventory distinct. The
+their own screens.** The [parked systems](redesign-brief.md#reopened-or-undecided)
+do not require screens in the redesign. The
 menu hierarchy and visual language are open. The battlefield grid decision
 does not settle the interface style.
 
-Next, show the same menu and a separate Inventory screen with matching
+When menu design resumes, show the same two activity screens with matching
 content and viewport in three treatments. Compare glyph artwork with
 flexible text and controls, an all-grid interface with larger characters,
-and graphical controls and diagrams. Use a concrete task such as finding a
-collected barrier for a tile. Judge readability and navigation before
+and graphical controls and diagrams. Use a concrete task such as inspecting
+a tower upgrade. Judge readability and navigation before
 choosing. Continue with [the discussion roadmap](discussion-roadmap.md).

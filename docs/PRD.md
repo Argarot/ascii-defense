@@ -10,18 +10,14 @@ now, and what it replaced lives in `docs/history/`
   `docs/design/`; the numbers are in the generated [CATALOGUE](CATALOGUE.md)
   and in `docs/lab/`; how it is built is [ARCHITECTURE](ARCHITECTURE.md); how
   it looks is [ASSETS](ASSETS.md).
-- **§32 is THE REWORK — an approved design, NOT the game yet.** Its four
-  spatial pieces (§32.1–32.4: pads, digging, the clear bonus, the courier)
-  exist as a **prototype behind one switch** — run setup's REWORK PROTOTYPE,
-  off by default, the engine's default untouched — so that Daniil can play
-  them before anything is tuned; §32.5 onward is not built. A section of the
-  running game that the rework will change carries one line saying so. When a
-  ledger row of the rework ships, its part of §32 is folded into the section it
-  changes and the old text moves to history.
-- **Future design direction.** [D68–D76](ROADMAP.md#decisions) and the
-  [redesign brief](design/redesign-brief.md) cover the intended experience,
-  visual overhaul, Core choices, terrain, pacing and build variety. Reconcile
-  them with §32 before development. The [design hold](HANDOFF.md) remains.
+- **§32 records the earlier rework, now on hold.** Its spatial prototype
+  (§32.1–32.4) remains behind the REWORK PROTOTYPE switch, off by default.
+  §32.5 onward is unbuilt. Approval labels throughout this document refer
+  to that earlier plan. They confer no authority to implement parked ideas.
+  Reconcile §32 with the redesign before resuming development.
+- **Redesign direction.** [D78–D81](ROADMAP.md#decisions) close Phase I.
+  The [creative brief](design/redesign-brief.md) separates agreed goals
+  from parked proposals. The [handoff](HANDOFF.md) governs current scope.
 - **Section numbers are stable.** Code comments, tests and issues cite them
   (`PRD sec 4.5`, `§28.1`); a section whose content moved keeps its number and
   says where it went.

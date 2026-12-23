@@ -2,7 +2,9 @@
 
 **Design discovery, updated 2026-12-21 · [Roadmap D58–D63](../ROADMAP.md#decisions)**
 
-**Relic design reopened.** See the [current brief](redesign-brief.md#reopened-or-undecided) before using the earlier relic, socket or doctrine rules below.
+**Earlier exploration.** The [current brief](redesign-brief.md#reopened-or-undecided)
+takes precedence over the economy, tile, relic, socket and doctrine
+assumptions below.
 
 This records the direction Daniil chose for a future design. The
 [PRD](../PRD.md) still describes the existing game and planned rework.
