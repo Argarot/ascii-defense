@@ -132,10 +132,10 @@ have competing uses for it.
 **A brief Daniil could give the lead**
 
 > I want players to spot two tempting uses for the same position and feel
-> the cost of choosing. Preserve the full island and authored tiles.
+> the cost of choosing. Preserve the full island and readable roads.
 > Compare two ways to achieve that, including one that adds no new rule.
 > Show me where each fails. You own the percentages. Bring it back if
-> preserving player-authored terrain prevents a fair opening.
+> preserving readable roads prevents a fair opening.
 
 **How the lead delegates.** A level designer looks for competing sites.
 An economy reviewer asks whether the cost can simply be ignored by midgame.
@@ -154,20 +154,17 @@ simulated strategy favours the final bend, the test has barely examined
 distributed defence. Give one worker a genuinely different objective and
 compare it under the same conditions.
 
-## Practise during the work
+## End-of-day retrospective
 
-Use a short coaching observation when a decision warrants it. Name the game
-design principle, explain the leadership move and offer a sharper question
-or a task to delegate. Give specific feedback on both effective direction
-and missed opportunities. Sometimes give Daniil space to frame a decision
-before showing the team's answer, especially if he asks to practise.
-Keep routine updates brief.
+Save leadership and collaboration feedback for the daily wrap unless
+Daniil asks for it sooner. Keep routine design discussions focused on the
+decision. The lead owns filtering. If a new idea does not help resolve that
+decision, keep it provisional and return to the brief.
 
-At a milestone, revisit one consequential prediction. What happened, what
-surprised us, and should we change the goal, the method or the evidence we
-asked for? Identify one useful leadership move and one thing to delegate
-next time. Retain project lessons in the handoff when relevant. Keep
-private reflections and personal assessments out of Git.
+At the wrap, revisit one prediction and what the evidence showed. Identify
+one useful leadership move and one thing to delegate next time. Explain
+the relevant design principle through a concrete example. Keep private
+reflections and personal assessments out of Git.
 
 Optional shorthand works in ordinary chat. **Brainstorm** expands options.
 **Challenge this** seeks the strongest objection. **Research this** asks

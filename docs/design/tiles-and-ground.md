@@ -6,7 +6,9 @@ This records design choices for future work. The [current game](../PRD.md)
 still uses its existing tile loadout, road tools and boon effects. The
 [implementation hold](../HANDOFF.md) remains in force.
 
-The [redesign brief](redesign-brief.md#reopened-or-undecided) reopens the socket and imprint rules.
+[Phase I](redesign-brief.md#reopened-or-undecided) parked this proposal,
+including the Tilesmith, minted pool, sockets, imprints and editor. The
+notes below preserve earlier decisions for comparison.
 
 ## Collect cells, mint tiles
 
