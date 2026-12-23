@@ -109,7 +109,11 @@ read once, end to end: is it the game?
 **Design discussion only.** Start with the [redesign brief](design/redesign-brief.md).
 Compare the two references and define how ASCII Defence should play and
 look. The current balance is evidence for that discussion.
-The development plan below remains paused under the [handoff](HANDOFF.md).
+Follow the [six redesign phases](design/discussion-roadmap.md#redesign-phases)
+and [creative leadership guide](creative-leadership.md). The development
+plan below remains paused under the [handoff](HANDOFF.md).
+
+### Prior development plan on hold
 
 
 *Named by the ledger's **NEXT** row below — that row owns the name, this
@@ -866,6 +870,7 @@ marked "by default, unanswered" describe the former process. Follow the
 
 | ID | Decision | Deadline | Owner |
 |---|---|---|---|
+| D77 | **Directing specialists is a project goal** (Daniil, 2026-12-23). Practise creative leadership, game design and AI collaboration through real decisions. The lead originates and challenges proposals, defends scope and consolidates specialist advice including dissent. Follow the [working agreement](../AGENTS.md#purpose-and-leadership) and [redesign phases](design/discussion-roadmap.md#redesign-phases). | Working agreement only | closed |
 | D76 | **Distinct identity and visual overhaul** (Daniil, 2026-12-22). Compare Tower Dominion and Infinitode 2 from the [player’s perspective](design/redesign-brief.md). Plan a near-complete graphical rework. Keep the existing balance as reference. | Design direction only | closed |
 | D75 | **Build commitment and difficulty** (Daniil, 2026-12-22). Support both concentrated and distributed defences. Keep later pivots viable at rising cost. [Tower synergy alone](design/redesign-brief.md#agreed-design-targets) can beat Standard and should almost never beat Hard. Reopen the relic and doctrine choices. | Design direction only | closed |
 | D74 | **Continuous waves** (Daniil, 2026-12-22). Allow early calls after enough clearance. Reward saved time without the separate clear bonus. Keep ordinary actions off pause. See [pacing](design/redesign-brief.md#agreed-design-targets). | Design direction only | closed |

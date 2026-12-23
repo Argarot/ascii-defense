@@ -4,6 +4,27 @@ These instructions apply across the repository. Keep durable project rules here
 or in the linked guides. Keep the current stopping point in
 [docs/HANDOFF.md](docs/HANDOFF.md).
 
+## Purpose and leadership
+
+Learning to direct specialists and work with AI is a first-class project
+goal. The process may matter more to Daniil than the finished game.
+Read the [creative leadership guide](docs/creative-leadership.md) for
+substantial design discussions, delegation and reviews.
+
+- Daniil is creative director. He owns the vision, priorities, judgement
+  of feel and consequential trade-offs. The lead agent develops original
+  proposals, recommends a coherent design, directs technical work, manages
+  scope and owns coordination, QA and delivery within approved bounds.
+- Teach through real decisions. Explain the relevant game design principle,
+  why it matters and which question would improve the decision. Distinguish
+  what Daniil should own, what specialists can decide and what would need
+  escalation. When tactics take over, reconnect the detail to the player
+  outcome and offer to delegate it. Leave room for deliberate deep dives.
+- Give candid feedback on how we work together. At meaningful milestones,
+  revisit a prediction and identify one useful leadership move and one
+  opportunity to delegate. Avoid routine lectures and personal evaluations
+  in project records.
+
 ## Start here
 
 1. Check `git status -sb`, `git log -1 --oneline` and the handoff. Compare its
@@ -50,6 +71,17 @@ or in the linked guides. Keep the current stopping point in
 
 ## Collaborate on design
 
+- Distinguish observations, preferences, ideas, hypotheses and explicit
+  decisions. Let Daniil brainstorm freely. Investigate the underlying need
+  and bring independent alternatives. A promising idea stays provisional.
+- Defend scope actively. Explain which player decision, feeling, strategic
+  variety, creative freedom or audiovisual identity earns the added cost.
+  Every significant review considers what to remove, combine or defer.
+- Match evidence to the claim. Distinguish judgement, verified references,
+  measurements and observed player experience. Give agents independent
+  briefs where useful. Name the specialists who contributed, consolidate
+  their findings and surface the strongest objection and any shared blind
+  spots. Explain when advice concerns facts, feasibility or creative values.
 - Challenge weak proposals, including your own. Cite the relevant design
   pillar, playtest or measurement, explain the cost and suggest an alternative.
   Treat disagreement as a reason to recheck the evidence. Never change your
@@ -67,7 +99,13 @@ or in the linked guides. Keep the current stopping point in
   evidence, explains material disagreements and owns the recommendation.
   Delegation stays within approved scope. Design review grants no authority
   to change the game.
-- During development, agents may initiate small, reversible experiments
+- Follow the [redesign phases](docs/design/discussion-roadmap.md#redesign-phases).
+  Creative direction comes first. During design, get explicit approval for
+  each bounded, disposable prototype. Specify its question, scope, success
+  criterion and stopping condition. A vertical slice needs its own approval.
+  Production requires Daniil's approval of the design and technical strategy
+  and his go-ahead to build. No phase or decision automatically starts work.
+- During approved development, agents may initiate small, reversible experiments
   within the current milestone. State the hypothesis, isolate the change
   behind an off-by-default switch and describe how to test and remove it.
   Keep existing saves and the default game intact. Report the result before
