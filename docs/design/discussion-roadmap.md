@@ -1,19 +1,17 @@
 # Discussion roadmap
 
-**2026-12-21 · Planning only** · [Current handoff](../HANDOFF.md)
-
-Start from the working game. For each topic, show what already exists,
-identify a specific conflict with the [design pillars](identity-and-relics.md),
-and explain the benefit and cost of changing it. Keep existing behaviour
-where it serves the goal. Record decisions separately from suggestions.
-Specialists may review the design under the [working agreement](../../AGENTS.md#collaborate-on-design).
-Implementation remains on hold.
+**2026-12-22 · Planning only** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
-Resume with [how towers fire at low roads](terrain-and-progression.md#next-discussion).
-Then examine foundations on socketed or imprinted ground. Keep the 15 px
-rise and corner sub-tiles as proposals for comparison.
+Start with the [redesign brief](redesign-brief.md#start-here-next-time).
+Compare the player experience in Tower Dominion and Infinitode 2 and
+recommend how ASCII Defence will stand apart. Give the near-complete
+visual overhaul equal weight with gameplay. Use existing systems as
+evidence and reuse them when they help. Treat the topics below as prompts.
+
+Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
+Implementation remains on hold.
 
 Before detailed screen design, use the [existing pillars](identity-and-relics.md#the-feeling-were-after)
 to test decisions where two goals pull in different directions. The following

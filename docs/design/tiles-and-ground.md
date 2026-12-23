@@ -6,6 +6,8 @@ This records design choices for future work. The [current game](../PRD.md)
 still uses its existing tile loadout, road tools and boon effects. The
 [implementation hold](../HANDOFF.md) remains in force.
 
+The [redesign brief](redesign-brief.md#reopened-or-undecided) reopens the socket and imprint rules.
+
 ## Collect cells, mint tiles
 
 The collectible is a **cell**. A **tile** is the 5×5 piece the player makes
@@ -23,7 +25,7 @@ can invest in a favourite formation without knowing when it will appear.
   only if enemy interactions give players a reason to separate traffic.
 - A finished tile preserves authored cell types and layout. Blanks stay
   rough and can be opened with [foundations](terrain-and-progression.md#foundations).
-  No wildcard cells or random replacements. Roll elevation each run while
+  No wildcard cells or random replacements. Vary cosmetic relief while
   preserving road connections and authored pads.
 - Cells are committed to the minted copy. Each cell's type and every barrier
   contribute to its fee. Concentrating expensive pieces on one tile should

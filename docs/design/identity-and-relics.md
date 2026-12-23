@@ -2,6 +2,8 @@
 
 **Design discovery, updated 2026-12-21 · [Roadmap D58–D63](../ROADMAP.md#decisions)**
 
+**Relic design reopened.** See the [current brief](redesign-brief.md#reopened-or-undecided) before using the earlier relic, socket or doctrine rules below.
+
 This records the direction Daniil chose for a future design. The
 [PRD](../PRD.md) still describes the existing game and planned rework.
 No gameplay work, prototypes or changes to the release defaults are authorized.
@@ -66,10 +68,9 @@ before weakening the payoff. A spectacular outlier alone is no reason for a cap.
 
 ### Crystals and scarce cells
 
-The playtest found value in scarce positions. [D70](terrain-and-progression.md#three-elevations)
-allows more buildable ground while making the best positions depend on
-the road, height and neighbouring relics. The proposed replacement for
-prospecting treats a crystal
+The playtest found value in scarce positions. [D73](terrain-and-progression.md#foundations)
+keeps height cosmetic and opens rough ground through foundations.
+The proposed replacement for prospecting treats a crystal
 as a stationary enemy with the **lowest automatic targeting priority**.
 Towers with spare shots gradually open possibilities. Manual targeting
 orders are unnecessary.
