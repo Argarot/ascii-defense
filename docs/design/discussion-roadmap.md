@@ -24,23 +24,24 @@ owns the supporting work. Keep the current phase in the [handoff](../HANDOFF.md)
 | I · Creative direction · complete | [D78–D81](../ROADMAP.md#decisions) settle the creative brief, constraints and scope. |
 | II · Gameplay and visual identity · complete | [D82–D89](../ROADMAP.md#decisions) establish the decisions and visual priorities for one battle. Validate the resulting experience in play. |
 | III · System interactions | Trace the agreed design from first build to replay. Reconcile the systems that earned a place. Produce a coherent specification with uncertainties and explicit cuts. |
-| IV · Technical strategy | Identify what to reuse, extend, replace or migrate. Cover renderer, simulation, data boundaries and saves. Recommend a staged architecture and implementation plan with major risks and acceptance criteria. |
+| IV · Technical strategy | Identify what to reuse, extend or replace. Cover renderer, simulation, procedural generation and data boundaries. Recommend a staged architecture and implementation plan with major risks and acceptance criteria. |
 | V · First playable release | With explicit approval, build The Crossing as the redesigned game. Review visual quality, distinct strategies, terrain and discovery before expanding. |
 | VI · Production and expansion | After design, technical strategy and production approval, build the approved scope, complete the UI and art, balance and test with players. |
 
 ## Focused review
 
 The [implementation proposal](crossing-plan.md) reports the review.
-Daniil's decision on Build 1 is pending.
+The [scope revision](../ROADMAP.md#decisions) brings generation into Build 1
+and defers persistence. Daniil's decision to start coding is pending.
 
 Limit Phases III and IV to what The Crossing needs. Trace placement, a
 wave, combat, a permanent purchase, a relic, a breach and a restart through
 the actual code. Identify what to keep, change and retire. Test assumptions
-about projection, input, simulation, replay, content, saves and deployment
+about projection, input, simulation, replay, generation and deployment
 against the repository. Bring the strongest technical objection.
 
 Plan three increments with evidence required at each step. Start with
-rendering, ground selection and placement. Follow with combat from opening
+generated islands, rendering, ground selection and placement. Follow with combat from opening
 to boss. Add relics, compare builds and validate the integrated experience.
 Preserve the normal entry point and the old game on its branch. No separate
 mode. Assess release readiness independently from internal milestones.
@@ -85,7 +86,6 @@ combat before adding progression. No build or playtest is authorised.
 - For [separate activity screens](visual-direction.md#separate-activity-screens),
   show visual alternatives before settling how far the glyph constraint
   extends. Review accessibility, controls and information density.
-- Before implementation reconcile [PRD §32](../PRD.md) with agreed scope,
-  document accepted cuts and review renderer performance, seeded generation,
-  [persistence](../../packages/app/src/persistence.ts), saves and replays.
-  Agree on the technical strategy, acceptance criteria and what to build.
+- Revisit [persistence](../../packages/app/src/persistence.ts) when saved
+  runs or permanent progression earn a place. Legacy save compatibility
+  is outside the scope of The Crossing.

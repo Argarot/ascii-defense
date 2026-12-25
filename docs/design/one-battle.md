@@ -1,6 +1,6 @@
 # Phase II · One battle of ASCII Defence
 
-**Design agreed · 2026-12-25 · [D82–D89](../ROADMAP.md#decisions)**
+**Design agreed · 2026-12-25 · [D82–D89 and scope decisions D90–D91](../ROADMAP.md#decisions)**
 
 Design for the player who understands the mechanics, even if they never
 finish the tech tree. After a narrow victory, they should already have
@@ -46,7 +46,8 @@ a higher cost. This is an example to test, not a scripted rescue.
 
 ### Island and enemies
 
-- Show the island before building. Keep the Core on the east, away from
+- Generate the island procedurally from Build 1. Show it before building.
+  Keep the Core on the east, away from
   spawners on that side. Allow plentiful legal sites. A few should be
   exceptional for a particular weapon, formation or emerging combination.
   Road geometry, neighbouring terrain and investment can change their value.
@@ -103,12 +104,13 @@ on its branch. Use the regular game entry point and normal Pages URL for
 the redesign when approved for release. Reuse systems that earn their
 place. Do not add a second game mode or maintain two products on main.
 
-The following limits are proposals for the technical plan. No implementation
-is authorised by this record.
+Procedural generation is required. Persistence and progression are deferred.
+The remaining limits are proposals for the [technical plan](crossing-plan.md).
+No implementation is authorised by this record.
 
 | Proposed scope | What it tests |
 | --- | --- |
-| One handcrafted island, two approaches, a shared straight, a landmark, ready sites and rough ground | Whether a valuable foundation can compete with a specialisation |
+| Generated islands with ready sites and rough ground, repeatable by seed | Whether geography changes which positions merit a foundation over a specialisation |
 | Two repeatable schedules, roughly eight continuous waves each, about eight minutes at 1×, also playable at 2× | Dense columns versus staggered pressure on both roads, through the final escort |
 | Gunner, Frost, Tesla, Missile and Laser, with an initial permanent fork each and capped hybrid XP | Whether a player who knows the usual four towers has a reason to experiment |
 | Around six enemy behaviours and a boss, with previews | Whether recognising a behaviour changes a purchase |
@@ -118,7 +120,8 @@ is authorised by this record.
 Echo repeating nearby attacks and Relay diverting a volley are candidate
 examples. Simultaneously changing the map, income, enemy mix and relic offers
 would make it hard to tell what changed the decision. Start with matched
-resources and offers. Vary formation alone before changing the roster.
+resources and offers. Vary formation on a repeated seed. Then change the
+island while holding the encounter steady.
 
 ## What would change our minds
 
@@ -136,8 +139,8 @@ resources and offers. Vary formation alone before changing the roster.
    can expose a dominant strategy. Only players can tell us whether recovering
    was satisfying or whether they want another run.
 
-One island cannot establish map variety, a single choice cannot validate
-the full discovery pool, and a short battle cannot establish long-run balance.
-Stop at this review before expanding the game. Keep procedural generation,
-progression, mining, crafting, the editor, cycles, endless play and the other
+Generating valid routes cannot establish balance. A single choice cannot
+validate the full discovery pool, and a short battle cannot establish
+long-run balance. Stop at this review before expanding the game. Keep
+saving, progression, mining, crafting, the editor, cycles, endless play and the other
 [parked ideas](redesign-brief.md#reopened-or-undecided) outside this build.

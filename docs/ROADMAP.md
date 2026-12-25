@@ -11,7 +11,8 @@ Read [PRD.md](PRD.md) first, then [ARCHITECTURE.md](ARCHITECTURE.md), then
 
 **2026-12-25 · Phase II complete.** The [battle specification](design/one-battle.md)
 records D82–D89. Read the [handoff](HANDOFF.md) for the current checkpoint.
-The [technical review and plan](design/crossing-plan.md) await Daniil’s decision.
+The [technical review and plan](design/crossing-plan.md) incorporate D90–D91.
+Build 1 includes procedural islands. Persistence is deferred.
 The old game is preserved on `pre-redesign`. The redesign belongs at the
 normal Pages URL on `main`. No game changes are authorised at this checkpoint.
 
@@ -873,6 +874,8 @@ marked "by default, unanswered" describe the former process. Follow the
 
 | ID | Decision | Deadline | Owner |
 |---|---|---|---|
+| D91 | **Defer persistence** (Daniil, 2026-12-25). Early builds need no compatibility with old saves, migration, saving, resume or permanent progression. Keep repeatable tests independent of stored profiles. | First playable scope | closed |
+| D90 | **Generate islands from Build 1** (Daniil, 2026-12-25). A functional procedural map is part of the experience even before tuning. Reuse the existing generator and [repeat seeds for controlled comparisons](design/crossing-plan.md#generated-islands-and-repeatable-tests). | First playable scope | closed |
 | D89 | **Assess readiness before promising a build** (Daniil, 2026-12-25). The lead owns feasibility, prerequisites, pushback and alternatives from the first request. Explain what would make the request possible and what skipping steps would cost. See the [agreement](../AGENTS.md#purpose-and-leadership). | Working agreement | closed |
 | D88 | **Build the actual game** (Daniil, 2026-12-25). Preserve the old game on `pre-redesign`. The Crossing belongs at the normal `main` entry point. Close Phase II and review the [first playable proposal](design/one-battle.md) before coding. | Review only | closed |
 | D87 | **Visible recovery** (Daniil, 2026-12-25). Preserve threat recognition, readable machinery and exceptional effects in that order. Evaluate simpler expressive enemies in motion. Leave the art session open. | Design direction | closed |
