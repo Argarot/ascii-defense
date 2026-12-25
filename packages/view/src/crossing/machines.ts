@@ -1,0 +1,194 @@
+import type { Gun, Relic } from '@ascii-defense/engine';
+import { mix } from './glyphs';
+import type { Site } from './landscape';
+import { depth, ring, type World, type Point, type Paint } from './projection';
+
+const { sin, cos, floor, exp, min } = Math;
+const gunmetal: Paint = [0x456375, 0x2e495d, 0x11283d, 0x9ec6d0, 0x5c869d];
+const iron: Paint = [0x264258, 0x1a354a, 0x0a1928, 0x789baa, 0x365779];
+const casing: Paint = [0x50768c, 0x325270, 0x152d48, 0xbdedf1, 0x759aa0];
+const ink = 0x071621;
+const white = 0xecffff;
+const gold = 0xffcb74;
+export const relicInk: Record<Relic, number> = { haste: 0x52ffe8, power: 0xffad4f, range: 0xdca0ff };
+
+/** A stone plinth remains after a sale. Its bronze edge is still visible
+ * below a turret or relic and distinguishes it from an empty ready site. */
+export function foundation(w: World, { x, y, z }: Site) {
+  w.plate(x, y, z, 0.46, 0x173342, gold);
+  w.plate(x, y, z, 0.35, 0x335567, 0x7796a4);
+  w.token([x, y, z], '+', white);
+  for (const dx of [-0.36, 0.36]) for (const dy of [-0.36, 0.36]) w.token([x + dx, y + dy, z], 'o', 0xffdb8a);
+}
+
+export function gunner(w: World, { x, y, z }: Site, gun: Gun, age: number, boosted: boolean): Point {
+  const { angle, branch } = gun;
+  const c = cos(angle),
+    s = sin(angle);
+  const shatter = branch === 'shatter';
+  const accent = shatter ? 0xffab48 : branch === 'pierce' ? 0x7ef5ff : 0x92cfd7;
+  const kick = 0.125 * exp(-age * 0.68);
+  const h = z + (branch ? 0.2 : 0.15);
+  w.plate(x + 0.04, y + 0.03, z, 0.39, 0x0f2532, undefined, 8, 0.34);
+  w.prism(x, y, z, 0.35, h - z, iron, 4, 0, 0.3);
+  for (const side of [-1, 1]) {
+    w.prism(x + 0.32 * side, y + 0.11, z, 0.068, h - z + 0.02, gunmetal, 4, 0, 0.054, 0.14);
+    w.token([x + 0.11 * side, y + 0.31, z + 0.062], 'o', boosted ? white : gold, ink);
+  }
+  w.plate(x, y, h + 0.01, 0.295, 0x162e45, accent, 8);
+  const length = (shatter ? 0.58 : branch ? 0.85 : 0.63) - kick;
+  const axis = h + 0.195;
+  const end: Point = [x + length * c, y + length * s, axis];
+  const hot = mix(0xd6f4fb, 0xffc752, exp(-age * 0.6));
+  const barrels = () => {
+    for (const side of shatter ? [-0.112, 0.112] : [0]) {
+      const bx = x - side * s,
+        by = y + side * c;
+      const tip: Point = [bx + length * c, by + length * s, axis];
+      w.line([bx, by, axis - 0.082], [tip[0], tip[1], axis - 0.082], 0x132538);
+      w.line([bx + 0.12 * c, by + 0.12 * s, axis], tip, hot);
+      if (branch === 'pierce') {
+        for (const d of [0.31, 0.42, 0.53]) w.token([bx + d * c, by + d * s, axis], '+', accent, 0x127189);
+      }
+      w.token(tip, 'O', hot, ink);
+    }
+  };
+  if (depth(c, s) < 0) barrels();
+  w.prism(x, y, h + 0.02, 0.242, 0.248, casing, 8, angle, 0.2);
+  // The sight and rear counterweight move with the firing axis.
+  w.line([x - 0.21 * c, y - 0.21 * s, h + 0.27], [x + 0.08 * c, y + 0.08 * s, h + 0.27], 0x769aa7);
+  w.token([x - 0.15 * c, y - 0.15 * s, h + 0.29], shatter ? '#' : branch ? '>' : '+', accent, ink);
+  w.token([x, y, h + 0.28], 'o', white, ink);
+  if (depth(c, s) >= 0) barrels();
+  if (age < 1.35) w.token(end, '*', white, 0xffb744);
+  return end;
+}
+
+export function wire(w: World, a: Site, b: Site, key: Relic, t: number) {
+  // Keep the contact outside both plinths. A small travelling pulse
+  // indicates which way the bonus flows.
+  const point = (p: number): Point => [
+    a.x + (b.x - a.x) * p,
+    a.y + (b.y - a.y) * p,
+    a.z + (b.z - a.z) * p + 0.044,
+  ];
+  const colour = relicInk[key];
+  const start = point(0.17),
+    end = point(0.89);
+  w.line([start[0], start[1], start[2] - 0.085], [end[0], end[1], end[2] - 0.085], 0x0b1926);
+  w.line(start, end, colour);
+  w.token(point(0.3 + 0.4 * ((t * 0.00095 + a.id * 0.36) % 1)), 'o', white, mix(ink, colour, 0.35));
+}
+
+export function relic(w: World, { x, y, z, id }: Site, key: Relic, t: number) {
+  const colour = relicInk[key],
+    phase = t * 0.003 + id;
+  w.prism(x, y, z, 0.286, 0.105, iron, 8, 0, 0.234);
+  w.plate(x, y, z + 0.11, 0.224, ink, colour, 8);
+  const h = z + 0.4 + 0.027 * sin(phase);
+  const glow = mix(colour, white, 0.34 + 0.24 * sin(phase));
+  if (key === 'haste') {
+    for (const dy of [-0.06, 0.06]) w.line([x, y + dy, z + 0.11], [x, y + dy, h + 0.22], colour);
+    for (const angle of [phase * 0.55, phase * 0.55 + Math.PI / 2]) {
+      const dx = 0.31 * cos(angle),
+        dy = 0.31 * sin(angle);
+      w.line([x - dx, y - dy, h], [x + dx, y + dy, h], colour);
+      w.token([x + dx, y + dy, h], '+', glow, ink);
+    }
+    w.token([x, y, h + 0.23], '^', white);
+  } else if (key === 'power') {
+    const bottom: Point = [x, y, z + 0.13],
+      top: Point = [x, y, h + 0.33];
+    const belt = ring(x, y, h, 0.205, 4, phase * 0.4);
+    for (let k = 0; k < 4; k++) {
+      const a = belt[k],
+        b = belt[(k + 1) % 4];
+      w.poly([a, b, bottom], 0xa74319);
+      w.poly([a, b, top], k % 2 ? 0xf88b26 : 0xcb561f);
+    }
+    for (const a of belt) {
+      w.line(a, top, glow);
+      w.line(a, bottom, colour);
+    }
+    w.trace(belt, gold);
+    w.token([x, y, h], '*', white);
+  } else {
+    w.line([x, y, z + 0.11], [x, y, h + 0.05], colour);
+    const arc = ring(x, y, h, 0.29, 12);
+    w.trace(arc, colour);
+    w.trace(ring(x, y, h + 0.11, 0.195, 8), glow);
+    w.token([x, y, h + 0.24], 'O', white, 0x633a99);
+    w.token([x + 0.32 * cos(phase), y + 0.32 * sin(phase), h], '*', white);
+  }
+}
+
+export function entry(w: World, { x, y, z }: Site, index: number, t: number) {
+  const [a, b] = w.screen([x, y, z]);
+  const i = floor(a),
+    j = floor(b);
+  const wave = Math.round(0.55 * sin(t * 0.005 + index));
+  w.plate(x, y, z, 0.417, 0x853f2a, 0xffb45a);
+  for (const d of [-1, 1]) {
+    w.put(i + 3 * d, j, d > 0 ? '<' : '>', gold, ink);
+    w.put(i + 4 * d, j, d > 0 ? '<' : '>', 0xef9652);
+  }
+  for (let h = 1; h <= 10; h++) w.put(i - 2, j - h, '\u2502', 0xffe4a1, 0x623318);
+  w.put(i - 2, j - 11, 'o', white, 0xa95d29);
+  for (let u = 0; u < 7; u++) {
+    const start = j - 10 + (u > 3 ? wave : 0);
+    const size = 4 - (u > 4 ? u - 4 : 0);
+    for (let k = 0; k < size; k++)
+      w.put(i + u - 1, start + k, k === 0 ? '\u2500' : ' ', 0xffdd7e, k === size - 1 ? 0xe65f2d : 0xff983a);
+  }
+  const c = index === 0 ? 'A' : 'B';
+  // Two by two bitmap lettering, still composed exclusively of glyphs.
+  const letter = c === 'A' ? ['/^\\', '|=|'] : ['|-\\', '|_/'];
+  for (const [r, line] of letter.entries())
+    for (let x = 0; x < line.length; x++) w.put(i + x, j - 9 + r, line[x], 0x35190d, 0xffbc5d);
+}
+
+export function core(w: World, { x, y, z }: Site, health: number, ms: number) {
+  const steelBlue: Paint = [0x446cab, 0x244c81, 0x132b50, 0xaee7ff, 0x547baf];
+  const phase = ms * 0.003;
+  const glow = mix(health < 0.3 ? 0xff6343 : 0x4cf1ff, white, 0.23 + 0.22 * sin(phase));
+  w.prism(x, y, z, 0.47, 0.186, iron, 4, 0, 0.43);
+  w.prism(x, y, z + 0.18, 0.436, 0.34, steelBlue, 8, 0, 0.4);
+  w.prism(x, y, z + 0.51, 0.438, 0.1, gunmetal, 8);
+  w.plate(x, y, z + 0.62, 0.345, 0x102f50, glow, 8);
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3;
+    const u = x + 0.39 * cos(a),
+      v = y + 0.39 * sin(a);
+    if (depth(u - x, v - y) > 0) {
+      w.line([u, v, z + 0.23], [u, v, z + 0.46], glow);
+      w.token([u, v, z + 0.2], 'o', 0x72c8f4, ink);
+    }
+  }
+  for (const dy of [-0.32, 0.32]) {
+    const u = x + 0.32,
+      v = y + dy;
+    w.prism(u, v, z + 0.17, 0.12, 0.59, steelBlue, 4, 0, 0.09);
+    w.token([u, v, z + 0.806], '+', glow, 0x1c72bb);
+  }
+  // The spinning crystal has a lit upper half and a shaded lower half.
+  const h = z + 0.95 + 0.035 * sin(phase);
+  const belt = ring(x, y, h, 0.185, 4, phase * 0.38);
+  const tip: Point = [x, y, h + 0.32],
+    base: Point = [x, y, h - 0.29];
+  for (let i = 0; i < 4; i++) {
+    const a = belt[i],
+      b = belt[(i + 1) % 4];
+    if (depth(a[0] - x + b[0] - x, a[1] - y + b[1] - y) < 0) continue;
+    w.poly([a, b, base], 0x0865a4);
+    w.poly([a, b, tip], i % 2 ? 0x139fd9 : 0x45daff);
+    w.line(a, base, 0x51bef3);
+    w.line(b, tip, glow);
+  }
+  w.trace(belt, glow);
+  w.token([x, y, h], '*', white);
+  w.token(tip, '+', glow);
+  // The tower's luminous health segments extinguish as the Core falls.
+  const [u, v] = w.screen([x, y + 0.4, z + 0.22]);
+  for (let i = 0; i < 5; i++)
+    w.put(floor(u) + i - 2, floor(v), '\u2500', i < min(5, health * 5) ? glow : 0x385782, ink);
+}

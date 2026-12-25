@@ -1,0 +1,204 @@
+import type { Frame, Island, Relic } from '@ascii-defense/engine';
+import { isReducedMotion } from '../motion';
+import { GW, GH, mix } from './glyphs';
+import { Landscape, ocean, type Site } from './landscape';
+import { depth, ring, type Point } from './projection';
+import { core, entry, foundation, gunner, relic, relicInk, wire } from './machines';
+import { Traffic } from './traffic';
+
+const { min, max, floor, round } = Math;
+const clamp = (x: number, a: number, b: number) => min(b, max(a, x));
+const mint = 0x7effdb,
+  gold = 0xffdc7d;
+const keys: Relic[] = ['haste', 'power', 'range'];
+
+/** A cached native-size glyph sheet, with one pan/zoom transform applied
+ * to the entire sheet. Camera changes never touch simulation coordinates. */
+export class CrossingView {
+  private readonly land: Landscape;
+  private readonly traffic = new Traffic();
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly surface: CanvasRenderingContext2D;
+  private readonly bitmap: ImageData;
+  private readonly pixels: Uint32Array;
+  private width = 1;
+  private height = 1;
+  private left = 0;
+  private top = 0;
+  private scale = 1;
+  private fit = 1;
+  private dirty = true;
+  constructor(canvas: HTMLCanvasElement, island: Island) {
+    this.land = new Landscape(island);
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const surface = document.createElement('canvas').getContext('2d', { alpha: false });
+    if (!surface || !ctx) throw new Error('The battlefield needs a 2D canvas');
+    this.ctx = ctx;
+    this.surface = surface;
+    surface.canvas.width = this.land.world.cols * GW;
+    surface.canvas.height = this.land.world.rows * GH;
+    this.bitmap = surface.createImageData(surface.canvas.width, surface.canvas.height);
+    this.pixels = new Uint32Array(this.bitmap.data.buffer);
+    this.resize(canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
+  }
+  resize(width: number, height: number) {
+    this.width = max(1, width);
+    this.height = max(1, height);
+    const ratio = min(2, window.devicePixelRatio || 1);
+    const c = this.ctx.canvas;
+    c.width = round(this.width * ratio);
+    c.height = round(this.height * ratio);
+    this.ctx.setTransform(c.width / this.width, 0, 0, c.height / this.height, 0, 0);
+    this.reset();
+  }
+  reset() {
+    const { width: w, height: h } = this.bitmap;
+    this.scale = this.fit = min(this.width / w, this.height / h);
+    this.left = round((this.width - w * this.scale) / 2);
+    this.top = round((this.height - h * this.scale) / 2);
+    this.dirty = true;
+  }
+  pan(dx: number, dy: number) {
+    const clip = (size: number, total: number, d: number) => {
+      const margin = 0.24 * min(size, total);
+      return clamp(d, margin - total, size - margin);
+    };
+    this.left = clip(this.width, this.bitmap.width * this.scale, this.left + dx);
+    this.top = clip(this.height, this.bitmap.height * this.scale, this.top + dy);
+    this.dirty = true;
+  }
+  zoom(factor: number, x: number, y: number) {
+    const next = clamp(this.scale * factor, this.fit, max(4, this.fit * 4));
+    if (next <= this.fit) {
+      this.reset();
+      return;
+    }
+    const ratio = next / this.scale;
+    this.scale = next;
+    this.pan((x - this.left) * (1 - ratio), (y - this.top) * (1 - ratio));
+  }
+  pick(x: number, y: number): number {
+    const w = this.land.world;
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) return -1;
+    const i = floor((x - this.left) / (GW * this.scale)),
+      j = floor((y - this.top) / (GH * this.scale));
+    return i >= 0 && i < w.cols && j >= 0 && j < w.rows ? w.ground[j * w.cols + i] : -1;
+  }
+  project(cell: number): { x: number; y: number } {
+    const p = this.land.sites[cell];
+    if (!p) return { x: -1, y: -1 };
+    const [u, v] = this.land.world.screen([p.x, p.y, p.z]);
+    return { x: this.left + u * GW * this.scale, y: this.top + v * GH * this.scale };
+  }
+
+  private wash(cell: number, hue: number, strength: number) {
+    const w = this.land.world;
+    for (const k of this.land.cells[cell]) w.tint(k % w.cols, floor(k / w.cols), hue, strength);
+  }
+  private range(p: Site, radius: number) {
+    const w = this.land.world;
+    // The tint is strongest where a covered route runs. The outline is
+    // continuous in world space even where the ground itself is lowered.
+    for (const site of this.land.sites) {
+      if (site.terrain === 'void') continue;
+      const dx = site.x - p.x,
+        dy = site.y - p.y;
+      if (dx * dx + dy * dy <= radius * radius) this.wash(site.id, mint, site.road ? 0.33 : 0.125);
+    }
+    w.trace(ring(p.x, p.y, 0.078, radius, 80), 0xa8fbe5);
+  }
+  private outline(p: Site, ink: number, size: number) {
+    const edges = ring(p.x, p.y, p.z + 0.012, size);
+    for (let k = 0; k < 4; k++) this.land.world.edge(edges[k], edges[(k + 1) % 4], ink);
+  }
+  private present() {
+    const { world } = this.land;
+    if (world.raster(this.pixels)) {
+      this.surface.putImageData(this.bitmap, 0, 0);
+      this.dirty = true;
+    }
+    if (!this.dirty) return;
+    this.dirty = false;
+    const ctx = this.ctx;
+    ctx.fillStyle = '#' + ocean.toString(16).padStart(6, '0');
+    ctx.fillRect(0, 0, this.width, this.height);
+    ctx.imageSmoothingEnabled = (this.scale * this.ctx.canvas.width) / this.width < 1;
+    ctx.drawImage(
+      this.surface.canvas,
+      this.left,
+      this.top,
+      this.bitmap.width * this.scale,
+      this.bitmap.height * this.scale,
+    );
+  }
+
+  render(frame: Frame, timeMs: number, hover: number, selected: number, preview: number) {
+    const { map, world: w, sites } = this.land;
+    const still = isReducedMotion(),
+      ms = still ? 0 : timeMs;
+    const anchor = sites[hover] ?? sites[selected];
+    const placed = keys.filter((k) => frame.relics[k] >= 0);
+    const nearby = new Set<number>();
+    w.begin();
+    this.land.animate(ms);
+    for (const cell of frame.foundations) foundation(w, sites[cell]);
+    if (preview > 0 && anchor) this.range(anchor, preview);
+    const activeRelic =
+      placed.find((k) => frame.relics[k] === hover) ?? placed.find((k) => frame.relics[k] === selected);
+    const origin = preview === -1 ? anchor : activeRelic ? sites[frame.relics[activeRelic]] : undefined;
+    const tint = activeRelic && preview !== -1 ? relicInk[activeRelic] : mint;
+    if (origin) {
+      for (const p of sites) {
+        if (p === origin || p.terrain === 'void' || Math.abs(origin.x - p.x) > 1 || Math.abs(origin.y - p.y) > 1)
+          continue;
+        nearby.add(p.id);
+        this.wash(p.id, tint, 0.24);
+        this.outline(p, tint, 0.46);
+      }
+    }
+    if (sites[hover]) this.wash(hover, mint, 0.32);
+    if (sites[selected]) this.wash(selected, gold, 0.27);
+
+    for (const gun of frame.guns)
+      for (const key of gun.relics) {
+        const from = sites[frame.relics[key]];
+        if (from) wire(w, from, sites[gun.cell], key, ms);
+      }
+
+    const latest = new Map<number, number>(),
+      tips = new Map<number, Point>();
+    for (const shot of frame.shots) latest.set(shot.cell, shot.tick);
+    // Sort only the moving layer. Threats are painted last so an overhung
+    // barrel or the Core's battlement cannot hide a breach.
+    const actors: { order: number; paint: () => void }[] = [];
+    const add = (cell: number, paint: (p: Site) => void) => {
+      const p = sites[cell];
+      actors.push({ order: depth(p.x, p.y), paint: () => paint(p) });
+    };
+    add(map.core, (p) => core(w, p, frame.hp / frame.maxHp, ms));
+    map.routes.forEach((route, i) => add(route[0], (p) => entry(w, p, i, ms)));
+    for (const key of placed) add(frame.relics[key], (p) => relic(w, p, key, ms));
+    for (const gun of frame.guns) {
+      const age = still ? 100 : max(0, frame.tick - (latest.get(gun.cell) ?? -100));
+      add(gun.cell, (p) => {
+        tips.set(gun.cell, gunner(w, p, gun, age, gun.relics.length > 0));
+        if (nearby.has(gun.cell)) {
+          this.outline(p, tint, 0.45);
+          w.token([p.x, p.y + 0.35, p.z + 0.09], '+', 0xffffff, mix(0x123044, tint, 0.3));
+        }
+      });
+    }
+    actors.sort((a, b) => a.order - b.order);
+    for (const a of actors) a.paint();
+    if (sites[selected]) {
+      this.outline(sites[selected], gold, 0.49);
+      this.outline(sites[selected], 0xfff7ce, 0.4);
+    }
+    if (sites[hover] && hover !== selected) this.outline(sites[hover], 0xc3fff7, 0.47);
+    this.traffic.draw(w, map, frame.enemies, frame.shots, tips, ms, frame.tick, still);
+    this.present();
+  }
+  destroy() {
+    this.surface.canvas.width = this.surface.canvas.height = 0;
+  }
+}
