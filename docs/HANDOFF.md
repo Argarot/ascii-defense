@@ -1,12 +1,13 @@
 # ASCII Defence handoff
 
-## Phases III–IV · Review before coding
+## Phases III–IV · Plan awaiting Daniil's review
 
 Phase II closed with [D82–D89](ROADMAP.md#decisions). Read the
-[battle specification](design/one-battle.md) and the [focused review
-brief](design/discussion-roadmap.md#focused-review). The lead should bring
-Daniil an implementation plan based on independent reviews of the code.
-**Planning only. Wait for explicit approval before writing game code.**
+[battle specification](design/one-battle.md) and [technical review and
+implementation proposal](design/crossing-plan.md). **No coding, game
+changes or release authorised yet.** The next decision is whether to
+approve Build 1. If approved, start with ground selection and dense
+moving enemies on the actual island before expanding the art.
 
 The Crossing is the first part of the redesigned game for the normal Pages
 URL. Keep the previous game on `pre-redesign` at `b84bdb6`. Keep PRD §32

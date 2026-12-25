@@ -30,6 +30,9 @@ owns the supporting work. Keep the current phase in the [handoff](../HANDOFF.md)
 
 ## Focused review
 
+The [implementation proposal](crossing-plan.md) reports the review.
+Daniil's decision on Build 1 is pending.
+
 Limit Phases III and IV to what The Crossing needs. Trace placement, a
 wave, combat, a permanent purchase, a relic, a breach and a restart through
 the actual code. Identify what to keep, change and retire. Test assumptions
