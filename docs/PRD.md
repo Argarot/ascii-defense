@@ -19,7 +19,9 @@ now, and what it replaced lives in `docs/history/`
   and [Phase II battle specification](design/one-battle.md) govern the
   redesign. The latter separates decisions from the proposed first build.
   Where they differ from the running game or §32, follow the battle
-  specification for planning. The [handoff](HANDOFF.md) governs authority.
+  specification for planning. [D90–D91](ROADMAP.md#decisions) require procedural
+  maps from Build 1 and defer persistence, including legacy save compatibility.
+  The [handoff](HANDOFF.md) governs authority.
 - **Section numbers are stable.** Code comments, tests and issues cite them
   (`PRD sec 4.5`, `§28.1`); a section whose content moved keeps its number and
   says where it went.

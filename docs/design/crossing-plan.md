@@ -8,12 +8,12 @@ of the redesigned game yet. All file references describe that baseline.
 
 ## Recommendation
 
-Start with the first increment. Put one real tower, a priced foundation and a
-dense column on the tilted island. If a player cannot see the problem and
+Generate a new island from the first build. Put one real tower, a priced
+foundation and a dense column on it. If a player cannot see the problem and
 select the correct cell at speed, fix the camera and visual language before
 making the other four towers. Keep this work in the actual game throughout.
 
-Keep the deterministic simulation, pathfinding, targeting, worker boundary,
+Keep the seeded generator, simulation, pathfinding, targeting, worker boundary,
 interpolation and WebGL character display. Replace the current battle setup,
 screen geometry and inventory assumptions in stages. A rewrite would give
 us a simpler starting point but would also require proving projectile
@@ -33,17 +33,45 @@ at `b84bdb6`. No selectable legacy game, alternate URL or prototype switch.
 | Evidence | Consequence for the plan |
 | --- | --- |
 | [GLTerm](../../packages/render/src/GLTerm.ts) reads dimensions from the glyph set in `uploadAtlas`, but silently ignores missing glyphs in `put`. [Grid data](../../packages/content/assets/grid.json) still describes 5×8 glyphs. | Keep the WebGL backend initially. Validate every 4×5 glyph and its bitmap. Measure densely populated frames before assuming the renderer is fast enough. |
-| The local landscape study skips a walker within 1.02 cells of an already drawn walker. [BoardView.cellFromPixel](../../packages/view/src/board/BoardView.ts) assumes rectangular cells. [App startup](../../packages/app/src/main.ts) chooses board dimensions from the screen. | The study demonstrates a look. Test crowding with live, overlapping enemies. Keep island geometry fixed. Make a single camera responsible for drawing and ground selection. |
+| The local landscape study skips a walker within 1.02 cells of an already drawn walker. [BoardView.cellFromPixel](../../packages/view/src/board/BoardView.ts) assumes rectangular cells. [App startup](../../packages/app/src/main.ts) chooses board dimensions from the screen. | Test smaller walkers across the road width in live traffic. Keep each generated island independent of viewport size. Use the same camera for drawing and ground selection. |
 | [Sim](../../packages/engine/src/sim/sim.ts) updates `lastHit` after shield absorption, only when damage remains. `walkPhase` uses that time to allow regeneration. `detonate` can strike every body within 0.35 cells even for a nominally single-target bolt. | A column can regenerate under sustained shield hits and ordinary bolts can already hit several targets. Settle these rules with regression cases before comparing Shatter and Piercing. |
 | [Worker setup](../../packages/app/src/workerRuntime.ts) filters towers through progression and generates a map. [Tower validation](../../packages/content/schema/towers.schema.json) requires three tiers when present. The current run holds relics globally. | Introduce one shared scenario definition, permit a single fork, remove legacy unlock filters from the run and make relics actual occupants of named cells. |
-| [Minted tile storage](../../packages/app/src/mintedTiles.ts) runs a migration on import. [Persistence](../../packages/app/src/persistence.ts) and the app share browser storage at the existing origin. | A Git branch protects source, but cannot restore browser saves. Isolate storage before the first redesigned boot. |
+| [Minted tile storage](../../packages/app/src/mintedTiles.ts) runs a migration on import. | Omit the old profile and save paths from the new game. Runs live in memory. Reloading ends a run. |
+
+## Generated islands and repeatable tests
+
+**New run** rolls an island. **Retry** repeats that island, its entrance
+assignments and the starting conditions in the same session. Show the
+accepted seed so a failure can be reproduced on the same build. Use the
+same [generator](../../packages/engine/src/mapgen/mapgen.ts) for play and
+testing. No dedicated test island or handcrafted fallback is needed.
+
+At [e76e42e](https://github.com/Argarot/ascii-defense/tree/e76e42e),
+`node tools/map-sweep.mjs 100` produced 100/100 layouts on each of Calm,
+Standard and Grim using the existing 7×5 tile board and shipped library.
+The [sweep](../../packages/harness/src/lab/mapSweep.ts) used the same 100
+seeds per difficulty. Standard averaged 8.98 entrances, ranging from 2 to
+11. Two Standard maps needed a second internal attempt. This measures
+the existing generator only. New terrain, readability and balance still
+need testing.
+
+The [road builder](../../packages/engine/src/mapgen/carve.ts) adds branches
+to fill the board. Asking for two entrances sets a minimum. Keep that
+variety. For the first crowd test, send traffic down two generated
+approaches and indicate the active entrances. Later waves can use other
+entrances. Resolve the wave plan once so previews and spawns agree.
+
+Compare both schedules on the same seed and entrance assignments. Then
+hold the waves steady and change seeds to test whether geography changes
+the best positions. Keep examples with early and late merges and uneven
+route lengths, and sample fresh seeds alongside them.
 
 ## One path through the game
 
-- **Content** defines the island, terrain, routes, schedules, tower forks,
+- **Content** defines generation settings, terrain, schedules, tower forks,
   enemies, relics and starting resources as validated data. Use the same
   definition in the browser and the headless lab. Keep a stable identifier
-  and rules version. A hand-authored scenario is a reusable test case.
+  and rules version. Keep map randomness separate from combat.
 - **Engine** accepts ordered commands at 20 ticks per second. It owns
   occupancy, cost, range, effects, XP, wave state and outcomes. A preview
   reads the same calculations used to resolve a purchase. Commands that
@@ -60,34 +88,43 @@ at `b84bdb6`. No selectable legacy game, alternate URL or prototype switch.
 - **Replay and QA** share a driver for accepted commands, including their
   order within each tick. Record scenario, schedule, seed, content identity,
   rules version and ending tick. Reject incompatible input explicitly. Compare
-  outcomes at 1× and 2×. Save and resume must not each implement different
-  versions of [replay](../../packages/engine/src/sim/replay.ts).
+  outcomes at 1× and 2×. This is an in-memory test aid. Defer saved games,
+  compatibility, migration, export and persistent progression.
 
 ## Build 1 · Trust the board
 
-**Player outcome.** Pan a full island, read the two approaches, inspect a
-Gunner site, pay for rough ground, build and track a column crossing a
-recognisable landmark. This increment tests the rendering and interaction
+**Player outcome.** Pan a generated island, read the active approaches,
+inspect a Gunner site, pay for rough ground, build and track a column
+through a junction. This increment tests the rendering and interaction
 foundation. A full victory loop comes in Build 2.
 
-1. The simulation specialist defines a fixed island and a short traffic
-   schedule. Keep [road connectivity](../../packages/engine/src/sim/flow.ts)
-   and the east Core. Use a genuine junction where roads merge. A bridge
-   used as a landmark must not accidentally introduce disconnected strands.
+1. The simulation specialist reuses the road network and eastern Core.
+   Map the land to ready, rough and permanent terrain. Omit legacy deposits,
+   boons and progression requirements. Check [routes](../../packages/engine/src/sim/flow.ts)
+   from every entrance, including separate bridge strands. Require an
+   affordable opening that can hit the first wave. Bound generation retries
+   and report a failing seed if exhausted. An uneven fight is acceptable.
 2. The presentation specialist builds the camera and terrain ownership
    map on the shared glyph grid. Record the ground cell beneath each visible
    surface before drawing actors. Project ranges and selection through the
    same transform. Towers extending over other cells never steal clicks.
 3. The app specialist connects the normal entry, worker, independent HUD
-   sizing and purchase previews. Stop importing the old storage migration
-   on boot. Prove one animated tower with a visible specialisation and
+   sizing and purchase previews. Prove one animated tower with a visible specialisation and
    simple, distinct walkers, including a shield that cracks and reforms.
+
+**Crowds to try.** Give smaller walkers a stable left or right offset
+within the road before projecting onto the glyph grid. Ease toward the
+centre on bends and at merges. Keep path length, speed, targeting, splash
+and piercing unchanged. Draw aimed hits and shield flashes on the visible
+walker. Reduce the offset if an area hit looks wrong. Compare against
+centred walkers using identical traffic, including coincident arrivals.
 
 **Review before expanding.** Check ground hits at edges, under overhangs,
 after pan and resize, and after an attempted drag. Verify each legal
 foundation charges once, blocked cells spend nothing and routes never
-change. Compare each crowded column on screen with the simulated enemies
-without artificially spacing walkers or hiding threats. Check for missing glyphs.
+change. Compare each crowded column on screen with the simulated enemies.
+Never omit nearby walkers or stagger spawn times to disguise crowding.
+Check for missing glyphs.
 Record actual frame intervals and distinct movement changes for a slow
 walker at 1× and 2× on identified hardware. Target 60 fps and at least
 30 visible motion updates per second. A frame counter alone cannot show
@@ -100,7 +137,7 @@ see the outcome and retry on the same island. The proposed baseline is
 five towers, one permanent fork each, capped passive and kill XP, about
 six enemy behaviours and eight continuous waves at 1× or 2×.
 
-- Use authored lane and tick schedules for both previews and spawning.
+- Bind wave timings and formations to the generated routes for both previews and spawning.
   Validate overlapping waves without losing queued spawns. Test clearance
   before allowing early calls and reward time saved. Keep separate clearance
   bonuses, mining and the old progression filters out of this battle.
@@ -145,15 +182,12 @@ see what it affects and use its ability to change a fight.
 failing lane, make the intended intervention and explain why the next pack
 broke earlier? Does the player voluntarily try a different defence? Use
 the [decision criteria](one-battle.md#what-would-change-our-minds). Stop
-before adding more maps, content or progression.
+before expanding the generator, roster or progression.
 
 ## Release checks and rollback
 
-- Keep the old save keys untouched, including run, meta, both minted pools
-  and rework settings. Use a new namespace for the redesign. Explain any
-  incompatible save and allow raw export. Test boot, retry, reset, storage
-  failure and rollback using copies of legacy data. No requirement to play an
-  old run under new rules.
+- Test fresh generation, same-seed retry and restart without a stored profile.
+  The first builds have no save or resume requirement.
 - Retain tests for shared code. Preserve the old balance results as history.
   Introduce reproducible comparisons for The Crossing before retiring checks
   tied to removed content. Run the local gate and [CI](../../.github/workflows/ci.yml),
@@ -162,5 +196,5 @@ before adding more maps, content or progression.
 - The lead integrates specialist work, verifies the tested commit, closes
   out the playtest findings and asks for release sign-off. Verify the merged
   tree, [deployment](../../.github/workflows/pages.yml) and loaded bundle at
-  the normal URL. If the release breaks play or storage, revert the release PR
-  through the same checks. Leave both generations of browser data intact.
+  the normal URL. If the release breaks play, revert the release PR
+  through the same checks.
