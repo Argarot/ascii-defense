@@ -96,3 +96,5 @@ export { resolveUnlocks, whyNot, buyNode, relicForWin, winQueue, relicApplies, b
 export type { TreeDef, TreeNode, TreeGrant, MetaState, Unlocked, ShopTile, PricedTile, PriceLine, OreCost } from './meta/tree';
 
 export * from './crossing/types';
+export { generateIsland } from './crossing/island';
+export { Battle, MAX_HP, START_SCRAP, GUN_COST, BRANCH_COST, WAVE_INCOME, BASE_RANGE, RELIC_BONUS, gunStats } from './crossing/battle';
