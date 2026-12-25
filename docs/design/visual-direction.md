@@ -1,7 +1,8 @@
 # Battlefield and interface direction
 
 **2026-12-20 · Design discussion only · D64–D67.** These are targets for
-the redesign. The current [PRD](../PRD.md), [asset pipeline](../ASSETS.md)
+the redesign. [Phase II](one-battle.md#reading-a-fight) sets combat
+priorities. The current [PRD](../PRD.md), [asset pipeline](../ASSETS.md)
 and playable build still describe the existing game. Keep working systems
 where they serve the design. The two illustrations are study frames.
 
@@ -55,6 +56,10 @@ look. They establish no performance result for the game.
   Choose the dimensions when reviewing generation and panning together.
 
 ## Reading a build
+
+Keep links and readable upgrades as visual goals. The imprint and socket
+examples below illustrate earlier exploration. They are outside the
+[first playable proposal](one-battle.md).
 
 ![Centre tower with two speed links, one damage link and a violet imprint](references/relic-inspection.png)
 

@@ -16,6 +16,22 @@ experience, sets priorities and resolves consequential trade-offs. The lead
 agent owns the design recommendation, technical direction, coordination,
 scope control and verification. Specialists own methods within their brief.
 
+## Before committing to a build
+
+The lead makes a feasibility judgement as soon as a build is requested.
+Check the request against the agreed player experience, release destination
+and actual code. Distinguish a hard constraint from an untested assumption
+or a recommendation. If the request cannot work as framed, explain why,
+what needs to change and the likely consequence of pressing ahead. Bring
+the smallest credible path to the requested outcome. When the team can
+resolve an uncertainty by inspection or measurement, own that work.
+
+For example, a camera study can show how an island looks. A playable
+battle also needs accurate ground selection under moving towers, legible
+feedback at speed and a simulation the renderer can observe. Test that
+combination early before commissioning a full roster of art. This is the
+lead's responsibility even when the director is willing to spend more.
+
 | When the issue is… | A useful question from the director | What the team owes him |
 | --- | --- | --- |
 | Vision | What would a player remember about this run tomorrow? | One concrete scene and the design choices that make it possible |

@@ -2,8 +2,9 @@
 
 **Design discovery, updated 2026-12-21 · [Roadmap D58–D63](../ROADMAP.md#decisions)**
 
-**Earlier exploration.** The [current brief](redesign-brief.md#reopened-or-undecided)
-takes precedence over the economy, tile, relic, socket and doctrine
+**Earlier exploration.** The [creative brief](redesign-brief.md#reopened-or-undecided)
+and [battle decisions](one-battle.md#discoveries-and-intervention)
+take precedence over the economy, tile, relic, socket and doctrine
 assumptions below.
 
 This records the direction Daniil chose for a future design. The

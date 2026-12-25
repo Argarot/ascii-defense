@@ -4,7 +4,8 @@
 
 [Phase I](redesign-brief.md#reopened-or-undecided) parked the assumptions
 about minted terrain, research, Core selection and Heat below. Keep the
-island and cosmetic relief direction. The [running game and opt-in
+island and cosmetic relief direction. [Phase II](one-battle.md#island-and-enemies)
+sets the placement and population priorities. The [running game and opt-in
 prototype](../PRD.md) remain unchanged. Implementation is [on hold](../HANDOFF.md).
 
 ## The island
