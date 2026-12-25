@@ -1,5 +1,13 @@
 # ASCII Defense
 
+**The Crossing · Build 1 playtest** on `integration/crossing`. Run `npm ci`
+with Node 22+, then `npm run dev`. The regular game opens on a generated
+island. Defend the Core on the east edge through five waves. See the
+[playtest guide](docs/design/build-one.md) for controls and repeatable checks.
+The public Pages release is unchanged until playtest sign-off.
+
+## Previous release
+
 A roguelite tower defense that runs in the browser and draws everything —
 terrain, towers, enemies, UI — as characters on a grid.
 
