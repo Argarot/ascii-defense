@@ -1,5 +1,10 @@
 # ASCII Defense — Architecture
 
+**Integration branch.** Start with [Build 1](design/build-one.md).
+The Crossing keeps the package boundaries, but replaces the normal app
+entry, worker loop, battle rules and presentation. Details of the older
+runtime below remain useful for shared code and the archived game.
+
 Status: **live state is the tracker** — `gh issue list --label scope`; the plan is [ROADMAP.md](ROADMAP.md).
 
 ---

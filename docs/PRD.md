@@ -5,7 +5,10 @@ start of every session and written **in place** — a section says what is true
 now, and what it replaced lives in `docs/history/`
 ([CONTRIBUTING §6](../CONTRIBUTING.md) rule 9).
 
-- **§1–§31 are the game as it runs.** Present tense, no strata. The *why* of a
+- **The Crossing** is the game on the integration branch. See the
+  [playable rules and controls](design/build-one.md) and [D92](ROADMAP.md#decisions).
+  Only the first playable increment has implementation approval.
+- **§1–§31 describe the previous public release** on `pre-redesign`. The *why* of a
   decision is in [ROADMAP](ROADMAP.md)'s decision table (D-numbers) and in
   `docs/design/`; the numbers are in the generated [CATALOGUE](CATALOGUE.md)
   and in `docs/lab/`; how it is built is [ARCHITECTURE](ARCHITECTURE.md); how

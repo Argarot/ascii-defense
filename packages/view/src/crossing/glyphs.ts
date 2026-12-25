@@ -1,0 +1,132 @@
+/** The small face from the island studies. A mask is five rows of four
+ * bits each, leftmost bit first. Object positions never bypass this grid. */
+export const GW = 4;
+export const GH = 5;
+
+const rows: Record<string, string> = {
+  ' ': '00000',
+  '/': '12248',
+  '\\': '84421',
+  '|': '22222',
+  '-': '00700',
+  '=': '07070',
+  '+': '02720',
+  '>': '42124',
+  '<': '12421',
+  _: '00007',
+  '[': '64446',
+  ']': '31113',
+  '(': '24442',
+  ')': '21112',
+  O: '25552',
+  o: '02520',
+  X: '55255',
+  '*': '52725',
+  '^': '25000',
+  v: '00052',
+  '~': '03500',
+  '!': '22202',
+  '.': '00002',
+  ',': '00024',
+  '#': '57575',
+  '%': '51245',
+  x: '05250',
+  '\u2502': '22222',
+  '{': '32423',
+  '}': '62126',
+  A: '25755',
+  B: '65656',
+  '1': '26227',
+  '2': '61647',
+  ':': '02020',
+};
+
+export const strokes = '\u23ba\u23bb\u2500\u23bc\u23bd';
+export const atlas = new Uint32Array(0x2900);
+for (const [key, value] of Object.entries(rows)) {
+  if (!/^[0-9a-f]{5}$/.test(value)) throw Error('Invalid bitmap ' + key);
+  atlas[key.charCodeAt(0)] = parseInt(value, 16);
+}
+for (let i = 0; i < 5; i++) atlas[strokes.charCodeAt(i)] = 15 << (16 - i * 4);
+for (let c = 1; c < 256; c++) {
+  for (let i = 0; i < 8; i++) {
+    if (c & (1 << i)) atlas[0x2800 + c] |= 1 << ((i === 6 || i < 3 ? 3 : 1) + (i < 6 ? 4 - (i % 3) : 0) * 4);
+  }
+}
+
+export function mix(a: number, b: number, t: number): number {
+  const f = 1 - t;
+  return (
+    (Math.round((a >> 16) * f + (b >> 16) * t) << 16) |
+    (Math.round(((a >> 8) & 255) * f + ((b >> 8) & 255) * t) << 8) |
+    Math.round((a & 255) * f + (b & 255) * t)
+  );
+}
+
+const little = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+function rgba(rgb: number) {
+  return little ? 0xff000000 | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >>> 16) : (rgb << 8) | 255;
+}
+
+/** Three words per glyph. The immutable landscape is copied once each frame.
+ * Compare with the previous composed sheet before touching any actual pixels. */
+export class Sheet {
+  readonly words: Uint32Array;
+  readonly ground: Int32Array;
+  private readonly previous: Uint32Array;
+  private terrain!: Uint32Array;
+  constructor(
+    readonly cols: number,
+    readonly rows: number,
+  ) {
+    this.words = new Uint32Array(cols * rows * 3);
+    this.previous = new Uint32Array(this.words.length);
+    this.ground = new Int32Array(cols * rows).fill(-1);
+  }
+  cache() {
+    this.terrain = this.words.slice();
+  }
+  begin() {
+    this.words.set(this.terrain);
+  }
+  put(i: number, j: number, letter: string, fg: number, bg?: number) {
+    if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) return;
+    const k = (j * this.cols + i) * 3;
+    const cp = letter.charCodeAt(0);
+    if (!atlas[cp] && cp !== 32) throw Error('Missing battlefield glyph ' + letter);
+    this.words[k] = cp;
+    this.words[k + 1] = fg;
+    if (bg !== undefined) this.words[k + 2] = bg;
+  }
+  tint(i: number, j: number, hue: number, amount: number) {
+    if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) return;
+    const k = (j * this.cols + i) * 3 + 2;
+    this.words[k] = mix(this.words[k], hue, amount);
+  }
+  /** The only pixel writes in the renderer. Works on a single native
+   * resolution image, independent of the display's zoom and scroll. */
+  raster(pixels: Uint32Array) {
+    const w = this.words,
+      p = this.previous,
+      stride = this.cols * GW;
+    let dirty = false;
+    for (let n = 0; n < w.length; n += 3) {
+      if (w[n] === p[n] && w[n + 1] === p[n + 1] && w[n + 2] === p[n + 2]) continue;
+      dirty = true;
+      const mask = atlas[w[n]],
+        fg = rgba(w[n + 1]),
+        bg = rgba(w[n + 2]);
+      const cell = n / 3;
+      let at = Math.floor(cell / this.cols) * stride * GH + (cell % this.cols) * GW;
+      for (let bit = 16; bit >= 0; bit -= 4, at += stride) {
+        const row = mask >>> bit;
+        pixels[at] = row & 8 ? fg : bg;
+        pixels[at + 1] = row & 4 ? fg : bg;
+        pixels[at + 2] = row & 2 ? fg : bg;
+        pixels[at + 3] = row & 1 ? fg : bg;
+      }
+    }
+    if (dirty) p.set(w);
+    return dirty;
+  }
+}

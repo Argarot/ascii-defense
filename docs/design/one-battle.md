@@ -106,7 +106,9 @@ place. Do not add a second game mode or maintain two products on main.
 
 Procedural generation is required. Persistence and progression are deferred.
 The remaining limits are proposals for the [technical plan](crossing-plan.md).
-No implementation is authorised by this record.
+[D92](../ROADMAP.md#decisions) authorises [Build 1](build-one.md) with
+a shorter playable encounter and three local relics. The table below
+describes the broader proposal beyond that first increment.
 
 | Proposed scope | What it tests |
 | --- | --- |

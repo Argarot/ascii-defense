@@ -94,3 +94,7 @@ export { TRAIT_RULES, hasTrait, traitSpeedMul, frontShieldMul, type TraitName } 
 export { MAX_TILE_COPIES, copyPrice } from './meta/tree';
 export { resolveUnlocks, whyNot, buyNode, relicForWin, winQueue, relicApplies, branchNodes, whyNotTile, buyTile, everyShopTile, smithOpen, priceTile, priceLines, canPay, payCost, costText, shortfall, TILE_PRICE, BOON_POWER_PCT, ALL_UNLOCKS, EMPTY_META } from './meta/tree';
 export type { TreeDef, TreeNode, TreeGrant, MetaState, Unlocked, ShopTile, PricedTile, PriceLine, OreCost } from './meta/tree';
+
+export * from './crossing/types';
+export { generateIsland } from './crossing/island';
+export { Battle, MAX_HP, START_SCRAP, GUN_COST, BRANCH_COST, WAVE_INCOME, BASE_RANGE, RELIC_BONUS, gunStats } from './crossing/battle';
