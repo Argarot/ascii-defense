@@ -1,12 +1,12 @@
 # Discussion roadmap
 
-**2026-12-23 · Planning only** · [Current handoff](../HANDOFF.md)
+**2026-12-25 · Review and planning only** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
-**Phase I is complete.** The [creative brief](redesign-brief.md) records
-the identity, visual direction and boundaries. Phase II starts with the
-experience of one battle. Keep [parked proposals](redesign-brief.md#reopened-or-undecided)
+**Phases I and II are complete.** Read the [creative brief](redesign-brief.md)
+and [battle specification](one-battle.md) together. Run a focused III–IV
+review for the first playable release. Keep [parked proposals](redesign-brief.md#reopened-or-undecided)
 out of the baseline, including assumptions in older design notes.
 
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
@@ -22,23 +22,37 @@ owns the supporting work. Keep the current phase in the [handoff](../HANDOFF.md)
 | Phase | Work and expected result |
 | --- | --- |
 | I · Creative direction · complete | [D78–D81](../ROADMAP.md#decisions) settle the creative brief, constraints and scope. |
-| II · Gameplay and visual identity · next | Establish what a player notices, decides and sees in one battle. Develop combat and visual feedback together before revisiting surrounding systems. |
+| II · Gameplay and visual identity · complete | [D82–D89](../ROADMAP.md#decisions) establish the decisions and visual priorities for one battle. Validate the resulting experience in play. |
 | III · System interactions | Trace the agreed design from first build to replay. Reconcile the systems that earned a place. Produce a coherent specification with uncertainties and explicit cuts. |
 | IV · Technical strategy | Identify what to reuse, extend, replace or migrate. Cover renderer, simulation, data boundaries and saves. Recommend a staged architecture and implementation plan with major risks and acceptance criteria. |
-| V · Playable vertical slice | With explicit approval, build one small, representative experience. Evaluate the intended visual quality, distinct strategies, terrain and a surprising discovery. Decide what needs rework before expanding. |
+| V · First playable release | With explicit approval, build The Crossing as the redesigned game. Review visual quality, distinct strategies, terrain and discovery before expanding. |
 | VI · Production and expansion | After design, technical strategy and production approval, build the approved scope, complete the UI and art, balance and test with players. |
 
-A phase can send us back to an earlier decision. After agreeing on creative
-direction, ask for a narrow disposable prototype only when it could resolve
-an important uncertainty. State the question, limits, success criterion and
-when to stop. Prototype approval covers only that experiment. Check the
-[working agreement](../../AGENTS.md#collaborate-on-design) before building.
+## Focused review
+
+The [implementation proposal](crossing-plan.md) reports the review.
+Daniil's decision on Build 1 is pending.
+
+Limit Phases III and IV to what The Crossing needs. Trace placement, a
+wave, combat, a permanent purchase, a relic, a breach and a restart through
+the actual code. Identify what to keep, change and retire. Test assumptions
+about projection, input, simulation, replay, content, saves and deployment
+against the repository. Bring the strongest technical objection.
+
+Plan three increments with evidence required at each step. Start with
+rendering, ground selection and placement. Follow with combat from opening
+to boss. Add relics, compare builds and validate the integrated experience.
+Preserve the normal entry point and the old game on its branch. No separate
+mode. Assess release readiness independently from internal milestones.
+
+Present the proposal to Daniil before writing game code. Explain the cost
+of skipping prerequisites and seek explicit approval for implementation.
 
 ## Phase II opening review
 
 **What would make someone replay a single battle with nothing left to
-unlock?** Work conceptually. Use the current game and reference experiences
-as evidence. Leave the roster and balance open.
+unlock?** The [Phase II conclusions](one-battle.md) turn this question into
+the following future playtest. Leave the wider roster and balance open.
 
 1. **Combat and enemies.** Trace a near breach with enough Scrap for one
    purchase. Compare two defences on the same island. Follow the decision

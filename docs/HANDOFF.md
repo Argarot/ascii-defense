@@ -1,30 +1,20 @@
 # ASCII Defence handoff
 
-## Next session · Phase II · One battle
+## Phases III–IV · Plan awaiting Daniil's review
 
-**Design discussion only.** Phase I closed with [D78–D81](ROADMAP.md#decisions).
-Read the [creative brief](design/redesign-brief.md) and follow the
-[opening review](design/discussion-roadmap.md#phase-ii-opening-review).
-Implementation, fixes, experiments and the old development plan remain
-on hold. No prototype, vertical slice or production work is authorised.
+Phase II closed with [D82–D89](ROADMAP.md#decisions). Read the
+[battle specification](design/one-battle.md) and [technical review and
+implementation proposal](design/crossing-plan.md). **No coding, game
+changes or release authorised yet.** The next decision is whether to
+approve Build 1. If approved, start with ground selection and dense
+moving enemies on the actual island before expanding the art.
 
-Start with a near breach and one purchase. Ask combat, player experience
-and art specialists to compare two responses on the same island. Have a
-critic try to solve both with the same purchases. Trace the visible recovery
-and the final wave. Bring Daniil one judgement about what would make the
-battle worth replaying with all unlocks already earned.
+The Crossing is the first part of the redesigned game for the normal Pages
+URL. Keep the previous game on `pre-redesign` at `b84bdb6`. Keep PRD §32
+on hold. Follow the [working agreement](../AGENTS.md) and surface missing
+prerequisites on the first request to build.
 
-Keep [parked ideas](design/redesign-brief.md#reopened-or-undecided) outside
-the baseline. Filter suggestions against the current decision. Ask only
-necessary questions at the end of ordinary replies. Reserve leadership
-feedback for the daily wrap. Follow the [working agreement](../AGENTS.md).
-
-## Checkpoint
-
-- Base `8bca2fc` after [PR #434](https://github.com/Argarot/ascii-defense/pull/434).
-  Phase I wrap is documentation only. Check the merged revision and CI on
-  GitHub when resuming. Check document drift and links after edits.
-  Combat and visual goals still need player evidence.
-- Reconcile [PRD §32](PRD.md) before development. The prior local fixes
-  `dd4350e` and `210ea70` were absent from the fresh clone. Pre-wave mining
-  and digging timer fixes remain unverified.
+The documentation checkpoint starts from `1b0f967` ([PR #435](https://github.com/Argarot/ascii-defense/pull/435)).
+The original gate passed on that revision. The redesign has no player evidence
+yet. Earlier local mining and digging fixes `dd4350e` and `210ea70` remain
+unverified and outside this scope.

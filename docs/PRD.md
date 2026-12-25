@@ -14,10 +14,12 @@ now, and what it replaced lives in `docs/history/`
   (§32.1–32.4) remains behind the REWORK PROTOTYPE switch, off by default.
   §32.5 onward is unbuilt. Approval labels throughout this document refer
   to that earlier plan. They confer no authority to implement parked ideas.
-  Reconcile §32 with the redesign before resuming development.
-- **Redesign direction.** [D78–D81](ROADMAP.md#decisions) close Phase I.
-  The [creative brief](design/redesign-brief.md) separates agreed goals
-  from parked proposals. The [handoff](HANDOFF.md) governs current scope.
+  Its switch and later proposals remain separate from The Crossing.
+- **Redesign direction.** The [creative brief](design/redesign-brief.md)
+  and [Phase II battle specification](design/one-battle.md) govern the
+  redesign. The latter separates decisions from the proposed first build.
+  Where they differ from the running game or §32, follow the battle
+  specification for planning. The [handoff](HANDOFF.md) governs authority.
 - **Section numbers are stable.** Code comments, tests and issues cite them
   (`PRD sec 4.5`, `§28.1`); a section whose content moved keeps its number and
   says where it went.
@@ -1050,8 +1052,8 @@ golden hash stand still.
 
 ## 32. The rework of 2026-09-19 — the map asks, the run answers *(Daniil, after the design review; D42–D54. APPROVED DESIGN, NOT BUILT)*
 
-**Read this first.** Everything in this section is a decision about what the
-game will be; **none of it is the game yet.** §32.1–32.4 are built as a
+**Historical scope.** This section describes the earlier rework.
+§32.1–32.4 are built as a
 **prototype behind one switch** (run setup's REWORK PROTOTYPE, off by default;
 `mapgen/pads.ts`, `sim/rework.ts`; the knobs on the debug page), played by
 Daniil before anything is tuned; §32.5 onward is not built. Until the re-fit

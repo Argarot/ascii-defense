@@ -9,7 +9,8 @@ have unlocked everything.
 
 This is the creative direction for a substantial redesign. The
 [current build](../PRD.md) is evidence. Its roster, balance and artwork
-can change. [Implementation remains on hold](../HANDOFF.md).
+can change. [Phase II](one-battle.md) records the battle decisions and
+narrows the open questions below. [Implementation remains on hold](../HANDOFF.md).
 
 ## Where the player creates
 
@@ -106,8 +107,7 @@ needs it and a simpler approach falls short.
 
 These are design hypotheses, not a development queue. Avoid grind,
 paid relief from friction, excessive currencies and mandatory housekeeping.
-The [Phase II opening review](discussion-roadmap.md#phase-ii-opening-review)
-starts with one battle.
+The [Phase II conclusions](one-battle.md) take precedence for the redesign.
 
 ## What the current game taught us
 

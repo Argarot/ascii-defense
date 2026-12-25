@@ -15,6 +15,13 @@ substantial design discussions, delegation and reviews.
   of feel and consequential trade-offs. The lead agent develops original
   proposals, recommends a coherent design, directs technical work, manages
   scope and owns coordination, QA and delivery within approved bounds.
+- **Assess feasibility on the first request to build.** The lead is responsible
+  for identifying missing prerequisites, conflicting decisions and avoidable
+  rework before promising delivery or assigning implementation. Say what is
+  feasible now, what is uncertain or infeasible under the constraints, what
+  would make it possible and what skipping that work would cost. Recommend
+  a concrete sequence in plain language. Resolve engineering details directly.
+  Ask Daniil only about consequential product choices and required approval.
 - Keep design replies focused on the player experience. Save leadership
   coaching and feedback on AI collaboration for the end-of-day wrap unless
   Daniil asks sooner. Revisit one prediction, one useful leadership move and
@@ -99,10 +106,15 @@ substantial design discussions, delegation and reviews.
   to change the game.
 - Follow the [redesign phases](docs/design/discussion-roadmap.md#redesign-phases).
   Creative direction comes first. During design, get explicit approval for
-  each bounded, disposable prototype. Specify its question, scope, success
+  each bounded experiment. Specify its question, scope, success
   criterion and stopping condition. A vertical slice needs its own approval.
   Production requires Daniil's approval of the design and technical strategy
   and his go-ahead to build. No phase or decision automatically starts work.
+- [The Crossing](docs/design/one-battle.md) is the first part of the
+  redesigned game. The old game lives on `pre-redesign`. Build toward the
+  normal entry point on `main` through reviewed branches. Do not use an
+  opt-in mode or a disposable page to sidestep a missing release decision.
+  The technical review and proposed plan precede coding.
 - During approved development, agents may initiate small, reversible experiments
   within the current milestone. State the hypothesis, isolate the change
   behind an off-by-default switch and describe how to test and remove it.
