@@ -5,13 +5,15 @@ import type { Island } from './types';
 
 // Tiny legal pool, including a straight-through bridge so both independent
 // strands are exercised even when the shipped pool has none.
-const library = new TileLibrary([
+const tiles = [
   { id: 'straight', cells: ['GGGGG', 'GGGGG', '-----', 'GGGGG', 'GGGGG'] },
   { id: 'turn', cells: ['GGGGG', 'GGGGG', '--7GG', 'GG|GG', 'GG|GG'] },
   { id: 'fork', cells: ['GGGGG', 'GGGGG', '--T--', 'GG|GG', 'GG|GG'] },
   { id: 'cross', cells: ['GG|GG', 'GG|GG', '--X--', 'GG|GG', 'GG|GG'] },
-  { id: 'bridge', cells: ['GG|GG', 'GG|GG', '--B--', 'GG|GG', 'GG|GG'] },
   { id: 'field', cells: ['GGGGG', 'GGGGG', 'GGGGG', 'GGGGG', 'GGGGG'] },
+];
+const library = new TileLibrary([
+  ...tiles, { id: 'bridge', cells: ['GG|GG', 'GG|GG', '--B--', 'GG|GG', 'GG|GG'] },
 ]);
 
 // Reconstruct the network from the worker payload alone. Traverse a bridge
@@ -43,6 +45,19 @@ describe('The Crossing islands', () => {
 
   it('reports the seed when the tile pool cannot express the roads', () => {
     expect(() => generateIsland(123456, new TileLibrary([]))).toThrow(/123456/);
+  });
+
+  it('enters the underpass when the bridge itself is a northern or southern entrance', () => {
+    const pool = new TileLibrary([
+      ...tiles, { id: 'edge', cells: ['GFB7G', 'G|||G', '-J|L-', 'GG|GG', 'GG|GG'] },
+    ]);
+    // These seeds put the entry on the north and south borders respectively.
+    for (const [seed, sign] of [[166, 1], [207, -1]]) {
+      const { routes, cells, width } = generateIsland(seed, pool);
+      const route = routes.find(([start]) => cells[start] === 'bridge' && start % width !== 0);
+      expect(route).toBeDefined();
+      expect(route![1] - route![0]).toBe(sign * width);
+    }
   });
 
   it('keeps every entrance connected, with two playable approaches and a real merge', () => {

@@ -1,4 +1,4 @@
-import { isRoad, type CellType } from '../grid/cells';
+import { isRoad, strandEntered, type CellType } from '../grid/cells';
 import { generateMap, mapCells } from '../mapgen/mapgen';
 import { createRng, type RngStream } from '../rng/rng';
 import { computeFlowField, DIR_BITS, DIRS, strandStep, type FlowField } from '../sim/flow';
@@ -16,7 +16,10 @@ const MAX_LAYOUTS = 16;
 // taking the shorter one would let a walker turn from the deck into the tunnel.
 function trace(start: number, cells: (CellType | null)[], flow: FlowField): number[] {
   const route = [start];
-  let node = 2 * start;
+  // A tile can bring its bridge right to the border. Enter it from
+  // outside the board, just as the tile's connector validation does.
+  const inward = start % flow.width === 0 ? 2 : start < flow.width ? 4 : 1;
+  let node = 2 * start + strandEntered(cells[start]!, inward);
   while (flow.nodeDist[node] > 0) {
     const cell = node >> 1;
     const remaining = flow.nodeDist[node];
