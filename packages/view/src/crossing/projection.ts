@@ -28,12 +28,16 @@ export class World extends Sheet {
   private left: number;
   private top: number;
   constructor(width: number, height: number) {
+    // The world extends beyond the island. Leave enough sea for a full
+    // five-cell range ring even at the furthest point of a headland.
+    const shoreX = Math.ceil(5 * xScale),
+      shoreY = Math.ceil(5 * yScale);
     super(
-      Math.ceil((xScale * (width * ca + height * sa) + 80) / GW),
-      Math.ceil((yScale * depth(width, height) + 146) / GH),
+      Math.ceil((xScale * (width * ca + height * sa) + 2 * shoreX) / GW),
+      Math.ceil((yScale * depth(width, height) + 2 * shoreY) / GH),
     );
-    this.left = (40 + xScale * height * sa) / GW;
-    this.top = 85 / GH;
+    this.left = (shoreX + xScale * height * sa) / GW;
+    this.top = shoreY / GH;
   }
   screen([x, y, z]: Point): [number, number] {
     return [this.left + ((x * ca - y * sa) * xScale) / GW, this.top + (depth(x, y) * yScale - z * rise) / GH];

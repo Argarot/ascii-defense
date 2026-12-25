@@ -90,7 +90,8 @@ function walk(w: World, { body, u, v, i, j }: Pose, ms: number) {
   const cap = mix(armour, white, 0.18 + 0.46 * (1 - vy));
   for (const side of [-1, 1]) {
     const colour = mix(armour, white, 0.69 * (side < 0 ? 1 - ux : ux));
-    w.put(i + side, j, side < 0 ? '[' : ']', colour, 0x952c25);
+    w.put(i + side, j, side < 0 ? '[' : ']', colour, 0xd53312);
+    if (!heavy && !guard) w.put(i + side, j - 1, side < 0 ? '/' : '\\', colour, iron);
     if (heavy) {
       w.put(i + side * 2, j, '#', armour, iron);
       w.put(i + side, j - 1, '=', cap, 0x8a2d37);
@@ -99,11 +100,11 @@ function walk(w: World, { body, u, v, i, j }: Pose, ms: number) {
     if (body.shield > 0) {
       const ratio = body.shield / body.maxShield;
       const s = side < 0 ? (ratio < 0.4 ? '<' : '(') : ratio < 0.4 ? '>' : ')';
-      w.put(i + (r + 1) * side, j, s, mix(0xe65cbe, white, 0.16 + 0.72 * ratio), 0x76234d);
-      if (ratio > 0.6) w.put(i + side * r, j - 1, side < 0 ? '/' : '\\', shield, 0x552343);
+      w.put(i + (r + 1) * side, j, s, mix(0xe65cbe, white, 0.16 + 0.72 * ratio), 0xb70865);
+      if (ratio > 0.6) w.put(i + side * r, j - 1, side < 0 ? '/' : '\\', white, 0xc32a81);
     }
   }
-  w.put(i, j - 1, heavy ? '#' : guard ? '=' : strokes[floor(vy * 5)], cap, heavy ? 0x772939 : iron);
+  w.put(i, j - 1, heavy ? '#' : guard ? '=' : strokes[floor(vy * 5)], cap, heavy ? 0x9d1535 : 0xe43e12);
   if (body.shield > 0) {
     const ratio = body.shield / body.maxShield;
     w.put(
@@ -184,8 +185,8 @@ export class Traffic {
         i,
         j,
         body.kind === 'heavy' ? 'X' : body.kind === 'guard' ? 'O' : 'o',
-        flash ? iron : damaged ? 0xff755f : white,
-        flash ?? iron,
+        flash ? white : iron,
+        flash ?? (damaged ? 0xff5938 : white),
       );
     }
     this.ends = next;

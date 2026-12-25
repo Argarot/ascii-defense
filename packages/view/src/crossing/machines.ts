@@ -64,7 +64,7 @@ export function gunner(w: World, { x, y, z }: Site, gun: Gun, age: number, boost
   return end;
 }
 
-export function wire(w: World, a: Site, b: Site, key: Relic, t: number) {
+export function wire(w: World, a: Site, b: Site, key: Relic, t: number, inspect = false) {
   // Keep the contact outside both plinths. A small travelling pulse
   // indicates which way the bonus flows.
   const point = (p: number): Point => [
@@ -73,10 +73,14 @@ export function wire(w: World, a: Site, b: Site, key: Relic, t: number) {
     a.z + (b.z - a.z) * p + 0.044,
   ];
   const colour = relicInk[key];
-  const start = point(0.17),
-    end = point(0.89);
+  const start = point(inspect ? 0.26 : 0.17),
+    end = point(inspect ? 0.72 : 0.89);
   w.line([start[0], start[1], start[2] - 0.085], [end[0], end[1], end[2] - 0.085], 0x0b1926);
   w.line(start, end, colour);
+  if (inspect) {
+    w.token(start, 'o', colour, ink);
+    w.token(end, '+', white, mix(ink, colour, 0.37));
+  }
   w.token(point(0.3 + 0.4 * ((t * 0.00095 + a.id * 0.36) % 1)), 'o', white, mix(ink, colour, 0.35));
 }
 
@@ -134,17 +138,17 @@ export function entry(w: World, { x, y, z }: Site, index: number, t: number) {
   }
   for (let h = 1; h <= 10; h++) w.put(i - 2, j - h, '\u2502', 0xffe4a1, 0x623318);
   w.put(i - 2, j - 11, 'o', white, 0xa95d29);
-  for (let u = 0; u < 7; u++) {
-    const start = j - 10 + (u > 3 ? wave : 0);
-    const size = 4 - (u > 4 ? u - 4 : 0);
+  for (let u = 0; u < 8; u++) {
+    const start = j - 10 + (u > 4 ? wave : 0);
+    const size = 6 - (u > 4 ? u - 4 : 0);
     for (let k = 0; k < size; k++)
       w.put(i + u - 1, start + k, k === 0 ? '\u2500' : ' ', 0xffdd7e, k === size - 1 ? 0xe65f2d : 0xff983a);
   }
-  const c = index === 0 ? 'A' : 'B';
-  // Two by two bitmap lettering, still composed exclusively of glyphs.
-  const letter = c === 'A' ? ['/^\\', '|=|'] : ['|-\\', '|_/'];
-  for (const [r, line] of letter.entries())
-    for (let x = 0; x < line.length; x++) w.put(i + x, j - 9 + r, line[x], 0x35190d, 0xffbc5d);
+  // Use one glyph background per dot so the two flags can also be read
+  // when the entire island is fitted into a small viewport.
+  const letter = index === 0 ? [2, 5, 7, 5, 5] : [6, 5, 6, 5, 6];
+  for (const [r, bits] of letter.entries())
+    for (let x = 0; x < 3; x++) w.put(i + x, j - 10 + r, ' ', ink, bits & (4 >> x) ? 0x35190d : 0xffbc5d);
 }
 
 export function core(w: World, { x, y, z }: Site, health: number, ms: number) {

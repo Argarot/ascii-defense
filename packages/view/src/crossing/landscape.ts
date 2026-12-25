@@ -176,7 +176,7 @@ export class Landscape {
       rough = terrain === 'rough';
     const green = grass[Math.round(light * 5)];
     const top = road
-      ? p.entry
+      ? p.entry && p.active
         ? 0x8d453b
         : p.active
           ? 0x806a60
@@ -255,9 +255,21 @@ export class Landscape {
       j = floor(b),
       light = sun ? 0x9ac679 : 0x66aa80,
       base = sun ? 0x3b8660 : 0x216559;
+    // Grow short saplings alongside the road rather than chopping off
+    // the canopy when restoring the road layer.
+    for (let h = 1; h <= r; h++) {
+      if (this.sites[w.ground[(j - h) * w.cols + i]]?.road) {
+        r = h - 1;
+        break;
+      }
+    }
+    if (r < 2) {
+      w.put(i, j, '^', light, base);
+      return;
+    }
     w.put(i, j, '\u2502', 0xb98a58, 0x103335);
     for (let u = 0; u < r; u++) {
-      const rad = (r >= 7 ? [3, 2, 1, 2, 1, 1, 0, 0] : r >= 5 ? [2, 1, 2, 1, 0, 0] : [1, 1, 0])[u];
+      const rad = u === r - 1 ? 0 : (r >= 7 ? [3, 2, 1, 2, 1, 1, 0] : r >= 5 ? [2, 1, 2, 1, 0] : [1, 1, 1])[u];
       for (let k = -rad; k <= rad; k++) {
         const s = k === 0 ? (u === r - 1 ? '^' : '\u2502') : k < 0 ? '/' : '\\';
         w.put(i + k, j - u - 1, s, k <= 0 ? light : base, k < 0 ? base : k === 0 ? 0x154e49 : 0x0c3337);
@@ -268,6 +280,14 @@ export class Landscape {
     const w = this.world;
     const foot = ring(x, y, z, 0.56 + salt * 0.05, 8, 0.13, 0.46);
     const top: Point = [x - 0.18 + 0.36 * salt, y + 0.06, z + 0.91 + 0.48 * salt];
+    const [u, v] = w.screen(top);
+    const bottom = floor(w.screen([x, y, z])[1]);
+    for (let j = bottom; j >= floor(v); j--) {
+      if (this.sites[w.ground[j * w.cols + floor(u)]]?.road) {
+        top[2] = z + max(0.36, ((bottom - j - 1) * 5) / rise);
+        break;
+      }
+    }
     const snow = foot.map(([a, b], i): Point => {
       const f = 0.62 + 0.18 * cos(i * 4.3 + 5 * salt);
       return [a + (top[0] - a) * f, b + (top[1] - b) * f, z + (top[2] - z) * f];

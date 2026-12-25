@@ -21,6 +21,7 @@ export class CrossingView {
   private readonly surface: CanvasRenderingContext2D;
   private readonly bitmap: ImageData;
   private readonly pixels: Uint32Array;
+  private readonly bounds: { x: number; y: number; w: number; h: number };
   private width = 1;
   private height = 1;
   private left = 0;
@@ -39,6 +40,17 @@ export class CrossingView {
     surface.canvas.height = this.land.world.rows * GH;
     this.bitmap = surface.createImageData(surface.canvas.width, surface.canvas.height);
     this.pixels = new Uint32Array(this.bitmap.data.buffer);
+    const points = this.land.sites
+      .filter((p) => p.terrain !== 'void')
+      .map((p) => this.land.world.screen([p.x, p.y, p.z]));
+    const xs = points.map(([x]) => x * GW),
+      ys = points.map(([, y]) => y * GH);
+    this.bounds = {
+      x: min(...xs) - 60,
+      y: min(...ys) - 90,
+      w: max(...xs) - min(...xs) + 120,
+      h: max(...ys) - min(...ys) + 166,
+    };
     this.resize(canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
   }
   resize(width: number, height: number) {
@@ -52,10 +64,10 @@ export class CrossingView {
     this.reset();
   }
   reset() {
-    const { width: w, height: h } = this.bitmap;
+    const { x, y, w, h } = this.bounds;
     this.scale = this.fit = min(this.width / w, this.height / h);
-    this.left = round((this.width - w * this.scale) / 2);
-    this.top = round((this.height - h * this.scale) / 2);
+    this.left = round((this.width - w * this.scale) / 2 - x * this.scale);
+    this.top = round((this.height - h * this.scale) / 2 - y * this.scale);
     this.dirty = true;
   }
   pan(dx: number, dy: number) {
@@ -63,8 +75,9 @@ export class CrossingView {
       const margin = 0.24 * min(size, total);
       return clamp(d, margin - total, size - margin);
     };
-    this.left = clip(this.width, this.bitmap.width * this.scale, this.left + dx);
-    this.top = clip(this.height, this.bitmap.height * this.scale, this.top + dy);
+    const { x, y, w, h } = this.bounds;
+    this.left = clip(this.width, w * this.scale, this.left + dx + x * this.scale) - x * this.scale;
+    this.top = clip(this.height, h * this.scale, this.top + dy + y * this.scale) - y * this.scale;
     this.dirty = true;
   }
   zoom(factor: number, x: number, y: number) {
@@ -132,7 +145,7 @@ export class CrossingView {
     );
   }
 
-  render(frame: Frame, timeMs: number, hover: number, selected: number, preview: number) {
+  render(frame: Frame, timeMs: number, hover: number, selected: number, preview: number, carried?: Relic) {
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
       ms = still ? 0 : timeMs;
@@ -142,11 +155,19 @@ export class CrossingView {
     w.begin();
     this.land.animate(ms);
     for (const cell of frame.foundations) foundation(w, sites[cell]);
+    const inspection = frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);
     if (preview > 0 && anchor) this.range(anchor, preview);
+    else if (preview === 0 && inspection) this.range(sites[inspection.cell], inspection.range);
     const activeRelic =
       placed.find((k) => frame.relics[k] === hover) ?? placed.find((k) => frame.relics[k] === selected);
     const origin = preview === -1 ? anchor : activeRelic ? sites[frame.relics[activeRelic]] : undefined;
-    const tint = activeRelic && preview !== -1 ? relicInk[activeRelic] : mint;
+    const tint = carried ? relicInk[carried] : activeRelic && preview !== -1 ? relicInk[activeRelic] : mint;
+    const canPlace =
+      preview === -1 &&
+      anchor &&
+      (anchor.terrain === 'ready' || frame.foundations.includes(anchor.id)) &&
+      !frame.guns.some((g) => g.cell === anchor.id) &&
+      !placed.some((k) => frame.relics[k] === anchor.id);
     if (origin) {
       for (const p of sites) {
         if (p === origin || p.terrain === 'void' || Math.abs(origin.x - p.x) > 1 || Math.abs(origin.y - p.y) > 1)
@@ -162,7 +183,7 @@ export class CrossingView {
     for (const gun of frame.guns)
       for (const key of gun.relics) {
         const from = sites[frame.relics[key]];
-        if (from) wire(w, from, sites[gun.cell], key, ms);
+        if (from && !(canPlace && key === carried)) wire(w, from, sites[gun.cell], key, ms);
       }
 
     const latest = new Map<number, number>(),
@@ -178,6 +199,7 @@ export class CrossingView {
     add(map.core, (p) => core(w, p, frame.hp / frame.maxHp, ms));
     map.routes.forEach((route, i) => add(route[0], (p) => entry(w, p, i, ms)));
     for (const key of placed) add(frame.relics[key], (p) => relic(w, p, key, ms));
+    if (canPlace && carried) add(anchor.id, (p) => relic(w, p, carried, ms));
     for (const gun of frame.guns) {
       const age = still ? 100 : max(0, frame.tick - (latest.get(gun.cell) ?? -100));
       add(gun.cell, (p) => {
@@ -195,6 +217,10 @@ export class CrossingView {
       this.outline(sites[selected], 0xfff7ce, 0.4);
     }
     if (sites[hover] && hover !== selected) this.outline(sites[hover], 0xc3fff7, 0.47);
+    if (origin && (canPlace || preview !== -1)) {
+      for (const gun of frame.guns)
+        if (nearby.has(gun.cell)) wire(w, origin, sites[gun.cell], carried ?? activeRelic ?? 'haste', ms, true);
+    }
     this.traffic.draw(w, map, frame.enemies, frame.shots, tips, ms, frame.tick, still);
     this.present();
   }
