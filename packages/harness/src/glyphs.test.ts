@@ -24,13 +24,14 @@ const atlas = JSON.parse(Object.values(ATLAS_RAW)[0]) as Atlas;
 
 /**
  * Terminal-writing source, as raw text. tilesmith.ts is excluded on
- * purpose: its non-ASCII literals are DOM button labels drawn by the
- * browser font, not by GLTerm.
+ * purpose: its labels use the browser font. The Crossing owns its own
+ * 4x5 glyph sheet. Its matching source audit lives in crossing/scene.test.ts.
  */
 const SOURCES = import.meta.glob(
   [
     '../../view/src/**/*.ts',
     '!../../view/src/**/*.test.ts',
+    '!../../view/src/crossing/**/*.ts',
     '../../app/src/main.ts',
     '../../app/src/workerRuntime.ts',
     '../../content/assets/terrain/appearance.json',

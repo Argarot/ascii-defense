@@ -49,6 +49,25 @@ const guard: Walker = {
 };
 
 describe('Crossing glyph sheet', () => {
+  it('has ink for every non-ASCII codepoint in the battlefield sources', () => {
+    const sources = import.meta.glob<string>(['./**/*.ts', '!./**/*.test.ts'], {
+      query: '?raw', import: 'default', eager: true,
+    });
+    expect(Object.keys(sources)).toContain('./glyphs.ts');
+    expect(Object.keys(sources)).toContain('./traffic.ts');
+    const missing = new Set<string>();
+    for (const [file, source] of Object.entries(sources)) {
+      const decoded = source.replace(/\\u(?:\{([0-9a-f]+)\}|([0-9a-f]{4}))/gi, (_, a, b) =>
+        String.fromCodePoint(parseInt(a ?? b, 16)),
+      );
+      for (const ch of decoded) {
+        const cp = ch.codePointAt(0)!;
+        if (cp >= 128 && !atlas[cp]) missing.add(file + ' U+' + cp.toString(16));
+      }
+    }
+    expect([...missing]).toEqual([]);
+  });
+
   it('resolves native masks, fails loudly on missing art and updates colour even when a pose stays put', () => {
     expect(Array.from(strokes, (c) => atlas[c.charCodeAt(0)])).toEqual([0xf0000, 0xf000, 0xf00, 0xf0, 0xf]);
     const sheet = new Sheet(1, 1);
