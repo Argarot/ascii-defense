@@ -1,7 +1,7 @@
 import { createRng, type RngStream } from '../rng/rng';
 import type { Island, Terrain } from './types';
 
-const width = 19, height = 23;
+const width = 23, height = 27;
 const centreX = (width - 1) / 2, centreY = (height - 1) / 2;
 const slots = Array.from({ length: width * height }, (_, i) => i);
 const x = (i: number) => i % width;
@@ -11,18 +11,28 @@ const steps = [-width, 1, width, -1];
 const around = slots.map(i => steps.map(d => i + d)
   .filter(j => j >= 0 && j < slots.length && distance(i, j) === 1));
 
-// The long axis slopes south-east. This is a property of the archipelago,
-// independent of device, camera and zoom. Noise only bites near the coast.
+// The archipelago follows two fixed oblique axes. Bound each coast separately
+// to retain broad shelves all the way out to the four corners. Each coast
+// can have one shallow inlet, with a short ledge on either side.
 function coast(rng: RngStream) {
-  const aspect = rng.int(125, 135) / 100;
-  const fourth = (a: number) => a * a * a * a;
-  const scores = slots.map(i => {
+  const across = rng.int(77, 81) / 10;
+  const along = rng.int(114, 121) / 10;
+  function shore(limit: number, span: number) {
+    const inlet = (rng.float() - 0.5) * 1.5 * span;
+    const depth = rng.int(6, 18) / 10;
+    return (u: number, v: number) => {
+      const cut = Math.max(0, depth - Math.abs(v - inlet) * 0.7);
+      return u <= limit - cut;
+    };
+  }
+  const west = shore(across, along), east = shore(across, along);
+  const north = shore(along, across), south = shore(along, across);
+  const candidates = new Set(slots.filter(i => {
     const dx = x(i) - centreX, dy = y(i) - centreY;
-    const u = (927 * dx - 375 * dy) / 7500;
-    const v = (375 * dx + 927 * dy) / (7500 * aspect);
-    return fourth(u) + fourth(v) + rng.float() * 0.54;
-  });
-  const candidates = new Set(slots.slice().sort((a, b) => scores[a] - scores[b]).slice(0, rng.int(270, 324)));
+    const u = (927 * dx - 375 * dy) / 1000;
+    const v = (375 * dx + 927 * dy) / 1000;
+    return west(-u, v) && east(u, v) && north(-v, u) && south(v, u);
+  }));
   // A loose rock across a channel cannot contribute to the battlefield.
   const land = new Set([centreY * width + centreX]);
   for (const i of land) for (const j of around[i]) if (candidates.has(j)) land.add(j);

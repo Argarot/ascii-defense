@@ -8,6 +8,23 @@ describe('Cell islands', () => {
     expect(generateCellIsland(0)).toEqual(first);
   });
 
+  it('keeps the corners of the oblique mainland occupied across coast variations', () => {
+    for (let seed = 0; seed < 128; seed++) {
+      const { width, cells } = generateCellIsland(seed);
+      const u: number[] = [], v: number[] = [];
+      cells.forEach((terrain, id) => {
+        if (terrain === 'void') return;
+        const x = id % width, y = Math.floor(id / width);
+        u.push(0.927 * x - 0.375 * y);
+        v.push(0.375 * x + 0.927 * y);
+      });
+      // Add the extent of a single cell to each centre-to-centre span.
+      const span = (a: number[]) => Math.max(...a) - Math.min(...a) + 1.302;
+      const fill = u.length / (span(u) * span(v));
+      expect(fill, 'seed ' + seed).toBeGreaterThan(0.83);
+    }
+  });
+
   it('keeps a single mainland, accessible openings and two roads with no unused branches', () => {
     const lengths = new Set<number>();
     const bends = new Set<number>();
