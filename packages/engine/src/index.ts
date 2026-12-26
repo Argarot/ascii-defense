@@ -98,5 +98,6 @@ export type { TreeDef, TreeNode, TreeGrant, MetaState, Unlocked, ShopTile, Price
 export * from './crossing/types';
 export { generateIsland } from './crossing/island';
 export { generateCellIsland } from './crossing/cellIsland';
-export { TOWERS, towerStats } from './crossing/towers';
+export { TOWERS, towerStats, inFootprint } from './crossing/towers';
 export { Battle, MAX_HP, START_SCRAP, GUN_COST, BRANCH_COST, WAVE_INCOME, BASE_RANGE, RELIC_BONUS, gunStats } from './crossing/battle';
+export { ENEMY, WAVES, populationFor, WAVE_TICKS } from './crossing/waves';
