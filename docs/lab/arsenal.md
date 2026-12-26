@@ -27,7 +27,45 @@ of the best ready site's road coverage. The paths average 30.96 and
 30.85 steps. A separate generation run returned 20,000 valid maps without
 exhausting the retry limit. These checks cannot establish good balance.
 
+## Three populations on the same eight islands
+
+Run `node tools/crossing-arsenal.mjs 8 all`. Each combination of island
+(seeds 0–7), population and branch gets three scripted buying policies.
+That is 864 battles. The game itself always chooses the population by
+seed. Only the lab overrides it to isolate the effect of the formation.
+
+The [script](../../packages/harness/src/lab/crossingSweepArsenal.ts)
+checks purchases every two seconds. It buys the base weapon before saving
+for its branch. It ranks open sites by road centres, counting the shared
+approach once per route. It checks all four bearings and accounts for
+branch width and Prism. One policy repeats that weapon and branch and
+places three relics around the first purchase if possible. Two others
+follow the opener with ordinary Gunners, with or without relics.
+
+Selected wins out of eight for the repeat policy with relics follow.
+
+| Branch | Convoy | Swarm | Raid |
+| --- | ---: | ---: | ---: |
+| Mortar · Wide Burst | 0 | 8 | 8 |
+| Mortar · Siege | 0 | 0 | 0 |
+| Frost · Deep Chill | 0 | 8 | 8 |
+| Tesla · Relay | 8 | 8 | 8 |
+| Tesla · Surge | 8 | 8 | 8 |
+| Missile · Cluster | 8 | 8 | 8 |
+
+The same formations expose a weakness in some repetitive builds but
+leave three obvious candidates for a universal strategy. This is evidence
+of risk, not a player win rate. Kill income also differs. Clearing
+everything, including every Scout released by a Carrier, pays 920 Scrap
+in Convoy, 1,500 in Swarm and 1,222 in Raid before wave stipends. A
+future balance pass should isolate income from enemy behaviour and compare
+adaptive spending against the strongest repeated builds. Bots do not
+rotate a placed tower, move relics or respond to a looming breach.
+
 ## A deliberately predictable opponent
+
+**Historical five-wave baseline.** Check out `5bf93ba` to reproduce
+the numbers below. The present script uses the new schedules and aiming.
 
 Run `node tools/crossing-arsenal.mjs 160`. Each policy has the same
 180 starting Scrap and five waves on seeds 0–159. Start with the named

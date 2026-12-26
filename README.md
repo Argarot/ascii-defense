@@ -3,17 +3,22 @@
 [**Play on GitHub Pages**](https://argarot.github.io/ascii-defense/) · [Try island 1](https://argarot.github.io/ascii-defense/?seed=1) · [Controls and playtest guide](docs/design/build-one.md)
 
 A browser tower defense game on a procedurally generated island. Defend
-the Core on the east edge against five waves from two entrances.
+the Core on the east edge against eight waves from two entrances.
 
 [Product requirements](docs/PRD.md) · [Roadmap to release](docs/ROADMAP.md) · [Island and weapon tests](docs/lab/arsenal.md)
 
 Every island is generated cell by cell. **Shuffle** draws a new coastline.
-**Retry** lets you change your defence on the same roads.
+**Retry** keeps the same roads and enemy formations. Try
+[Convoy](https://argarot.github.io/ascii-defense/?seed=1) for armoured columns,
+[Swarm](https://argarot.github.io/ascii-defense/?seed=4) for Carriers or
+[Raid](https://argarot.github.io/ascii-defense/?seed=2) for sprinting attackers.
+The first wave is shared. Tap either road to see the differences from wave two.
 
 ## First battle
 
 1. Follow the roads from the orange flags to the blue Core. Build towers
    on green cells. A foundation opens a rough brown cell for construction.
+   Aim a Mortar or Laser before buying. Select its base to rotate for free.
 2. Place a relic beside one or more towers to increase their damage,
    range or firing speed. You can move it for free during combat.
 3. Launch the first wave. Tap a tower's base to buy one of two
@@ -28,6 +33,9 @@ Gunner, Frost, Mortar, Tesla, Missile or Laser. Link or unlink them to see how d
 The preview costs nothing and leaves the island untouched. **Menu → Field
 manual** shows the controls. See the [playable release plan](docs/ROADMAP.md#playable-release-plan)
 for upcoming work.
+
+[Compare three visual directions](https://argarot.github.io/ascii-defense/visual-review/)
+using the live glyph renderer. Those examples are separate from the battle.
 
 The previous game, Tile Smith and their documentation are preserved on
 [`pre-redesign`](https://github.com/Argarot/ascii-defense/tree/pre-redesign).

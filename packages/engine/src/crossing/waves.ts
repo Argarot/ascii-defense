@@ -41,7 +41,7 @@ export const ENEMY: Record<EnemyKind, EnemyDef> = {
     hp: 72, shield: 0, speed: 7, breach: 3, bounty: 6, armour: 6,
   },
   drummer: {
-    name: 'Drummer', description: 'Speeds nearby allies every 4s. Hit it before the pulse.',
+    name: 'Drummer', description: 'Speeds nearby allies every 4s. Kill it before the pulse.',
     hp: 64, shield: 0, speed: 9, breach: 2, bounty: 5, armour: 0,
   },
 };

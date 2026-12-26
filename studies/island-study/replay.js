@@ -174,7 +174,7 @@ function render() {
   for (const [i, title, val, c] of [
     [82, 'CORE', frame.hp + ' / ' + frame.maxHp, red],
     [140, 'SCRAP', frame.scrap, amber],
-    [190, 'WAVE', pad(frame.wave) + ' / 05', aqua],
+    [190, 'WAVE', pad(frame.wave) + ' / ' + pad(frame.waves), aqua],
   ]) {
     label(i, 5, title, pale);
     label(i + title.length * 3 + 4, 5, val, c);
@@ -243,9 +243,10 @@ function render() {
     '     *;   \u2571\u2500 \u2500\u2572;  \u2571 \u2571\u2500\u2572 \u2572; \u2571 \u2571   \u2572 \u2572;\u25c6 \u2502  *  \u2502 \u25c6; \u2572 \u2572   \u2571 \u2571;  \u2572 \u2572\u2500\u2571 \u2571;   \u2572\u2500 \u2500\u2571;     *',
   );
   sections(125, 'NEXT WAVE');
-  label(side + 80, 125, '05', aqua, 'end');
-  label(side + 5, 132, '4 heavies + 18 guards', ice, 'start', false);
-  label(side + 5, 138, '20 scouts', ice, 'start', false);
+  label(side + 80, 125, pad(frame.wave + 1), aqua, 'end');
+  const [first, ...rest] = frame.upcoming.split(' + ');
+  label(side + 5, 132, first, ice, 'start', false);
+  label(side + 5, 138, rest.join(' + '), ice, 'start', false);
   box(side + 5, 146, 75, 12, 0x336e7d, 0x123242);
   label(side + 11, 150, frame.remaining + ' LEFT', ice);
   label(side + 73, 150, 'IN ' + Math.ceil(frame.nextIn / 20) + ' S', aqua, 'end');

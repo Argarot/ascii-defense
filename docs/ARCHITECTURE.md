@@ -11,9 +11,22 @@ using only a seed. The tile adapter remains available for historical tests
 and the archived comparison. Reproduce a battle by revision, seed and orders.
 The viewport controls presentation alone.
 
+[Wave selection](../packages/engine/src/crossing/waves.ts) uses an
+independent seeded stream. Each scheduled arrival carries a road and
+group start tick. The forecast reads that same schedule and the paths in
+the island. Previewing a wave sends no worker command. [Enemy movement](../packages/engine/src/crossing/foes.ts)
+and vulnerability use distance along the road centreline. Offsets in
+the view never affect which targets qualify. Carrier children join after
+the killing volley. The lab can hold the island fixed and vary only the
+population.
+
 The [weapon catalogue](../packages/engine/src/crossing/towers.ts) feeds
 the engine, placement hints, inspector and Forge. The worker validates
 specialisations and owns flight time, impact, chill and kill attribution.
+Mortar and Laser use four cardinal bearings. The shared `inFootprint`
+function checks cell centres for previews and continuous positions for
+combat. Mortar uses the predicted position at impact. Rotation preserves
+the firing clock and launched payloads.
 The view draws the snapshots with fractional tick interpolation. The
 [checks](lab/arsenal.md) separate camera footprint from simulated wins.
 

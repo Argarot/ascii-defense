@@ -1,0 +1,48 @@
+// Verify the public studies as a signed-out player or use the production build locally.
+import { chromium, devices } from 'playwright';
+import { preview } from 'vite';
+import assert from 'node:assert/strict';
+
+const url = process.argv[2];
+const server = url
+  ? null
+  : await preview({ root: 'packages/app', preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
+const target = url ?? server.resolvedUrls.local[0] + 'visual-review/';
+const proxy = url && process.env.HTTPS_PROXY;
+let browser;
+try {
+  browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  const page = await browser.newPage(devices['iPad (gen 7)']);
+  const errors = [];
+  page.on('pageerror', (e) => {
+    errors.push(e.message);
+    console.error(e.message);
+  });
+  page.setDefaultTimeout(6000);
+  const response = await page.goto(target, { timeout: 40000 });
+  assert.equal(response.status(), 200);
+  assert.equal(page.url(), target);
+  for (const [width, height] of [
+    [1180, 820],
+    [820, 1180],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['enemies', 'terrain', 'towers']) {
+      await page.locator('nav a[href="#' + name + '"]').tap();
+      await page.locator('nav [aria-current][href="#' + name + '"]').waitFor();
+      if (name === 'enemies' && (await page.locator('#motion').innerText()) === 'Pause')
+        await page.locator('#motion').tap();
+      const [before, after] = await page.locator('canvas').evaluateAll((cs) => cs.map((c) => c.toDataURL()));
+      assert.notEqual(before, after, name + ' must show two different renders');
+      assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth), width);
+      if (process.env.CAPTURE)
+        await page.screenshot({ scale: 'css', path: '/tmp/AD-' + width + name + '.png', fullPage: true });
+    }
+    console.log('Visual review passed', width);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  await server?.close();
+}

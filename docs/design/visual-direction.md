@@ -89,6 +89,41 @@ Daniil corrected the earlier home screen choice. **Give different activities
 their own screens.** The [parked systems](redesign-brief.md#reopened-or-undecided)
 do not require screens in the redesign. The menu hierarchy remains open.
 
+## Review in sections
+
+The [combat test](build-one.md) showed that players can follow the
+battle while still missing which enemies matter. Keep the review narrow.
+The [study](../../studies/visual-review/review.js) shares the game atlas
+and renderer. Only the current enemy poses and the on-road forecast are
+live. The comparison treatments below are proposals.
+
+1. **Threats under fire.** [Compare the Hinge at a bend](https://argarot.github.io/ascii-defense/visual-review/#enemies).
+   Test split plates with a bright exposed centre against the existing
+   pose. The side-by-side study uses a staged column. Judge it next at
+   normal fit in mixed fire. Can a player recognise a vulnerable Hinge,
+   intact shield or imminent pulse in time to act? Reserve bright effects
+   for actionable states. Check the contrast with chill and hit flashes.
+2. **Ground and edges.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
+   Soften field boundaries with irregular grass and gravel. Preserve
+   road edges, surface marks and the centre of every legal site. The
+   risk is losing an accurate count of adjacent spaces. Keep the exact
+   selection outline. Try more relief and biome palettes only after the
+   construction test passes.
+3. **Tower detail at zoom.** [Compare a three-weapon platform](https://argarot.github.io/ascii-defense/visual-review/#towers).
+   Draw Siege barrel supports, Relay terminals and Cluster tubes when
+   the view has room. The study uses three times the density on each
+   axis, nine times the glyph count. Before choosing a threshold, measure
+   frame cost, flicker, picking and memory on a moving tablet viewport.
+   Preserve the single global sheet and aim indicators.
+4. **Interface and relic effects.** Revisit lettering with two weapons
+   firing, then refine persistent links, imprints and the Forge. Keep
+   incoming groups by the flags and put timing and counters in the
+   normal inspector. Forecasts should never take over the battle.
+
+Present one judgement at a time. Record the decision, the rejected
+alternative and what should change in the playable game. [Issue #442](https://github.com/Argarot/ascii-defense/issues/442)
+tracks the unresolved work.
+
 ## Interface lettering
 
 **Direction.** Render the whole game in text, including icons, buttons,

@@ -191,7 +191,8 @@ problem and the final formation.
 | Swarm | Dense packs and Carriers leave Scouts behind the first blast. | Cover the junction and leave a second firing position downstream. |
 | Raid | Coursers alternate approaches while Drummers speed up nearby allies. | Interrupt sprints along both roads or concentrate fire at the merge. |
 
-Planning shows incoming groups and paths on the roads. Tap an entry,
+The roads show incoming types and paths during planning and in the last
+five seconds before a wave when no site or tool is selected. Tap an entry,
 road or forecast to inspect either approach and browse waves in the
 inspector. The island stays visible and a running battle continues.
 Each group lists its type, size and first arrival in game seconds from
@@ -206,7 +207,7 @@ Scouts appear only if it dies.
 | Hinge | 72 + 0 | 1.4 | 3 | 6 | Sheds six points of armour within half a cell of a bend on its own path. |
 | Carrier | 80 + 0 | 1.6 | 4 | 3 | Killing one releases three ordinary Scouts at and behind the wreck after the volley resolves. |
 | Courser | 40 + 0 | 1.8–3.6 | 2 | 4 | Sprints after two seconds without a hit. Any hit interrupts it and resets that timer. |
-| Drummer | 64 + 0 | 1.8 | 2 | 5 | One second of warning precedes a pulse every four seconds. Hit it before the next pulse. |
+| Drummer | 64 + 0 | 1.8 | 2 | 5 | One second of warning precedes a pulse every four seconds. Kill it before the next pulse. |
 
 Armour subtracts a flat amount from each hit, leaving at least a quarter
 of its damage. A Drummer adds 0.8 cells/s to other enemies within 2.5
