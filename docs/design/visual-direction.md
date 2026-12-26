@@ -55,7 +55,7 @@ look. They establish no performance result for the game.
   and occupancy. The replay's Full size button only changes the viewport.
 - [Island shape and dimensions](terrain-and-progression.md#the-island)
   belong to generation. With the same seed and run inputs, changing monitors or
-  resizing the window should leave the map and minted tile opportunities
+  resizing the window should leave the terrain, sites and routes
   intact. This changes the direction of [viewport-based sizing](../../packages/app/src/boardSize.ts).
   Choose the dimensions when reviewing generation and panning together.
 

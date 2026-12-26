@@ -11,7 +11,9 @@ out of the baseline, including assumptions in older design notes.
 
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
 Use the [playable release plan](../ROADMAP.md#playable-release-plan).
-Bring the menu and Forge preview forward alongside the battle.
+Use one [product specification](../PRD.md) through release. The Crossing
+is a milestone. The menu and Forge preview already exist. Review the
+[cell-built island](../lab/cell-islands.md) before adding a second weapon.
 Test pace once players have several meaningful responses. Review
 [interface lettering and zoom](visual-direction.md#interface-lettering)
 as soon as two weapons can fire together.
@@ -81,15 +83,14 @@ combat before adding progression.
 
 ## Later reviews
 
-- Explore terrain, in-run discoveries and their visual treatment in more
-  depth once the combat direction is clear. Reuse working systems where
+- Revisit how terrain affects a purchase with a second weapon and formation.
+  Review discoveries once the battle supports different strategies. Reuse working systems where
   they help. Keep precise camera tuning and individual recipes for later.
 - Test any proposed economy, progression or cycle against a demonstrated
   need. Compare with leaving it out. Trace both a fresh profile and one
   with everything unlocked. Preserve a quick return to battle after a loss.
-- For [separate activity screens](visual-direction.md#separate-activity-screens),
-  show visual alternatives before settling how far the glyph constraint
-  extends. Review accessibility, controls and information density.
+- Review [separate activity screens](visual-direction.md#separate-activity-screens)
+  for glyph legibility, accessibility, controls and information density.
 - Revisit [persistence](../../packages/app/src/persistence.ts) when saved
   runs or permanent progression earn a place. Legacy save compatibility
   is outside the scope of The Crossing.

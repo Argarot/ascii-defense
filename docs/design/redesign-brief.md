@@ -10,7 +10,7 @@ have unlocked everything.
 This is the creative direction for a substantial redesign. The
 [current build](../PRD.md) is evidence. Its roster, balance and artwork
 can change. [Phase II](one-battle.md) records the battle decisions and
-narrows the open questions below. [Implementation remains on hold](../HANDOFF.md).
+narrows the open questions below. [Current priorities and releases](../ROADMAP.md).
 
 ## Where the player creates
 
@@ -104,7 +104,7 @@ needs it and a simpler approach falls short.
 | Progression | Separate or combined research and Forge, fixed blueprints, acquisition and enemy affinities | A second unlock tree can repeat the first. More unlocks can dilute interesting drops. |
 | In-battle discoveries | Exact [relic shapes and fusion](identity-and-relics.md), three-shard recipes, sockets, imprints, standalone doctrines and consumable loadouts | Keep the goal of discovering interactions. Which rules help the player improvise remains open. |
 | Setup and challenge | Core components and selection, Heat, Variants, enemy responses to research, cycle extensions and escalation rules | Avoid compulsory setup and penalties for learning. Territory competition and a strategic arms race are out of the current direction. |
-| World and terrain | [Tilesmith and minted terrain](tiles-and-ground.md), full-map editor, biome effects, technology-specific terrain bonuses and world map rules | Authorship during a battle comes first. Parking player-made tiles leaves the internal 5×5 generator decision open. |
+| World and terrain | [Tilesmith and minted terrain](tiles-and-ground.md), full-map editor, biome effects, technology-specific terrain bonuses and world map rules | Authorship during a battle comes first. Compare [cell generation](../lab/cell-islands.md) independently of player-made terrain. |
 
 These are design hypotheses, not a development queue. Avoid grind,
 paid relief from friction, excessive currencies and mandatory housekeeping.

@@ -1,4 +1,4 @@
-# The Crossing · Implementation plan
+# ASCII Defence · Technical plan for the first playable milestones
 
 **Build 1 on GitHub Pages. Build 2 scope agreed in D98.** The
 [playtest guide](build-one.md) records the implemented scope and checks.
@@ -10,7 +10,15 @@ against the [Phase II specification](one-battle.md). These are findings from
 inspection and proposed acceptance tests. File references in the review
 describe that baseline.
 
-## Recommendation
+## Current sequence
+
+D100 brings the [cell trial](../lab/cell-islands.md) ahead of COM.1.
+Keep the battle, scenario, renderer and controls shared. Compare the
+generators, then retain one after sign-off. Read the [product specification](../PRD.md)
+and [production schedule](../ROADMAP.md) for subsequent scope. The review
+below documents initial choices, including the original tile adapter.
+
+## Original recommendation
 
 Generate a new island from the first build. Put one real tower, a priced
 foundation and a dense column on it. If a player cannot see the problem and
@@ -31,7 +39,7 @@ Use focused PRs into `main` for approved changes. Use an integration
 branch when an intermediate step would break play. A push to `main`
 deploys Pages. Verify the checks, approval and public build. Preserve the
 [old game](https://github.com/Argarot/ascii-defense/tree/pre-redesign)
-at `b84bdb6`. No selectable legacy game, alternate URL or prototype switch.
+at `b84bdb6`. One game entry. Limit temporary comparison inputs to the rule under review.
 
 ## What the review found
 
@@ -188,7 +196,7 @@ see what it affects and use its ability to change a fight.
 failing lane, make the intended intervention and explain why the next pack
 broke earlier? Does the player voluntarily try a different defence? Use
 the [decision criteria](one-battle.md#what-would-change-our-minds). Stop
-before expanding the generator, roster or progression.
+before further production expansion of the roster or progression.
 
 ## Release checks and rollback
 

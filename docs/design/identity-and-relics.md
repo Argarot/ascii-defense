@@ -7,10 +7,8 @@ and [battle decisions](one-battle.md#discoveries-and-intervention)
 take precedence over the economy, tile, relic, socket and doctrine
 assumptions below.
 
-This records the direction Daniil chose for a future design. The
-[PRD](../PRD.md) still describes the existing game and planned rework.
-No gameplay work, prototypes or changes to the release defaults are authorized.
-Examples illustrate decisions. Values, names and drop rates remain open.
+The [product requirements](../PRD.md) identify which ideas apply to the game.
+Examples below illustrate earlier discussions.
 
 ## The feeling we're after
 

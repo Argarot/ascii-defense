@@ -1,9 +1,15 @@
-# ASCII Defence · The Crossing
+# ASCII Defence
 
-[**Play Build 1 on GitHub Pages**](https://argarot.github.io/ascii-defense/) · [Try island 1](https://argarot.github.io/ascii-defense/?seed=1) · [Controls and playtest guide](docs/design/build-one.md)
+[**Play on GitHub Pages**](https://argarot.github.io/ascii-defense/) · [Try island 1](https://argarot.github.io/ascii-defense/?seed=1) · [Controls and playtest guide](docs/design/build-one.md)
 
 A browser tower defense game on a procedurally generated island. Defend
 the Core on the east edge against five waves from two entrances.
+
+[Product requirements](docs/PRD.md) · [Roadmap to release](docs/ROADMAP.md) · [Try cell-built island C000001](https://argarot.github.io/ascii-defense/?map=cells&seed=1)
+
+The cell trial changes island generation within the same game. **Shuffle**
+keeps the selected generator and **Retry** repeats that island. See the
+[comparison and measurements](docs/lab/cell-islands.md).
 
 ## First battle
 

@@ -102,3 +102,42 @@ That is evidence for reliability, with no claim of universal solvability.
 4. Before retuning combat, compare similar path lengths and shared stretches
    across generators. Test a variant controlling route length inside the
    new coast if the added pressure persists. Record failures by seed.
+
+## What changes the opening?
+
+A second, exploratory test keeps **each actual island** fixed. Run the
+alternating Pierce / Shatter policy without relics. In one run start with
+the highest-ranked ready site. In the second, buy a foundation and place
+the first gun on the highest-ranked rough site before following the same
+buying rule. Both start with 180 Scrap. The extra 20 changes later purchase
+timing too. This compares whole opening strategies.
+
+To reproduce with the [buying policy](../../packages/harness/src/lab/crossingSweep.ts),
+rank both terrains by the same count of route centres in base range
+(including Core, counting each approach, ties in cell order). Inject
+`foundation` and `build` at tick zero before the first `buy()` on the
+rough arm only. Use seeds 0–499. No sales or additional foundations.
+
+| Generator | Ready wins | Rough wins | Only ready wins | Only rough wins |
+| --- | ---: | ---: | ---: | ---: |
+| Tiles | 384 | 384 | 27 | 27 |
+| Cells | 271 | 260 | 36 | 25 |
+
+The cell sample has **61 reversals** behind a difference of 11 wins.
+Two playtest leads show why the shape of a position matters.
+
+| Island | First ready site, final HP | First foundation site, final HP |
+| --- | --- | --- |
+| [C000001](https://argarot.github.io/ascii-defense/?map=cells&seed=1) | E13, 0 | E12, 12 |
+| [C000006](https://argarot.github.io/ascii-defense/?map=cells&seed=6) | L14, 16 | I11, 0 |
+
+These are fixed-policy outcomes. A human who places relics or buys differently
+can change both results. Use the two openings to inspect what each first gun
+can reach and what the extra cost delays.
+
+**Pressure diagnostic.** Group the 500 cell islands by the mean length of
+their two active paths. The ready opening won 95/255 below 26 steps,
+124/183 from 26 to below 31, and 52/62 at 31 or above. Only 23 of the 500
+tile islands fell in the first group. The thresholds are exploratory.
+This association suggests testing road exposure inside the larger silhouette
+before changing the budget. The samples also differ in their shared stretches.
