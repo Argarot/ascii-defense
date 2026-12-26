@@ -9,13 +9,45 @@ Read [PRD.md](PRD.md) first, then [ARCHITECTURE.md](ARCHITECTURE.md), then
 
 ## Where the project is today
 
-**2026-12-26 · Phase V, Build 1 review.** [The Crossing](https://argarot.github.io/ascii-defense/)
+**2026-12-26 · Phase V, playable increments.** [The Crossing](https://argarot.github.io/ascii-defense/)
 is live on `main` ([#439](https://github.com/Argarot/ascii-defense/pull/439)).
 The [Island 1 replay](https://argarot.github.io/ascii-defense/island-study/)
 is a separate comparison ([#440](https://github.com/Argarot/ascii-defense/pull/440)).
 D94–D95 record the [first playtest](design/build-one.md#first-playtest).
-Read the [handoff](HANDOFF.md) before acting. The [larger plan](design/crossing-plan.md)
-remains provisional. The previous game stays on `pre-redesign`.
+Read the [handoff](HANDOFF.md) before acting. D97–D99 set the delivery
+cadence, Build 2 direction and early visuals review. The previous game
+stays on `pre-redesign`.
+
+### Playable release plan
+
+Every development session should leave one change a player can experience
+at the normal game entry. Include the controls, visual feedback and checks
+needed to use it. Keep retry working. Break a risky change into smaller
+playable steps before starting. Preserve the latest good build if a check
+fails. Assess experiments and releases under the [working agreement](../AGENTS.md).
+
+| Order | What a player can try | What we learn |
+| --- | --- | --- |
+| Build 1 · interface | Play the existing five waves with glyph controls. Open the manual, try the three relics at the Forge and return to the same island. | Can the player read costs, links and choices on iPad without losing the fight? |
+| Build 2 · second weapon | Buy, inspect and sell a different weapon alongside Gunner. Frost is the recommended first contrast. | Can control change where it pays to build? |
+| Early art review | Compare overlapping attacks in that live fight. Apply a readability improvement before multiplying the roster. | Can we follow enemies, tower upgrades and relic links at normal and closer zoom? Decide lettering and detail using actual play. |
+| Build 2 · enemy pressure | Preview which approach is threatened. Play two formations on the same island. Try the three speed roles while choosing an intervention. | Can the player see and counter the threat? Can one unchanged build ignore both formations? |
+| Build 2 · depth | Add weapons with forks individually. Introduce capped XP with a viable late purchase, then early calls with visible risk, then a boss with escorts. Each lands in a complete, winnable fight. | Can a different placement or branch save a run? Does the boss test what the preceding waves taught? |
+| Build 3 · discovery | Try a choice of placed relics, then a conditional combination, then an active intervention. Reflect new effects in the Forge as they land. | Are several builds tempting, including when the hoped-for offer never arrives? |
+| Public alpha | Extend complete battles gradually. Vary geography and enemy populations, add difficulty when justified, polish controls and sound alongside the encounters. | Can an unfamiliar player diagnose a loss and voluntarily retry? Can an experienced player still find distinct plans? |
+| Continuity | Try a result that influences the next battle, then a small saved unlock, then a cycle reset if it earns its place. Expand the existing menus and Forge only with decisions the player can use. | Does another battle feel worth starting after a loss? Can a player switch strategies without grinding? |
+| Beta and browser release | Improve onboarding, settings, accessibility, performance, recovery and balance in successive playable updates. Verify releases on real devices and with outside players. | Can new and returning players play, resume supported progress and retry reliably? Are release blockers closed and rollback tested? |
+
+The [combat plan](design/crossing-plan.md#build-2--make-a-purchase-matter)
+sets the scale of Build 2. The order inside it is a working recommendation.
+Review visuals as soon as two weapon effects coexist. Carry changes into
+the next playable build. Reassess the next few sessions after each playtest.
+The original rough estimate of 35–60 focused sessions assumed a browser
+release with progression. It has low confidence. The scope of progression,
+the release threshold and the production go-ahead remain open. Public
+playtesting already runs on Pages.
+
+### Previous game's status and release gates (historical)
 
 **Last design review: 2026-09-19, after done row 38.** The next is due six done
 rows later, or sooner on a trigger ([CONTRIBUTING §6](../CONTRIBUTING.md) rule
@@ -114,12 +146,14 @@ read once, end to end: is it the game?
 
 ## The next session
 
-Propose a [pacing test](https://github.com/Argarot/ascii-defense/issues/441)
-before expanding the roster. The replay showed how fast the battle looked.
-Can a player also select a tower, afford the right intervention and see the
-next pack break earlier? Keep the island and threat fixed. Agree the test
-scope before coding. Save the [lettering decision](https://github.com/Argarot/ascii-defense/issues/442)
-for the dedicated visuals session.
+Give the Gunner a partner. Recommend Frost because slowing a column changes
+the firing time of existing guns. Include a recognisable attack, coverage
+preview, price, sale and a visible effect on enemies. Compare the same
+Scrap spent on Gunners on matched islands. Check that a single purchase
+can help in one position and disappoint in another. Bring that fight to
+the [early visuals review](https://github.com/Argarot/ascii-defense/issues/442).
+Fold [pacing](https://github.com/Argarot/ascii-defense/issues/441) into
+the encounter work when players have a real choice under pressure.
 
 ### Prior development plan on hold
 
@@ -502,7 +536,8 @@ The order is derived from *what causes rework if done late*:
 | ~~43~~ | **DONE, GATE OPEN** *(PRs #415, #417–#422, 2026-09-19 — Daniil's "go" on the brief, with "rewrite the whole PRD" and "my read should not gate PRs 1–4")* **The Rework I — the spatial prototype**: two calls minted (D56, corrected the same day; D57); three stranger defects; **the PRD written clean** (2,548 → 1,394 lines, every section number kept, the strata frozen in docs/history); then the four spatial pieces behind ONE switch, engine default off — build pads and bedrock as a generator rule with two Threat knobs, digging with one layer of sight and one crew, the clear bonus against a par with short spawn windows, the courier in place of random chests; and the lab able to play the prototype | — | **Open — his hands, and only his**: three runs with the switch on (Calm, Standard, Standard). Met on the build: the gate green with every band and the golden hash unmoved; 1,500 boards at 25–35 pads with 3–5 by the Core and a pad in reach of all 12,608 lanes; sight held cell by cell; a courier killed and missed in the pane. **Read, not tuned:** thirty pads take the mixed line on Standard 90% → 53%; the clear bonus brings it back to 88% and barely pays for WHERE a build kills (37% against 49%) |
 | **Phase II — the experience of one battle** | Complete 2026-12-25 · D82–D89 | [One battle](design/one-battle.md) | Design settled for review. Player evidence still needed |
 | **Phases III–IV — The Crossing** | Focused review complete | [Technical review and implementation proposal](design/crossing-plan.md) | D90–D92 narrow the first build |
-| **Phase V — Playable battle** | *(NEXT · Build 1 review)* | [First playtest](design/build-one.md#first-playtest) | Agree how to test a purchase under pressure at the preferred pace before expanding |
+| **Phase V — Playable battle** | Build 1 and interface pass · 2026-12-26 | [Playtest guide](design/build-one.md) | Keep the base battle playable as each improvement lands |
+| **A second weapon** | *(NEXT · Build 2)* | [Playable release plan](#playable-release-plan) | Show a placement choice on the same island and bring overlapping weapons to the art review |
 | **The Rework II — the run's identity** | *(PAUSED. PRD §32.5–32.7, D46–D48, D55; items 10.5–10.7)* | The briefing (map features, the host, bosses by wave each with one mechanic, a starting relic of three); the undo window; Core types at run setup; the relic audit - a rule-breaker in every offer, flat stats into the sets, skipping pays, tower-family relics, win rate per relic in every sweep | He reads a briefing and plans a run from it; two runs on one Threat feel like different problems; he uses a Core's verb without being told to |
 | **The Rework III — one economy** | *(PRD §32.9–32.11, D49–D52; items 10.8–10.11)* | Bank what you mined; a tile from every run past wave 5 by depth score; parts, recycling, minting with parts, the part ladder; `priceTile` with pads priced by the road they touch; the tile shop removed and the Smith open at the first recycle; towers on a first-hour schedule; Grim and Endless by wins; loadout comfort half offset; **the meta-save migration, with a refund of what the shop sold** | A lost run still hands him something; he recycles a tile and mints one; a Calm grind is visibly not worth it; no save is lost |
 | **The design review before the re-fit** | *(pre-planned 2026-09-19, CONTRIBUTING §6 rule 8 - or sooner, if six done rows or a trigger come first; the `design-review` skill; needs Daniil in the conversation)* | No code. The PRD read whole; every pillar held to evidence; the decision audit on the new map (is *where to build* a decision now? does the answer change between runs?); he plays while the dev watches; one or two research questions; the subtraction list; the PRD rewritten clean; the process retro | Decisions, or an explicit "no change" - **before** the expensive step, so the re-fit runs on a design that has just been checked |
@@ -550,6 +585,10 @@ all moved earlier — each was mis-filed as "expansion" when it was really
 ---
 
 ## The item tree
+
+Historical work breakdown for the earlier game. The generated totals
+below do not measure the redesign. Use the [playable release plan](#playable-release-plan)
+for current milestones and GitHub Issues for work in progress.
 
 Every work package, with a **stable id** that PRs and commits cite. This is
 *scope*: what the project is made of, independent of when it is built — the
@@ -879,6 +918,9 @@ marked "by default, unanswered" describe the former process. Follow the
 
 | ID | Decision | Deadline | Owner |
 |---|---|---|---|
+| D99 | **Bring the whole interface and Forge forward** (Daniil, 2026-12-26). Put glyph rendering throughout the current playable game. Give menus and a minimal Forge an early place. A preview can be cosmetic. Crafting rules, currency, unlocks and persistence remain undecided. | Playable interface | closed |
+| D98 | **Expand combat and review the art early** (Daniil, 2026-12-26). Keep the broader Build 2 with a boss and playable checkpoints. Test pace while making real choices. Hold the art review early within that work. | Build 2 direction | closed |
+| D97 | **Improve the same playable prototype each development session** (Daniil, 2026-12-26). Plan small player-facing deliveries through release. Avoid long stretches of isolated work. This sets cadence and leaves the final release feature list open. | Working agreement | closed |
 | D96 | **Preserve decisions as work progresses** (Daniil, 2026-12-26). Use [quiet checkpoints](../AGENTS.md#leave-a-resumable-checkpoint) so a long conversation can resume without reconstructing decisions. Share game studies through [verified public links](../AGENTS.md#publish-the-work) that work on iPad. | Working agreement | closed |
 | D95 | **Use text throughout the game** (Daniil, 2026-12-26). Include controls, icons and menus. Keep the battlefield on one grid. Revisit the exact interface grid and detailed zoom in the [visuals session](design/visual-direction.md#interface-lettering). B is a preference. | Design direction | closed |
 | D94 | **Keep three speed settings for now** (Daniil, 2026-12-26). Slow the lowest setting. In the [comparison](design/build-one.md#first-playtest), 1.5× felt right for ordinary play and the current 2× felt like fast-forward. Validate with actual decisions before tuning. | Design direction | closed |

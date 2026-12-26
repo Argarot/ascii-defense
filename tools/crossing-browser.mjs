@@ -121,7 +121,12 @@ try {
   await click('fit');
   await place('gun', 98);
   await page.waitForFunction(() => globalThis.__crossing.frame.guns[0]?.cell === 98);
+  await click('plus');
+  const before = await point(98);
   await select(98);
+  await page.waitForSelector('[data-act=shatter]');
+  await page.waitForTimeout(100);
+  assert.deepEqual(await point(98), before, 'Opening the inspector must preserve the portrait camera');
   await click('shatter');
   await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].branch === 'shatter');
   assert.deepEqual(errors, []);

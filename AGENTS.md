@@ -126,6 +126,12 @@ substantial design discussions, delegation and reviews.
 
 ## Work and verify
 
+- Plan each development session around one improvement a player can try
+  in the current game. Pair infrastructure with the first use that needs
+  it. Keep menus, presentation and the Forge evolving alongside combat.
+  Split large milestones at playable checkpoints. Keep incomplete or
+  unapproved work off the live build. A plan or review alone never
+  authorises code, a new mechanic or a release.
 - Keep each change reviewable on its own branch. When people or agents work
   concurrently, give each a separate checkout or worktree and agree on file
   ownership. Use the issue or PR for progress. One integrator updates shared

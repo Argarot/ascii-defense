@@ -1,8 +1,10 @@
 # The Crossing · Implementation plan
 
-**Build 1 approved for playtesting on GitHub Pages.** The
+**Build 1 on GitHub Pages. Build 2 scope agreed in D98.** The
 [playtest guide](build-one.md) records the implemented scope and checks.
-Later increments remain proposals. The combat, presentation
+Follow the [playable release plan](../ROADMAP.md#playable-release-plan)
+for timing. Exact roster, values and later systems remain proposals.
+The combat, presentation
 and release specialists reviewed the code at [1b0f967](https://github.com/Argarot/ascii-defense/tree/1b0f967)
 against the [Phase II specification](one-battle.md). These are findings from
 inspection and proposed acceptance tests. File references in the review
@@ -23,11 +25,11 @@ us a simpler starting point but would also require proving projectile
 ownership, targeting, replay and timing again. Adding another switch to
 the existing setup would keep old progression rules in every new battle.
 
-**Release boundary.** Build through reviewed feature branches into a shared
-integration branch. Exercise the ordinary game entry throughout. Give Daniil
-playable builds at the checkpoints. A push to `main` deploys Pages, so
-keep unfinished intermediate builds off it. After explicit release approval and
-green checks, merge the reviewed release into `main`. Preserve the
+**Release boundary.** The integration branch served the first release.
+Now target a complete playable improvement per development session.
+Use focused PRs into `main` for approved changes. Use an integration
+branch when an intermediate step would break play. A push to `main`
+deploys Pages. Verify the checks, approval and public build. Preserve the
 [old game](https://github.com/Argarot/ascii-defense/tree/pre-redesign)
 at `b84bdb6`. No selectable legacy game, alternate URL or prototype switch.
 
@@ -136,7 +138,7 @@ smooth glyph motion. Bring the running scene to the dedicated art review.
 
 ## Build 2 · Make a purchase matter
 
-**Player outcome.** Plan, launch, defend, sell, pivot, fight the boss,
+**Player outcome across several releases.** Plan, launch, defend, sell, pivot, fight the boss,
 see the outcome and retry on the same island. The proposed baseline is
 five towers, one permanent fork each, capped passive and kill XP, about
 six enemy behaviours and eight continuous waves. Use the [three speed roles](build-one.md#first-playtest)
@@ -146,11 +148,10 @@ when evaluating pace.
   Validate overlapping waves without losing queued spawns. Test clearance
   before allowing early calls and reward time saved. Keep separate clearance
   bonuses, mining and the old progression filters out of this battle.
-- Start with focused tests of shield-only hits and packed targets. Recommend
-  restarting the regeneration delay on a damaging shield hit, hitting one
-  target with an ordinary bolt and distinct additional targets with Pierce.
-  These are proposed behaviour changes. Skipping them risks tuning prices
-  to compensate for hidden combat rules.
+- Preserve the [Build 1 regression tests](../../packages/engine/src/crossing/battle.test.ts)
+  for shield-only hits and packed targets. They already cover a single
+  victim for an ordinary bolt, additional distinct Pierce victims and
+  the effect of shield hits on regeneration.
 - Exercise XP during combat, late placement, kill attribution, rejected
   purchases, selling and rebuilding. No passive growth while waiting for
   wave one or while paused. A new specialist should contribute immediately.

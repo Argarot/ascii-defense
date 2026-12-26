@@ -1,29 +1,35 @@
 # ASCII Defence handoff
 
-## Phase V · Build 1 review · 2026-12-26
+## Phase V · Build 1 interface and early Forge · 2026-12-26
 
-The [live game](https://argarot.github.io/ascii-defense/) shipped in
-[#439](https://github.com/Argarot/ascii-defense/pull/439). The [separate replay](https://argarot.github.io/ascii-defense/island-study/)
-shipped in [#440](https://github.com/Argarot/ascii-defense/pull/440)
-at `819fe79`. Game files matched the previous release. Five simulated
-tablet layouts passed signed-out touch checks. Daniil confirmed iPad access.
-The previous game remains on `pre-redesign` at `b84bdb6`.
+Start with the [playable release plan](ROADMAP.md#playable-release-plan)
+and D97–D99. Deliver a visible improvement to the existing game each
+development session. Keep it playable from the [normal Pages entry](https://argarot.github.io/ascii-defense/).
+The old game remains on `pre-redesign` at `b84bdb6`.
 
-Read [D94–D96](ROADMAP.md#decisions) and the [first playtest](design/build-one.md#first-playtest).
-The battle felt intuitive. Keep three speed roles for future testing.
-Live play still has two speeds. B remains tentative. Reopen lettering and
-detail on zoom at the [visuals session](https://github.com/Argarot/ascii-defense/issues/442).
+[Interface work](https://github.com/Argarot/ascii-defense/issues/444)
+on `feat/crossing-glyph-interface` builds on `3da4a1c`. Verify the merged
+tree and loaded Pages bundle when resuming. The game uses glyph artwork
+and responsive monospaced controls. **Menu → Forge** tests the three
+existing relics on a sample Gunner. **Menu → Field manual** covers controls.
+No crafting economy, persistence or combat changes. The [first playtest](design/build-one.md#first-playtest)
+still applies. The exact lettering and zoom detail remain open.
 
-## Next session, proposed
+Local QA covered a win with 4 HP on island 1, a loss, retry, new island,
+pause, camera stability and Forge links. The production game and comparison
+passed touch checks in five emulated tablet layouts. Device feedback on this
+interface remains open.
 
-Start with [pacing under pressure](https://github.com/Argarot/ascii-defense/issues/441).
-Recommend one focused playtest PR **if approved**. Hold the island and
-encounter fixed, compare a slower low setting with the preferred 1.5×
-pace and current 2×, and verify identical outcomes for identical commands
-at the same simulation ticks. The lead owns candidate rates and QA.
-Daniil judges whether he can spot danger, act and see the recovery
-without pausing. A passive replay cannot establish this.
+## Next playable change
 
-Keep the [larger plan](design/crossing-plan.md) provisional. No new
-implementation or release is authorised by this wrap. Follow the
-[working agreement](../AGENTS.md) on restarts, checkpoints and public links.
+[Second weapon](https://github.com/Argarot/ascii-defense/issues/445) in
+[Build 2](design/crossing-plan.md#build-2--make-a-purchase-matter).
+Frost is the recommended contrast. Compare a control purchase to equivalent
+Gunner spending. Include the controls, visible effect, and an explanation of
+relic interactions. Review [visuals](https://github.com/Argarot/ascii-defense/issues/442)
+as soon as both weapons fire together. Test [three speeds](https://github.com/Argarot/ascii-defense/issues/441)
+with contrasting threats later in Build 2. The current game still has two.
+
+The broader combat scope is agreed. The precise roster, permanent Forge
+rules, launch scope and Phase VI remain open. Check the [working agreement](../AGENTS.md)
+before starting a new increment.
