@@ -182,6 +182,7 @@ small {
   margin-top: 3px;
 }
 .moments {
+  flex-wrap: wrap;
   margin: 10px 0;
   gap: 6px;
 }
