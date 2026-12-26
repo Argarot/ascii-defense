@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D105–110 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D105–111 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
 The playable encounter is [PR #454](https://github.com/Argarot/ascii-defense/pull/454)
@@ -26,12 +26,13 @@ Keep one release path on `main`. The archive remains on `pre-redesign`.
 ## Next session
 
 Stay on [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
-The director preferred Colour + shape in [the second study](https://github.com/Argarot/ascii-defense/pull/456)
-but still saw boxy pixel art. Use [Enemy silhouettes](https://argarot.github.io/ascii-defense/visual-review/characters/?ink)
-to judge smaller glyph drawings under fire. Compare Compact with No fill
-and Tiny at the same bend. Test the Guard's break and the Drummer's cue
-at Fit. Then compare 2× Scale and 2× LOD on the same paused frame.
-No drawing is approved. Hinge stays out of the study. The playable
+Compact in [#457](https://github.com/Argarot/ascii-defense/pull/457)
+had an acceptable size. Its flat shapes clashed with the island and the
+director saw little benefit at 2× LOD. Prioritise visual coherence over
+keeping current identities. Compare [Road machines](https://argarot.github.io/ascii-defense/visual-review/characters/?volume)
+at Fit first. Tap a name to compare enlargement with working parts at
+4×. Clockwork uses the recorded paths to show six speculative designs.
+No drawing, ability change or shield treatment is approved. Hinge stays out of the study. The playable
 seven-enemy schedules are unchanged. Revisit additional families with
 biome artwork. See [the review notes](design/visual-direction.md#review-in-sections).
 Wait for art direction before implementation. Hold weapons, terrain,

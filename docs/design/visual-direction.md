@@ -135,6 +135,34 @@ live. The comparison treatments below are proposals.
    crowding alone. Tiny risks losing the green Courser in motion. Keep
    new families for the biome art discussion. No change approved yet.
 
+   **Road machines.** Compact's size worked. The director found that flat
+   poses looked pasted onto a volumetric world and that the 2× drawings
+   added little. Prioritise the visual family before deciding which abilities
+   and identities to keep. [Compare two approaches](https://argarot.github.io/ascii-defense/visual-review/characters/?volume)
+   on the same island. Siege engines gives the existing roster physical
+   machinery. Clockwork starts with beetles, wings, crystals and hinged
+   petals. Its labels describe forms only. It borrows the earlier paths,
+   colours and timing and deliberately omits ability cues.
+
+   Both use the island projection, the same glyph atlas, contact shadows
+   and shaded facets. Bodies turn with the road. Compact is the scale
+   reference, with room for antennae and limbs to extend beyond the hull.
+   Tap a name to pause on a close view, then switch between enlargement
+   and added geometry. Only enemy detail changes at 4×. The rest of the
+   scene still enlarges the Fit art. Look for a clear difference at Fit
+   before relying on the close view to distinguish two relatives.
+
+   Grouping the glyphs into shared patches improved Fit playback from
+   12–13 to 23 fps in a short headless WebKit sample. Chromium reached
+   58 fps. These were simulated 1180 × 820 touch screens playing from
+   Crossfire for 2.5 seconds per set. Check a real iPad before treating
+   the 30 fps goal as met.
+
+   After choosing a style, revisit how state changes read against the
+   body. A larger shield outside the hull and a moving wash of colour
+   over its surface are open suggestions. Neither is required. Leave
+   additional roster and biome decisions for later.
+
 2. **Ground and edges.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
    Soften field boundaries with irregular grass and gravel. Preserve
    road edges, surface marks and the centre of every legal site. The

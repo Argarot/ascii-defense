@@ -92,20 +92,18 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**ART.1 · Enemy silhouettes and status cues.** Can a player recognise the
-next threat on the road and see which action stopped it? Use the normal
-game on Pages, muted, at tablet fit and close zoom.
+**ART.1 · Enemies that belong on the island.** Set the visual style
+before assigning roles. Compact established a useful size. The flat
+drawings and the small changes at 2× failed the director’s review.
 
-1. Review [Enemy silhouettes](https://argarot.github.io/ascii-defense/visual-review/characters/?ink).
-   Colour + shape came closer, but filled cells still made some enemies
-   look boxy. Hinge remains parked for art and present in the game.
-2. At Fit, freeze a crowded moment. Compare the old drawings with their
-   backgrounds removed, then try smaller glyph silhouettes. Follow the
-   Drummer's sticks and the Guard's shield. Compare 2× enlargement and
-   authored enemy detail on the same bend. Save new types for biome art.
-3. Keep reviewing enemies until the director can read a specific action in
-   traffic and likes the drawing. Discuss the next correction before making
-   a change to the game. No treatment has been selected.
+1. Open [Road machines](https://argarot.github.io/ascii-defense/visual-review/characters/?volume)
+   on a tablet. Compare Siege engines and Clockwork in traffic at Fit with
+   Compact for scale. Which bodies feel at home beside the towers?
+2. Inspect a named model. Alternate 4× Scale and 4× LOD. Look for
+   construction and movement that could distinguish an entire family.
+3. Select a direction before adapting identities or abilities. Test state
+   cues on the chosen artwork next. Hinge stays parked for art. The
+   playable game is unchanged. Defer roster expansion to biome art.
 
 Keep [later sections](design/discussion-roadmap.md#visual-review-in-sections)
 separate. Review terrain transitions, then towers and close-up detail.
@@ -362,6 +360,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D111 | **Choose a coherent enemy style first.** Compact is a size reference. Match the island’s volume and lighting. Existing enemy identities and abilities may be reconsidered once the visual family works. No replacement roster, shield treatment or gameplay change approved. | ART.1 | Direction, artwork open |
 | D110 | **Stay on enemy art and park Hinge** (2026-12-26). Drop the centipede concept. The first three rosters failed the director's review. Use few, recognisable text marks and stronger type colours within ASCII Defence’s own artwork. Stone Story RPG illustrates economy of detail. Judge them moving at Fit under overlapping fire before advancing. | ART.1 | Direction, artwork open |
 | D109 | **Review visuals in sections** (2026-12-26). Start with enemies and their status cues. Separate terrain transitions, tower artwork and zoom detail, then revisit relief and biomes with geography. Name the next session's subject explicitly at each wrap. | ART.1, working agreement | Direction |
 | D108 | **Forecast on the road** (2026-12-26). Show upcoming groups and their routes where the player places towers. Tapping a road, entry or forecast opens inline details without a popup or a pause. | ENC.1 | Implemented |

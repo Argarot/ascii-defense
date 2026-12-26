@@ -1,11 +1,14 @@
 /* global document,matchMedia,innerWidth,innerHeight,requestAnimationFrame,performance,location,URLSearchParams,addEventListener */
 import { TICK_HZ, ENEMY } from '@ascii-defense/engine';
 import { sample, duration, first, last } from './reel';
+import { studies } from './shell';
 import { stage, portrait } from './render';
 import { cast, example, hex } from './cast';
 
 const $ = (s) => document.querySelector(s);
-const studyInk = new URLSearchParams(location.search).has('ink');
+const params = new URLSearchParams(location.search);
+const volume = params.has('volume');
+const studyInk = volume || params.has('ink');
 if (studyInk) {
   document.body.classList.add('ink-study');
   document.title = 'ASCII Defence · Enemy silhouettes';
@@ -29,6 +32,31 @@ if (studyInk) {
     '<button data-tick="401">Shield up</button>',
   );
 }
+if (volume) {
+  document.title = 'ASCII Defence · Road machines';
+  $('h1').textContent = 'Road machines';
+  $('.meta span:last-child').textContent = '04';
+  $('[role="group"]').innerHTML =
+    `<button data-mode="compact">Compact</button><button data-mode="machine">Siege engines</button><button data-mode="shell">Clockwork</button>`;
+  $('#face').remove();
+  $('.moments').innerHTML =
+    '<span>Close-up</span>' +
+    Object.keys(cast)
+      .map((k) => `<button data-shot="${k}"></button>`)
+      .join('') +
+    '<button data-tick="340">Crossfire</button>';
+  $('[data-lens="scale"]').textContent = '4× Scale';
+  $('[data-lens="detail"]').textContent = '4× LOD';
+}
+let subject;
+const shots = {
+  scout: [300, 37],
+  guard: [360, 20],
+  heavy: [336, 2],
+  carrier: [334, 46],
+  courser: [400, 48],
+  drummer: [372, 22],
+};
 const field = stage($('#field'));
 const guide = Object.keys(cast).map((kind) => {
   const node = document.createElement('div');
@@ -44,7 +72,7 @@ const guide = Object.keys(cast).map((kind) => {
   return { kind, node, ink, paint: portrait(node.querySelector('canvas')) };
 });
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let mode = studyInk ? 'compact' : 'shape',
+let mode = volume ? 'shell' : studyInk ? 'compact' : 'shape',
   lens = 'fit',
   bitmap = false,
   speed = 1,
@@ -56,7 +84,10 @@ function draw() {
   const ms = (tick * 1000) / TICK_HZ;
   const detail = lens === 'detail';
   field.draw(frame, ms, mode, bitmap, detail);
-  for (const { kind, paint } of guide) paint(example(kind, frame.enemies), ms, mode, bitmap, detail);
+  for (const { kind, paint } of guide) {
+    const selected = subject?.kind === kind ? frame.enemies.find((b) => b.id === subject.id) : null;
+    paint(selected ?? example(kind, frame.enemies), ms, mode, bitmap, detail);
+  }
   $('#scrub').value = time;
   $('#time').textContent = time.toFixed(1) + 's';
 }
@@ -67,34 +98,53 @@ function fit() {
       ? Math.min(755, Math.max(620, innerHeight - 425))
       : Math.max(658, Math.min(705, innerHeight - 115));
   field.fit(width, height);
-  field.camera(lens !== 'fit');
+  field.camera(lens !== 'fit', volume ? 4 : 2, subject);
   draw();
 }
 function refresh() {
   if (studyInk) {
     const original = mode === 'shape';
-    const canDetail = mode === 'compact' || mode === 'tiny';
+    const canDetail = volume || mode === 'compact' || mode === 'tiny';
     if (!canDetail && lens === 'detail') lens = 'scale';
     for (const b of document.querySelectorAll('[data-lens]')) {
       b.disabled = b.dataset.lens === 'detail' && !canDetail;
       b.setAttribute('aria-pressed', String(b.dataset.lens === lens));
     }
-    $('#face').disabled = original;
-    $('#face').setAttribute('aria-pressed', String(original || bitmap));
-    const status = {
-      shape: 'Earlier Colour + shape with cell backgrounds.',
-      ink: 'Same glyphs and spacing, with transparent gaps.',
-      compact: 'Open shapes up to five glyphs across.',
-      tiny: 'Up to three glyphs across. Watch the shield break.',
-    };
-    const view =
-      lens === 'detail'
-        ? '2× LOD · Finer glyphs reveal more detail.'
-        : lens === 'scale'
-          ? '2× Scale · Enlarged original glyphs.'
-          : 'Fit · ' + status[mode];
-    $('footer span').textContent =
-      'Island 43 · ' + view + (canDetail ? '' : ' LOD available on Compact and Tiny.');
+    if (!volume) {
+      $('#face').disabled = original;
+      $('#face').setAttribute('aria-pressed', String(original || bitmap));
+    }
+    if (!volume) {
+      const status = {
+        shape: 'Earlier Colour + shape with cell backgrounds.',
+        ink: 'Same glyphs and spacing, with transparent gaps.',
+        compact: 'Open shapes up to five glyphs across.',
+        tiny: 'Up to three glyphs across. Watch the shield break.',
+      };
+      const view =
+        lens === 'detail'
+          ? '2× LOD · Finer glyphs reveal more detail.'
+          : lens === 'scale'
+            ? '2× Scale · Enlarged original glyphs.'
+            : 'Fit · ' + status[mode];
+      $('footer span').textContent =
+        'Island 43 · ' + view + (canDetail ? '' : ' LOD available on Compact and Tiny.');
+    } else {
+      for (const { node, kind } of guide) {
+        const [name, desc] = mode === 'shell' ? studies[kind] : [ENEMY[kind].name, cast[kind][3]];
+        const button = $('[data-shot="' + kind + '"]');
+        button.textContent = name;
+        button.setAttribute('aria-pressed', String(subject?.kind === kind && lens !== 'fit'));
+        node.querySelector('b').textContent = name;
+        node.querySelector('small').textContent = desc;
+      }
+      const title = {
+        fit: 'Fit · Tap a name to inspect the model on the road.',
+        scale: '4× Scale · Enlarged Fit drawing.',
+        detail: '4× LOD · Finer surfaces and moving parts.',
+      };
+      $('footer span').textContent = 'Island 43 · ' + title[lens];
+    }
   }
   for (const b of document.querySelectorAll('[data-mode]'))
     b.setAttribute('aria-pressed', String(mode === b.dataset.mode));
@@ -110,7 +160,23 @@ function seek(seconds) {
 }
 $('#scrub').max = duration;
 $('#scrub').oninput = (e) => seek(Number(e.target.value));
-for (const btn of markers) btn.onclick = () => seek((Number(btn.dataset.tick) - first) / TICK_HZ);
+for (const btn of markers)
+  btn.onclick = () => {
+    if (volume) {
+      subject = undefined;
+      lens = 'fit';
+      field.camera(false);
+    }
+    seek((Number(btn.dataset.tick) - first) / TICK_HZ);
+  };
+for (const btn of document.querySelectorAll('[data-shot]'))
+  btn.onclick = () => {
+    const [tick, id] = shots[btn.dataset.shot];
+    subject = sample(tick).enemies.find((b) => b.id === id);
+    lens = 'detail';
+    field.camera(true, 4, subject);
+    seek((tick - first) / TICK_HZ);
+  };
 $('#run').onclick = () => {
   playing = !playing;
   refresh();
@@ -127,10 +193,11 @@ for (const b of document.querySelectorAll('[data-mode]'))
 for (const b of document.querySelectorAll('[data-lens]'))
   b.onclick = () => {
     lens = b.dataset.lens;
-    field.camera(lens !== 'fit');
+    if (lens === 'fit') subject = undefined;
+    field.camera(lens !== 'fit', volume ? 4 : 2, subject);
     refresh();
   };
-if (studyInk)
+if (studyInk && !volume)
   $('#face').onclick = () => {
     bitmap = !bitmap;
     refresh();

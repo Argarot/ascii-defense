@@ -5,6 +5,7 @@ import { drawUnit, tint } from './cast';
 import { island } from './reel';
 import { inkMode } from './ink';
 import { layout, print } from './strokes';
+import { relief, printRelief } from './relief';
 
 // Ask the live enemy painter which cells belong to this walker. Its stance,
 // gait, blink and status symbols stay in place in the palette comparison.
@@ -47,6 +48,15 @@ export function stage(canvas) {
     view.traffic.lastTick = tick;
     for (const { body, p } of active) view.traffic.ends.set(body.id, p);
     fire(world, map, [], shots, tips, ms, tick, ...rest);
+    if (mode === 'machine' || mode === 'shell') {
+      letters = relief(
+        active.sort((a, b) => a.v - b.v),
+        ms,
+        detail,
+        mode,
+      );
+      return;
+    }
     if (inkMode(mode)) {
       letters = layout(
         active.sort((a, b) => a.v - b.v),
@@ -69,16 +79,25 @@ export function stage(canvas) {
       canvas.style.width = width + 'px';
       canvas.style.height = height + 'px';
     },
-    camera(close) {
+    camera(close, zoom = 2, subject) {
       view.reset();
       // Keep the shield break and the drumbeat in the same close crop.
-      if (close) view.zoom(2, view.width * 0.34, view.height * 0.54);
+      if (close) view.zoom(zoom, view.width * (zoom === 4 ? 0.4 : 0.34), view.height * 0.54);
+      if (close && subject) {
+        const here = poses(view.land.world, island, [subject]).get(subject.id);
+        view.pan(
+          view.width / 2 - view.left - here.u * GW * view.scale,
+          view.height / 2 - view.top - here.v * GH * view.scale,
+        );
+      }
     },
     draw(frame, ms, which, bitmap, lod) {
       detail = lod;
       mode = which;
       view.dirty = true;
       view.render(frame, ms, -1, -1, 0);
+      if (mode === 'machine' || mode === 'shell')
+        printRelief(view.ctx, letters, view.left, view.top, view.scale);
       if (inkMode(mode))
         print(view.ctx, letters, view.left, view.top, detail ? view.scale / 2 : view.scale, bitmap, detail);
     },
@@ -95,7 +114,7 @@ export function portrait(canvas) {
   canvas.height = img.height;
   const pixels = new Uint32Array(img.data.buffer);
   return (body, ms, mode, bitmap, detail) => {
-    if (inkMode(mode)) {
+    if (inkMode(mode) || mode === 'machine' || mode === 'shell') {
       const ratio = 6;
       if (canvas.width !== img.width * ratio) {
         canvas.width = img.width * ratio;
@@ -103,7 +122,10 @@ export function portrait(canvas) {
         canvas.style.imageRendering = 'auto';
       }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (body)
+      if (body && (mode === 'machine' || mode === 'shell')) {
+        const pose = { i: 5, j: 4, u: 5.5, v: 4.5, body };
+        printRelief(ctx, relief([pose], ms, detail, mode), 0, 0, ratio);
+      } else if (body)
         print(
           ctx,
           layout([{ i: 5, j: 4, body }], mode, detail),
