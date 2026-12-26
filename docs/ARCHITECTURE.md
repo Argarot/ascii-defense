@@ -5,13 +5,17 @@ The Crossing keeps the package boundaries, but replaces the normal app
 entry, worker loop, battle rules and presentation. Details of the older
 runtime below remain useful for shared code and the archived game.
 
-For the [island trial](lab/cell-islands.md) only the start command selects
-a generator. The worker returns the same [Island](../packages/engine/src/crossing/types.ts)
-contract from the [tile adapter](../packages/engine/src/crossing/island.ts)
-or [cell generator](../packages/engine/src/crossing/cellIsland.ts).
-Neither takes a viewport. Both feed the same Battle and CrossingView.
-Identify a comparison by revision, generator and seed. Remove the selection
-when the generator decision is settled.
+The worker creates an [Island](../packages/engine/src/crossing/types.ts)
+from the [cell generator](../packages/engine/src/crossing/cellIsland.ts)
+using only a seed. The tile adapter remains available for historical tests
+and the archived comparison. Reproduce a battle by revision, seed and orders.
+The viewport controls presentation alone.
+
+The [weapon catalogue](../packages/engine/src/crossing/towers.ts) feeds
+the engine, placement hints, inspector and Forge. The worker validates
+specialisations and owns flight time, impact, chill and kill attribution.
+The view draws the snapshots with fractional tick interpolation. The
+[checks](lab/arsenal.md) separate camera footprint from simulated wins.
 
 Status: **live state is the tracker** — `gh issue list --label scope`; the plan is [ROADMAP.md](ROADMAP.md).
 

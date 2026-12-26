@@ -61,22 +61,14 @@ Changing screen size, panning, turning a tablet and zooming cannot regenerate
 land or alter simulation. A seed identifies terrain within a generator and
 rules version. Keep retry immediate.
 
-**Live.** The default uses a library of 5×5 pieces, four by three plus an
-eastern Core strip. Two marked entrances feed active approaches, then a
-shared road. Other road segments may be quiet. Walkers follow ordered cell
-routes. Separate strands may cross on a bridge. Only the shown connections
-belong to the path.
-
-**Trial · generate individual cells.** [Try C000001](https://argarot.github.io/ascii-defense/?map=cells&seed=1).
-The C prefix identifies a cell-generated island. The trial keeps the live
-battle rules, roster and camera. Shape a connected, irregular coast
-that uses more of the tilted view. Route two distinct approaches to a
-junction and a common finish. Vary exposure before and after the junction,
-reserve accessible opening sites and place coherent features across the
-coast. Measure actual visible ground and useful tower positions separately.
-Extra ocean, larger sprites and extra remote land can each distort a single
-area metric. Keep one ruleset and select one generator after the
-[comparison](lab/cell-islands.md).
+**Live.** [Island C000001](https://argarot.github.io/ascii-defense/?seed=1)
+uses the same cell generator as every new battle. Draw four irregular coasts
+around a connected interior on a 23×27 grid. Extend terrain toward the
+corners of the tilted view. Two paths from the marked entrances join before
+the Core. Neighbouring road cells connect directly. Keep roads clear of
+incidental joins. All terrain appears up front. Fit reserves space for the
+controls so even a coastal site remains selectable. Retry keeps this
+geography. Shuffle generates a new island.
 
 | Terrain | Occupancy | Consequence |
 | --- | --- | --- |
@@ -104,15 +96,15 @@ exposure and formation before reducing legal space.
 
 **Live.** Start with 180 Scrap and 20 Core HP. At launch choose between
 three basic guns and a smaller specialised defence. A Gunner costs 60,
-a fork 40. The first foundation costs 20 and each subsequent one 10 more.
-A sale returns 70% of the gun and its purchased branch. The foundation
+and a permanent specialisation on any tower costs 40. The first foundation costs 20 and each subsequent one 10 more.
+A sale refunds 70% of the tower and its purchased branch, rounded to the nearest Scrap. The foundation
 is outside that refund. Opening examples use actual costs.
 
 | Spend | Remaining | Tactical consequence |
 | --- | ---: | --- |
 | Three ready Gunners | 0 | Cover multiple stretches, wait for kill income before committing a fork. |
-| Two Gunners and one fork | 20 | Solve one threat early, keep enough for the first foundation. |
-| Two Gunners, first foundation and a fork | 0 | Buy an otherwise inaccessible firing angle, commit to a specific threat. |
+| Frost, Gunner and one fork | 5 | Give one gun more time to fire or invest in breaking shields. |
+| Mortar, Gunner and a foundation | 0 | Buy a useful blast angle and cover the blind spot. |
 
 Kills award Scrap. Each wave after the first pays 20 when launched.
 Rejected actions charge nothing. At zero Core HP the fight ends. Survive
@@ -137,11 +129,26 @@ hypothesis until the reference speed and meaningful decisions are measured.
 
 ## Towers, specialisation and experience
 
-**Live.** A Gunner targets the leading enemy within four cells. It fires
-twice per second for eight damage before bonuses. A normal shot has one
-victim. Pierce also hits up to two distinct nearby targets for half damage.
-Shatter triples the shield portion of the hit. Spending on one branch
-locks out its sibling on that gun. Selling permits a different build.
+**Live.** Each tower targets the eligible enemy with the shortest remaining
+route. Buy one permanent branch or keep the base weapon. Selling permits a
+new choice at that site. Rates below are attacks per second before bonuses.
+The [weapon definitions](../packages/engine/src/crossing/towers.ts) also
+supply the inspector, build costs and Forge.
+
+| Tower | Scrap | Range | Hit × rate | Attack | Choice for 40 Scrap |
+| --- | ---: | ---: | ---: | --- | --- |
+| Gunner | 60 | 4 | 8 × 2 | Single shot | Pierce hits up to two neighbours for half damage. Shatter triples damage to shields. |
+| Frost | 75 | 3 | 4 × 1 | Pulse hits all in reach and slows 40% for 0.7 s | Deep Chill slows 60% for 1 s. Ice Shards doubles damage. |
+| Mortar | 100 | 2–6 | 16 × 0.625 | Predict a position 0.7 s ahead and commit to a blast of radius 1.25 | Siege doubles damage in radius 0.8. Wide Burst reaches 1.9. |
+| Tesla | 115 | 3.5 | 14 × 1.25 | Three targets, jumps up to two cells, 70% damage retained per jump | Relay reaches five targets with three-cell jumps. Surge hits two for 150% each. |
+| Missile | 140 | 1.5–7 | 32 × 0.5 | Track for 0.45 s. Splash deals half damage within one cell. | Warhead doubles the direct hit and loses splash. Cluster extends splash to 1.75. |
+| Laser | 140 | 5.5 | 12 × 1 | Shoot through the target to full range in a strip 0.6 cells wide | Focus triples the primary hit. Sweep widens the strip to 1.5. |
+
+The inner ring marks a minimum targeting distance. An explosion may still
+hit enemies inside it. Shells and missiles keep their damage and payload
+at launch, including after a sale. If a missile loses its target it explodes
+at the last tracked position. Slows refresh and the strongest active slow
+applies. Cold changes time in range for every other weapon.
 
 **Direction.** Scrap purchases change behaviour. Experience grows numbers.
 Each family needs a recognisable strength, persistent weakness, valuable
@@ -156,11 +163,11 @@ a fresh decision instead of completing a predetermined sequence.
 | Grow a veteran | Combine passive and kill XP with a cap. | Check kill concentration, low-damage support, passive parking and incentives to withhold fire. |
 | Pivot late | A new tower should reach its early levels faster later in the fight. Sale loses XP. | A late specialist can help now. A good early commitment retains value. Compare replacement cost to actual income. |
 
-**Proposal.** Contrast control with direct damage first. A Frost pulse
-could delay one pack before the merge or increase exposure inside a firing
-zone. It must sometimes lose to another Gunner. Chain attacks, delayed
-explosives and line weapons are candidates for subsequent distinct roles.
-The roster, upgrade depth, level curve, cap and catch-up method remain open.
+**Direction.** Check these six families against contrasting formations
+before expanding the roster. Bastion's local support overlaps relics.
+A support tower would need its own tactical purpose. Refinery would need
+a resource economy. Upgrade depth and experience rules beyond the agreed
+direction remain open.
 
 ## Enemies and encounter design
 
@@ -197,8 +204,8 @@ unlocks, victory targets and score remain open.
 ## Relics, discovery and intervention
 
 **Live.** Three movable relics are available from the start. Each occupies
-one ordinary ready site and affects Gunners in its eight neighbouring
-cells. Links are visible. Inspect a gun for the combined result. Pickup and
+one ordinary ready site and affects towers in its eight neighbouring
+cells. Links are visible. Inspect a tower for the combined result. Pickup and
 movement are free and immediate during planning and combat. A failed move
 preserves the previous placement and its bonuses.
 
@@ -208,7 +215,7 @@ preserves the previous placement and its bonuses.
 | Ember | +50% damage | 12 damage |
 | Prism | +25% range | 5 cells |
 
-All three can affect one Gunner. The present set contains one of each.
+All three can affect the same tower. The present set contains one of each.
 It cannot settle the design of duplicates, same-stat stacking or compounded
 bonuses. Earlier discussions favoured allowing extreme combinations when
 there is a real investment.
@@ -259,7 +266,7 @@ testing the busiest encounter and most crowded relic cluster after that.
 ## Screens, learning and recovery
 
 **Live.** Menu opens a separate field manual or Forge. The Forge previews
-any subset of the three real effects on a sample Gunner. Leaving resets the
+any subset of the three real effects on any base tower. Switching towers keeps the chosen links. Leaving resets the
 preview. The player's island, wallet, placements and battle time are untouched.
 Pause, results, retry and new island use the same game state. Reload ends play.
 

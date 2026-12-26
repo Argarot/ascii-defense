@@ -7,17 +7,18 @@
 **2026-12-26 · Phase V.** We have one browser game. The first milestone,
 *The Crossing*, established a playable five-wave battle. It demonstrated
 that the island, building, upgrades and pressure can feel good together.
-It has one weapon, one schedule, three starting relics and one difficulty.
-It cannot tell us yet whether a player who understands the mechanics
-will change strategy on their tenth run.
+It now has six weapon families, twelve specialisations, one schedule,
+three starting relics and one difficulty. The cell-built island is standard.
 
-**Priority.** Establish the battlefield before adding the second weapon.
-A different generator changes how many seconds enemies are exposed to fire,
-where two packs meet and what a range increase buys. Pricing a control
-weapon now would make its balance depend on a map we may retire.
+**Priority.** Judge readability at real combat density. Then make the same
+defence confront different formations. In [matched simulations](lab/arsenal.md)
+several openings followed by basic Gunners won almost everywhere. More
+weapons would be premature until a change of plan earns its cost.
 
 **Review cadence.** The [first playtest](design/build-one.md#first-playtest)
-is the latest player evidence. The dated marker below preserves the earlier numbered review cadence.
+and the director's geography review informed the roster increment. Five
+numbered entries follow the last scheduled review. Combine the next
+review with ART.1 and record the verdict before expanding scope.
 
 **Last design review: 2026-09-19, after done row 38.**
 
@@ -48,17 +49,17 @@ player availability, revision cost and release scope.
 
 | Sequence | Likely sessions from this point | Prerequisite | What the player gains | Decision before proceeding |
 | --- | ---: | --- | --- | --- |
-| [Island](#island) | 1–3 | Public cell trial | More usable terrain in view and a readable approach to each entry | Select generator and limits on exposure |
-| [Combat](#combat) | 7–12 | Geography stable enough to compare purchases | Contrasting weapons, early art review, two pressures, speeds, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
+| [Island](#island) | Adopted | Cell generator selected | Wider coast and ground access at fit | Revisit exposure alongside terrain and biome interactions |
+| [Combat](#combat) | 6–11 | Six weapon families available | Early art review, two pressures, speeds, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
 | [Discovery](#discovery) | 3–6 | Distinct answers to a known threat | Earned relic choice, visible combinations, one intervention and a more useful Forge | Does a run diverge when a hoped-for offer is missing? |
 | [Full battle and alpha](#full-battle-and-alpha) | 7–12 | Integrated battle review and production approval | Longer encounters, varied populations, complete navigation, teaching, feedback and a reason to retry | Which content and duration merit shipping? |
 | [Continuity](#continuity) | 4–9 if included | Evidence that individual battles hold up | A meaningful next battle, safe persistence and possibly a cycle | What survives, what expires, and is this required at release? |
 | [Beta and release](#beta-and-release) | 6–10 | Feature scope agreed, external players available | A legible, stable game that survives interruptions on supported devices | Release, narrow scope or return to a named failing requirement |
 
-**Forecast.** The rows sum to 24–43 sessions without continuity, 28–52
+**Forecast.** The rows sum to 22–39 sessions without continuity, 26–48
 with it. Reserve another 4–8 for rework after playtests. A browser release
 with the outlined continuity work therefore has a low-confidence range
-of **32–60 focused sessions**. A large research tree, custom editor,
+of **30–56 focused sessions**. A large research tree, custom editor,
 external services or another distribution platform would require a new
 estimate. Planning alternatives here are scope choices for one release.
 No parallel product or second team is assumed. Do not use a percentage
@@ -84,29 +85,21 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**Review one cell-built battle, then make the smallest warranted improvement.**
-[Play C000001](https://argarot.github.io/ascii-defense/?map=cells&seed=1) and
-[compare 000001](https://argarot.github.io/ascii-defense/?seed=1). The number
-holds the input fixed. Changing the generator changes the actual terrain.
-Use Retry inside one island for a fair comparison of tactics.
+**ART.1 · Can the player follow the threat through a mixed defence?**
+Use [C000001](https://argarot.github.io/ascii-defense/?seed=1), then
+Shuffle. Keep the normal game on Pages. Test at fit and after zooming
+on tablet. Preserve ground selection, the full island and free relic movement.
 
-1. Start at fit on the tablet. Trace the two approaches to the Core. Look
-   for a useful second position away from the junction. Rotate, select a
-   coastal site and try a foundation. Check how much land feels irrelevant.
-2. Compare a foundation on E12 with ready ground on E13 on C000001.
-   Try [C000006](https://argarot.github.io/ascii-defense/?map=cells&seed=6)
-   next. The [opening comparison](lab/cell-islands.md#what-changes-the-opening)
-   found opposing outcomes with the same buying rule. Shuffle a few
-   times. Record the island code, clock speed, wave and what changed.
-3. Review **footprint**, **attack exposure** and **variety** independently.
-   The technical recommendation is to retain cell authoring if it reads well.
-   If pressure is too high, adjust road length or junction distribution
-   and compare again before touching enemy HP. If extra land contributes
-   little, move the roads through it before adding build restrictions.
-4. With sign-off, adopt the chosen generator at the normal entry and remove
-   the temporary comparison path. If evidence is mixed, deliver one focused
-   geography correction under the same comparison and repeat the failing
-   case. Hold weapon tuning until we know the playing field.
+1. Watch two types fire through a shared junction with relics. Check whether
+   the player can identify a chilled guard, see a shield break and name which
+   tower bought time. Compare range, blind spot and upgrade markers at rest.
+2. Identify the most costly misread. Test a correction on the live battle
+   path. Revisit enemy simplicity, lettering and increased detail at close
+   zoom against that observation. Keep the global character grid.
+3. Review this increment with the director before adding a new pressure.
+   For ENC.1, contrast a dense pack with staggered arrivals. Challenge
+   Deep Chill followed by Gunners and test whether a heavy wave gives
+   Warhead a purpose. Avoid deciding balance from a single schedule.
 
 ## Island
 
@@ -116,33 +109,26 @@ and [measurement protocol](lab/cell-islands.md).
 
 | ID | Playable change | Evidence and response |
 | --- | --- | --- |
-| MAP.1 | Generate a connected coastline cell by cell, then draw the roads and terrain inside it. Fit the entire island. | Sweep seeds and tablet orientations. Separate visible surface, buildable ground and positions that can actually fire. Preserve the Core, two valid entries and affordable openings. |
-| MAP.2 | Review the route through the new footprint. Try short and long common stretches, exposed approaches and bends where an upstream gun can matter. | Compare sites, firing time and breaches on repeated maps. If two layouts differ only in coastline, widen the distribution of junction locations and route exposure. |
-| MAP.3 | Test the trade between immediate ready space and paying for an exceptional rough site. Keep the chosen geography at the ordinary entry. | Compare a foundation opening, a ready opening and specialisation for equal starting funds. Check which islands reverse the result. If both plans feel identical, change the distribution of high-value sites before changing the price. |
-| MAP.4 | Return after the second weapon and formation exist. A location that was weak for Gunner should support a different plan. | Compare the same positions with different reach, control and incoming packs. Only then consider a local feature effect. |
-
-**Baseline for review.** In 500 seeds, landscape tablet ground coverage
-averaged 25.33% with tiles and 53.09% with cells. Ready sites reaching an
-active road averaged about 75 in both. Shared and private road exposure
-changed. An unchanged automated relic policy won 477 versus 429 battles.
-This makes geometry a balance dependency. No player preference or desired
-win rate follows from those numbers.
+| MAP.1 | Complete. Draw the connected island, roads and terrain cell by cell. | Map identity survives display changes. The generator excludes eastern spawns and tests affordable openings. |
+| MAP.2 | Adopted. Run the new coast into the corners of the field and retire the selector. | [500-seed comparison](lab/arsenal.md) and touch checks. The director accepted this geography for now. |
+| MAP.3 | With MAP.4, recheck foundation openings against ready sites and branches for equal funds. | The strongest rough site beat the best ready coverage on 150 of 500 maps. Measure whether exposure justifies its price before moving it. |
+| MAP.4 | Revisit exposure and site quality with different formations, terrain interactions and biomes. | Test whether a location weak for Gunner supports another plan. Keep scenic features cosmetic until a player decision calls for change. |
 
 ## Combat
 
 **Build 2 direction.** Give players a reason to change their defence after
 reading the ground and enemy formation. The working scale is around eight
-waves, two encounter schedules, up to five weapon candidates and around
+waves, two encounter schedules, the six current weapon families and around
 six behaviours plus a boss. Stop adding content when the question can be
 answered. None of these counts is a launch quota.
 
 | ID | Depends on | What changes in the next playable fight | Evaluation and fallback |
 | --- | --- | --- | --- |
-| COM.1 | MAP.2–3 | Add a contrasting weapon alongside Gunner. Recommend short-range Frost with a visible slow. Show which relics alter rate, damage or reach. | Compare the same Scrap on a single arm, at the merge and on another Gunner. If slowing the merge always wins, test the shape or duration of control. |
+| COM.1 | MAP.2 | Complete. Built Gunner, Frost, Mortar, Tesla, Missile and Laser with two branches each. | [Test report](lab/arsenal.md). Compare Deep Chill with another gun on each new formation. |
 | ART.1 | COM.1 | Hold the early art review immediately. Apply a readability correction in that fight. Compare quiet and busy links, upgrade silhouettes, shield state, HUD letters and added close-up detail. | Follow a threat under overlapping fire at fit and close zoom, muted. If the action disappears, remove visual competition first. Retain ground picking. |
 | ENC.1 | ART.1 | Show upcoming formations and which approach is under pressure. Alternate a dense column with two staggered fronts on the same island. | Without coaching, predict the threatened approach and choose a counter. Validate that the forecast matches actual queued spawns, including overlaps. |
 | TIME.1 | ENC.1 | Give the player slow, everyday and fast speed during a real purchase. Use the existing replay as a reference. | Record time to notice, select and afford the action. If input consumes the window, fix the controls. Compare identical simulated outcomes at every rate. |
-| COM.2 | ENC.1 | Add the next attack shape with a permanent fork, then repeat only for a missing role. Challenge a familiar lineup with a counterexample. | Each role needs a situation in which it wins and one in which it loses. A new weapon that changes only the damage total gets revised or cut. |
+| COM.2 | ENC.1 | Test the six attack shapes and forks against the new formations. Add a weapon only for a missing role. Challenge a familiar lineup with a counterexample. | Each role needs a situation in which it wins and one in which it loses. A new weapon that changes only the damage total gets revised or cut. |
 | ENC.2 | COM.2 | Introduce a behaviour, then a mixed formation that tests it. Revisit MAP.4. | Show two plausible counters, including a branch change on an existing family. If immunity dictates the shopping list, soften it. |
 | ECO.1 | COM.1, ENC.2 | Cap numerical XP from time and kills. Make a newly purchased specialist helpful in a late wave. Show remaining growth, permanent forks and refund. | Compare a veteran, a late addition and a replacement bought from sale. Test kill concentration and parking. Delay extra tiers if one fork is still automatic. |
 | TIME.2 | TIME.1, ECO.1 | Show early-call eligibility and bonus. Start a second wave while survivors remain. | Verify the reward tracks time saved and is paid once. Check whether always calling or never calling dominates. Keep the ordinary pause free of gameplay actions. |
@@ -150,15 +136,16 @@ answered. None of these counts is a launch quota.
 
 ### What earns a place in the roster
 
-These are design briefs for discussion. Only Gunner is live.
+The six families below are playable. Their long-term roles are under review.
 Review one family at a time with its enemies, upgrade parts, sound cue,
 relic behaviour, range preview and sale. The earlier game's catalogue is
 a reference library. It supplies no automatic roster commitments.
 
-| Family candidate | What could make it distinct | Failure to look for |
+| Family | What could make it distinct | Failure to look for |
 | --- | --- | --- |
 | Gunner | A cheap specialist chooses packed targets or shields and can carry with support. | The same fork dominates both situations. |
 | Frost | Delay one arm to separate arrivals, or extend exposure to existing guns. | Every opening needs a slow at the merge. |
+| Mortar | Anticipate a cluster with a committed shot. | Delay makes the shell feel arbitrary or tracking missiles do everything better. |
 | Tesla | Reward spacing that permits chaining. | Dense groups give the same answer as Pierce at every bend. |
 | Missile | Trade travel time and concentrated impact against fast stragglers. | Long reach bypasses all terrain decisions. |
 | Laser | Reward alignment over multiple cells and a deliberately chosen firing lane. | One placement reliably covers every approach. |
@@ -315,9 +302,8 @@ further expansion if the six-entry limit arrives first.
 | ~~44~~ | First playable milestone | [Public battle](https://github.com/Argarot/ascii-defense/pull/439), [comparison](https://github.com/Argarot/ascii-defense/pull/440) | Player found the battle readable and enjoyable. Pace needs a live choice. |
 | ~~45~~ | Glyph interface, manual and Forge | [Interface](https://github.com/Argarot/ascii-defense/pull/446) | Lettering and detail remain open for ART.1. |
 | ~~46~~ | Cell-based generation trial | [Implementation](https://github.com/Argarot/ascii-defense/pull/449), [lab](lab/cell-islands.md) | Default retained during review. |
-| **Island playtest and generator decision** | *(NEXT · MAP.2)* | [Player review](https://github.com/Argarot/ascii-defense/issues/450) | Resolve footprint, then route pressure before the second weapon. |
-| **Weapon contrast** | After geography | COM.1 | Review weapon choice and its opportunity cost. |
-| **Early art review** | Immediately after two effects coexist, or earlier if a review trigger fires | ART.1 | Revisit density and clarity on the actual game. |
+| ~~47~~ | Default cell islands and six tower families | [Playtest](design/build-one.md), [evidence](lab/arsenal.md) | D102–103. Revisit geography with biomes. Challenge dominant plans with a second formation. |
+| **Early art and battle review** | *(NEXT · ART.1)* | [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Revisit density and clarity under overlapping attacks. |
 
 ## Active work
 
@@ -327,15 +313,13 @@ derive release progress from historical issues or the number of hypotheses.
 
 | Plan | Issue | Responsible for the next answer |
 | --- | --- | --- |
-| MAP.2 | [#450](https://github.com/Argarot/ascii-defense/issues/450) | Director on feel, systems on pressure |
-| COM.1 | [#445](https://github.com/Argarot/ascii-defense/issues/445) | Combat design after the island review |
 | ART.1 | [#442](https://github.com/Argarot/ascii-defense/issues/442) | Art and interaction with director review |
 | TIME.1 | [#441](https://github.com/Argarot/ascii-defense/issues/441) | Encounter design and QA |
 
 <!-- generated:state -->
 *From GitHub via `node tools/plan-state.mjs`.*
 
-**Open** MAP.2 · COM.1 · ART.1 · TIME.1
+**Open** ART.1 · TIME.1
 
 **Closed** none
 <!-- /generated:state -->
@@ -352,6 +336,8 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D103 | **Bring the base weapons forward together** (Daniil, 2026-12-26). Give the existing battle a larger integrated roster. The lead selected six attacks and two forks per tower for comparison. Relics cover Bastion's local support and the Refinery economy is parked. Values and long-term roles are provisional. | COM.1 | Implemented |
+| D102 | **Adopt cell generation with a broader coast** (Daniil, 2026-12-26). Fill more of the screen and remove the selector. Defer the next geography balance pass to terrain interactions and biomes. | MAP.1–4 | Adopted |
 | D101 | **One specification and one production schedule for ASCII Defence** (Daniil, 2026-12-26). The Crossing names an early milestone. Keep the previous product in history. Develop the same game through public release. | Whole project | Agreed |
 | D100 | **Explore and implement cell-based generation early** (Daniil, 2026-12-26). Fill more of the visible battlefield with useful island. Prioritise the comparison before weapon expansion. The exact shape, pressure and adoption still need review. | MAP.1–3 | Direction agreed |
 | D99 | **Bring the whole interface and Forge forward** (Daniil, 2026-12-26). Put glyph rendering throughout the current playable game. Give menus and a minimal Forge an early place. A preview can be cosmetic. Crafting rules, currency, unlocks and persistence remain undecided. | Playable interface | closed |

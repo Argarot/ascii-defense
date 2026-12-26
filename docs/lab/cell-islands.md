@@ -1,13 +1,9 @@
 # ASCII Defence · Cell generation trial
 
-[Cell island C000001](https://argarot.github.io/ascii-defense/?map=cells&seed=1) · [Control 000001](https://argarot.github.io/ascii-defense/?seed=1)
-
-One game, one battle system. The temporary query selects the source of
-terrain at creation. The C prefix identifies a report from the trial.
-Retry repeats it. Shuffle draws another cell island. Open the normal game
-link to return to the control. The same number gives different geography
-across generators. It identifies an exact replay only within one version
-and generator.
+**Historical experiment.** These results, commands and site coordinates
+belong to [the trial revision](https://github.com/Argarot/ascii-defense/tree/8718902).
+The default now uses a wider cell coastline. Both old URLs load the new
+generator. See the [current measurements](arsenal.md).
 
 ## Question and stop rule
 
@@ -128,8 +124,8 @@ Two playtest leads show why the shape of a position matters.
 
 | Island | First ready site, final HP | First foundation site, final HP |
 | --- | --- | --- |
-| [C000001](https://argarot.github.io/ascii-defense/?map=cells&seed=1) | E13, 0 | E12, 12 |
-| [C000006](https://argarot.github.io/ascii-defense/?map=cells&seed=6) | L14, 16 | I11, 0 |
+| C000001 | E13, 0 | E12, 12 |
+| C000006 | L14, 16 | I11, 0 |
 
 These are fixed-policy outcomes. A human who places relics or buys differently
 can change both results. Use the two openings to inspect what each first gun

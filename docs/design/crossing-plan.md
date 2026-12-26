@@ -12,9 +12,9 @@ describe that baseline.
 
 ## Current sequence
 
-D100 brings the [cell trial](../lab/cell-islands.md) ahead of COM.1.
-Keep the battle, scenario, renderer and controls shared. Compare the
-generators, then retain one after sign-off. Read the [product specification](../PRD.md)
+The cell generator is now standard. Six weapons share the same battle,
+renderer and Forge. [Matched tests](../lab/arsenal.md) cover opening
+policies and the new coastline. Read the [product specification](../PRD.md)
 and [production schedule](../ROADMAP.md) for subsequent scope. The review
 below documents initial choices, including the original tile adapter.
 

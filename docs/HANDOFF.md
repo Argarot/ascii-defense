@@ -1,43 +1,29 @@
 # ASCII Defence · Handoff
 
-**Phase V · Island review before the second weapon** · D100–D101.
-Start with the [product requirements](PRD.md), [production plan](ROADMAP.md#playable-release-plan)
-and [next session](ROADMAP.md#the-next-session). One game goes to release.
-*The Crossing* is the first playable milestone. Keep delivering a player-visible
-improvement each development session. Keep the previous game on `pre-redesign`.
+**Phase V · D102–103 · Entry 47** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+· [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
-## Verified work
+The director accepted cell generation, wanted less ocean and asked for a
+larger combat increment. Broad coastlines and two routes now use one
+generator on the normal path. The old game stays on `pre-redesign`. Old
+trial seeds refer to different layouts. Record the build with the seed.
 
-- [#446](https://github.com/Argarot/ascii-defense/pull/446) brought glyph
-  controls, a separate field manual and a Forge that previews the three real
-  bonuses. The live game still offers two speeds. Preserve the
-  [first playtest](design/build-one.md#first-playtest) as evidence.
-- [#449](https://github.com/Argarot/ascii-defense/pull/449) at `98ae326`
-  adds a temporary cell generator to the same battle.
-  [C000001](https://argarot.github.io/ascii-defense/?map=cells&seed=1)
-  uses it. [000001](https://argarot.github.io/ascii-defense/?seed=1)
-  and the ordinary game use tiles. Shuffle stays with the current generator.
-  Compare the control and trial within the same build. Verify the merged
-  revision and loaded Pages bundle when resuming.
-- Local checks include 625 tests, control and trial interaction, portrait
-  and landscape picking, retry, reseeding and [500-seed comparisons](lab/cell-islands.md).
-  The trial doubled visible ground on a landscape tablet, kept approximately
-  75 ready sites in range and shortened both approaches. The scripted relic
-  plan won 429/500 compared with 477/500 in the control. No difficulty
-  target follows. Real-device judgement remains open.
+Gunner, Frost, Mortar, Tesla, Missile and Laser all support building, sales,
+relic links, two permanent branches and Forge previews. Bastion overlaps
+relics. Refinery depends on parked mining. Keep one product schedule.
+The lead owns engineering choices, estimates and independent pushback.
 
-## Next decision
+## Evidence and next decision
 
-[MAP.2](https://github.com/Argarot/ascii-defense/issues/450) needs Daniil's
-judgement of useful space and pressure. Keep the normal generator unchanged
-until sign-off. Separate the decision about coastlines from any adjustment
-to the routes. If adoption is approved, converge on one generator and
-remove the selector. If revision is needed, isolate road exposure before
-retuning weapons. No additional game mode or product.
-
-[Second weapon](https://github.com/Argarot/ascii-defense/issues/445)
-follows that decision. Frost remains a recommendation. Keep
-[art review](https://github.com/Argarot/ascii-defense/issues/442)
-immediately after two effects coexist and test [pace](https://github.com/Argarot/ascii-defense/issues/441)
-under pressure. The precise roster, permanent Forge, launch scope and
-Phase VI remain open. Follow the [working agreement](../AGENTS.md).
+- [Reproduction and evidence](lab/arsenal.md) include coverage on 500
+  maps and fixed policies on 160. The browser checks cover both buying
+  orders, links, upgrades, sales, retry, tablet layouts and camera picking.
+  Confirm the deployed revision and bundle before relying on a Pages URL.
+- Next is [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
+  Pair the scheduled review with a playable readability improvement.
+  Ask where the player loses the threat under overlapping fire. Retain the
+  [initial speed and lettering feedback](design/build-one.md#first-playtest).
+- After that, vary enemy formations and test [pace](https://github.com/Argarot/ascii-defense/issues/441)
+  during purchases. Challenge Deep Chill plus basic Gunners and find a
+  reason to choose Warhead. Preserve the new geography until the biome
+  and terrain review. Further production requires the director's go-ahead.
