@@ -1,9 +1,15 @@
 # Battlefield and interface direction
 
-**Design direction · D64–D67, D95 and D98–D99.** [Phase II](one-battle.md#reading-a-fight)
+**Design direction · D64–D67, D95, D98–D99 and D112.** [Phase II](one-battle.md#reading-a-fight)
 sets combat priorities. [Build 1](build-one.md) implements the tilted
 battlefield and a text interface. The public replay preserves the initial
 comparison. The illustrations are study frames.
+
+**For new enemies, start with the [enemy art guide](enemy-art.md).**
+Use its model sheet, palette, animation rules and review checklist.
+The director approved combining Siege engines and Clockwork. The
+[visual agenda](discussion-roadmap.md#visual-review-in-sections) moves
+on to terrain boundaries.
 
 ## One character grid
 
@@ -95,7 +101,7 @@ The [combat test](build-one.md) showed that players can follow the
 battle while still missing which enemies matter. Keep the review narrow.
 The [study](../../studies/visual-review/review.js) shares the game atlas
 and renderer. Only the current enemy poses and the on-road forecast are
-live. The comparison treatments below are proposals.
+live. The earlier comparisons below record the path to D112.
 
 1. **Threats under fire.** The director declined Brood, Foundry and
    Cipher in [the first roster](https://argarot.github.io/ascii-defense/visual-review/roster/).
@@ -158,12 +164,15 @@ live. The comparison treatments below are proposals.
    Crossfire for 2.5 seconds per set. Check a real iPad before treating
    the 30 fps goal as met.
 
-   After choosing a style, revisit how state changes read against the
-   body. A larger shield outside the hull and a moving wash of colour
-   over its surface are open suggestions. Neither is required. Leave
-   additional roster and biome decisions for later.
+   **Outcome · D112.** Use both families. Choose a strong silhouette and
+   gait for each enemy, then draw its working parts in the island's
+   materials. Individual sprite choices are open. When reviewing attacks,
+   check how state changes read against the chosen body. A larger shield
+   outside the hull and a moving wash of colour over its surface are open
+   suggestions. Neither is required. Leave additional roster and biome
+   decisions for later.
 
-2. **Ground and edges.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
+2. **Ground and edges · next.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
    Soften field boundaries with irregular grass and gravel. Preserve
    road edges, surface marks and the centre of every legal site. The
    risk is losing an accurate count of adjacent spaces. Keep the exact
@@ -175,10 +184,19 @@ live. The comparison treatments below are proposals.
    axis, nine times the glyph count. Before choosing a threshold, measure
    frame cost, flicker, picking and memory on a moving tablet viewport.
    Preserve the single global sheet and aim indicators.
-4. **Interface and relic effects.** Revisit lettering with two weapons
-   firing, then refine persistent links, imprints and the Forge. Keep
-   incoming groups by the flags and put timing and counters in the
-   normal inspector. Forecasts should never take over the battle.
+4. **Weapon fire and state changes.** The director found the Gunner trail
+   primitive, blast and Frost waves clumsy, and the Laser underwhelming.
+   Show a bullet in flight, separate the shapes and timing of impact and
+   chill, and give the beam a forceful onset and sustained energy. Test
+   against Tesla and Missile fire. Preserve the threat and its response.
+5. **Relics and links.** Show overlapping beneficiaries and source totals.
+   Revisit the look of permanent wires, hover and placement highlights.
+   Imprints are an older visual exploration pending a gameplay decision.
+6. **Interface and menus.** Revisit lettering with two weapons firing.
+   Check the inspector, manual and Forge. Keep incoming groups by the
+   flags and timing in the inspector. Preserve the battle view.
+7. **Relief and biomes.** Revisit with geography. Check how distinct
+   regional materials and enemy families look against the road.
 
 Present one judgement at a time. Record the decision, the rejected
 alternative and what should change in the playable game. [Issue #442](https://github.com/Argarot/ascii-defense/issues/442)

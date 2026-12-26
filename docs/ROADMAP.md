@@ -23,7 +23,8 @@ deliberate balancing for dedicated sessions with representative encounters.
 Keep the [opening comparisons](lab/arsenal.md) as input for those sessions.
 
 **Review cadence.** Six recorded entries follow the last scheduled review.
-The ART.1 review is open. The director still won with one of each tower
+ART.1 continues with terrain edges after the [enemy style decision](design/enemy-art.md).
+The director still won with one of each tower
 beside relics and stopped tracking threats once Tesla and Missile Rack
 were up. Keep this question about tactics separate from legibility.
 
@@ -92,24 +93,19 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**ART.1 · Enemies that belong on the island.** Set the visual style
-before assigning roles. Compact established a useful size. The flat
-drawings and the small changes at 2× failed the director’s review.
+**ART.1 · Ground and edges.** The director approved mixing the two
+[Road machines families](design/enemy-art.md) in D112. Individual sprites
+and their adoption remain open. Move to the next visual section.
 
-1. Open [Road machines](https://argarot.github.io/ascii-defense/visual-review/characters/?volume)
-   on a tablet. Compare Siege engines and Clockwork in traffic at Fit with
-   Compact for scale. Which bodies feel at home beside the towers?
-2. Inspect a named model. Alternate 4× Scale and 4× LOD. Look for
-   construction and movement that could distinguish an entire family.
-3. Select a direction before adapting identities or abilities. Test state
-   cues on the chosen artwork next. Hinge stays parked for art. The
-   playable game is unchanged. Defer roster expansion to biome art.
-
-Keep [later sections](design/discussion-roadmap.md#visual-review-in-sections)
-separate. Review terrain transitions, then towers and close-up detail.
-Return to relief and biome identity with geography. Keep XP, income and
-balance outside this review. At each wrap, explicitly name the next
-session's subject and the decision it should settle.
+1. Compare the same stretch of road, rough ground and shoreline at Fit.
+   Start from the [existing terrain comparison](https://argarot.github.io/ascii-defense/visual-review/#terrain).
+   Show the boundaries both at rest and with traffic.
+2. Decide how far grass, gravel and water can cross a visual boundary
+   while a player can still tell where a tower fits and where a foundation
+   costs Scrap. Preserve exact placement previews and hit testing.
+3. Keep this a visual review. Leave generation, costs, relief mechanics
+   and balance alone. Follow the [remaining visual agenda](design/discussion-roadmap.md#visual-review-in-sections).
+   At each wrap, name the next session and the decision it should settle.
 
 ## Island
 
@@ -137,7 +133,7 @@ wave tests the population's main threat. A boss remains future work.
 | ENC.1 | COM.1 | Implemented. Show incoming groups on their roads. Entry, road and forecast inspection share an inline view of the schedule. | Without coaching, predict the threatened approach and choose a counter. Match groups to queued spawns, including overlaps. |
 | COM.2 | ENC.1 | Implemented for playtest. A fixed blast, aimed beam and broad hunting area reward different locations. Tesla interrupts groups or concentrates its damage. | Compare free rotation against purchasing another firing position. Try the same opening across all three populations. |
 | ENC.2 | COM.2 | Implemented for playtest. Introduce a behaviour and bring it back in a mixed formation. | Show two plausible responses, including a branch change on an existing family. Keep the geography stable for this comparison. |
-| ART.1 | ENC.2 | Review enemies and status effects first. Use the busiest fight to select a readability correction. Review terrain and tower detail separately. | Follow one threat under overlapping fire at fit and close zoom. If the action disappears, remove visual competition first. Retain ground picking. |
+| ART.1 | ENC.2 | Enemy style agreed in D112. Review ground edges next. Keep tower art, attacks, status cues, links and lettering in focused comparisons. | Follow one threat under overlapping fire at fit and close zoom. If the action disappears, remove visual competition first. Retain ground picking. |
 | TIME.1 | ENC.1 | Give the player slow, everyday and fast speed during a real purchase. Use the existing replay as a reference. | Record time to notice, select and afford the action. If input consumes the window, fix the controls. Compare identical simulated outcomes at every rate. |
 | ECO.1 | COM.1, ENC.2 | Cap numerical XP from time and kills. Make a newly purchased specialist helpful in a late wave. Show remaining growth, permanent forks and refund. | Compare a veteran, a late addition and a replacement bought from sale. Test kill concentration and parking. Delay extra tiers if one fork is still automatic. |
 | TIME.2 | TIME.1, ECO.1 | Show early-call eligibility and bonus. Start a second wave while survivors remain. | Verify the reward tracks time saved and is paid once. Check whether always calling or never calling dominates. Keep the ordinary pause free of gameplay actions. |
@@ -327,7 +323,7 @@ further expansion if the six-entry limit arrives first.
 | ~~46~~ | Cell-based generation trial | [Implementation](https://github.com/Argarot/ascii-defense/pull/449), [lab](lab/cell-islands.md) | Default retained during review. |
 | ~~47~~ | Default cell islands and six tower families | [Playtest](design/build-one.md), [evidence](lab/arsenal.md) | D102–103. Revisit geography with biomes. Challenge dominant plans with a second formation. |
 | ~~48~~ | Three populations, directional weapons and on-road forecasts | [Encounter rules](PRD.md#enemies-and-encounter-design), [technical checks](design/crossing-plan.md#build-2--make-a-purchase-matter) | D105–109. Test whether the threat changes the plan. |
-| **Design review and first visual section** | *(NEXT · ART.1)* | [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Start with enemy silhouettes and status cues under overlapping attacks. |
+| **Visual review · ground and edges** | *(NEXT · ART.1)* | [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Preserve the approved enemy style. Can players read road edges and construction costs on more natural ground? |
 
 ## Active work
 
@@ -360,6 +356,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D112 | **Blend Siege engines and Clockwork.** The director endorsed both families in [Road machines](https://github.com/Argarot/ascii-defense/pull/458). Use the [enemy art guide](design/enemy-art.md) for future sprites. Allow different biome mixes. No per-model selection, biome allocation, ability change or switch in the game yet. Move on to the other visual sections. | ART.1 | Art direction approved |
 | D111 | **Choose a coherent enemy style first.** Compact is a size reference. Match the island’s volume and lighting. Existing enemy identities and abilities may be reconsidered once the visual family works. No replacement roster, shield treatment or gameplay change approved. | ART.1 | Direction, artwork open |
 | D110 | **Stay on enemy art and park Hinge** (2026-12-26). Drop the centipede concept. The first three rosters failed the director's review. Use few, recognisable text marks and stronger type colours within ASCII Defence’s own artwork. Stone Story RPG illustrates economy of detail. Judge them moving at Fit under overlapping fire before advancing. | ART.1 | Direction, artwork open |
 | D109 | **Review visuals in sections** (2026-12-26). Start with enemies and their status cues. Separate terrain transitions, tower artwork and zoom detail, then revisit relief and biomes with geography. Name the next session's subject explicitly at each wrap. | ART.1, working agreement | Direction |

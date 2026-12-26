@@ -61,6 +61,7 @@ Check the current product rules before applying a legacy constraint.
 | What should the game do? | [PRD](docs/PRD.md). Distinguish current rules, opt-in prototypes and future work. |
 | What did we decide and why? What comes next? | [Roadmap](docs/ROADMAP.md), its numbered decisions and NEXT row |
 | What is still open? | [GitHub Issues](https://github.com/Argarot/ascii-defense/issues), using the labels in CONTRIBUTING §6 |
+| How should a new enemy look and move? | [Enemy art guide](docs/design/enemy-art.md) with the reference sheet, palette and replay. Use alongside [battlefield direction](docs/design/visual-direction.md). |
 | What alternatives or measurements informed the choice? | [Design notes](docs/design/) and [lab results](docs/lab/) |
 | How is it built? | [Architecture](docs/ARCHITECTURE.md) and [generated catalogue](docs/CATALOGUE.md) |
 | What actually shipped? | The merged tree, release or deployed build. Verify the relevant version. |
