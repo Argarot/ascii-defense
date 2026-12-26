@@ -1,10 +1,12 @@
-# The Crossing · Proposed implementation plan
+# The Crossing · Implementation plan
 
-**For Daniil's decision. No game code authorised.** The combat, presentation
+**Build 1 approved for playtesting on GitHub Pages.** The
+[playtest guide](build-one.md) records the implemented scope and checks.
+Later increments remain proposals. The combat, presentation
 and release specialists reviewed the code at [1b0f967](https://github.com/Argarot/ascii-defense/tree/1b0f967)
 against the [Phase II specification](one-battle.md). These are findings from
-inspection and proposed acceptance tests. We have no runtime measurements
-of the redesigned game yet. All file references describe that baseline.
+inspection and proposed acceptance tests. File references in the review
+describe that baseline.
 
 ## Recommendation
 
@@ -13,8 +15,9 @@ foundation and a dense column on it. If a player cannot see the problem and
 select the correct cell at speed, fix the camera and visual language before
 making the other four towers. Keep this work in the actual game throughout.
 
-Keep the seeded generator, simulation, pathfinding, targeting, worker boundary,
-interpolation and WebGL character display. Replace the current battle setup,
+Keep the seeded generator, fixed ticks, pathfinding, targeting, worker boundary
+and interpolation. Build 1 uses a cached bitmap glyph sheet for the denser
+artwork. The WebGL display remains in the older renderer. Replace the battle setup,
 screen geometry and inventory assumptions in stages. A rewrite would give
 us a simpler starting point but would also require proving projectile
 ownership, targeting, replay and timing again. Adding another switch to
@@ -23,7 +26,7 @@ the existing setup would keep old progression rules in every new battle.
 **Release boundary.** Build through reviewed feature branches into a shared
 integration branch. Exercise the ordinary game entry throughout. Give Daniil
 playable builds at the checkpoints. A push to `main` deploys Pages, so
-keep unfinished intermediate builds off it. After playtest sign-off and
+keep unfinished intermediate builds off it. After explicit release approval and
 green checks, merge the reviewed release into `main`. Preserve the
 [old game](https://github.com/Argarot/ascii-defense/tree/pre-redesign)
 at `b84bdb6`. No selectable legacy game, alternate URL or prototype switch.
@@ -96,7 +99,8 @@ route lengths, and sample fresh seeds alongside them.
 **Player outcome.** Pan a generated island, read the active approaches,
 inspect a Gunner site, pay for rough ground, build and track a column
 through a junction. This increment tests the rendering and interaction
-foundation. A full victory loop comes in Build 2.
+foundation. D92 adds three movable relics with local stat bonuses and
+a five-wave win, loss and retry loop at a single difficulty.
 
 1. The simulation specialist reuses the road network and eastern Core.
    Map the land to ready, rough and permanent terrain. Omit legacy deposits,
@@ -112,7 +116,7 @@ foundation. A full victory loop comes in Build 2.
    sizing and purchase previews. Prove one animated tower with a visible specialisation and
    simple, distinct walkers, including a shield that cracks and reforms.
 
-**Crowds to try.** Give smaller walkers a stable left or right offset
+**Crowds.** Give smaller walkers a stable left or right offset
 within the road before projecting onto the glyph grid. Ease toward the
 centre on bends and at merges. Keep path length, speed, targeting, splash
 and piercing unchanged. Draw aimed hits and shield flashes on the visible

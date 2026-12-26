@@ -1,16 +1,16 @@
 # Discussion roadmap
 
-**2026-12-25 · Review and planning only** · [Current handoff](../HANDOFF.md)
+**2026-12-25 · Phase V, Build 1 playtest** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
 **Phases I and II are complete.** Read the [creative brief](redesign-brief.md)
-and [battle specification](one-battle.md) together. Run a focused III–IV
-review for the first playable release. Keep [parked proposals](redesign-brief.md#reopened-or-undecided)
+and [battle specification](one-battle.md) together. The focused III–IV
+review informed [Build 1](build-one.md). Keep [parked proposals](redesign-brief.md#reopened-or-undecided)
 out of the baseline, including assumptions in older design notes.
 
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
-Implementation remains on hold.
+Build 1 has approval for the Pages playtest. Further increments await review.
 
 ## Redesign phases
 
@@ -32,7 +32,7 @@ owns the supporting work. Keep the current phase in the [handoff](../HANDOFF.md)
 
 The [implementation proposal](crossing-plan.md) reports the review.
 The [scope revision](../ROADMAP.md#decisions) brings generation into Build 1
-and defers persistence. Daniil's decision to start coding is pending.
+and defers persistence. D92 adds relics and a complete short battle.
 
 Limit Phases III and IV to what The Crossing needs. Trace placement, a
 wave, combat, a permanent purchase, a relic, a breach and a restart through
@@ -46,8 +46,7 @@ to boss. Add relics, compare builds and validate the integrated experience.
 Preserve the normal entry point and the old game on its branch. No separate
 mode. Assess release readiness independently from internal milestones.
 
-Present the proposal to Daniil before writing game code. Explain the cost
-of skipping prerequisites and seek explicit approval for implementation.
+Bring evidence and a recommendation to Daniil before proceeding to Build 2.
 
 ## Phase II opening review
 
@@ -73,7 +72,7 @@ the following future playtest. Leave the wider roster and balance open.
 **Bring back** a single comparison of what the player watches, fears and
 does differently. Daniil judges whether those choices feel distinct enough
 to build the rest of the design around. If the two plans converge, revisit
-combat before adding progression. No build or playtest is authorised.
+combat before adding progression.
 
 ## Later reviews
 

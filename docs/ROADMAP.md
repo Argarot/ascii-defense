@@ -9,12 +9,12 @@ Read [PRD.md](PRD.md) first, then [ARCHITECTURE.md](ARCHITECTURE.md), then
 
 ## Where the project is today
 
-**2026-12-25 · Phase II complete.** The [battle specification](design/one-battle.md)
+**2026-12-25 · Phase V, Build 1 playtest.** The [battle specification](design/one-battle.md)
 records D82–D89. Read the [handoff](HANDOFF.md) for the current checkpoint.
 The [technical review and plan](design/crossing-plan.md) incorporate D90–D91.
-Build 1 includes procedural islands. Persistence is deferred.
-The old game is preserved on `pre-redesign`. The redesign belongs at the
-normal Pages URL on `main`. No game changes are authorised at this checkpoint.
+[Build 1](design/build-one.md) is the playtest on [GitHub Pages](https://argarot.github.io/ascii-defense/).
+D93 authorises release from `main`. The old game stays on `pre-redesign`.
+Further builds are pending.
 
 **Last design review: 2026-09-19, after done row 38.** The next is due six done
 rows later, or sooner on a trigger ([CONTRIBUTING §6](../CONTRIBUTING.md) rule
@@ -113,9 +113,9 @@ read once, end to end: is it the game?
 
 ## The next session
 
-Review the [implementation proposal](design/crossing-plan.md) with Daniil.
-The first decision is whether to start Build 1. Check the [handoff](HANDOFF.md)
-before acting. Keep code and release changes on hold until authorised.
+Review [Build 1](design/build-one.md) in motion with Daniil. Start with
+where he looked when the enemy front moved, what he could select, and which
+purchase seemed to matter. Check the [handoff](HANDOFF.md) before acting.
 
 ### Prior development plan on hold
 
@@ -497,7 +497,8 @@ The order is derived from *what causes rework if done late*:
 | **What bounds a build** | *(BUILT, GATE OPEN - and no longer next: superseded as the next thing by The Rework, 2026-09-19, whose re-fit (10.12) re-reads every number this row fitted. Born of call #357, answered as D37. **HALF BUILT in session 39, PRs #362-#364, 2026-09-18**: the fit harness; the damage model - an expensive chassis and cheap upgrades, plating, energy through armour, wide resistances; Standard and Grim re-fitted behind it, #349 closed; the bands moved. **THREE QUARTERS BUILT in session 40, the same evening, PRs #372, #374, #376, #377 - green and OPEN, his to merge, in that order**: D39; energy's armour (D38, #370); the relic synergy (#365) and the lab's base world corrected; Standard's curve re-fitted behind both. **MOST OF THE LAST QUARTER in session 41, the same night, PRs #387-#393 - green and OPEN, merged by ONE roll-up PR**: the stack's recovery (#387); D40 and D41; the new-enemy card and the first-meeting banner; one language for every field (the mender's wave); ONE table of plans for every lab tool, and the ladder on the app's own maps; the arsenal read fairly - most of #366 was the rung, and no content number moved)* **Still to build:** the ladder's successor document and the corpus on the new game (the instruments are ready; the reads are an hour of compute); the refused seeds (#367); under #366, the relic set's rare and epic tiers and the mixed tree line in slot form. **No cap, no rising price** (D37) | Met on the build so far, in the lab: plain Bolts alone lose Standard (3%) and the panel says why; energy width loses it too (4%); plain Bolts holding the relic set win it (83%); the mixed line wins it 93%; Grim is lost by the base world (3%) and won by the tree (99-100%). **Read, 2026-09-18 night:** in the Mortar's slot on Grim, holding nothing, the Tesla equals the Mortar (19% against 21%), the Laser beats it (42%) and the Missile Rack trails (14%) - its role is call #392. **His eye, and none of it has had it yet:** every price and the first minute of a run; a wall of Frost or Teslas meeting a husk, the panel saying which, and a Railbore being the answer; finding Payload, going wide on purpose, and it working |
 | ~~43~~ | **DONE, GATE OPEN** *(PRs #415, #417–#422, 2026-09-19 — Daniil's "go" on the brief, with "rewrite the whole PRD" and "my read should not gate PRs 1–4")* **The Rework I — the spatial prototype**: two calls minted (D56, corrected the same day; D57); three stranger defects; **the PRD written clean** (2,548 → 1,394 lines, every section number kept, the strata frozen in docs/history); then the four spatial pieces behind ONE switch, engine default off — build pads and bedrock as a generator rule with two Threat knobs, digging with one layer of sight and one crew, the clear bonus against a par with short spawn windows, the courier in place of random chests; and the lab able to play the prototype | — | **Open — his hands, and only his**: three runs with the switch on (Calm, Standard, Standard). Met on the build: the gate green with every band and the golden hash unmoved; 1,500 boards at 25–35 pads with 3–5 by the Core and a pad in reach of all 12,608 lanes; sight held cell by cell; a courier killed and missed in the pane. **Read, not tuned:** thirty pads take the mixed line on Standard 90% → 53%; the clear bonus brings it back to 88% and barely pays for WHERE a build kills (37% against 49%) |
 | **Phase II — the experience of one battle** | Complete 2026-12-25 · D82–D89 | [One battle](design/one-battle.md) | Design settled for review. Player evidence still needed |
-| **Phases III–IV — The Crossing** | *(NEXT · decision on Build 1)* | [Technical review and implementation proposal](design/crossing-plan.md) | Explicit approval before coding. The earlier development rows remain on hold |
+| **Phases III–IV — The Crossing** | Focused review complete | [Technical review and implementation proposal](design/crossing-plan.md) | D90–D92 narrow the first build |
+| **Phase V — Playable battle** | *(NEXT · Build 1 playtest)* | [Playtest guide](design/build-one.md) | Review readability, controls and the value of relics on Pages before expanding |
 | **The Rework II — the run's identity** | *(PAUSED. PRD §32.5–32.7, D46–D48, D55; items 10.5–10.7)* | The briefing (map features, the host, bosses by wave each with one mechanic, a starting relic of three); the undo window; Core types at run setup; the relic audit - a rule-breaker in every offer, flat stats into the sets, skipping pays, tower-family relics, win rate per relic in every sweep | He reads a briefing and plans a run from it; two runs on one Threat feel like different problems; he uses a Core's verb without being told to |
 | **The Rework III — one economy** | *(PRD §32.9–32.11, D49–D52; items 10.8–10.11)* | Bank what you mined; a tile from every run past wave 5 by depth score; parts, recycling, minting with parts, the part ladder; `priceTile` with pads priced by the road they touch; the tile shop removed and the Smith open at the first recycle; towers on a first-hour schedule; Grim and Endless by wins; loadout comfort half offset; **the meta-save migration, with a refund of what the shop sold** | A lost run still hands him something; he recycles a tile and mints one; a Calm grind is visibly not worth it; no save is lost |
 | **The design review before the re-fit** | *(pre-planned 2026-09-19, CONTRIBUTING §6 rule 8 - or sooner, if six done rows or a trigger come first; the `design-review` skill; needs Daniil in the conversation)* | No code. The PRD read whole; every pillar held to evidence; the decision audit on the new map (is *where to build* a decision now? does the answer change between runs?); he plays while the dev watches; one or two research questions; the subtraction list; the PRD rewritten clean; the process retro | Decisions, or an explicit "no change" - **before** the expensive step, so the re-fit runs on a design that has just been checked |
@@ -874,6 +875,8 @@ marked "by default, unanswered" describe the former process. Follow the
 
 | ID | Decision | Deadline | Owner |
 |---|---|---|---|
+| D93 | **Playtest Build 1 on GitHub Pages** (Daniil, 2026-12-26). Promote The Crossing from the tested integration build to the regular game on `main` for public playtesting. Preserve the previous game on `pre-redesign`. | Build 1 release | closed |
+| D92 | **Build the playable battle now** (Daniil, 2026-12-25). Authorise Build 1 with one difficulty, generated maps, selection, construction, Gunner combat and placeable relics. Keep lateral offsets visual. Test playability before expanding the roster. Separate sign-off for release. | Build 1 | closed |
 | D91 | **Defer persistence** (Daniil, 2026-12-25). Early builds need no compatibility with old saves, migration, saving, resume or permanent progression. Keep repeatable tests independent of stored profiles. | First playable scope | closed |
 | D90 | **Generate islands from Build 1** (Daniil, 2026-12-25). A functional procedural map is part of the experience even before tuning. Reuse the existing generator and [repeat seeds for controlled comparisons](design/crossing-plan.md#generated-islands-and-repeatable-tests). | First playable scope | closed |
 | D89 | **Assess readiness before promising a build** (Daniil, 2026-12-25). The lead owns feasibility, prerequisites, pushback and alternatives from the first request. Explain what would make the request possible and what skipping steps would cost. See the [agreement](../AGENTS.md#purpose-and-leadership). | Working agreement | closed |
