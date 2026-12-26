@@ -6,6 +6,7 @@ import {
   type Relic,
   type TowerKind,
 } from '@ascii-defense/engine';
+import { drawForecast, type RoutePreview } from './forecast';
 import { bearing, coverage, wash } from './aim';
 import { isReducedMotion } from '../motion';
 import { GW, GH, mix } from './glyphs';
@@ -158,6 +159,7 @@ export class CrossingView {
     minRange = 0,
     facing: Facing = 0,
     radius?: number,
+    routePreview?: RoutePreview,
   ) {
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
@@ -167,6 +169,22 @@ export class CrossingView {
     const nearby = new Set<number>();
     w.begin();
     this.land.animate(ms);
+    if (routePreview) {
+      const sx = GW * this.scale,
+        sy = GH * this.scale;
+      drawForecast(
+        this.land,
+        frame.population,
+        routePreview,
+        {
+          left: max(0, Math.ceil(-this.left / sx)),
+          top: max(0, Math.ceil(-this.top / sy)),
+          right: min(w.cols, floor((this.width - this.left) / sx)),
+          bottom: min(w.rows, floor((this.height - this.top) / sy)),
+        },
+        ms,
+      );
+    }
     for (const cell of frame.foundations) foundation(w, sites[cell]);
     const inspection =
       frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);

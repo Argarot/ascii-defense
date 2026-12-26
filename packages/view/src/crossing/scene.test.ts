@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyKind, Gun, Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
+import { drawForecast, incomingTypes } from './forecast';
 import { bearing, coverage } from './aim';
 import { atlas, mix, Sheet, strokes } from './glyphs';
 import { Landscape } from './landscape';
@@ -406,5 +407,37 @@ describe('Directional construction and inspection', () => {
       expect(w.words[k]).toBe(radius > 1 ? mix(bg, 0x7effdb, 0.55) : mix(bg, 0x081927, 0.26));
       expect(w.words[(Math.floor(u) + w.cols * Math.floor(v)) * 3]).toBe(0x25c7);
     }
+  });
+});
+
+describe('On-road forecast', () => {
+  it('groups unique arrivals in order and handles a single lane or a missing wave', () => {
+    const roster = incomingTypes('convoy', { wave: 1 });
+    expect([...roster[0]]).toEqual(['hinge', 'guard']);
+    expect([...roster[1]]).toEqual(['guard']);
+    expect(incomingTypes('convoy', { wave: 1, lane: 0 })[1].size).toBe(0);
+    expect(incomingTypes('swarm', { wave: 100 }).every((lane) => !lane.size)).toBe(true);
+  });
+  it('keeps separate approaches, highlights the common road once and never changes ground owners', () => {
+    const land = new Landscape(island);
+    const { world: w, cells } = land;
+    const clip = { left: 0, top: 0, right: w.cols, bottom: w.rows };
+    const ground = w.ground.slice();
+    const road = (id: number) => w.words[cells[id][0] * 3 + 2];
+    const exclusive = road(6),
+      common = road(7);
+    drawForecast(land, 'convoy', { wave: 0, lane: 1 }, clip, 0);
+    expect(road(6)).toBe(exclusive);
+    const lane = road(7);
+    expect(lane).not.toBe(common);
+    w.begin();
+    drawForecast(land, 'convoy', { wave: 0 }, clip, 0);
+    expect(road(6)).not.toBe(exclusive);
+    expect(road(7)).not.toBe(lane);
+    expect(road(7)).toBe(mix(common, 0xdfbb8a, 0.41));
+    expect(w.ground).toEqual(ground);
+    w.begin();
+    drawForecast(land, 'convoy', { wave: 99 }, clip, 0);
+    expect(road(7)).toBe(common);
   });
 });
