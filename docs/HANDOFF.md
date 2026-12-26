@@ -26,11 +26,13 @@ Keep one release path on `main`. The archive remains on `pre-redesign`.
 ## Next session
 
 Stay on [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
-The director declined all [three directions](https://github.com/Argarot/ascii-defense/pull/455)
-and dropped the centipede. Hinge is parked. The playable seven-enemy
-schedules are unchanged. Use the [six-character study](https://argarot.github.io/ascii-defense/visual-review/characters/)
-for the next discussion. At Fit, compare the effect of colour alone with
-the added value of simple shapes. Keep the island and its art direction. Check the Drummer at the bend under overlapping
-fire. See [the review notes](design/visual-direction.md#review-in-sections).
+The director preferred Colour + shape in [the second study](https://github.com/Argarot/ascii-defense/pull/456)
+but still saw boxy pixel art. Use [Enemy silhouettes](https://argarot.github.io/ascii-defense/visual-review/characters/?ink)
+to judge smaller glyph drawings under fire. Compare Compact with No fill
+and Tiny at the same bend. Test the Guard's break and the Drummer's cue
+at Fit. Then compare 2× Scale and 2× LOD on the same paused frame.
+No drawing is approved. Hinge stays out of the study. The playable
+seven-enemy schedules are unchanged. Revisit additional families with
+biome artwork. See [the review notes](design/visual-direction.md#review-in-sections).
 Wait for art direction before implementation. Hold weapons, terrain,
-interface lettering, zoom detail and [speed](https://github.com/Argarot/ascii-defense/issues/441).
+interface lettering, other zoom work and [speed](https://github.com/Argarot/ascii-defense/issues/441).
