@@ -91,7 +91,7 @@ route lengths, and sample fresh seeds alongside them.
 - **Replay and QA** share a driver for accepted commands, including their
   order within each tick. Record scenario, schedule, seed, content identity,
   rules version and ending tick. Reject incompatible input explicitly. Compare
-  outcomes at 1× and 2×. This is an in-memory test aid. Defer saved games,
+  outcomes at every available speed. This is an in-memory test aid. Defer saved games,
   compatibility, migration, export and persistent progression.
 
 ## Build 1 · Trust the board
@@ -139,7 +139,8 @@ smooth glyph motion. Bring the running scene to the dedicated art review.
 **Player outcome.** Plan, launch, defend, sell, pivot, fight the boss,
 see the outcome and retry on the same island. The proposed baseline is
 five towers, one permanent fork each, capped passive and kill XP, about
-six enemy behaviours and eight continuous waves at 1× or 2×.
+six enemy behaviours and eight continuous waves. Use the [three speed roles](build-one.md#first-playtest)
+when evaluating pace.
 
 - Bind wave timings and formations to the generated routes for both previews and spawning.
   Validate overlapping waves without losing queued spawns. Test clearance
@@ -182,7 +183,7 @@ see what it affects and use its ability to change a fight.
   crisis without the hoped-for combination. Keep setup, costs and schedules
   available with every result.
 
-**Stop and playtest.** In a muted 2× battle, can a player identify the
+**Stop and playtest.** In a muted battle at everyday speed, can a player identify the
 failing lane, make the intended intervention and explain why the next pack
 broke earlier? Does the player voluntarily try a different defence? Use
 the [decision criteria](one-battle.md#what-would-change-our-minds). Stop

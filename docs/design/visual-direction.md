@@ -1,10 +1,9 @@
 # Battlefield and interface direction
 
-**2026-12-20 · Design discussion only · D64–D67.** These are targets for
-the redesign. [Phase II](one-battle.md#reading-a-fight) sets combat
-priorities. The current [PRD](../PRD.md), [asset pipeline](../ASSETS.md)
-and playable build still describe the existing game. Keep working systems
-where they serve the design. The two illustrations are study frames.
+**Design direction · D64–D67 and D95.** [Phase II](one-battle.md#reading-a-fight)
+sets combat priorities. [Build 1](build-one.md) implements the tilted
+battlefield and uses HTML controls with pixel icons. Its public replay
+explores how the interface could change. The illustrations are study frames.
 
 ## One character grid
 
@@ -16,8 +15,8 @@ offsets for objects would break that property.
 - **Density.** Use the smaller 4×5 glyphs from the detailed study. Preserve
   roughly the screen area of today's 40×40 pixel ground cell. That gives
   about 80 glyph positions instead of 40. Spend the extra resolution on
-  silhouettes, surfaces and motion. Avoid solid block characters. Interface
-  text can be sized separately.
+  silhouettes, surfaces and motion. Avoid solid block characters.
+  [Interface lettering](#interface-lettering) remains under review.
 - **Motion.** Aim for at least 30 visible animation updates per second in
   motion, retaining the 60 fps display target. Shift ink within a character
   position through intermediate glyphs and brightness changes before
@@ -49,6 +48,11 @@ look. They establish no performance result for the game.
   A click always selects the ground cell under the pointer. Select a tower
   by its base, even when its barrel extends over a neighbouring cell.
 - Use panning for now. Revisit a strategic overhead view after playtesting.
+- **Close-up detail, deferred.** Build 1 magnifies the existing image.
+  Daniil wants closer views to reveal additional glyphs. In the visuals
+  session, compare the same Gunner and relic at two distances. Look for
+  readable mechanisms and links while preserving ground selection, range
+  and occupancy. The replay's Full size button only changes the viewport.
 - [Island shape and dimensions](terrain-and-progression.md#the-island)
   belong to generation. With the same seed and run inputs, changing monitors or
   resizing the window should leave the map and minted tile opportunities
@@ -83,13 +87,26 @@ spending more time on individual details.
 
 Daniil corrected the earlier home screen choice. **Give different activities
 their own screens.** The [parked systems](redesign-brief.md#reopened-or-undecided)
-do not require screens in the redesign. The
-menu hierarchy and visual language are open. The battlefield grid decision
-does not settle the interface style.
+do not require screens in the redesign. The menu hierarchy remains open.
 
-When menu design resumes, show the same two activity screens with matching
-content and viewport in three treatments. Compare glyph artwork with
-flexible text and controls, an all-grid interface with larger characters,
-and graphical controls and diagrams. Use a concrete task such as inspecting
-a tower upgrade. Judge readability and navigation before
-choosing. Continue with [the discussion roadmap](discussion-roadmap.md).
+## Interface lettering
+
+**Direction.** Render the whole game in text, including icons, buttons,
+panels and menus. A single global grid is the ideal. Keep the battlefield
+rule fixed while comparing how to draw interface text.
+
+The [Island 1 study](https://argarot.github.io/ascii-defense/island-study/)
+holds the wave and camera constant. Its outer playback controls belong to
+the study. Compare the interface inside the scene.
+
+- **A** builds even individual letters from the same 4×5 glyphs as the terrain.
+  The entire frame can be reconstructed from one character sheet.
+- **B** keeps headings, icons and borders on that grid. Each body character
+  uses a separate font in an aligned 8×15 area, two columns by three rows.
+  This permits mixed case but requires a separate text pass.
+
+Daniil leans towards B and still finds it visually off. The reason remains
+unknown. In the [visuals session](https://github.com/Argarot/ascii-defense/issues/442),
+check whether a player can glance at Scrap during combat and read a longer
+menu instruction comfortably on iPad. Judge how well the lettering fits
+the battlefield before choosing. Neither treatment has final approval.

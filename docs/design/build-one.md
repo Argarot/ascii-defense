@@ -33,7 +33,7 @@ flags mark the entrances in use. Follow the lighter roads to their junction.
   Open the menu for a retry or a new map. Reloading ends the run.
   Append `?seed=1` to the game URL to reproduce island 1 on this build.
 
-## What to judge
+## First playtest
 
 [Compare interface lettering and speed on Island 1](https://argarot.github.io/ascii-defense/island-study/).
 This separate replay loops wave four. Tap A or B to swap lettering at the same
@@ -41,12 +41,34 @@ moment, open Menu to compare longer text, or try 1×, 1.5× and 2×. Full size
 lets you pan across the original glyphs on a smaller screen. The comparison
 has no purchases and leaves the playable build unchanged.
 
-Can you recognise a breach developing at 2×, make a purchase, and see
-its effect on the next pack? Does changing islands change where you put
-your best Gunner? Try moving one relic between a single tower and two
-weaker positions. The current starting kit makes every relic available
-for this comparison. Drafting, active abilities, XP, more towers, multiple
-difficulties, permanent progression and persistence remain outside Build 1.
+**2026-12-26 · Daniil's playtest.** The battle was already fun, readable and
+almost intuitive. Preserve that clarity as the roster grows. Current 2× felt
+closer to the fastest setting he had imagined. He opened the public replay
+on iPad and preferred 1.5× for watching the fight.
+
+| Setting in the replay | Real seconds per 30 game seconds | Direction for the next test |
+| --- | ---: | --- |
+| 1× | 30 | Give the player more time than this. Exact rate open. |
+| 1.5× | 20 | Reference for everyday play. Test while building. |
+| 2× | 15 | Preserve the fast option for a stable defence. |
+
+Keep three settings for now. The labels and starting speed remain open.
+The worker advances 20 ticks per game second regardless of playback speed.
+Leave wave timing, damage, income and targeting fixed when comparing rates.
+The [lettering study](visual-direction.md#interface-lettering) remains open.
+
+## What to judge
+
+Watching a replay leaves both hands free. In a playable comparison, can the
+player recognise a breach, buy a specialisation and see its effect on the
+next pack without pausing? Use the same island, loadout and wave. Check
+whether the limiting step was spotting the threat, selecting the tower or
+waiting for Scrap. Only the first two directly test time to react.
+
+Separately, does changing islands change where the best Gunner goes? Try
+moving one relic between a single tower and two weaker positions. Drafting,
+active abilities, XP, more towers, multiple difficulties, permanent progression
+and persistence remain outside Build 1.
 
 ## Where it runs
 
