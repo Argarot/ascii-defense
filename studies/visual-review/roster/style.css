@@ -1,0 +1,412 @@
+:root {
+  color-scheme: dark;
+  background: #07131f;
+  color: #e0edf3;
+  font:
+    16px/1.35 ui-monospace,
+    'DejaVu Sans Mono',
+    Menlo,
+    monospace;
+  --mint: #71f0ce;
+  --muted: #9eb5c5;
+  --line: #2e495b;
+  --gold: #ffcb76;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+main {
+  max-width: 1190px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px 16px;
+}
+header,
+.brand,
+.toolbar,
+.label,
+.transport,
+.markers,
+nav,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+.toolbar,
+.label,
+footer {
+  justify-content: space-between;
+}
+header {
+  min-height: 64px;
+}
+#logo {
+  color: var(--mint);
+  font-weight: 700;
+  display: flex;
+}
+#logo img {
+  width: 200px;
+  image-rendering: pixelated;
+}
+a {
+  color: var(--mint);
+  text-underline-offset: 4px;
+}
+h1 {
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+#stamp,
+.brand span,
+.label span {
+  font-size: 0.81rem;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+}
+#stamp i,
+.brand span {
+  color: #527181;
+}
+.toolbar {
+  margin-bottom: 12px;
+}
+nav {
+  gap: 6px;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: #0f2435;
+  color: #bdd0dd;
+  border: 1px solid #345770;
+  cursor: pointer;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 14px;
+  touch-action: manipulation;
+}
+button:hover {
+  color: white;
+  border-color: #76c7df;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+button[aria-pressed='true'] {
+  background: #123e40;
+  color: var(--mint);
+  border-color: var(--mint);
+}
+kbd {
+  font: inherit;
+  padding-right: 4px;
+  opacity: 0.7;
+}
+#mono {
+  font-weight: 400;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#mono:before {
+  content: '[ ]';
+  white-space: pre;
+  color: var(--muted);
+}
+#mono[aria-pressed='true']:before {
+  content: '[x]';
+  color: var(--mint);
+}
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 266px;
+  border: 1px solid var(--line);
+  background: #0b1d2b;
+}
+.clip {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-height: 440px;
+  background: #091d2e;
+}
+#field {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -49%);
+}
+.mono .frame {
+  filter: grayscale(1);
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.transport {
+  padding: 10px 12px;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  background: #0b1b29;
+}
+#run {
+  width: 90px;
+  color: var(--gold);
+  border-color: #a47d45;
+}
+#speed {
+  width: 70px;
+  padding: 0 4px;
+}
+#time {
+  color: #c6d7e4;
+  min-width: 5.5ch;
+  text-align: right;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+input {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  height: 40px;
+  accent-color: var(--mint);
+}
+aside {
+  border-left: 1px solid var(--line);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+h2 {
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+#idea {
+  margin: 6px 0 14px;
+  color: #bdd0dd;
+  font-size: 0.9rem;
+  min-height: 4.1em;
+}
+.roster {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+}
+.unit {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #203948;
+  gap: 4px;
+  min-height: 56px;
+}
+.unit canvas {
+  display: block;
+  width: 78px;
+  height: 52.5px;
+  flex: none;
+}
+.unit b {
+  display: block;
+  color: var(--ink);
+  font-size: 0.97rem;
+}
+.unit small {
+  display: block;
+  font-size: 0.875rem;
+  color: #a9bfcb;
+}
+.markers {
+  margin: 12px 0;
+  gap: 8px;
+}
+#loop {
+  margin-left: auto;
+  color: var(--mint);
+}
+.markers span {
+  font-size: 0.875rem;
+  color: var(--muted);
+  padding-right: 4px;
+}
+.markers button {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+  padding-top: 10px;
+  border-top: 1px solid #213644;
+}
+footer a {
+  white-space: nowrap;
+}
+@media (min-width: 981px) {
+  .frame {
+    min-height: clamp(554px, calc(100dvh - 238px), 770px);
+  }
+}
+@media (max-height: 820px) and (min-width: 981px) {
+  header {
+    min-height: 52px;
+  }
+  .toolbar {
+    margin-bottom: 8px;
+  }
+  aside {
+    padding-block: 10px;
+  }
+  #idea {
+    margin: 4px 0 8px;
+  }
+  .markers {
+    margin: 8px 0;
+  }
+}
+@media (max-width: 980px) {
+  .frame {
+    display: flex;
+    flex-direction: column;
+  }
+  .clip {
+    flex: none;
+    height: clamp(385px, 48dvh, 600px);
+    min-height: 0;
+  }
+  aside {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 16px;
+  }
+  #idea {
+    margin: 3px 0 8px;
+    min-height: 0;
+  }
+  .roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    column-gap: 8px;
+  }
+  .unit {
+    min-height: 50px;
+  }
+  .unit canvas {
+    width: 65px;
+    height: 43.75px;
+  }
+}
+@media (max-width: 770px) {
+  main {
+    padding: 0 8px 12px;
+  }
+  kbd,
+  #stamp {
+    display: none;
+  }
+  .toolbar,
+  .brand,
+  nav {
+    gap: 5px;
+  }
+  button {
+    font-size: 0.875rem;
+    padding: 0 9px;
+  }
+  #mono {
+    gap: 3px;
+  }
+  .roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 560px) {
+  header {
+    min-height: 48px;
+  }
+  #logo img {
+    width: 152px;
+  }
+  h1 {
+    font-size: 0.875rem;
+  }
+  .toolbar {
+    margin-bottom: 6px;
+  }
+  nav {
+    flex: 1;
+    justify-content: space-between;
+  }
+  nav button {
+    flex: 1;
+    padding: 0 3px;
+    font-size: 0.8125rem;
+  }
+  #mono {
+    font-size: 0;
+    padding: 0 4px;
+    justify-content: center;
+    min-width: 38px;
+  }
+  #mono:before {
+    content: 'B/W' !important;
+    font-size: 0.8125rem;
+  }
+  .transport {
+    gap: 6px;
+    padding: 5px;
+  }
+  #time {
+    font-size: 0.8rem;
+  }
+  #run,
+  #speed {
+    width: 60px;
+  }
+  aside {
+    padding: 8px;
+  }
+  .unit {
+    gap: 2px;
+  }
+  .unit canvas {
+    width: 52px;
+    height: 35px;
+  }
+  .unit small {
+    font-size: 0.75rem;
+  }
+  .markers {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .markers span {
+    display: none;
+  }
+  .markers button {
+    padding: 0 3px;
+    flex: 1;
+    font-size: 0.8125rem;
+  }
+}

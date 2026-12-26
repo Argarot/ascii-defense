@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07131f" />
+    <title>ASCII Defence · Enemy silhouettes</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <a href="../../?seed=43" id="logo">ASCII Defence</a> <span> / </span>
+          <h1>Enemy studies</h1>
+        </div>
+        <div id="stamp">C000043 <i>/</i> FIT</div>
+      </header>
+      <section class="toolbar">
+        <nav aria-label="Enemy artwork">
+          <button data-mode="brood"><kbd>A</kbd> Brood</button>
+          <button data-mode="foundry"><kbd>B</kbd> Foundry</button>
+          <button data-mode="cipher"><kbd>C</kbd> Cipher</button>
+          <button data-mode="live">Current</button>
+        </nav>
+        <button id="mono" aria-pressed="false" title="Compare silhouettes without colour">Monochrome</button>
+      </section>
+      <div class="frame">
+        <div class="stage">
+          <div class="clip">
+            <canvas id="field" aria-label="The same two-road assault for every enemy treatment"></canvas>
+          </div>
+          <div class="transport">
+            <button id="run" aria-label="Pause animation">Pause</button>
+            <input type="range" id="scrub" aria-label="Battle time" step="0.01" min="0" max="14" />
+            <output id="time" for="scrub"></output>
+            <button id="speed" title="Playback speed">1×</button>
+          </div>
+        </div>
+        <aside>
+          <div class="label">
+            <h2 id="title"></h2>
+            <span>07 TYPES</span>
+          </div>
+          <p id="idea"></p>
+          <div class="roster"></div>
+        </aside>
+      </div>
+      <div class="markers">
+        <span>Freeze on</span>
+        <button data-tick="451">Hinge turn</button>
+        <button data-tick="410">Crossfire</button>
+        <button data-tick="382">Frost pulse</button>
+        <button id="loop" aria-pressed="false" aria-label="Loop the Hinge turn">Loop turn</button>
+      </div>
+      <footer>
+        Switch art at any time. The same staged wave, shots and camera stay in sync.
+        <a href="../../?seed=43">Play island 43</a>
+      </footer>
+    </main>
+    <script type="module" src="./study.js"></script>
+  </body>
+</html>
