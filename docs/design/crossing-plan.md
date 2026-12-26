@@ -1,9 +1,9 @@
 # ASCII Defence · Technical plan for the first playable milestones
 
-**Build 1 on GitHub Pages. Build 2 scope agreed in D98.** The
+**Build 1 on GitHub Pages. Build 2 in progress.** The
 [playtest guide](build-one.md) records the implemented scope and checks.
 Follow the [playable release plan](../ROADMAP.md#playable-release-plan)
-for timing. Exact roster, values and later systems remain proposals.
+for timing. Current values and long-term roles remain provisional.
 The combat, presentation
 and release specialists reviewed the code at [1b0f967](https://github.com/Argarot/ascii-defense/tree/1b0f967)
 against the [Phase II specification](one-battle.md). These are findings from
@@ -12,11 +12,13 @@ describe that baseline.
 
 ## Current sequence
 
-The cell generator is now standard. Six weapons share the same battle,
-renderer and Forge. [Matched tests](../lab/arsenal.md) cover opening
-policies and the new coastline. Read the [product specification](../PRD.md)
-and [production schedule](../ROADMAP.md) for subsequent scope. The review
-below documents initial choices, including the original tile adapter.
+The cell generator is standard. Six weapons share one battle, renderer
+and Forge. The [coastline and opening comparisons](../lab/arsenal.md)
+describe the earlier single schedule. The [current rules](../PRD.md#enemies-and-encounter-design)
+use three populations and seven enemies. The
+[next review](discussion-roadmap.md#visual-review-in-sections) starts
+with recognising them under fire. The original review below describes
+the earlier tile adapter and the rationale for the first build.
 
 ## Original recommendation
 
@@ -53,11 +55,15 @@ at `b84bdb6`. One game entry. Limit temporary comparison inputs to the rule unde
 
 ## Generated islands and repeatable tests
 
-**New run** rolls an island. **Retry** repeats that island, its entrance
-assignments and the starting conditions in the same session. Show the
-accepted seed so a failure can be reproduced on the same build. Use the
-same [generator](../../packages/engine/src/mapgen/mapgen.ts) for play and
-testing. No dedicated test island or handcrafted fallback is needed.
+**Current path.** A new run uses the [cell generator](../../packages/engine/src/crossing/cellIsland.ts).
+The map stream builds both routes. The waves stream selects one
+[population](../../packages/engine/src/crossing/waves.ts) for that
+seed. Retry keeps the island, population, entry assignments and starting
+conditions. The lab can pass a different population to the same battle
+constructor while holding the island fixed. Record the build as well as
+the seed. A generator or schedule change can alter the comparison.
+
+**Historical baseline.** The first review used the earlier tile generator.
 
 At [e76e42e](https://github.com/Argarot/ascii-defense/tree/e76e42e),
 `node tools/map-sweep.mjs 100` produced 100/100 layouts on each of Calm,
@@ -68,13 +74,12 @@ seeds per difficulty. Standard averaged 8.98 entrances, ranging from 2 to
 the existing generator only. New terrain, readability and balance still
 need testing.
 
-The [road builder](../../packages/engine/src/mapgen/carve.ts) adds branches
-to fill the board. Asking for two entrances sets a minimum. Keep that
-variety. For the first crowd test, send traffic down two generated
-approaches and indicate the active entrances. Later waves can use other
-entrances. Resolve the wave plan once so previews and spawns agree.
+The original [road builder](../../packages/engine/src/mapgen/carve.ts)
+could add extra entrances. The current generator supplies exactly two
+active approaches. Keep the same route indices for entry markers,
+forecast and movement.
 
-Compare both schedules on the same seed and entrance assignments. Then
+Compare all three populations on the same seed and entrance assignments. Then
 hold the waves steady and change seeds to test whether geography changes
 the best positions. Keep examples with early and late merges and uneven
 route lengths, and sample fresh seeds alongside them.
@@ -146,41 +151,46 @@ smooth glyph motion. Bring the running scene to the dedicated art review.
 
 ## Build 2 · Make a purchase matter
 
-**Player outcome across several releases.** Plan, launch, defend, sell, pivot, fight the boss,
-see the outcome and retry on the same island. The proposed baseline is
-five towers, one permanent fork each, capped passive and kill XP, about
-six enemy behaviours and eight continuous waves. Use the [three speed roles](build-one.md#first-playtest)
-when evaluating pace.
+**Current checkpoint.** The earlier playtest exposed similar firing
+patterns despite six distinct weapons. Test the same island against
+Convoy, Swarm and Raid. After the common first wave, a good response
+should sometimes be a different position, facing or permanent branch
+without selling an early tower.
 
-- Bind wave timings and formations to the generated routes for both previews and spawning.
-  Validate overlapping waves without losing queued spawns. Test clearance
-  before allowing early calls and reward time saved. Keep separate clearance
-  bonuses, mining and the old progression filters out of this battle.
-- Preserve the [Build 1 regression tests](../../packages/engine/src/crossing/battle.test.ts)
-  for shield-only hits and packed targets. They already cover a single
-  victim for an ordinary bolt, additional distinct Pierce victims and
-  the effect of shield hits on regeneration.
-- Exercise XP during combat, late placement, kill attribution, rejected
-  purchases, selling and rebuilding. No passive growth while waiting for
-  wave one or while paused. A new specialist should contribute immediately.
-- Run the same opening and spending plan on both formations. Hold roster,
-  budget and offers steady initially. Compare against branch and placement
-  changes. Then vary enemy composition. End each fight with a boss and
-  escorts that repeat its tactical pressure.
+| System | Contract | Regression to catch |
+| --- | --- | --- |
+| Forecast | Show paths and incoming groups on the roads in planning. Entry, road and forecast taps use the inline inspector. Group queued arrivals by approach, type and pack start tick. | A popup, a paused clock, a lost overlap or two successive groups shown as one. Keep unscheduled Scout releases out of initial counts. |
+| Facing | Preview and fire with the same [attack geometry](../../packages/engine/src/crossing/towers.ts). Rotate Mortar and Laser in quarter turns. Keep the Missile's broad hunting area and blind spot visible. | Rotating resets a cooldown, shifts a shell in flight or changes the picking surface. Prism should enlarge the blast around the original point. |
+| Movement | [Enemy movement](../../packages/engine/src/crossing/foes.ts) and Mortar predictions share the same tick rules. Existing effects can expire in flight. A new hit or pulse can still change the result. | A Hinge opens on the wrong path, a Courser keeps sprinting through damage or a Drummer's reach depends on spawn order. |
+| Resolution | A destroyed Carrier releases three Scouts on its own road after the volley. Resolve the victory check after inserting the Scouts. | A blast clears its own offspring, a breach spawns new enemies or a kill pays twice. |
 
-**Review before expanding.** Show a loss, a recovery and a win through the
-actual UI. Record breach timing, health, spending and how a late pivot plays.
-If one unchanged junction build coasts through both schedules, revise the
-encounters before adding relics. A simple increase in enemy health can
-conceal this failure.
+Retain [battle regressions](../../packages/engine/src/crossing/battle.test.ts)
+for shield-only hits, packed targets and replay. Check [formation and
+status boundaries](../../packages/engine/src/crossing/foes.test.ts) in
+addition to playing through a busy junction. Preserve the 20 Hz simulation.
+
+**Review before expanding.** Show a loss, a recovery and a win through
+the normal UI. Repeat one opening on each population with the same
+starting funds and relics. Record actual bounty income, breach timing,
+remaining HP, purchases and the value of a late pivot. A fixed build
+winning everywhere suggests the encounters need another look. Test
+whether the player noticed the difference before tuning numbers.
+
+**Later proposals.** Evaluate the [three speed roles](build-one.md#first-playtest)
+while making purchases. Check passive and kill XP, useful late placements
+and abuse of sale or pause when growth returns to scope. Test early calls
+and rewards for saved time against overlapping queues. An escorted boss
+should repeat the population's tactical pressure. None of these is
+required for the visual review. Leave Capacitor parked unless a future
+encounter gives the player control over the explosion.
 
 ## Build 3 · Discover and intervene
 
 **Player outcome.** Make a meaningful mid-battle choice, place a relic,
 see what it affects and use its ability to change a fight.
 
-- Offer the same pair on both schedules. Try Echo repeating the next attack
-  and Relay diverting a volley to a chosen road. Specify what each weapon
+- Offer the same pair across populations. Try Echo repeating the next attack
+  and a second relic diverting a volley to a chosen road. Specify what each weapon
   can repeat or redirect, particularly a fixed-line Laser and a Frost field.
   Show incompatible targets before spending a charge. Verify that a repeated
   effect cannot recursively trigger itself.
