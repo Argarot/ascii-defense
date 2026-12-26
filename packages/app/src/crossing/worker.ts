@@ -1,8 +1,8 @@
-import { Battle, generateIsland, TileLibrary, TICK_HZ } from '@ascii-defense/engine';
+import { Battle, generateCellIsland, generateIsland, TileLibrary, TICK_HZ } from '@ascii-defense/engine';
 import tiles from '@ascii-defense/content/assets/tiles/library.json';
 import type { Request, Update } from './protocol';
 
-const library = new TileLibrary(tiles.tiles);
+let library: TileLibrary | undefined;
 let battle: Battle | undefined;
 let speed = 1;
 let timer: number | undefined;
@@ -46,7 +46,9 @@ self.onmessage = ({ data: request }: MessageEvent<Request>) => {
   try {
     if (request.type === 'new') {
       stop();
-      const island = generateIsland(request.seed, library);
+      const island = request.generator === 'cells'
+        ? generateCellIsland(request.seed)
+        : generateIsland(request.seed, library ??= new TileLibrary(tiles.tiles));
       battle = new Battle(island);
       send({ type: 'ready', island, frame: battle.snapshot() });
       return;

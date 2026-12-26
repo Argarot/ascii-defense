@@ -3,7 +3,7 @@
  * These players know the routes, never sell, and never buy foundations.
  */
 import {
-  BASE_RANGE, BRANCH_COST, Battle, GUN_COST, TICK_HZ, TileLibrary, generateIsland,
+  BASE_RANGE, BRANCH_COST, Battle, GUN_COST, TICK_HZ, TileLibrary, generateCellIsland, generateIsland,
   type BattleAction, type Island,
 } from '@ascii-defense/engine';
 import tiles from '@ascii-defense/content/assets/tiles/library.json';
@@ -78,11 +78,11 @@ function play(island: Island, plan: Plan) {
   throw new Error('Battle timed out on seed ' + island.seed + ', ' + plan.name);
 }
 
-export function crossingSweep(count: number) {
-  const library = new TileLibrary(tiles.tiles);
+export function crossingSweep(count: number, generator: 'tiles' | 'cells' = 'tiles') {
+  const library = generator === 'tiles' ? new TileLibrary(tiles.tiles) : null;
   const rows = plans.map(plan => ({ plan, wins: 0, losses: [] as number[], hp: 0, scrap: 0, guns: 0 }));
   for (let seed = 0; seed < count; seed++) {
-    const island = generateIsland(seed, library);
+    const island = library ? generateIsland(seed, library) : generateCellIsland(seed);
     for (const row of rows) {
       const result = play(island, row.plan);
       if (!row.losses.length) row.losses = Array(result.waves).fill(0);
