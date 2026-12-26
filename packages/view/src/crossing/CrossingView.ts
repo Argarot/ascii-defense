@@ -1,9 +1,10 @@
-import type { Frame, Island, Relic } from '@ascii-defense/engine';
+import type { Frame, Island, Relic, TowerKind } from '@ascii-defense/engine';
 import { isReducedMotion } from '../motion';
 import { GW, GH, mix } from './glyphs';
 import { Landscape, ocean, type Site } from './landscape';
 import { depth, ring, type Point } from './projection';
-import { core, entry, foundation, gunner, relic, relicInk, wire } from './machines';
+import { core, entry, foundation, relic, relicInk, wire } from './machines';
+import { turret } from './turrets';
 import { Traffic } from './traffic';
 
 const { min, max, floor, round } = Math;
@@ -117,7 +118,7 @@ export class CrossingView {
     const w = this.land.world;
     for (const k of this.land.cells[cell]) w.tint(k % w.cols, floor(k / w.cols), hue, strength);
   }
-  private range(p: Site, radius: number) {
+  private range(p: Site, radius: number, kind?: TowerKind, minimum = 0) {
     const w = this.land.world;
     // The tint is strongest where a covered route runs. The outline is
     // continuous in world space even where the ground itself is lowered.
@@ -125,9 +126,12 @@ export class CrossingView {
       if (site.terrain === 'void') continue;
       const dx = site.x - p.x,
         dy = site.y - p.y;
-      if (dx * dx + dy * dy <= radius * radius) this.wash(site.id, mint, site.road ? 0.33 : 0.125);
+      const d2 = dx * dx + dy * dy;
+      if (d2 < minimum * minimum) this.wash(site.id, 0xff7145, site.road ? 0.4 : 0.17);
+      else if (d2 <= radius * radius) this.wash(site.id, mint, site.road ? 0.33 : 0.125);
     }
-    w.trace(ring(p.x, p.y, 0.078, radius, 80), 0xa8fbe5);
+    w.trace(ring(p.x, p.y, 0.078, radius, 80), kind === 'frost' ? 0x8beeff : 0xa8fbe5);
+    if (minimum) w.trace(ring(p.x, p.y, 0.078, minimum, 40), 0xff8059);
   }
   private outline(p: Site, ink: number, size: number) {
     const edges = ring(p.x, p.y, p.z + 0.012, size);
@@ -154,7 +158,16 @@ export class CrossingView {
     );
   }
 
-  render(frame: Frame, timeMs: number, hover: number, selected: number, preview: number, carried?: Relic) {
+  render(
+    frame: Frame,
+    timeMs: number,
+    hover: number,
+    selected: number,
+    preview: number,
+    carried?: Relic,
+    previewKind?: TowerKind,
+    minRange = 0,
+  ) {
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
       ms = still ? 0 : timeMs;
@@ -164,9 +177,11 @@ export class CrossingView {
     w.begin();
     this.land.animate(ms);
     for (const cell of frame.foundations) foundation(w, sites[cell]);
-    const inspection = frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);
-    if (preview > 0 && anchor) this.range(anchor, preview);
-    else if (preview === 0 && inspection) this.range(sites[inspection.cell], inspection.range);
+    const inspection =
+      frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);
+    if (preview > 0 && anchor) this.range(anchor, preview, previewKind, minRange);
+    else if (preview === 0 && inspection)
+      this.range(sites[inspection.cell], inspection.range, inspection.kind, inspection.minRange);
     const activeRelic =
       placed.find((k) => frame.relics[k] === hover) ?? placed.find((k) => frame.relics[k] === selected);
     const origin = preview === -1 ? anchor : activeRelic ? sites[frame.relics[activeRelic]] : undefined;
@@ -179,7 +194,12 @@ export class CrossingView {
       !placed.some((k) => frame.relics[k] === anchor.id);
     if (origin) {
       for (const p of sites) {
-        if (p === origin || p.terrain === 'void' || Math.abs(origin.x - p.x) > 1 || Math.abs(origin.y - p.y) > 1)
+        if (
+          p === origin ||
+          p.terrain === 'void' ||
+          Math.abs(origin.x - p.x) > 1 ||
+          Math.abs(origin.y - p.y) > 1
+        )
           continue;
         nearby.add(p.id);
         this.wash(p.id, tint, 0.24);
@@ -197,7 +217,12 @@ export class CrossingView {
 
     const latest = new Map<number, number>(),
       tips = new Map<number, Point>();
-    for (const shot of frame.shots) latest.set(shot.cell, shot.tick);
+    for (const shot of frame.shots) {
+      if (shot.kind !== 'missile' && shot.kind !== 'mortar') latest.set(shot.cell, shot.tick);
+    }
+    for (const shot of frame.projectiles ?? []) {
+      latest.set(shot.cell, max(shot.tick, latest.get(shot.cell) ?? -100));
+    }
     // Sort only the moving layer. Threats are painted last so an overhung
     // barrel or the Core's battlement cannot hide a breach.
     const actors: { order: number; paint: () => void }[] = [];
@@ -212,7 +237,7 @@ export class CrossingView {
     for (const gun of frame.guns) {
       const age = still ? 100 : max(0, frame.tick - (latest.get(gun.cell) ?? -100));
       add(gun.cell, (p) => {
-        tips.set(gun.cell, gunner(w, p, gun, age, gun.relics.length > 0));
+        tips.set(gun.cell, turret(w, p, gun, age, ms));
         if (nearby.has(gun.cell)) {
           this.outline(p, tint, 0.45);
           w.token([p.x, p.y + 0.35, p.z + 0.09], '+', 0xffffff, mix(0x123044, tint, 0.3));
@@ -228,9 +253,10 @@ export class CrossingView {
     if (sites[hover] && hover !== selected) this.outline(sites[hover], 0xc3fff7, 0.47);
     if (origin && (canPlace || preview !== -1)) {
       for (const gun of frame.guns)
-        if (nearby.has(gun.cell)) wire(w, origin, sites[gun.cell], carried ?? activeRelic ?? 'haste', ms, true);
+        if (nearby.has(gun.cell))
+          wire(w, origin, sites[gun.cell], carried ?? activeRelic ?? 'haste', ms, true);
     }
-    this.traffic.draw(w, map, frame.enemies, frame.shots, tips, ms, frame.tick, still);
+    this.traffic.draw(w, map, frame.enemies, frame.shots, tips, ms, frame.tick, still, frame.projectiles);
     this.present();
   }
   destroy() {
