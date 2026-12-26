@@ -74,8 +74,9 @@ and individual effects still need evaluation. Keep activity screens separate.
   replace mechanical elevation. The percentage ready at the start is open.
 - **Pacing.** Continuous waves with voluntary early calls after sufficient
   clearance. Reward time saved and drop the separate proposed clear bonus.
-  No ordinary gameplay actions while paused. Explore 1×, 2× and 3× with
-  2× typical and roughly 25–40 minutes at 1×. Exact pacing remains open.
+  No ordinary gameplay actions while paused. Use the [three speed roles](build-one.md#first-playtest)
+  from the first playtest. Keep the earlier 25–40 minute full-battle estimate
+  provisional until the slow setting is calibrated.
 
 ## Between battles
 

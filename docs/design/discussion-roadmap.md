@@ -1,6 +1,6 @@
 # Discussion roadmap
 
-**2026-12-25 · Phase V, Build 1 playtest** · [Current handoff](../HANDOFF.md)
+**2026-12-26 · Phase V, Build 1 review** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
@@ -10,7 +10,9 @@ review informed [Build 1](build-one.md). Keep [parked proposals](redesign-brief.
 out of the baseline, including assumptions in older design notes.
 
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
-Build 1 has approval for the Pages playtest. Further increments await review.
+The [first playtest](build-one.md#first-playtest) informs the proposed
+purchase-under-pressure test. Reserve [interface lettering and zoom](visual-direction.md#interface-lettering)
+for the visuals session. Further increments await review.
 
 ## Redesign phases
 

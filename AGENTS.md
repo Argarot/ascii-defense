@@ -91,6 +91,9 @@ substantial design discussions, delegation and reviews.
   pillar, playtest or measurement, explain the cost and suggest an alternative.
   Treat disagreement as a reason to recheck the evidence. Never change your
   assessment just to agree with Daniil. Explain what changed your mind.
+- Keep replies dense. Lead with the recommendation, the trade-off and the
+  evidence that could change it. Cut repetitive examples and progress
+  narration. A simple delivery request deserves a direct result.
 - Settle the strategic pillars first. When two goals conflict, illustrate
   the trade-off with a concrete player decision. Keep detailed tuning and
   presentation choices for later unless they affect the strategic choice.
@@ -145,6 +148,16 @@ substantial design discussions, delegation and reviews.
 
 ## Publish the work
 
+For ASCII Defence playtests and comparisons, give Daniil a direct public
+link that opens in Safari on iPad without a download or account. Prefer
+GitHub Pages for game material. Keep studies separate from the playable
+entry. Choose the simplest authorised route that meets those conditions.
+Check the exact URL in a fresh signed-out browser and exercise the touch
+controls in both orientations. Distinguish emulation from device feedback.
+A local file, a private preview or a successful deployment alone leaves the
+access check open. Keep all private notes and unrelated drafts out of public
+artifacts.
+
 Agents handle GitHub end to end. Push a focused branch and open a PR. Check
 that the PR head matches the tested commit and all required checks have passed.
 Squash-merge approved work without another prompt. Never push directly to
@@ -158,17 +171,29 @@ praise for one part of it does not authorize that switch.
 
 ## Leave a resumable checkpoint
 
-Commit and push the working branch at meaningful milestones and before a
-long pause, even if the work is unfinished. Mark incomplete work clearly
-on the branch or draft PR. Keep it off `main`. At a pause, leave enough
-information to resume from the remote branch without the current chat.
-Give Daniil a short summary of the result, verification and next decision.
+**Checkpoint quietly as decisions land.** Record a consequential decision
+or correction in its owning document while the evidence is fresh. Keep
+preferences, parked ideas and approval boundaries distinct. Refresh the
+handoff at a change of direction, before a long operation or delegation
+that risks losing context, and before compaction when there is warning.
+Automatic compaction can occur without notice. Never depend on a final
+opportunity to write. Avoid a separate announcement or approval request
+for routine note-taking.
 
-Follow the [wrap procedure](.claude/skills/wrap-session/SKILL.md) for a full
-session. When the stopping point changes, replace the handoff with a short
-snapshot. Include the verified base or PR, what changed, checks and gaps, any
-unresolved decision and one concrete next action. Link to the records above.
-Keep transcripts, credentials and private notes out of Git.
+Capture the verified branch or PR, what changed and why, what was tested,
+what remains uncertain and one next action. After a context change, reconcile
+those notes with the checkout, open work and latest user message. Resume the
+active task without repeating settled questions. A checkpoint grants no new
+authority. Keep private findings in the ignored postmortem and install
+reusable process fixes in tracked guidance.
+
+Commit and push the working branch at meaningful milestones and before a
+long pause, even if work is unfinished. Mark incomplete work clearly on
+the branch or draft PR. Keep it off `main`. Follow the
+[wrap procedure](.claude/skills/wrap-session/SKILL.md) for a full session.
+Leave a concise [handoff](docs/HANDOFF.md) that works without chat history.
+Link to decisions instead of copying transcripts. Keep credentials and
+private notes out of Git. Give Daniil the result, checks and next decision.
 
 Distinguish local, pushed, merged and deployed work. Verify the remote branch
 after pushing. If blocked, provide a backup patch or bundle with its base

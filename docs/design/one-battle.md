@@ -89,7 +89,7 @@ a higher cost. This is an example to test, not a scripted rescue.
 
 Keep the [single tilted glyph grid](visual-direction.md#one-character-grid),
 panning, ground-cell selection and visible upgrade parts. Aim for at least
-30 visible motion updates per second. At typical 2× play, first protect
+30 visible motion updates per second. At the [everyday pace](build-one.md#first-playtest), first protect
 threat recognition, then the player's understanding of the build, then
 spectacle. Quiet routine effects during important events. Try simpler
 enemy silhouettes with a recognisable behaviour cue, such as a cracked
@@ -113,7 +113,7 @@ describes the broader proposal beyond that first increment.
 | Proposed scope | What it tests |
 | --- | --- |
 | Generated islands with ready sites and rough ground, repeatable by seed | Whether geography changes which positions merit a foundation over a specialisation |
-| Two repeatable schedules, roughly eight continuous waves each, about eight minutes at 1×, also playable at 2× | Dense columns versus staggered pressure on both roads, through the final escort |
+| Two repeatable schedules, roughly eight continuous waves each, about eight simulation minutes, with three speed settings | Dense columns versus staggered pressure on both roads, through the final escort |
 | Gunner, Frost, Tesla, Missile and Laser, with an initial permanent fork each and capped hybrid XP | Whether a player who knows the usual four towers has a reason to experiment |
 | Around six enemy behaviours and a boss, with previews | Whether recognising a behaviour changes a purchase |
 | One controlled choice between two placed relics | Whether an opportunity changes the build and a well-timed intervention feels earned |
@@ -134,7 +134,7 @@ island while holding the encounter steady.
 2. Look for two credible responses to the same crisis. Check whether a late
    specialist contributes without erasing the veteran's advantage. Watch for
    turning towers off to feed kills or parking cheap towers to mature.
-3. At 2× and with sound off, can the player identify the failing lane, make
+3. At everyday speed with sound off, can the player identify the failing lane, make
    the intended purchase and explain what changed without pausing? If the
    effect hides the result, simplify the scene before adding artwork.
 4. After a win or loss, ask what they want to try next. A repeatable simulation
