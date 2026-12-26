@@ -10,7 +10,7 @@ review informed [Build 1](build-one.md). Keep [parked proposals](redesign-brief.
 out of the baseline, including assumptions in older design notes.
 
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
-Build 1 has approval. Further increments and release await review.
+Build 1 has approval for the Pages playtest. Further increments await review.
 
 ## Redesign phases
 

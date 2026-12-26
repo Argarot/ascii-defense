@@ -1,8 +1,10 @@
 # The Crossing · Build 1
 
-Play on `integration/crossing`. [D92](../ROADMAP.md#decisions) covers this
-first playtest. The previous game stays on `pre-redesign`. The public
-Pages release awaits Daniil's sign-off.
+[Play on GitHub Pages](https://argarot.github.io/ascii-defense/) or
+[replay island 1](https://argarot.github.io/ascii-defense/?seed=1).
+[D92–D93](../ROADMAP.md#decisions) cover this first playtest on `main`.
+The [previous game](https://github.com/Argarot/ascii-defense/tree/pre-redesign)
+stays on its own branch.
 
 ## Play a battle
 

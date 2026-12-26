@@ -1,6 +1,6 @@
 # The Crossing · Implementation plan
 
-**Build 1 approved and playable on the integration branch.** The
+**Build 1 approved for playtesting on GitHub Pages.** The
 [playtest guide](build-one.md) records the implemented scope and checks.
 Later increments remain proposals. The combat, presentation
 and release specialists reviewed the code at [1b0f967](https://github.com/Argarot/ascii-defense/tree/1b0f967)
@@ -26,7 +26,7 @@ the existing setup would keep old progression rules in every new battle.
 **Release boundary.** Build through reviewed feature branches into a shared
 integration branch. Exercise the ordinary game entry throughout. Give Daniil
 playable builds at the checkpoints. A push to `main` deploys Pages, so
-keep unfinished intermediate builds off it. After playtest sign-off and
+keep unfinished intermediate builds off it. After explicit release approval and
 green checks, merge the reviewed release into `main`. Preserve the
 [old game](https://github.com/Argarot/ascii-defense/tree/pre-redesign)
 at `b84bdb6`. No selectable legacy game, alternate URL or prototype switch.
