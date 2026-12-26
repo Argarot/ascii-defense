@@ -84,42 +84,84 @@ const glyphs = new Map(),
 function glyph({ ch, fg, bg }) {
   const key = ch + '-' + fg + '-' + bg;
   if (glyphs.has(key)) return glyphs.get(key);
-  const stamp = document.createElement('canvas');
-  stamp.width = GW;
-  stamp.height = GH;
-  const ctx = stamp.getContext('2d'),
-    img = ctx.createImageData(GW, GH);
   sheet.put(0, 0, ch, fg, bg ?? 0);
-  sheet.raster(new Uint32Array(img.data.buffer));
+  const stamp = new Uint32Array(GW * GH);
+  sheet.raster(stamp);
+  const bytes = new Uint8Array(stamp.buffer);
   if (bg === undefined)
-    for (let k = 0; k < img.data.length; k += 4) {
-      if (!(img.data[k] | img.data[k + 1] | img.data[k + 2])) img.data[k + 3] = 0;
+    for (let k = 0; k < stamp.length; k++) {
+      if (!(bytes[k * 4] | bytes[k * 4 + 1] | bytes[k * 4 + 2])) stamp[k] = 0;
     }
-  ctx.putImageData(img, 0, 0);
   glyphs.set(key, stamp);
   return stamp;
 }
+
+// Each patch covers a fixed, aligned set of cells on the common sheet.
+// Batch the visible patches into a single upload rather than issuing one
+// canvas draw for every character.
+const side = 24,
+  W = side * GW,
+  H = side * GH;
+const batches = new WeakMap();
+function batch(ctx, count) {
+  let b = batches.get(ctx);
+  if (!b || b.capacity < count) {
+    const capacity = 2 ** Math.ceil(Math.log2(count)),
+      columns = Math.min(8, capacity);
+    const canvas = document.createElement('canvas');
+    canvas.width = columns * W;
+    canvas.height = (capacity / columns) * H;
+    const paint = canvas.getContext('2d'),
+      image = paint.createImageData(canvas.width, canvas.height);
+    b = { capacity, columns, paint, image, canvas, pixels: new Uint32Array(image.data.buffer) };
+    batches.set(ctx, b);
+  }
+  b.pixels.fill(0);
+  return b;
+}
 export function printRelief(ctx, { density, cells }, left, top, scale) {
-  const { a, d } = ctx.getTransform();
-  const right = ctx.canvas.width / a,
+  const { a, d } = ctx.getTransform(),
+    right = ctx.canvas.width / a,
     bottom = ctx.canvas.height / d;
   const step = scale / density;
-  ctx.save();
-  ctx.translate(left, top);
-  ctx.scale(scale / density, scale / density);
-  ctx.imageSmoothingEnabled = false;
+  const patches = new Map();
   for (const c of cells.values()) {
-    const x = c.x * GW,
-      y = c.y * GH;
+    const x = Math.floor(c.x / side) * W,
+      y = Math.floor(c.y / side) * H;
     if (
-      left + (x + GW) * step < 0 ||
-      top + (y + GH) * step < 0 ||
+      left + (x + W) * step < 0 ||
+      top + (y + H) * step < 0 ||
       left + x * step > right ||
       top + y * step > bottom
     )
       continue;
-    if (c.a === undefined) ctx.drawImage(glyph(c), x, y);
-    else ctx.drawImage(glyph(c), (c.a * GW) / 2, (c.b * GH) / 2, GW / 2, GH / 2, x, y, GW, GH);
+    const key = x + 65536 * y;
+    if (!patches.has(key)) patches.set(key, { x, y, marks: [] });
+    patches.get(key).marks.push(c);
   }
+  if (!patches.size) return;
+  const { canvas, paint, columns, image, pixels } = batch(ctx, patches.size);
+  let i = 0;
+  for (const patch of patches.values()) {
+    patch.u = (i % columns) * W;
+    patch.v = Math.floor(i / columns) * H;
+    i++;
+    for (const c of patch.marks) {
+      const data = glyph(c);
+      let at = patch.u + c.x * GW - patch.x + (patch.v + c.y * GH - patch.y) * canvas.width;
+      for (let y = 0; y < GH; y++, at += canvas.width) {
+        for (let x = 0; x < GW; x++) {
+          const index = c.a === undefined ? y * GW + x : ((y + c.b * GH) >> 1) * GW + ((x + c.a * GW) >> 1);
+          pixels[at + x] = data[index];
+        }
+      }
+    }
+  }
+  paint.putImageData(image, 0, 0);
+  ctx.save();
+  ctx.translate(left, top);
+  ctx.scale(step, step);
+  ctx.imageSmoothingEnabled = false;
+  for (const p of patches.values()) ctx.drawImage(canvas, p.u, p.v, W, H, p.x, p.y, W, H);
   ctx.restore();
 }

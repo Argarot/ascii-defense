@@ -152,6 +152,12 @@ live. The comparison treatments below are proposals.
    scene still enlarges the Fit art. Look for a clear difference at Fit
    before relying on the close view to distinguish two relatives.
 
+   Grouping the glyphs into shared patches improved Fit playback from
+   12–13 to 23 fps in a short headless WebKit sample. Chromium reached
+   58 fps. These were simulated 1180 × 820 touch screens playing from
+   Crossfire for 2.5 seconds per set. Check a real iPad before treating
+   the 30 fps goal as met.
+
    After choosing a style, revisit how state changes read against the
    body. A larger shield outside the hull and a moving wash of colour
    over its surface are open suggestions. Neither is required. Leave
