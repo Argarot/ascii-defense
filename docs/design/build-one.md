@@ -35,6 +35,12 @@ flags mark the entrances in use. Follow the lighter roads to their junction.
 
 ## What to judge
 
+[Compare interface lettering and speed on Island 1](https://argarot.github.io/ascii-defense/island-study/).
+This separate replay loops wave four. Tap A or B to swap lettering at the same
+moment, open Menu to compare longer text, or try 1×, 1.5× and 2×. Full size
+lets you pan across the original glyphs on a smaller screen. The comparison
+has no purchases and leaves the playable build unchanged.
+
 Can you recognise a breach developing at 2×, make a purchase, and see
 its effect on the next pack? Does changing islands change where you put
 your best Gunner? Try moving one relic between a single tower and two
