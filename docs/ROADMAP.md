@@ -10,10 +10,11 @@ that the island, building, upgrades and pressure can feel good together.
 It now has six weapon families, twelve specialisations, one schedule,
 three starting relics and one difficulty. The cell-built island is standard.
 
-**Priority.** Judge readability at real combat density. Then make the same
-defence confront different formations. In [matched simulations](lab/arsenal.md)
-several openings followed by basic Gunners won almost everywhere. More
-weapons would be premature until a change of plan earns its cost.
+**Priority.** Build playable content and mechanics in integrated increments.
+Check that each mechanic works, that a player can see its effect and that
+the encounter is playable. Give new content provisional values. Reserve
+deliberate balancing for dedicated sessions with representative encounters.
+Keep the [opening comparisons](lab/arsenal.md) as input for those sessions.
 
 **Review cadence.** The [first playtest](design/build-one.md#first-playtest)
 and the director's geography review informed the roster increment. Five
@@ -97,9 +98,9 @@ on tablet. Preserve ground selection, the full island and free relic movement.
    path. Revisit enemy simplicity, lettering and increased detail at close
    zoom against that observation. Keep the global character grid.
 3. Review this increment with the director before adding a new pressure.
-   For ENC.1, contrast a dense pack with staggered arrivals. Challenge
-   Deep Chill followed by Gunners and test whether a heavy wave gives
-   Warhead a purpose. Avoid deciding balance from a single schedule.
+   For ENC.1, contrast a dense pack with staggered arrivals. Give the
+   player an accurate forecast. Save the tuning of individual counters
+   for the balance sessions.
 
 ## Island
 
@@ -157,6 +158,20 @@ exposure and late replacement. Bring back one decision that saves a run
 and a case where repeating it fails. If the fixed list cruises through both
 without a meaningful trade, revisit encounters before hiding the pattern
 behind random rewards.
+
+### Dedicated balance work
+
+Keep isolated price and damage tuning out of content sessions unless a
+defect blocks play. Retain the repository gate and functional checks.
+Once several formations, specialisations and relic interactions are
+playable, schedule separate reviews.
+
+- Compare opening viability, time to recover from a breach and cost of
+  changing plan. Test repeated purchases against changing formations on
+  matched maps. Include Deep Chill plus Gunners and late Warhead use.
+- Revisit after terrain, discovery and broader progression alter those
+  choices. Check for dominant sequences and weak alternatives. Use
+  playtests to judge feel and simulations to locate reproducible cases.
 
 ## Discovery
 
@@ -336,6 +351,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D104 | **Build content and mechanics first** (Daniil, 2026-12-26). Keep current numbers provisional. Run deliberate balancing in dedicated sessions as the playable systems mature. | Production sequence | Agreed |
 | D103 | **Bring the base weapons forward together** (Daniil, 2026-12-26). Give the existing battle a larger integrated roster. The lead selected six attacks and two forks per tower for comparison. Relics cover Bastion's local support and the Refinery economy is parked. Values and long-term roles are provisional. | COM.1 | Implemented |
 | D102 | **Adopt cell generation with a broader coast** (Daniil, 2026-12-26). Fill more of the screen and remove the selector. Defer the next geography balance pass to terrain interactions and biomes. | MAP.1–4 | Adopted |
 | D101 | **One specification and one production schedule for ASCII Defence** (Daniil, 2026-12-26). The Crossing names an early milestone. Keep the previous product in history. Develop the same game through public release. | Whole project | Agreed |

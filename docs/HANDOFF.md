@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D102–103 · Entry 47** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D102–104 · Entry 47** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
 The director accepted cell generation, wanted less ocean and asked for a
@@ -24,6 +24,7 @@ The lead owns engineering choices, estimates and independent pushback.
   Ask where the player loses the threat under overlapping fire. Retain the
   [initial speed and lettering feedback](design/build-one.md#first-playtest).
 - After that, vary enemy formations and test [pace](https://github.com/Argarot/ascii-defense/issues/441)
-  during purchases. Challenge Deep Chill plus basic Gunners and find a
-  reason to choose Warhead. Preserve the new geography until the biome
+  during purchases. Build content and verify mechanics first. Keep tuning
+  for [dedicated balance sessions](ROADMAP.md#dedicated-balance-work).
+  Preserve the new geography until the biome
   and terrain review. Further production requires the director's go-ahead.
