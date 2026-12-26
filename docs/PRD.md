@@ -7,10 +7,14 @@ now, and what it replaced lives in `docs/history/`
 
 - **The Crossing** is the game on `main` for the Pages playtest. See the
   [playable rules and controls](design/build-one.md) and [D92–D93](ROADMAP.md#decisions).
-  Only the first playable increment has implementation approval. The live
-  game offers 1× and 2×. [D94–D95](ROADMAP.md#decisions) guide future
-  pacing and text-based UI work. The [comparison](design/build-one.md#first-playtest)
-  runs separately.
+  Each development session targets a usable change to this game under
+  [D97–D99](ROADMAP.md#decisions). The playable interface uses glyph art
+  and monospaced text throughout. The menu opens a separate field manual
+  and a [Forge preview](design/build-one.md#forge-preview). Linking relics
+  there only demonstrates their effects. It never spends Scrap, moves
+  equipment, creates an item or changes player progress. The battle still
+  offers 1× and 2×. Test three speed roles during Build 2. The
+  [comparison](design/build-one.md#first-playtest) runs separately.
 - **§1–§31 describe the previous public release** on `pre-redesign`. The *why* of a
   decision is in [ROADMAP](ROADMAP.md)'s decision table (D-numbers) and in
   `docs/design/`; the numbers are in the generated [CATALOGUE](CATALOGUE.md)

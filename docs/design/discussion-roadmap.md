@@ -1,6 +1,6 @@
 # Discussion roadmap
 
-**2026-12-26 · Phase V, Build 1 review** · [Current handoff](../HANDOFF.md)
+**2026-12-26 · Phase V, playable increments** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
@@ -10,9 +10,11 @@ review informed [Build 1](build-one.md). Keep [parked proposals](redesign-brief.
 out of the baseline, including assumptions in older design notes.
 
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
-The [first playtest](build-one.md#first-playtest) informs the proposed
-purchase-under-pressure test. Reserve [interface lettering and zoom](visual-direction.md#interface-lettering)
-for the visuals session. Further increments await review.
+Use the [playable release plan](../ROADMAP.md#playable-release-plan).
+Bring the menu and Forge preview forward alongside the battle.
+Test pace once players have several meaningful responses. Review
+[interface lettering and zoom](visual-direction.md#interface-lettering)
+as soon as two weapons can fire together.
 
 ## Redesign phases
 
@@ -48,7 +50,8 @@ to boss. Add relics, compare builds and validate the integrated experience.
 Preserve the normal entry point and the old game on its branch. No separate
 mode. Assess release readiness independently from internal milestones.
 
-Bring evidence and a recommendation to Daniil before proceeding to Build 2.
+D98 sets the direction for Build 2. Bring the results of each playable
+change into the next decision. Keep the release feature list open.
 
 ## Phase II opening review
 

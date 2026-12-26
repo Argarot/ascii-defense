@@ -33,6 +33,21 @@ flags mark the entrances in use. Follow the lighter roads to their junction.
   Open the menu for a retry or a new map. Reloading ends the run.
   Append `?seed=1` to the game URL to reproduce island 1 on this build.
 
+## Forge preview
+
+Open **Menu → Forge** before launching or from pause. You can also open
+it after a win or loss. Tap any combination of Overclock, Ember and Prism.
+Each lit connection places a relic beside a sample Gunner. The values
+compare its base stats with the linked result. Tap again to unlink.
+All three together give 12 damage, 2.5 shots per second and 5 range.
+**Back** returns to the menu or result. The preview resets when reopened.
+Your actual buildings, relics, Scrap and clock stay untouched. The Forge
+doesn't mint, unlock or save items yet.
+
+**Menu → Field manual** covers the controls. Escape moves back one screen.
+In portrait on tablets, the tools sit below the island and keep the same
+height during inspection so looking at a Gunner preserves the camera.
+
 ## First playtest
 
 [Compare interface lettering and speed on Island 1](https://argarot.github.io/ascii-defense/island-study/).
@@ -83,13 +98,20 @@ and persistence remain outside Build 1.
 - The [view](../../packages/view/src/crossing/CrossingView.ts) uses one
   global 4×5 bitmap character grid, cached terrain and ground-cell picking.
   Canvas displays the composed grid. Walker offsets affect the picture only.
-  The HUD uses independently sized HTML controls and pixel icons.
+  The [HUD](../../packages/app/src/crossing/hud.ts) and [menus](../../packages/app/src/crossing/menus.ts)
+  share its atlas for headings, icons and frames. Body text and interactive
+  targets use native browser layout. See [interface lettering](visual-direction.md#interface-lettering).
 
 ## Checks
 
 Run `npm run gate` and `node tools/crossing-browser.mjs` with Playwright
 Chromium installed. The latter drives real browser input and reports frame
 intervals. The original balance bands cover the previous game only.
+
+After building, run `node tools/crossing-tablet.mjs` to test the production
+bundle with touch. Pass the public game URL as an argument to check that
+exact deployment in a signed-out browser. The script exercises menus,
+the Forge, launching, pausing, resuming and retrying at five tablet sizes.
 
 Run `node tools/crossing-sweep.mjs 100` to compare four simple spending
 rules on identical seeds 0–99. These scripts know both routes, place on

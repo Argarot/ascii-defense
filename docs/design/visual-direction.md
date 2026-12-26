@@ -1,9 +1,9 @@
 # Battlefield and interface direction
 
-**Design direction · D64–D67 and D95.** [Phase II](one-battle.md#reading-a-fight)
+**Design direction · D64–D67, D95 and D98–D99.** [Phase II](one-battle.md#reading-a-fight)
 sets combat priorities. [Build 1](build-one.md) implements the tilted
-battlefield and uses HTML controls with pixel icons. Its public replay
-explores how the interface could change. The illustrations are study frames.
+battlefield and a text interface. The public replay preserves the initial
+comparison. The illustrations are study frames.
 
 ## One character grid
 
@@ -105,8 +105,16 @@ the study. Compare the interface inside the scene.
   uses a separate font in an aligned 8×15 area, two columns by three rows.
   This permits mixed case but requires a separate text pass.
 
-Daniil leans towards B and still finds it visually off. The reason remains
-unknown. In the [visuals session](https://github.com/Argarot/ascii-defense/issues/442),
+**Playable pass.** Use B as the starting point. Draw the title, section
+headings, [motifs](../../packages/app/src/crossing/motifs.ts) and box frames
+with the battlefield's [glyph sheet](../../packages/view/src/crossing/lettering.ts).
+Keep body text monospaced and controls native for keyboard and touch.
+The responsive layout adapts to the device. It does not enforce a fixed
+8×15 text cell or reconstruct the entire interface from the battlefield grid.
+
+Daniil leans towards B and still finds it visually off. In the
+[early visuals session](https://github.com/Argarot/ascii-defense/issues/442),
+once two distinct weapons fire together,
 check whether a player can glance at Scrap during combat and read a longer
 menu instruction comfortably on iPad. Judge how well the lettering fits
 the battlefield before choosing. Neither treatment has final approval.

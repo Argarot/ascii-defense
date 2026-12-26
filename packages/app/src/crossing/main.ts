@@ -1,11 +1,21 @@
-import { gunStats, GUN_COST, BRANCH_COST, TICK_HZ, type Island, type Frame } from '@ascii-defense/engine';
+import {
+  gunStats,
+  GUN_COST,
+  BRANCH_COST,
+  TICK_HZ,
+  type Island,
+  type Frame,
+  type Relic,
+} from '@ascii-defense/engine';
 import { CrossingView } from '@ascii-defense/view';
-import { $, shell, button, inspector, refresh, hint, gunAt, slotAt, tools, type Tool } from './hud';
-import { icon } from './icons';
+import { $, shell, inspector, refresh, hint, gunAt, slotAt, tools, type Tool } from './hud';
+import { installFrames } from './icons';
+import { preview, screen, type Screen } from './menus';
 import { Motion } from './motion';
 import type { Request, Update } from './protocol';
 import './style.css';
 
+installFrames();
 $('app').innerHTML = shell();
 const board = $('board') as HTMLCanvasElement;
 const dialog = $('dialog') as HTMLDialogElement;
@@ -42,49 +52,26 @@ function close() {
 function freeze() {
   if (frame?.phase === 'running') send({ type: 'pause' });
 }
-function showDialog(mode: 'menu' | 'new' | 'end' | 'error', error = '') {
-  const end = mode === 'end',
-    broken = mode === 'error';
-  const title = broken
-    ? 'Island unavailable'
-    : end
-      ? frame.phase === 'won'
-        ? 'Core defended'
-        : 'Core breached'
-      : mode === 'new'
-        ? 'Leave this island?'
-        : frame.phase === 'planning'
-          ? 'Field manual'
-          : 'Paused';
-  const body = broken
-    ? '<p id="error"></p>'
-    : end
-      ? `<p>Wave ${frame.wave} of ${frame.waves} · ${frame.kills} defeated · ${frame.hp} Core HP</p>`
-      : mode === 'new'
-        ? '<p>This will end the current run and generate a new island.</p>'
-        : `<div class="manual">
-      <p>${icon('flag', 20)}<span>Defend the blue Core. Enemies enter at the two orange flags. Follow the lit roads.</span></p>
-      <p>${icon('gun', 22)}<span>Build on green ground. Lay a foundation on rough earth. Select a Gunner to specialise or sell it.</span></p>
-      <p>${icon('range', 21)}<span>Place each relic next to your Gunners. All eight neighbours count. Move relics for free.</span></p>
-      <p>${icon('foe', 21)}<span>Waves follow automatically. Press Space to launch or pause, Esc to cancel and F to fit the island.</span></p>
-    </div>`;
-  dialog.innerHTML =
-    `<small class="kicker">${broken ? 'ASCII DEFENCE' : 'ISLAND ' + mapId()}</small><h1 id="headline">${title}</h1>${body}` +
-    (mode === 'menu'
-      ? button(
-          'resume',
-          'Return to game',
-          frame.phase === 'planning' ? 'Back to island' : 'Resume',
-          'primary',
-        )
-      : '') +
-    (mode === 'new' ? button('resume', 'Stay here', 'Stay here', 'secondary') : '') +
-    (mode === 'menu' || end
-      ? button('retry', 'Retry same island', 'Retry same island', end ? 'primary' : 'secondary')
-      : '') +
-    button('shuffle', 'Start a new island', 'New island', mode === 'new' || broken ? 'primary' : 'secondary');
-  if (broken) $('error').textContent = error;
+let currentScreen: Screen = 'menu';
+const linked = new Set<Relic>();
+
+function showDialog(mode: Screen, error = '') {
+  currentScreen = mode;
+  dialog.dataset.screen = mode;
+  dialog.innerHTML = screen(mode, frame, island ? mapId() : '');
+  if (mode === 'error') $('error').textContent = error;
+  if (mode === 'forge') {
+    linked.clear();
+    $('blueprint').innerHTML = preview(linked);
+  }
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  dialog.querySelector('button')?.focus({ preventScroll: true });
+}
+
+function back() {
+  if (currentScreen === 'forge' || currentScreen === 'manual') showDialog(done() ? 'end' : 'menu');
+  else if (frame && !done() && currentScreen !== 'error') resume();
 }
 function start(seed: number) {
   close();
@@ -242,6 +229,8 @@ function choose(id: Tool) {
 function command(action: string) {
   if (action === 'shuffle') return start(fresh());
   if (!frame || busy) return;
+  if (action === 'back') return back();
+  if (action === 'manual' || action === 'forge') return showDialog(action);
   if (action === 'retry') return start(island.seed);
   if (action === 'resume') return resume();
   if (dialog.open || done()) return;
@@ -311,28 +300,33 @@ function command(action: string) {
   }
 }
 $('app').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLButtonElement>('button[data-act]');
+  const b = (e.target as Element).closest<HTMLButtonElement>('button');
+  const r = b?.dataset.blueprint as Relic | undefined;
+  if (b && r) {
+    if (linked.has(r)) linked.delete(r);
+    else linked.add(r);
+    b.setAttribute('aria-pressed', String(linked.has(r)));
+    $('blueprint').innerHTML = preview(linked);
+    return;
+  }
   if (b && !b.disabled) {
-    b.blur();
+    if (e.detail) b.blur();
     command(b.dataset.act!);
   }
 });
 dialog.addEventListener('cancel', (e) => {
   e.preventDefault();
-  if (frame && !done() && !$('error')) resume();
+  back();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) freeze();
 });
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !frame || busy) return;
-  if (dialog.open) {
-    if (e.key === ' ' && !done() && !$('error')) {
-      e.preventDefault();
-      resume();
-    }
-    return;
-  }
+  // The dialog gives focus to its first action. Native Space activates
+  // that button, or a different action when the player tabs to it.
+  if (dialog.open) return;
+  if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
   const k = e.key.toLowerCase();
   const short: Record<string, string> = {
     '1': 'gun',

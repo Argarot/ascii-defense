@@ -18,6 +18,12 @@ Drag to pan, scroll or pinch to zoom, and press **F** to fit the island.
 **Space** launches or pauses. Pick **Retry same island** to try another
 strategy. Reloading ends the run. This playtest has no saved progression.
 
+Open **Menu → Forge** to test combinations of the three relics on a
+Gunner. Link or unlink them to see how damage, fire rate and range change.
+The preview costs nothing and leaves the island untouched. **Menu → Field
+manual** shows the controls. See the [playable release plan](docs/ROADMAP.md#playable-release-plan)
+for upcoming work.
+
 The previous game, Tile Smith and their documentation are preserved on
 [`pre-redesign`](https://github.com/Argarot/ascii-defense/tree/pre-redesign).
 

@@ -1,0 +1,115 @@
+// After npm run build, run locally or pass the exact public game URL.
+// Exercise production controls with touch in a fresh, signed-out context.
+import assert from 'node:assert/strict';
+import { chromium, devices } from 'playwright';
+import { preview } from 'vite';
+
+const url = process.argv[2];
+const server = url
+  ? null
+  : await preview({
+      root: 'packages/app',
+      preview: { host: '127.0.0.1', port: 0 },
+      logLevel: 'error',
+    });
+let browser;
+try {
+  const proxy = url && process.env.HTTPS_PROXY;
+  browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  const page = await browser.newPage(devices['iPad (gen 7)']);
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const target = url ?? server.resolvedUrls.local[0];
+  const response = await page.goto(target, { timeout: 40000 });
+  assert.equal(response.status(), 200);
+  assert.equal(page.url(), target);
+  console.log('Loaded', await page.locator('script[type=module][src]').first().getAttribute('src'));
+  const tap = (id) => page.locator('[data-act="' + id + '"]').tap();
+  const ready = () => page.locator('#launch:enabled').waitFor();
+  const counters = () => page.locator('#island, #cash, #hp, #wave').allTextContents();
+  const dialog = page.locator('#dialog[open]');
+
+  // Check before tapping. Playwright otherwise scrolls a clipped button into view.
+  async function checkLayout(scope) {
+    const clipped = await page.locator(scope).evaluateAll((elements) =>
+      elements
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return false;
+          const center = el.ownerDocument.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          const viewport = el.ownerDocument.documentElement;
+          return (
+            r.left < 0 ||
+            r.top < 0 ||
+            r.right > viewport.clientWidth ||
+            r.bottom > viewport.clientHeight ||
+            el.scrollWidth > el.clientWidth + 1 ||
+            !el.contains(center)
+          );
+        })
+        .map((el) => el.dataset.act || el.dataset.blueprint || el.id || el.tagName),
+    );
+    assert.deepEqual(clipped, [], 'Clipped or obscured controls in ' + scope);
+    assert.equal(await page.locator('#app svg').count(), 0, 'Pixel stamps returned');
+  }
+
+  for (const [width, height] of [
+    [1180, 820],
+    [820, 1180],
+    [1024, 768],
+    [768, 1024],
+    [744, 1133],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await ready();
+    const before = await counters();
+    assert((await page.locator('#tools .stamp[data-glyph]:visible').count()) > 0);
+    if (width > height) assert(await page.locator('.wordmark[data-glyph]').isVisible());
+    await checkLayout('header, #board, #app button');
+    await tap('menu');
+    await checkLayout('#dialog, #dialog button');
+    await tap('forge');
+    await checkLayout('#dialog, #dialog button');
+    const choices = dialog.locator('button[data-blueprint]');
+    const blueprint = dialog.locator('#blueprint');
+    assert.equal(await choices.count(), 3);
+    for (let step = 0; step < 3; step++) {
+      const choice = choices.nth((step + 1) % 3);
+      if ((await choice.getAttribute('aria-pressed')) === 'true') continue;
+      const old = await blueprint.innerText();
+      await choice.tap();
+      assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+      assert.equal(await dialog.locator('[data-blueprint][aria-pressed=true]').count(), step + 1);
+      assert.notEqual(await blueprint.innerText(), old);
+    }
+    assert.match(await blueprint.innerText(), /3 linked/);
+    assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2.5', '5']);
+    await choices.first().tap();
+    assert.match(await blueprint.innerText(), /2 linked/);
+    assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2', '5']);
+    await tap('back');
+    await tap('manual');
+    await checkLayout('#dialog, #dialog button');
+    await tap('back');
+    await tap('resume');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.deepEqual(await counters(), before, 'The Forge changed battle state');
+    await tap('launch');
+    await page.locator('[data-act=pause]:enabled').waitFor();
+    await checkLayout('header, #app button');
+    await tap('pause');
+    await dialog.waitFor();
+    await tap('resume');
+    await dialog.waitFor({ state: 'hidden' });
+    await tap('menu');
+    await tap('retry');
+    await ready();
+    assert.deepEqual(await counters(), before, 'Retry should reset the same island');
+    console.log('Passed', width, height);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  await server?.close();
+}
