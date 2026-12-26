@@ -3,8 +3,8 @@
  * These players know the routes, never sell, and never buy foundations.
  */
 import {
-  BASE_RANGE, BRANCH_COST, Battle, GUN_COST, TICK_HZ, TileLibrary, generateCellIsland, generateIsland,
-  type BattleAction, type Island,
+  BASE_RANGE, BRANCH_COST, Battle, GUN_COST, TICK_HZ, TileLibrary, WAVES, WAVE_TICKS, generateCellIsland, generateIsland,
+  type BattleAction, type Island, type Population,
 } from '@ascii-defense/engine';
 import tiles from '@ascii-defense/content/assets/tiles/library.json';
 
@@ -16,8 +16,14 @@ const plans: Plan[] = [
   { name: 'Alternate with relics', specialise: true, relics: true },
 ];
 
-function play(island: Island, plan: Plan) {
-  const battle = new Battle(island);
+// Allow the final wave to launch, then give the slowest columns two more
+// minutes to cross. A timeout is a broken diagnostic, never a recorded loss.
+export function sweepLimit(population: Population) {
+  return WAVES[population].length * WAVE_TICKS + 120 * TICK_HZ;
+}
+
+function play(island: Island, plan: Plan, population?: Population) {
+  const battle = new Battle(island, population);
   const { width } = island;
   const distanceSq = (a: number, b: number) => {
     const dx = a % width - b % width;
@@ -68,7 +74,7 @@ function play(island: Island, plan: Plan) {
   act({ type: 'start' });
   // First live check at tick 1, then every two seconds. Fail loudly if a
   // changed schedule no longer reaches a result within the sweep budget.
-  for (let t = 0; t < 4 * 60 * TICK_HZ; t++) {
+  for (let t = 0, limit = sweepLimit(battle.population); t < limit; t++) {
     battle.step();
     if (t % (2 * TICK_HZ) !== 0) continue;
     const frame = battle.snapshot();
@@ -78,13 +84,13 @@ function play(island: Island, plan: Plan) {
   throw new Error('Battle timed out on seed ' + island.seed + ', ' + plan.name);
 }
 
-export function crossingSweep(count: number, generator: 'tiles' | 'cells' = 'cells') {
+export function crossingSweep(count: number, generator: 'tiles' | 'cells' = 'cells', population?: Population) {
   const library = generator === 'tiles' ? new TileLibrary(tiles.tiles) : null;
   const rows = plans.map(plan => ({ plan, wins: 0, losses: [] as number[], hp: 0, scrap: 0, guns: 0 }));
   for (let seed = 0; seed < count; seed++) {
     const island = library ? generateIsland(seed, library) : generateCellIsland(seed);
     for (const row of rows) {
-      const result = play(island, row.plan);
+      const result = play(island, row.plan, population);
       if (!row.losses.length) row.losses = Array(result.waves).fill(0);
       if (result.phase === 'won') row.wins++;
       else row.losses[result.wave - 1]++;
