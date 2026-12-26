@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080d18" />
+    <title>ASCII Defence · The night march</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>The night march</h1>
+        <div class="meta">ASCII DEFENCE <span>/</span> ENEMY STUDIES <span>02</span></div>
+      </header>
+      <div class="bar">
+        <div role="group" aria-label="Enemy ink">
+          <button id="colour" aria-pressed="true">Colour</button>
+          <button id="white" aria-pressed="false">White ink</button>
+        </div>
+        <div role="group" aria-label="Island light">
+          <button id="dusk" aria-pressed="true">Dusk</button>
+          <button id="day" aria-pressed="false">Daylight</button>
+        </div>
+      </div>
+      <div class="spread">
+        <section aria-label="Battle replay">
+          <div class="clip">
+            <canvas
+              id="field"
+              aria-label="Six kinds of enemy crossing two roads under fire on island 43"
+            ></canvas>
+          </div>
+          <div class="transport">
+            <button id="run">Pause</button>
+            <input id="scrub" aria-label="Battle time" type="range" step=".01" min="0" />
+            <output id="time" for="scrub"></output>
+            <button id="speed" aria-label="Change playback speed">1×</button>
+          </div>
+        </section>
+        <aside aria-label="Animated enemy guide"></aside>
+      </div>
+      <div class="moments">
+        <span>Freeze on</span>
+        <button data-tick="362">Raised sticks</button>
+        <button data-tick="364">Drumbeat</button>
+        <button data-tick="402">Shield break</button>
+        <button data-tick="340">Crossfire</button>
+      </div>
+      <footer>
+        <span>Island 43 · Staged wave at Fit · Enlarged poses in the guide</span>
+        <a href="../../?seed=43">Play island 43 ↗</a>
+      </footer>
+    </main>
+    <script type="module" src="./study.js"></script>
+  </body>
+</html>

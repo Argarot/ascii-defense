@@ -1,13 +1,13 @@
 # ASCII Defence · Handoff
 
-**Phase V · D105–109 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D105–110 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
-The six-tower test was fun but different towers often produced the same
-plan. [Encounter work](https://github.com/Argarot/ascii-defense/issues/453)
-in [PR #454](https://github.com/Argarot/ascii-defense/pull/454) builds on `5bf93ba`. Verify the merged revision
-and Pages asset before attributing a playtest. Keep one release path on
-`main`. The archived product remains on `pre-redesign`.
+The playable encounter is [PR #454](https://github.com/Argarot/ascii-defense/pull/454)
+at `d9ca9a6`. One of each weapon beside relics still covered most
+situations in the director's playtest. He stopped tracking types after
+Tesla and Missile Rack. Treat that as a tactical problem for later.
+Keep one release path on `main`. The archive remains on `pre-redesign`.
 
 - Try [Convoy](https://argarot.github.io/ascii-defense/?seed=1),
   [Raid](https://argarot.github.io/ascii-defense/?seed=2) or
@@ -21,14 +21,16 @@ and Pages asset before attributing a playtest. Keep one release path on
   provisional. Capacitor stays parked.
 - Automated coverage includes all 24 schedules by road, enemy rules,
   aim, projectile commitment, touch, retries and the visual studies.
-  Real device judgement and the director's playtest are outstanding.
+  The new poses await the director's judgement on iPad.
 
 ## Next session
 
-Start the due design review with [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
-First ask where the player lost sight of a threat under overlapping fire
-and whether the forecast changed a placement. [Review the Hinge](https://argarot.github.io/ascii-defense/visual-review/#enemies)
-at a bend before expanding the [art work](design/visual-direction.md#review-in-sections).
-Aim for one playable clarity improvement after agreement. Keep terrain
-edges, detail at zoom, lettering and [speed](https://github.com/Argarot/ascii-defense/issues/441)
-as separate decisions. Avoid new systems or general tuning in this pass.
+Stay on [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
+The director declined all [three directions](https://github.com/Argarot/ascii-defense/pull/455)
+and dropped the centipede. Hinge is parked. The playable seven-enemy
+schedules are unchanged. Use the [six-character study](https://argarot.github.io/ascii-defense/visual-review/characters/)
+for the next discussion. Look for recognition by pose, then by colour,
+at the normal scale. Check the Drummer at the bend under overlapping
+fire. See [the review notes](design/visual-direction.md#review-in-sections).
+Wait for art direction before implementation. Hold weapons, terrain,
+interface lettering, zoom detail and [speed](https://github.com/Argarot/ascii-defense/issues/441).

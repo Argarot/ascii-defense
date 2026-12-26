@@ -23,9 +23,9 @@ deliberate balancing for dedicated sessions with representative encounters.
 Keep the [opening comparisons](lab/arsenal.md) as input for those sessions.
 
 **Review cadence.** Six recorded entries follow the last scheduled review.
-The next session includes the design review, starting with ART.1. Record
-the director's verdict before expanding scope. The encounter changes still
-need a playtest.
+The ART.1 review is open. The director still won with one of each tower
+beside relics and stopped tracking threats once Tesla and Missile Rack
+were up. Keep this question about tactics separate from legibility.
 
 **Last design review: 2026-09-19, after done row 38.**
 
@@ -96,17 +96,15 @@ complete based on the previous game's issues.
 next threat on the road and see which action stopped it? Use the normal
 game on Pages, muted, at tablet fit and close zoom.
 
-1. Start with [Convoy](https://argarot.github.io/ascii-defense/?seed=1).
-   Check the forecast at entry A. Follow the first Hinge into a bend
-   and distinguish its exposed plates from a Guard losing its shield.
-2. In [Raid](https://argarot.github.io/ascii-defense/?seed=2), watch a hit
-   interrupt a sprint. In [Swarm](https://argarot.github.io/ascii-defense/?seed=4),
-   follow a Carrier's Scouts through a junction under mixed fire. Check
-   whether a Drummer's warning and speed boost are easy to distinguish
-   from a tower's slowing effect.
-3. Review the decision with Daniil. Did the population change a purchase,
-   branch or firing angle? Was the cause of a breach visible in time?
-   Pick one costly misread for the first playable visual correction.
+1. Review [six characters under fire](https://argarot.github.io/ascii-defense/visual-review/characters/).
+   The director declined all three initial treatments and parked Hinge.
+   The live encounter still contains it. Keep it out of further art work.
+2. At Fit, compare the raised mallets with the drum strike. Follow the
+   shield across its break. Check the poses in white, restore type colours
+   and compare with ordinary daylight on the same frame.
+3. Keep reviewing enemies until the director can read a specific action in
+   traffic and likes the drawing. Discuss the next correction before making
+   a change to the game. No treatment has been selected.
 
 Keep [later sections](design/discussion-roadmap.md#visual-review-in-sections)
 separate. Review terrain transitions, then towers and close-up detail.
@@ -363,6 +361,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D110 | **Stay on enemy art and park Hinge** (2026-12-26). Drop the centipede concept. The first three rosters failed the director's review. Draw characters with recognisable text strokes and stronger type colours. Judge them moving at Fit under overlapping fire before advancing. | ART.1 | Direction, artwork open |
 | D109 | **Review visuals in sections** (2026-12-26). Start with enemies and their status cues. Separate terrain transitions, tower artwork and zoom detail, then revisit relief and biomes with geography. Name the next session's subject explicitly at each wrap. | ART.1, working agreement | Direction |
 | D108 | **Forecast on the road** (2026-12-26). Show upcoming groups and their routes where the player places towers. Tapping a road, entry or forecast opens inline details without a popup or a pause. | ENC.1 | Implemented |
 | D107 | **Park Capacitor** (2026-12-26). Automatic fire would usually trigger its death blast by accident. A very tough body that destroys the Core in one breach makes missing it too punishing. Revisit only if a boss encounter gives the player a deliberate timing or targeting choice. | Enemy scope | Parked |

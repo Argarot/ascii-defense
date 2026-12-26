@@ -21,12 +21,10 @@ give us a way to test those concerns. Whether they solve them is open.
 
 ## Visual review in sections
 
-**Next session · Enemies and status.** Start the design review with a
-muted fight on the normal island. Can Daniil recognise a threat on the
-road, see its state change under fire and decide what to do? Check at fit
-and close zoom. The [review plan](../ROADMAP.md#the-next-session) lists
-the example islands. Agree on one readability priority before changing
-more artwork.
+**Review in progress · Enemies and status.** The first three rosters
+missed the mark. D110 parks Hinge. Use the [review plan](../ROADMAP.md#the-next-session)
+to assess which poses and type colours hold up under fire. Agree on the
+enemy direction before moving to attacks or changing the playable art.
 
 | Later section | Question for the director | Bring to the review |
 | --- | --- | --- |
