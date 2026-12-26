@@ -30,8 +30,9 @@ The director preferred Colour + shape in [the second study](https://github.com/A
 but still saw boxy pixel art. Use [Enemy silhouettes](https://argarot.github.io/ascii-defense/visual-review/characters/?ink)
 to judge smaller glyph drawings under fire. Compare Compact with No fill
 and Tiny at the same bend. Test the Guard's break and the Drummer's cue
-at Fit. No drawing is approved. Hinge stays out of the study. The playable
+at Fit. Then compare 2× Scale and 2× LOD on the same paused frame.
+No drawing is approved. Hinge stays out of the study. The playable
 seven-enemy schedules are unchanged. Revisit additional families with
 biome artwork. See [the review notes](design/visual-direction.md#review-in-sections).
 Wait for art direction before implementation. Hold weapons, terrain,
-interface lettering, zoom detail and [speed](https://github.com/Argarot/ascii-defense/issues/441).
+interface lettering, other zoom work and [speed](https://github.com/Argarot/ascii-defense/issues/441).

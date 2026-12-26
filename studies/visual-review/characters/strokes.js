@@ -10,8 +10,8 @@ const unit = 5,
   h = GH * unit,
   pad = 6;
 const cache = new Map();
-function stamp(ch, fg, bitmap) {
-  const key = ch + fg + bitmap;
+function stamp(ch, fg, bitmap, detail) {
+  const key = ch + fg + bitmap + detail;
   if (cache.has(key)) return cache.get(key);
   const pair = [true, false].map((edge) => {
     const canvas = document.createElement('canvas');
@@ -38,7 +38,7 @@ function stamp(ch, fg, bitmap) {
       ctx.textAlign = 'center';
       ctx.translate(w / 2, h - 4);
       ctx.scale(w / ctx.measureText(ch).width, 1);
-      ctx.lineWidth = edge ? 9.5 : 'oO'.includes(ch) ? 1.45 : 3;
+      ctx.lineWidth = edge ? (detail ? 11.5 : 9.5) : 'oO'.includes(ch) ? 1.45 : detail ? 4.8 : 3;
       ctx.strokeText(ch, 0, 0);
       ctx.fillText(ch, 0, 0);
     }
@@ -50,23 +50,28 @@ function stamp(ch, fg, bitmap) {
 
 // Resolve overlapping poses as one sheet before printing. Reserve each
 // centre so an adjacent wing cannot wipe out the owner of a cell.
-export function layout(actors, mode) {
+export function layout(actors, mode, detail = false) {
   const layers = actors.map(() => []);
   const sheet = new Map();
   for (const [index, { i, j, body }] of actors.entries()) {
-    drawInk(body, mode, (dx, dy, ch, ink) => {
-      const x = i + dx,
-        y = j + dy;
-      const at = x + 8192 * y;
-      if (sheet.get(at)?.centre && (dx || dy)) return;
-      sheet.set(at, { x, y, ch, ink, index, centre: !dx && !dy });
-    });
+    drawInk(
+      body,
+      mode,
+      (dx, dy, ch, ink) => {
+        const x = (detail ? 2 * i : i) + dx,
+          y = (detail ? 2 * j : j) + dy;
+        const at = x + 8192 * y;
+        if (sheet.get(at)?.centre && (dx || dy)) return;
+        sheet.set(at, { x, y, ch, ink, index, centre: !dx && !dy });
+      },
+      detail,
+    );
   }
   for (const cell of sheet.values()) layers[cell.index].push(cell);
   return layers;
 }
 
-export function print(ctx, layers, left, top, scale, bitmap) {
+export function print(ctx, layers, left, top, scale, bitmap, detail) {
   ctx.save();
   ctx.translate(left, top);
   ctx.scale(scale / unit, scale / unit);
@@ -74,7 +79,7 @@ export function print(ctx, layers, left, top, scale, bitmap) {
   for (const actor of layers) {
     for (const pass of [0, 1]) {
       for (const { x, y, ch, ink } of actor) {
-        ctx.drawImage(stamp(ch, ink, bitmap)[pass], x * w - pad, y * h - pad);
+        ctx.drawImage(stamp(ch, ink, bitmap, detail)[pass], x * w - pad, y * h - pad);
       }
     }
   }

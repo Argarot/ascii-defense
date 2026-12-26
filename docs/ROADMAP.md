@@ -101,7 +101,8 @@ game on Pages, muted, at tablet fit and close zoom.
    look boxy. Hinge remains parked for art and present in the game.
 2. At Fit, freeze a crowded moment. Compare the old drawings with their
    backgrounds removed, then try smaller glyph silhouettes. Follow the
-   Drummer's sticks and the Guard's shield. Save new types for biome art.
+   Drummer's sticks and the Guard's shield. Compare 2× enlargement and
+   authored enemy detail on the same bend. Save new types for biome art.
 3. Keep reviewing enemies until the director can read a specific action in
    traffic and likes the drawing. Discuss the next correction before making
    a change to the game. No treatment has been selected.

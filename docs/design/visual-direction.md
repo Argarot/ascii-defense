@@ -119,7 +119,16 @@ live. The comparison treatments below are proposals.
    smoother text on the same grid. Watch the shield before and after
    impact, then compare the two raised sticks with the Carrier's passengers.
 
-   At 60 samples per second over the 14-second replay, the earlier drawing
+   **Enemy level of detail.** The director wants closer views to show more
+   information. Freeze on Raised sticks, then toggle 2× Scale and 2× LOD.
+   Both frame the same bend. Scale enlarges each glyph. LOD doubles the
+   number of character positions along each axis for all enemies. Tiny
+   grows into simplified Compact poses. Compact gains six more detailed
+   drawings, including two miniature Scouts aboard the Carrier. Check
+   whether those extra marks help recognise the family or distract from
+   its state. Only enemies have this treatment in the study.
+
+   At 60 samples per second over the 14-second replay at Fit, the earlier drawing
    averaged 10.7 overlapping enemy pairs per frame, Compact 6.5 and Tiny 3.3.
    Count each pair once per frame if its glyphs claim at least one common
    grid position before drawing, including status marks. This measures

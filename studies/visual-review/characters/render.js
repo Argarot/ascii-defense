@@ -17,7 +17,7 @@ function marks(world, p, ms, put) {
 
 export function stage(canvas) {
   const view = new CrossingView(canvas, island);
-  let mode, letters;
+  let mode, letters, detail;
   const fire = view.traffic.draw.bind(view.traffic);
   view.traffic.draw = (world, map, bodies, shots, tips, ms, tick, ...rest) => {
     if (mode === 'live') return fire(world, map, bodies, shots, tips, ms, tick, ...rest);
@@ -51,6 +51,7 @@ export function stage(canvas) {
       letters = layout(
         active.sort((a, b) => a.v - b.v),
         mode,
+        detail,
       );
       return;
     }
@@ -68,11 +69,18 @@ export function stage(canvas) {
       canvas.style.width = width + 'px';
       canvas.style.height = height + 'px';
     },
-    draw(frame, ms, which, bitmap) {
+    camera(close) {
+      view.reset();
+      // Keep the shield break and the drumbeat in the same close crop.
+      if (close) view.zoom(2, view.width * 0.34, view.height * 0.54);
+    },
+    draw(frame, ms, which, bitmap, lod) {
+      detail = lod;
       mode = which;
       view.dirty = true;
       view.render(frame, ms, -1, -1, 0);
-      if (inkMode(mode)) print(view.ctx, letters, view.left, view.top, view.scale, bitmap);
+      if (inkMode(mode))
+        print(view.ctx, letters, view.left, view.top, detail ? view.scale / 2 : view.scale, bitmap, detail);
     },
   };
 }
@@ -86,7 +94,7 @@ export function portrait(canvas) {
   canvas.width = img.width;
   canvas.height = img.height;
   const pixels = new Uint32Array(img.data.buffer);
-  return (body, ms, mode, bitmap) => {
+  return (body, ms, mode, bitmap, detail) => {
     if (inkMode(mode)) {
       const ratio = 6;
       if (canvas.width !== img.width * ratio) {
@@ -95,7 +103,16 @@ export function portrait(canvas) {
         canvas.style.imageRendering = 'auto';
       }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (body) print(ctx, layout([{ i: 5, j: 4, body }], mode), 0, 0, ratio, bitmap);
+      if (body)
+        print(
+          ctx,
+          layout([{ i: 5, j: 4, body }], mode, detail),
+          0,
+          0,
+          detail ? ratio / 2 : ratio,
+          bitmap,
+          detail,
+        );
       return;
     }
     if (canvas.width !== img.width) {

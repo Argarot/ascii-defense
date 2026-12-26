@@ -317,11 +317,45 @@ a {
   content: '[x] ';
   color: var(--gold);
 }
-#face:disabled {
+.lens {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.lens button {
+  padding: 0 9px;
+}
+@media (max-width: 940px) {
+  .ink-study .bar button {
+    padding: 0 7px;
+    font-size: 0.8rem;
+  }
+  .lens {
+    gap: 5px;
+  }
+}
+.lens button:disabled {
   opacity: 0.58;
   cursor: default;
 }
-@media (max-width: 705px) {
+@media (max-width: 785px) {
+  .lens {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ink-study .lens [role='group'] {
+    width: auto;
+  }
+  .ink-study .bar button {
+    padding: 0 4px;
+    font-size: 0.76rem;
+  }
+  .ink-study .lens button {
+    min-width: 36px;
+  }
+  .ink-study .lens #face {
+    font-size: 0.76rem;
+  }
   .ink-study .bar {
     flex-wrap: wrap;
     gap: 6px;
