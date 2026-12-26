@@ -34,7 +34,11 @@ let lastPanel = '',
 let time = 0;
 let last = performance.now();
 const fresh = () => crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-const mapId = () => String(island.seed).padStart(6, '0');
+// The generator is fixed for this page, including retries and new islands.
+// Prefix the displayed seed so playtest reports identify the same terrain.
+const query = new URLSearchParams(location.search);
+const generator = query.get('map') === 'cells' ? 'cells' : 'tiles';
+const mapId = () => (generator === 'cells' ? 'C' : '') + String(island.seed).padStart(6, '0');
 const done = () => frame?.phase === 'lost' || frame?.phase === 'won';
 
 function notice(message: string) {
@@ -78,7 +82,7 @@ function start(seed: number) {
   busy = true;
   $('island').textContent = 'SURVEYING';
   $('message').hidden = true;
-  send({ type: 'new', seed });
+  send({ type: 'new', seed, generator });
 }
 function resume() {
   close();
@@ -443,7 +447,7 @@ if (import.meta.env.DEV)
       pick: (x: number, y: number) => view.pick(x, y),
     }),
   });
-const requested = new URLSearchParams(location.search).get('seed');
+const requested = query.get('seed');
 document.querySelector('[data-act=one]')!.setAttribute('aria-pressed', 'true');
 start(requested && /^\d{1,6}$/.test(requested) ? Number(requested) : fresh());
 requestAnimationFrame(render);

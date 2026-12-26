@@ -129,6 +129,43 @@ try {
   assert.deepEqual(await point(98), before, 'Opening the inspector must preserve the portrait camera');
   await click('shatter');
   await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].branch === 'shatter');
+  // Opt-in generator uses the same worker, commands and encounter. Exact
+  // topology survives retry and orientation, including the camera's picking.
+  await page.goto(server.resolvedUrls.local[0] + '?map=cells&seed=1');
+  await ready();
+  const island = () => page.evaluate(() => globalThis.__crossing.island);
+  const sample = await island();
+  assert.equal(sample.entries.length, 2);
+  assert.equal(await page.locator('#island').innerText(), 'ISLAND C000001');
+  for (const [width, height] of [[1180, 820], [820, 1180]]) {
+    await page.setViewportSize({ width, height });
+    await click('fit');
+    const wrong = await page.evaluate(() => {
+      const { island, center, pick } = globalThis.__crossing;
+      return island.cells.flatMap((kind, id) => {
+        if (kind === 'void') return [];
+        const p = center(id);
+        return pick(p.x, p.y) === id ? [] : [id];
+      });
+    });
+    assert.deepEqual(wrong, [], 'Picking a cell centre at fit');
+    assert.deepEqual(await island(), sample);
+  }
+  const site = sample.cells.indexOf('ready');
+  await place('gun', site);
+  await page.waitForFunction((id) => globalThis.__crossing.frame.guns[0]?.cell === id, site);
+  await click('launch');
+  await page.waitForFunction(() => globalThis.__crossing.frame.enemies.length >= 2);
+  await click('menu');
+  await click('retry');
+  await ready();
+  assert.deepEqual(await island(), sample);
+  assert.equal((await state()).scrap, 180);
+  await click('menu');
+  await click('shuffle');
+  await page.waitForFunction(() => globalThis.document.getElementById('island')?.textContent.startsWith('ISLAND C'));
+  assert.equal((await island()).entries.length, 2);
+  assert.match(await page.locator('#island').innerText(), /^ISLAND C\d{6}$/);
   assert.deepEqual(errors, []);
   console.log('The Crossing browser checks passed');
 } finally {
