@@ -93,7 +93,10 @@ Use Retry inside one island for a fair comparison of tactics.
 1. Start at fit on the tablet. Trace the two approaches to the Core. Look
    for a useful second position away from the junction. Rotate, select a
    coastal site and try a foundation. Check how much land feels irrelevant.
-2. Replay a first breach. Change one purchase or location. Shuffle a few
+2. Compare a foundation on E12 with ready ground on E13 on C000001.
+   Try [C000006](https://argarot.github.io/ascii-defense/?map=cells&seed=6)
+   next. The [opening comparison](lab/cell-islands.md#what-changes-the-opening)
+   found opposing outcomes with the same buying rule. Shuffle a few
    times. Record the island code, clock speed, wave and what changed.
 3. Review **footprint**, **attack exposure** and **variety** independently.
    The technical recommendation is to retain cell authoring if it reads well.

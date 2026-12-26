@@ -26,7 +26,13 @@ try {
   assert.equal(page.url(), target);
   console.log('Loaded', await page.locator('script[type=module][src]').first().getAttribute('src'));
   const tap = (id) => page.locator('[data-act="' + id + '"]').tap();
-  const ready = () => page.locator('#launch:enabled').waitFor();
+  // The empty launch button exists before the worker responds on a cold load.
+  // Wait for both an island code and the planning frame, including on retry.
+  const ready = async () => {
+    const cells = new URL(target).searchParams.get('map') === 'cells';
+    await page.locator('#island').filter({ hasText: cells ? /^ISLAND C[0-9]{6}$/ : /^ISLAND [0-9]{6}$/ }).waitFor();
+    await page.locator('#launch:enabled').filter({ hasText: 'Launch wave' }).waitFor();
+  };
   const counters = () => page.locator('#island, #cash, #hp, #wave').allTextContents();
   const dialog = page.locator('#dialog[open]');
 
