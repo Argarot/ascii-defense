@@ -347,6 +347,7 @@ an equivalent restorable state. A seed alone cannot survive a generator change.
 
 | Area | Current treatment | What would justify revisiting it |
 | --- | --- | --- |
+| Hinge | D110 parks the enemy. The seven-enemy playtest above still contains it. Further visual review covers the other six. | Reopen only if the director wants to revisit its role. The centipede design is discarded. |
 | Capacitor | Parked. Automatic attacks leave little control over the death blast. A lethal breach is too punitive. | A boss encounter where the player can deliberately time or direct the explosion. |
 | Tilesmith, collectible terrain, barriers, editor | Parked. Cell generation can proceed independently. | Players want to author whole challenges. First test a full map under the same route validation. |
 | Prospecting, digging, crystals, sockets and imprints | Rough ground and foundations cover expansion. Other rules parked. | Demonstrate a new placement choice that cannot emerge from exposure, adjacency or cost. |

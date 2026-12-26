@@ -97,12 +97,18 @@ The [study](../../studies/visual-review/review.js) shares the game atlas
 and renderer. Only the current enemy poses and the on-road forecast are
 live. The comparison treatments below are proposals.
 
-1. **Threats under fire.** [Compare the Hinge at a bend](https://argarot.github.io/ascii-defense/visual-review/#enemies).
-   Test split plates with a bright exposed centre against the existing
-   pose. The side-by-side study uses a staged column. Judge it next at
-   normal fit in mixed fire. Can a player recognise a vulnerable Hinge,
-   intact shield or imminent pulse in time to act? Reserve bright effects
-   for actionable states. Check the contrast with chill and hit flashes.
+1. **Threats under fire.** The director declined Brood, Foundry and
+   Cipher in [the first roster](https://argarot.github.io/ascii-defense/visual-review/roster/).
+   Colour helped but the drawings lacked identity. Drop the centipede and
+   park Hinge. Stone Story RPG illustrates how few marks a distinctive
+   character can take. Keep ASCII Defence's perspective, lighting, terrain
+   and typeface. Discard the side-view and dimmed scenery draft.
+   [Reading the road](https://argarot.github.io/ascii-defense/visual-review/characters/)
+   stages six families on island 43 at Fit. Compare current art, a palette
+   change alone, and a small set of distinguishing shapes in that palette.
+   Check the Drummer's raised sticks, the Guard's shield breaking and the
+   Carrier's two Scout marks. Keep only changes that help in a crowd. The
+   playable game retains the current seven families and weapon effects.
 2. **Ground and edges.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
    Soften field boundaries with irregular grass and gravel. Preserve
    road edges, surface marks and the centre of every legal site. The
