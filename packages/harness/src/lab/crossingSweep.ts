@@ -78,7 +78,7 @@ function play(island: Island, plan: Plan) {
   throw new Error('Battle timed out on seed ' + island.seed + ', ' + plan.name);
 }
 
-export function crossingSweep(count: number, generator: 'tiles' | 'cells' = 'tiles') {
+export function crossingSweep(count: number, generator: 'tiles' | 'cells' = 'cells') {
   const library = generator === 'tiles' ? new TileLibrary(tiles.tiles) : null;
   const rows = plans.map(plan => ({ plan, wins: 0, losses: [] as number[], hp: 0, scrap: 0, guns: 0 }));
   for (let seed = 0; seed < count; seed++) {

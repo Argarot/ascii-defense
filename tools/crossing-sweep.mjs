@@ -1,7 +1,7 @@
 /** node tools/crossing-sweep.mjs [seed count, default 100] */
 import { buildSync } from 'esbuild';
 
-const generator = process.argv[3] ?? 'tiles';
+const generator = process.argv[3] ?? 'cells';
 const count = Number(process.argv[2] ?? 100);
 if (!Number.isSafeInteger(count) || count < 1 || !['tiles', 'cells'].includes(generator)) {
   console.error('Usage: node tools/crossing-sweep.mjs [positive integer seed count] [tiles|cells]');

@@ -1,4 +1,4 @@
-import { gunStats, type Frame, type Relic } from '@ascii-defense/engine';
+import { towerStats, TOWERS, type TowerKind, type Frame, type Relic } from '@ascii-defense/engine';
 import { button, desc, relicNames, relics } from './hud';
 import { lettering, icon } from './icons';
 
@@ -40,11 +40,11 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
         `
     <div class="manual">
       <p>${icon('flag')}<span>Defend the blue Core for ${frame.waves} waves. Follow the roads from both orange flags.</span></p>
-      <p>${icon('gun', true)}<span>Build on green ground. A foundation opens rough earth. Select a Gunner to specialise or sell it.</span></p>
-      <p>${icon('range', true)}<span>Place a relic beside your Gunners. Diagonals count. Move relics freely, even in combat.</span></p>
+      <p>${icon('gun', true)}<span>Build on green ground. A foundation opens rough earth. Tap a tower to sell or specialise it once. The inner ring marks a blind spot.</span></p>
+      <p>${icon('range', true)}<span>Place a relic beside your towers. Diagonals count. Move relics freely, even in combat.</span></p>
       <p>${icon('foe')}<span>Waves follow automatically. Pause stops building. Drag to pan and pinch or scroll to zoom.</span></p>
     </div>
-    <p class="shortcuts">Space launch / pause \u00b7 F fit \u00b7 Esc back<br>1 / 2 build \u00b7 Q / W / E relics</p>` +
+    <p class="shortcuts">Space launch / pause \u00b7 F fit \u00b7 Esc back<br>1 Gunner / 2 Foundation / 3-7 towers \u00b7 Q / W / E relics</p>` +
           back(),
       )
     );
@@ -52,14 +52,16 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
     return panel(
       'Relic Forge',
       `
-    <p>Test relics beside a Gunner. Tap to link or unlink. Preview only. Your island stays unchanged.</p>
+    <p>Tap relics to compare their effects on each tower. Your island stays unchanged.</p>
     <div class="recipes">${relics
       .map(
         (r) =>
           `<button data-blueprint="${r}" aria-pressed="false" class="${r}">${icon(r)}<b>${relicNames[r]}</b><small>${desc(r)}</small></button>`,
       )
       .join('')}</div>
-    <div id="blueprint" aria-live="polite"></div>` + back(),
+    <div id="blueprint" aria-live="polite"></div>
+    <div class="activities">${button('previous', 'Previous tower', '&lt; Previous', 'secondary')}${button('forward', 'Next tower', 'Next &gt;', 'secondary')}</div>` +
+        back(),
     );
   const planning = frame.phase === 'planning';
   return (
@@ -79,13 +81,13 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
 
 // A scratch layout on a 3x3 grid. Only the three existing relics are
 // available. Read the actual combat rules without sending a battle command.
-export function preview(linked: ReadonlySet<Relic>) {
+export function preview(linked: ReadonlySet<Relic>, kind: TowerKind = 'gun') {
   const positions = { haste: -1, power: -1, range: -1 };
-  const base = gunStats(4, 3, positions);
+  const base = towerStats(kind, 4, 3, positions);
   relics.forEach((r, i) => {
     if (linked.has(r)) positions[r] = i;
   });
-  const gun = gunStats(4, 3, positions);
+  const gun = towerStats(kind, 4, 3, positions);
   const stat = (label: string, before: number, after: number) =>
     `<div class="stat"><span>${label}</span><span>${before} -&gt; <b class="${before === after ? '' : 'boost'}">${after}</b></span></div>`;
   return `<div class="wiring" aria-hidden="true">${relics
@@ -95,7 +97,7 @@ export function preview(linked: ReadonlySet<Relic>) {
     )
     .join('')}</div>
     <div class="bench">
-      <div>${icon('gun')}<b>Gunner</b><small>${linked.size} linked</small></div>
-      <div>${stat('Damage', base.damage, gun.damage)}${stat('Shots / s', base.rate, gun.rate)}${stat('Range', base.range, gun.range)}</div>
-    </div>`;
+      <div>${icon(kind)}<b>${TOWERS[kind].name}</b><small>${linked.size} linked</small></div>
+      <div>${stat('Damage', base.damage, gun.damage)}${stat('Shots / s', base.rate, gun.rate)}${stat('Max range', base.range, gun.range)}</div>
+    </div><p class="tower-note">${TOWERS[kind].description}</p>`;
 }

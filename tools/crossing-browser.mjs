@@ -34,9 +34,16 @@ try {
   };
   const ready = () => page.waitForFunction(() => globalThis.__crossing?.frame?.phase === 'planning');
   await ready();
-  const { rough, road } = await page.evaluate(() => {
+  const { rough, road, cluster: [site, ember, clock, prism] } = await page.evaluate(() => {
     const m = globalThis.__crossing.island;
-    return { rough: m.cells.indexOf('rough'), road: m.routes[0][2] };
+    const ready = m.cells.flatMap((kind, i) => kind === 'ready' ? [i] : []);
+    const dx = (i) => i % m.width, dy = (i) => Math.floor(i / m.width);
+    const distance = (i, j) => Math.max(Math.abs(dx(i) - dx(j)), Math.abs(dy(i) - dy(j)));
+    const middle = Math.floor(m.cells.length / 2);
+    ready.sort((i, j) => distance(i, middle) - distance(j, middle));
+    const cluster = ready.map(i => [i, ...ready.filter(j => distance(i, j) === 1)])
+      .find(group => group.length >= 4);
+    return { rough: m.cells.indexOf('rough'), road: m.routes[0][2], cluster };
   });
   await place('gun', road);
   await page.waitForSelector('#message:not([hidden])');
@@ -56,31 +63,31 @@ try {
   await click('retry');
   await page.waitForFunction(() => globalThis.__crossing.frame.scrap === 180);
   await click('gun');
-  const [x, y] = await point(98);
+  const [x, y] = await point(site);
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x - 51, y + 32, { steps: 4 });
   await page.mouse.up();
   assert.equal((await state()).guns.length, 0);
   await click('plus');
-  await select(98);
-  await page.waitForFunction(() => globalThis.__crossing.frame.guns[0]?.cell === 98);
+  await select(site);
+  await page.waitForFunction(id => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('fit');
-  await place('power', 97);
-  await select(97);
+  await place('power', ember);
+  await select(ember);
   await click('move');
-  await select(76);
-  await page.waitForFunction(() => globalThis.__crossing.frame.relics.power === 76);
-  await select(76);
+  await select(clock);
+  await page.waitForFunction(id => globalThis.__crossing.frame.relics.power === id, clock);
+  await select(clock);
   await click('return');
   await page.waitForFunction(() => globalThis.__crossing.frame.relics.power === -1);
-  await place('haste', 76);
-  await place('power', 97);
-  await place('range', 118);
+  await place('haste', clock);
+  await place('power', ember);
+  await place('range', prism);
   await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].relics.length === 3);
   const gun = (await state()).guns[0];
   assert.deepEqual([gun.damage, gun.rate, gun.range], [12, 2.5, 5]);
-  await select(98);
+  await select(site);
   await click('pierce');
   await click('launch');
   await page.waitForFunction(() => globalThis.__crossing.frame.enemies.length >= 4);
@@ -119,19 +126,18 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
   await click('fit');
-  await place('gun', 98);
-  await page.waitForFunction(() => globalThis.__crossing.frame.guns[0]?.cell === 98);
+  await place('gun', site);
+  await page.waitForFunction(id => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('plus');
-  const before = await point(98);
-  await select(98);
+  const before = await point(site);
+  await select(site);
   await page.waitForSelector('[data-act=shatter]');
   await page.waitForTimeout(100);
-  assert.deepEqual(await point(98), before, 'Opening the inspector must preserve the portrait camera');
+  assert.deepEqual(await point(site), before, 'Opening the inspector must preserve the portrait camera');
   await click('shatter');
   await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].branch === 'shatter');
-  // Opt-in generator uses the same worker, commands and encounter. Exact
-  // topology survives retry and orientation, including the camera's picking.
-  await page.goto(server.resolvedUrls.local[0] + '?map=cells&seed=1');
+  // The default island survives retry and orientation, including camera picking.
+  await page.goto(server.resolvedUrls.local[0] + '?seed=1');
   await ready();
   const island = () => page.evaluate(() => globalThis.__crossing.island);
   const sample = await island();
@@ -151,7 +157,27 @@ try {
     assert.deepEqual(wrong, [], 'Picking a cell centre at fit');
     assert.deepEqual(await island(), sample);
   }
-  const site = sample.cells.indexOf('ready');
+  for (const [kind, branch, cost] of [
+    ['gun','pierce',60], ['frost','deep',75], ['mortar','siege',100],
+    ['tesla','relay',115], ['missile','cluster',140], ['laser','focus',140],
+  ]) {
+    await select(site);
+    await click(kind);
+    await page.waitForFunction(k => globalThis.__crossing.frame.guns[0]?.kind === k, kind);
+    assert.equal((await state()).scrap, 180 - cost);
+    await place('power', ember);
+    await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].relics.includes('power'));
+    await select(site);
+    await click(branch);
+    await page.waitForFunction(b => globalThis.__crossing.frame.guns[0].branch === b, branch);
+    const refund = (await state()).guns[0].refund;
+    await click('sell');
+    await page.waitForFunction(() => globalThis.__crossing.frame.guns.length === 0);
+    assert.equal((await state()).scrap, 180 - cost - 40 + refund);
+    await click('menu');
+    await click('retry');
+    await page.waitForFunction(() => globalThis.__crossing.frame.scrap === 180);
+  }
   await place('gun', site);
   await page.waitForFunction((id) => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('launch');

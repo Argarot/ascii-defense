@@ -25,7 +25,7 @@ const { BASE_RANGE, TileLibrary, generateIsland, generateCellIsland, tiles, Land
   await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 
 const library = new TileLibrary(tiles.tiles);
-// #board CSS dimensions at 1180x820, 820x1180 and 1440x900, including floating controls.
+// #board CSS dimensions at 1180x820, 820x1180 and 1440x900, before reserving the 45px dock.
 const boards = [[884, 750], [820, 800], [1109, 830]];
 const mean = values => (values.reduce((sum, n) => sum + n, 0) / values.length).toFixed(2);
 function median(values) {
@@ -58,7 +58,7 @@ function measure(map) {
   const best = Math.max(0, ...ready);
   return {
     fractions: boards.map(([w, h]) => {
-      const percent = fitIsland(bounds, w, h) ** 2 * 100 / (w * h);
+      const percent = fitIsland(bounds, w, h - 45) ** 2 * 100 / (w * h);
       return [surface, buildable, useful].map(area => area * percent);
     }),
     useful: ready.filter(score => score > 0).length,
@@ -69,7 +69,7 @@ function measure(map) {
 }
 
 console.log('Seeds 0–' + (count - 1) + '. Useful = ready with an active road centre in base range (' + BASE_RANGE + ').');
-console.log('Area = % of board at fit, mean / median. Path lengths in steps. Near best = at least 90% of best ready coverage.');
+console.log('Area = % of the whole field including the dock at fit, mean / median. Path lengths in steps. Near best = at least 90% of best ready coverage.');
 for (const [label, generate] of [['Tiles', seed => generateIsland(seed, library)], ['Cells', generateCellIsland]]) {
   const rows = Array.from({ length: count }, (_, seed) => measure(generate(seed)));
   console.log('\n' + label + ' | Board | All ground | Ready + rough | Useful ready');

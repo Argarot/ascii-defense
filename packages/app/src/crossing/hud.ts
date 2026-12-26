@@ -1,9 +1,10 @@
 import {
-  GUN_COST,
+  TOWERS,
+  type TowerKind,
   BRANCH_COST,
   RELIC_BONUS,
   TICK_HZ,
-  gunStats,
+  towerStats,
   type Island,
   type Frame,
   type Relic,
@@ -15,9 +16,23 @@ import { icon, lettering } from './icons';
 export const relicNames = { haste: 'Overclock', power: 'Ember', range: 'Prism' };
 const effects = { haste: 'fire rate', power: 'damage', range: 'range' };
 export const relics = Object.keys(relicNames) as Relic[];
-export const tools = ['gun', 'base', ...relics] as const;
-export type Tool = (typeof tools)[number];
-export const names = { gun: 'Gunner', base: 'Foundation', ...relicNames };
+export const weapons = Object.keys(TOWERS) as TowerKind[];
+export const isTower = (key: string): key is TowerKind => Object.hasOwn(TOWERS, key);
+export type Tool = TowerKind | 'base' | Relic;
+export const toolKeys = {
+  '1': 'gun',
+  '2': 'base',
+  '3': 'frost',
+  '4': 'mortar',
+  '5': 'tesla',
+  '6': 'missile',
+  '7': 'laser',
+  q: 'haste',
+  w: 'power',
+  e: 'range',
+} as const satisfies Record<string, Tool>;
+export const tools: Tool[] = Object.values(toolKeys);
+const nameOf = (id: Tool) => (isTower(id) ? TOWERS[id].name : id === 'base' ? 'Foundation' : relicNames[id]);
 const landNames: Record<Terrain, string> = {
   ready: 'Buildable ground',
   rough: 'Rough ground',
@@ -29,7 +44,6 @@ const landNames: Record<Terrain, string> = {
   core: 'Core',
   void: 'Ocean',
 };
-const toolKeys = ['1', '2', 'Q', 'W', 'E'];
 const numeral = (n: number) => String(n).padStart(2, '0');
 export const $ = (id: string) => document.getElementById(id)!;
 export const slotAt = (frame: Frame, cell: number) =>
@@ -41,7 +55,7 @@ export const button = (action: string, label: string, text: string, cls = '') =>
 const back = () => button('cancel', 'Back to build menu (Esc)', '[x]', 'close-btn');
 const cap = (s: string, note = '') => `<h2>${lettering(s)}${note}</h2>`;
 export const desc = (r: Relic) => '+' + Math.round(RELIC_BONUS[r] * 100) + '% ' + effects[r];
-const tip = (r: Relic) => desc(r) + ' for adjacent Gunners';
+const tip = (r: Relic) => desc(r) + ' for adjacent towers';
 export function shell() {
   return `
   <header>
@@ -59,14 +73,14 @@ export function shell() {
   </header>
   <section id="field">
     <canvas id="board" aria-label="Island. Drag to pan. Scroll to zoom. Click a cell to inspect or place."></canvas>
-    <div class="map-label"><span class="seed">${icon('flag')}<span id="island">SURVEYING</span></span>
+    <div class="map-dock"><div class="map-label"><span class="seed">${icon('flag')}<span id="island">SURVEYING</span></span>
       ${button('new', 'New island', 'Shuffle', 'map-action')}
     </div>
     <div id="tip" role="status"></div>
     <div class="view-buttons">
       ${button('minus', 'Zoom out', '-')}${button('plus', 'Zoom in', '+')}${button('fit', 'Fit island (F)', 'Fit')}
     </div>
-    <div id="message" role="alert" hidden></div>
+    </div><div id="message" role="alert" hidden></div>
   </section>
   <aside>
     <div id="tools"></div>
@@ -81,35 +95,34 @@ export function shell() {
 export function inspector(frame: Frame, island: Island, selected: number, tool: Tool | null) {
   const gun = gunAt(frame, selected);
   const relic = slotAt(frame, selected);
-  const price = (id: Tool) => (id === 'gun' ? GUN_COST : id === 'base' ? frame.foundationCost : 0);
+  const price = (id: Tool) => (isTower(id) ? TOWERS[id].cost : id === 'base' ? frame.foundationCost : 0);
   function tile(id: Tool) {
     const cost = price(id);
-    const effect = id === 'gun' ? 'Single target' : id === 'base' ? 'Open rough land' : desc(id);
+    const effect = isTower(id) ? TOWERS[id].summary : id === 'base' ? 'Open rough land' : desc(id);
     const active = tool === id;
-    const deployed = id !== 'base' && id !== 'gun' && frame.relics[id] !== -1;
-    const help =
-      id === 'gun'
-        ? 'Place a Gunner on green ground'
-        : id === 'base'
-          ? 'Make a rough cell buildable'
-          : tip(id);
-    const key = toolKeys[tools.indexOf(id)];
-    return `<button class="tile ${id} ${active ? 'chosen' : ''} ${frame.scrap < cost ? 'poor' : ''}" data-act="${id}" aria-label="${names[id]}" title="${help} (${key})" aria-pressed="${active}">
+    const deployed = id !== 'base' && !isTower(id) && frame.relics[id] !== -1;
+    const help = isTower(id)
+      ? TOWERS[id].description
+      : id === 'base'
+        ? 'Make a rough cell buildable'
+        : tip(id);
+    const key = Object.keys(toolKeys)[tools.indexOf(id)].toUpperCase();
+    return `<button class="tile ${id} ${active ? 'chosen' : ''} ${frame.scrap < cost ? 'poor' : ''}" data-act="${id}" aria-label="${nameOf(id)}" title="${help} (${key})" aria-pressed="${active}">
       <span class="badge">${icon(id)}</span>
-      <span class="tile-text"><b>${names[id]}</b><small>${effect}</small></span>
+      <span class="tile-text"><b>${nameOf(id)}</b><small>${effect}</small></span>
       ${cost ? money(cost) : deployed ? '<em>Move</em>' : '<kbd>' + key + '</kbd>'}</button>`;
   }
   function section(title: string, body: string) {
     return `<section class="detail"><div class="backline">${cap(title)}${back()}</div>${body}</section>`;
   }
-  if (gun) return section('Gunner', gunInfo(gun, frame.scrap));
+  if (gun) return section(TOWERS[gun.kind].name, gunInfo(gun, frame.scrap));
   if (relic) {
     const linked = frame.guns.filter((g) => g.relics.includes(relic)).length;
     return section(
       'Relic',
-      `<div class="featured">${icon(relic)}<strong>${names[relic]}</strong></div>
+      `<div class="featured">${icon(relic)}<strong>${nameOf(relic)}</strong></div>
       <p>${tip(relic)}. Covers all eight neighbouring cells, including diagonals.</p>
-      <div class="stat"><span>Linked Gunners</span><b>${linked}</b></div>
+      <div class="stat"><span>Linked towers</span><b>${linked}</b></div>
       ${button('move', 'Move relic', 'Move relic', 'primary')}
       ${button('return', 'Pick up relic', 'Pick up', 'secondary')}`,
     );
@@ -117,7 +130,7 @@ export function inspector(frame: Frame, island: Island, selected: number, tool: 
   const isRough = island.cells[selected] === 'rough' && !frame.foundations.includes(selected);
   const picked = selected >= 0 && (island.cells[selected] === 'ready' || island.cells[selected] === 'rough');
   const title = picked ? cap('Build', coordinate(island, selected)) : cap('Build');
-  return `<section>${title}${tile('gun')}${tile('base')}</section>
+  return `<section>${title}<div class="arsenal">${weapons.map(tile).join('')}</div>${tile('base')}</section>
     <section>${cap('Relics')}${relics.map(tile).join('')}</section>
     <div class="guidance">${
       tool
@@ -129,8 +142,8 @@ export function inspector(frame: Frame, island: Island, selected: number, tool: 
 }
 
 function gunInfo(gun: Gun, scrap: number) {
-  const fork = gun.branch === 'pierce' ? 'Pierce' : gun.branch === 'shatter' ? 'Shatter' : 'Gunner';
-  const special = gun.branch ? '<small>Specialised Gunner</small>' : '<small>Standard</small>';
+  const def = TOWERS[gun.kind];
+  const fork = def.branches.find((b) => b.id === gun.branch);
   const fact = (key: string, value: string | number) =>
     `<div class="stat"><span>${key}</span><b>${value}</b></div>`;
   const upgrade = (
@@ -142,19 +155,18 @@ function gunInfo(gun: Gun, scrap: number) {
   const benefits = gun.relics
     .map((r) => `<span title="${tip(r)}">${icon(r, true)} ${desc(r)}</span>`)
     .join('');
-  const pierce = 'Hits up to two more foes at half damage.';
-  const shatter = 'Triple damage to shields.';
-  return `<div class="featured">${icon('gun')}<div><strong>${fork}</strong>${special}</div></div>
-    <div class="stats">${fact('Damage', gun.damage)}${fact('Rate', gun.rate + ' / s')}${fact('Range', gun.range)}${fact('Kills', gun.kills)}</div>
+  return `<div class="featured">${icon(gun.kind)}<div><strong>${fork?.name ?? def.name}</strong><small>${def.summary}</small></div></div>
+    <div class="stats">${fact('Damage', gun.damage)}${fact('Rate', +gun.rate.toFixed(3) + ' / s')}${fact('Range', reach(gun))}${fact('Kills', '<span id="kills">' + gun.kills + '</span>')}</div>
     <div class="benefits">${benefits || 'No linked relics'}</div>
     ${
-      gun.branch
-        ? '<p>' + (gun.branch === 'pierce' ? pierce : shatter) + '</p>'
-        : cap('Specialise once') +
-          upgrade('pierce', 'Pierce', pierce) +
-          upgrade('shatter', 'Shatter', shatter)
+      fork
+        ? '<p>' + fork.description + '</p>'
+        : cap('Specialise once') + def.branches.map((b) => upgrade(b.id, b.name, b.description)).join('')
     }
-    ${button('sell', 'Sell Gunner', 'Sell Gunner ' + money(gun.refund), 'secondary')}`;
+    ${button('sell', 'Sell ' + def.name, 'Sell ' + def.name + ' ' + money(gun.refund), 'secondary')}`;
+}
+function reach(stats: Pick<Gun, 'minRange' | 'range'>) {
+  return (stats.minRange ? stats.minRange + '-' : '') + stats.range;
 }
 
 function coordinate(island: Island, cell: number) {
@@ -170,16 +182,16 @@ export function hint(frame: Frame, island: Island, hover: number, selected: numb
   const ready = base || terrain === 'ready';
   const coords = cell < 0 ? '' : coordinate(island, cell) + ' \u00b7 ';
   if (tool) {
-    const verb = 'Place ' + names[tool];
+    const verb = 'Place ' + nameOf(tool);
     if (cell < 0)
       return (
         verb +
         ' \u00b7 ' +
         (tool === 'base'
           ? 'Select rough ground'
-          : tool === 'gun'
-            ? 'Select green ground'
-            : 'Select ground next to a Gunner')
+          : isTower(tool)
+            ? TOWERS[tool].summary + ' / range ' + reach(TOWERS[tool])
+            : 'Select ground next to a tower')
       );
     if (gun || r) return coords + 'Occupied';
     if (tool === 'base') return coords + (!base && terrain === 'rough' ? verb : 'Requires rough ground');
@@ -187,15 +199,20 @@ export function hint(frame: Frame, island: Island, hover: number, selected: numb
       return (
         coords + (terrain === 'rough' ? 'Needs a foundation' : landNames[terrain] + ' \u00b7 No building')
       );
-    if (tool === 'gun')
-      return coords + verb + ' \u00b7 ' + gunStats(cell, island.width, frame.relics).range + ' range';
+    if (isTower(tool))
+      return (
+        coords + verb + ' \u00b7 ' + reach(towerStats(tool, cell, island.width, frame.relics)) + ' range'
+      );
     return coords + verb + ' \u00b7 ' + desc(tool);
   }
-  if (gun) return coords + 'Gunner \u00b7 ' + gun.damage + ' damage \u00b7 ' + gun.kills + ' kills';
+  if (gun)
+    return (
+      coords + TOWERS[gun.kind].name + ' \u00b7 ' + gun.damage + ' damage \u00b7 ' + gun.kills + ' kills'
+    );
   if (r) return coords + relicNames[r] + ' \u00b7 ' + desc(r);
   if (cell < 0)
     return frame.phase === 'planning'
-      ? 'Choose a Gunner or tap green ground to build.'
+      ? 'Choose a tower or tap green ground to build.'
       : 'Drag to pan \u00b7 Pinch or scroll to zoom';
   const active = island.routes.findIndex((path) => path[0] === cell);
   return (

@@ -21,6 +21,7 @@ export class Motion {
     if (t === 1) return frame;
     return {
       ...frame,
+      tick: Math.max(0, frame.tick - 1 + t),
       enemies: frame.enemies.map((e) => {
         const p = this.previous.get(e.id);
         if (!p) return e;

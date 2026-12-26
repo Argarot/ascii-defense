@@ -21,10 +21,10 @@ export function islandBounds(land: Landscape) {
   const xs = points.map(([x]) => x * GW),
     ys = points.map(([, y]) => y * GH);
   return {
-    x: min(...xs) - 60,
-    y: min(...ys) - 90,
-    w: max(...xs) - min(...xs) + 120,
-    h: max(...ys) - min(...ys) + 166,
+    x: min(...xs) - 44,
+    y: min(...ys) - 58,
+    w: max(...xs) - min(...xs) + 88,
+    h: max(...ys) - min(...ys) + 125,
   };
 }
 

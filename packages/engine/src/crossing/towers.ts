@@ -41,7 +41,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   tesla: {
-    name: 'Tesla', cost: 115, range: 3.5, minRange: 0, damage: 12, rate: 1.25,
+    name: 'Tesla', cost: 115, range: 3.5, minRange: 0, damage: 14, rate: 1.25,
     summary: 'Chain lightning',
     description: 'Arc to 3 targets up to 2 cells apart. Each jump keeps 70% damage.',
     branches: [
@@ -50,7 +50,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   missile: {
-    name: 'Missile', cost: 140, range: 7, minRange: 1.5, damage: 40, rate: 0.5,
+    name: 'Missile', cost: 140, range: 7, minRange: 1.5, damage: 32, rate: 0.5,
     summary: 'Homing splash',
     description: 'Track one target. Nearby enemies take half damage. Blind inside 1.5 cells.',
     branches: [

@@ -341,7 +341,7 @@ describe('Combat towers', () => {
   it('arcs once per victim with falloff and distinct Relay and Surge limits', () => {
     const chain = atMerge('tesla');
     expect(chain.shots.map(s => [s.target, s.from])).toEqual([[1, undefined], [2, 1], [3, 2]]);
-    expect(chain.enemies[2].hp).toBeCloseTo(16 - 12 * 0.7 ** 2);
+    expect(chain.enemies[2].hp).toBeCloseTo(16 - TOWERS.tesla.damage * 0.7 ** 2);
     expect(atMerge('tesla', 'relay').shots).toHaveLength(5);
     const surge = atMerge('tesla', 'surge');
     expect(surge.shots).toHaveLength(2);

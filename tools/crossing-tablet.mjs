@@ -1,7 +1,7 @@
 // After npm run build, run locally or pass the exact public game URL.
 // Exercise production controls with touch in a fresh, signed-out context.
 import assert from 'node:assert/strict';
-import { chromium, devices } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 import { preview } from 'vite';
 
 const url = process.argv[2];
@@ -15,7 +15,8 @@ const server = url
 let browser;
 try {
   const proxy = url && process.env.HTTPS_PROXY;
-  browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  const engine = process.env.WEBKIT === '1' ? webkit : chromium;
+  browser = await engine.launch(proxy ? { proxy: { server: proxy } } : {});
   const page = await browser.newPage(devices['iPad (gen 7)']);
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -29,8 +30,7 @@ try {
   // The empty launch button exists before the worker responds on a cold load.
   // Wait for both an island code and the planning frame, including on retry.
   const ready = async () => {
-    const cells = new URL(target).searchParams.get('map') === 'cells';
-    await page.locator('#island').filter({ hasText: cells ? /^ISLAND C[0-9]{6}$/ : /^ISLAND [0-9]{6}$/ }).waitFor();
+    await page.locator('#island').filter({ hasText: /^ISLAND C[0-9]{6}$/ }).waitFor();
     await page.locator('#launch:enabled').filter({ hasText: 'Launch wave' }).waitFor();
   };
   const counters = () => page.locator('#island, #cash, #hp, #wave').allTextContents();
@@ -73,6 +73,8 @@ try {
     assert((await page.locator('#tools .stamp[data-glyph]:visible').count()) > 0);
     if (width > height) assert(await page.locator('.wordmark[data-glyph]').isVisible());
     await checkLayout('header, #board, #app button');
+    assert.equal(await page.locator('.arsenal button').count(), 6);
+    assert.equal(await page.locator('#tools').evaluate(el=>el.scrollHeight-el.clientHeight), 0);
     await tap('menu');
     await checkLayout('#dialog, #dialog button');
     await tap('forge');
@@ -91,6 +93,10 @@ try {
     }
     assert.match(await blueprint.innerText(), /3 linked/);
     assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2.5', '5']);
+    await tap('forward');
+    assert.match(await blueprint.innerText(), /frost/i);
+    assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['6', '1.25', '3.75']);
+    await tap('previous');
     await choices.first().tap();
     assert.match(await blueprint.innerText(), /2 linked/);
     assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2', '5']);
