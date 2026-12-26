@@ -2,28 +2,29 @@ import { SELL_REFUND, TICK_HZ } from '../sim/sim';
 import { SHIELD_REGEN_DELAY, SHIELD_REGEN_TICKS } from '../sim/traits';
 import { pickTarget, type TargetCandidate } from '../sim/targeting';
 import { ENEMY, WAVES, WAVE_TICKS } from './waves';
-import type { BattleAction, Frame, Gun, Island, Phase, Relic, Shot, Walker } from './types';
+import type { BattleAction, Frame, Gun, Island, Phase, Projectile, Relic, Shot, Walker } from './types';
 
+import { RELICS, TOWERS, towerStats } from './towers';
+
+export { RELIC_BONUS } from './towers';
 export const MAX_HP = 20;
 export const START_SCRAP = 180;
 export const WAVE_INCOME = 20;
-export const GUN_COST = 60;
+export const GUN_COST = TOWERS.gun.cost;
 export const BRANCH_COST = 40;
-export const BASE_RANGE = 4;
-export const RELIC_BONUS: Record<Relic, number> = { haste: 0.25, power: 0.5, range: 0.25 };
-
-const RELICS = Object.keys(RELIC_BONUS) as Relic[];
+export const BASE_RANGE = TOWERS.gun.range;
 const SHOT_LIFETIME = 6;
 
-/** Previews and combat use the same eight-neighbour rule. */
+/** Preserve the small Gunner preview used by older callers. */
 export function gunStats(cell: number, width: number, positions: Record<Relic, number>) {
-  const relics = RELICS.filter((key) => {
-    const other = positions[key];
-    return other >= 0 && cell !== other && Math.abs(cell % width - other % width) <= 1
-      && Math.abs(Math.floor(cell / width) - Math.floor(other / width)) <= 1;
-  });
-  const factor = (key: Relic) => 1 + (relics.includes(key) ? RELIC_BONUS[key] : 0);
-  return { range: BASE_RANGE * factor('range'), damage: 8 * factor('power'), rate: 2 * factor('haste'), relics };
+  const { range, damage, rate, relics } = towerStats('gun', cell, width, positions);
+  return { range, damage, rate, relics };
+}
+
+interface Flight {
+  gun: Gun;
+  damage: number;
+  shot: Projectile;
 }
 
 interface Tower {
@@ -36,19 +37,29 @@ interface Enemy {
   route: number[];
   progress: number;
   lastHit: number;
+  deepUntil: number;
+  chillUntil: number;
 }
 
-/** The route is already resolved through the correct bridge strand. Only
- * the view may offset walkers to either side of the centreline. */
-function locate({ body, route, progress }: Enemy, width: number): void {
-  const i = Math.floor(progress / 100);
+// Speeds are hundredths of a cell per tick. Split each hundredth into
+// five for exact 40% and 60% slows. Cold never multiplies with itself.
+const UNITS = 500;
+function predict(enemy: Enemy, tick: number, ticks: number): number {
+  const deep = Math.max(0, Math.min(ticks, enemy.deepUntil - tick));
+  const mild = Math.max(0, Math.min(ticks, enemy.chillUntil - tick) - deep);
+  const speed = ENEMY[enemy.body.kind].speed;
+  return enemy.progress + (ticks * 5 - deep * 3 - mild * 2) * speed;
+}
+
+/** Walkers and shell prediction follow the same precomputed bridge strand. */
+function routePoint(route: number[], progress: number, width: number) {
+  const i = Math.min(route.length - 2, Math.floor(progress / UNITS));
   const a = route[i];
   const b = route[i + 1];
-  const fraction = (progress % 100) / 100;
-  body.dx = b % width - a % width;
-  body.dy = Math.floor(b / width) - Math.floor(a / width);
-  body.x = a % width + 0.5 + body.dx * fraction;
-  body.y = Math.floor(a / width) + 0.5 + body.dy * fraction;
+  const fraction = Math.min(1, (progress - i * UNITS) / UNITS);
+  const dx = b % width - a % width;
+  const dy = Math.floor(b / width) - Math.floor(a / width);
+  return { x: a % width + 0.5 + dx * fraction, y: Math.floor(a / width) + 0.5 + dy * fraction, dx, dy };
 }
 
 function distanceSq(a: Walker, x: number, y: number): number {
@@ -74,6 +85,7 @@ export class Battle {
   private nextShot = 1;
   private enemies: Enemy[] = [];
   private shots: Shot[] = [];
+  private flights: Flight[] = [];
   private readonly towers = new Map<number, Tower>();
   private readonly foundations = new Set<number>();
   private readonly relics: Record<Relic, number> = { haste: -1, power: -1, range: -1 };
@@ -120,19 +132,21 @@ export class Battle {
     const tower = this.towers.get(cell);
     const terrain = this.island.cells[cell];
     if (action.type === 'sell') {
-      if (!tower) return 'Select a Gunner';
+      if (!tower) return 'Select a tower';
       this.scrap += tower.gun.refund;
       this.towers.delete(cell);
       return null;
     }
     if (action.type === 'specialise') {
-      if (!tower) return 'Select a Gunner';
+      if (!tower) return 'Select a tower';
       if (tower.gun.branch) return 'Specialisation already chosen';
-      if (action.branch !== 'pierce' && action.branch !== 'shatter') return 'Unknown specialisation';
+      const spec = TOWERS[tower.gun.kind];
+      if (!spec.branches.some(b => b.id === action.branch)) return 'Unknown specialisation';
       if (this.scrap < BRANCH_COST) return 'Not enough Scrap';
       this.scrap -= BRANCH_COST;
       tower.gun.branch = action.branch;
-      tower.gun.refund = Math.round((GUN_COST + BRANCH_COST) * SELL_REFUND);
+      tower.gun.refund = Math.round((spec.cost + BRANCH_COST) * SELL_REFUND);
+      this.refresh(tower.gun);
       return null;
     }
 
@@ -149,21 +163,26 @@ export class Battle {
     }
     if (action.type === 'relic') return this.moveRelic(action.relic, cell);
     if (action.type !== 'build') return 'Unknown action';
-    if (this.scrap < GUN_COST) return 'Not enough Scrap';
-    this.scrap -= GUN_COST;
+    const kind = action.kind === undefined ? 'gun' : action.kind;
+    if (typeof kind !== 'string' || !Object.hasOwn(TOWERS, kind)) return 'Unknown tower';
+    const cost = TOWERS[kind].cost;
+    if (this.scrap < cost) return 'Not enough Scrap';
+    this.scrap -= cost;
     const gun: Gun = {
-      cell, kills: 0, angle: Math.PI, branch: null, refund: Math.round(GUN_COST * SELL_REFUND),
-      ...gunStats(cell, this.island.width, this.relics),
+      kind, cell, kills: 0, angle: Math.PI, branch: null, refund: Math.round(cost * SELL_REFUND),
+      ...towerStats(kind, cell, this.island.width, this.relics),
     };
     this.towers.set(cell, { gun, readyAt: this.tick });
     return null;
   }
 
+  private refresh(gun: Gun) {
+    Object.assign(gun, towerStats(gun.kind, gun.cell, this.island.width, this.relics, gun.branch));
+  }
+
   private moveRelic(relic: Relic, cell: number): null {
     this.relics[relic] = cell;
-    for (const { gun } of this.towers.values()) {
-      Object.assign(gun, gunStats(gun.cell, this.island.width, this.relics));
-    }
+    for (const { gun } of this.towers.values()) this.refresh(gun);
     return null;
   }
 
@@ -181,28 +200,29 @@ export class Battle {
       const { kind, lane } = arrivals[this.cursor++];
       const { hp, shield } = ENEMY[kind];
       const body: Walker = {
-        kind, id: this.nextId++, hp, shield, maxHp: hp, maxShield: shield, x: 0, y: 0, dx: 0, dy: 0,
+        kind, id: this.nextId++, hp, shield, maxHp: hp, maxShield: shield,
+        ...routePoint(this.island.routes[lane], 0, this.island.width),
       };
-      const enemy = { body, route: this.island.routes[lane], progress: 0, lastHit: this.tick };
-      locate(enemy, this.island.width);
+      const enemy = { body, route: this.island.routes[lane], progress: 0, lastHit: this.tick, deepUntil: 0, chillUntil: 0 };
       this.enemies.push(enemy);
     }
   }
 
   private advance(): void {
     this.enemies = this.enemies.filter((enemy) => {
-      const { speed, breach } = ENEMY[enemy.body.kind];
-      enemy.progress += speed;
-      if (enemy.progress >= (enemy.route.length - 1) * 100) {
+      const { breach } = ENEMY[enemy.body.kind];
+      enemy.progress = predict(enemy, this.tick - 1, 1);
+      enemy.body.chilled = Math.max(enemy.chillUntil, enemy.deepUntil) > this.tick;
+      if (enemy.progress >= (enemy.route.length - 1) * UNITS) {
         this.hp = Math.max(0, this.hp - breach);
         return false;
       }
-      locate(enemy, this.island.width);
+      Object.assign(enemy.body, routePoint(enemy.route, enemy.progress, this.island.width));
       return true;
     });
   }
 
-  private hit(gun: Gun, enemy: Enemy, damage: number): void {
+  private hit(gun: Gun, enemy: Enemy, damage: number): Shot {
     const { body } = enemy;
     const shieldBefore = body.shield;
     const strength = gun.branch === 'shatter' ? 3 : 1;
@@ -218,10 +238,83 @@ export class Battle {
       gun.kills++;
       this.scrap += ENEMY[body.kind].bounty;
     }
-    this.shots.push({
-      id: this.nextShot++, tick: this.tick, cell: gun.cell, target: body.id, x: body.x, y: body.y,
+    const shot: Shot = {
+      kind: gun.kind, id: this.nextShot++, tick: this.tick, cell: gun.cell, target: body.id, x: body.x, y: body.y,
       hit: killed ? 'kill' : body.shield > 0 ? 'shield' : shieldBefore > 0 ? 'break' : 'hit',
+    };
+    this.shots.push(shot);
+    return shot;
+  }
+
+  private launchProjectile(gun: Gun, target: Enemy, kind: Projectile['kind']): void {
+    const shell = kind === 'mortar';
+    const duration = shell ? 14 : 9;
+    // A shell leads through bends and current chill, but cannot correct
+    // for a later freeze. Missiles update until the target disappears.
+    const aim = shell
+      ? routePoint(target.route, predict(target, this.tick, duration), this.island.width)
+      : target.body;
+    const radius = shell
+      ? gun.branch === 'wide' ? 1.9 : gun.branch === 'siege' ? 0.8 : 1.25
+      : gun.branch === 'cluster' ? 1.75 : gun.branch === 'warhead' ? 0 : 1;
+    const { x, y } = aim;
+    gun.angle = Math.atan2(y - Math.floor(gun.cell / this.island.width) - 0.5, x - gun.cell % this.island.width - 0.5);
+    // Capture payload at launch. Moving a relic cannot change it in the
+    // air. A sale cannot transfer credit to a new gun in the same spot.
+    this.flights.push({ gun, damage: gun.damage, shot: {
+      id: this.nextShot++, kind, tick: this.tick, duration, cell: gun.cell, target: target.body.id, x, y, radius,
+    } });
+  }
+
+  private advanceShots(): void {
+    this.flights = this.flights.filter(({ shot, gun, damage }) => {
+      const age = this.tick - shot.tick;
+      if (age > shot.duration) return age < shot.duration + SHOT_LIFETIME;
+      if (shot.kind === 'missile') {
+        const lead = this.enemies.find(e => e.body.id === shot.target && e.body.hp > 0);
+        if (lead) {
+          shot.x = lead.body.x;
+          shot.y = lead.body.y;
+        }
+      }
+      if (age === shot.duration) {
+        for (const enemy of this.enemies) {
+          if (enemy.body.hp <= 0) continue;
+          if (shot.kind === 'missile' && enemy.body.id === shot.target) this.hit(gun, enemy, damage);
+          else if (shot.radius && distanceSq(enemy.body, shot.x, shot.y) <= shot.radius ** 2)
+            this.hit(gun, enemy, shot.kind === 'missile' ? damage / 2 : damage);
+        }
+      }
+      return true;
     });
+  }
+
+  private arc(gun: Gun, lead: Enemy): void {
+    const relay = gun.branch === 'relay';
+    const surge = gun.branch === 'surge';
+    const count = relay ? 5 : surge ? 2 : 3;
+    const hops = new Set<Enemy>([lead]);
+    let previous = lead;
+    let damage = gun.damage;
+    this.hit(gun, lead, damage);
+    // Subsequent hops may go beyond the tower's own acquisition radius.
+    while (hops.size < count) {
+      let best: Enemy | undefined;
+      let closest = (relay ? 3 : 2) ** 2;
+      for (const e of this.enemies) {
+        if (hops.has(e) || e.body.hp <= 0) continue;
+        const d = distanceSq(e.body, previous.body.x, previous.body.y);
+        if (d < closest || (!best && d === closest)) {
+          best = e;
+          closest = d;
+        }
+      }
+      if (!best) return;
+      hops.add(best);
+      if (!surge) damage *= 0.7;
+      this.hit(gun, best, damage).from = previous.body.id;
+      previous = best;
+    }
   }
 
   private fire(tower: Tower): void {
@@ -233,15 +326,47 @@ export class Battle {
     for (const [slot, enemy] of this.enemies.entries()) {
       if (enemy.body.hp <= 0) continue;
       const distSq = distanceSq(enemy.body, x, y);
-      if (distSq <= gun.range * gun.range) {
-        candidates.push({ slot, distSq, hp: enemy.body.hp, flowDist: enemy.route.length - 1 - enemy.progress / 100 });
+      if (distSq >= gun.minRange ** 2 && distSq <= gun.range ** 2) {
+        candidates.push({ slot, distSq, hp: enemy.body.hp, flowDist: enemy.route.length - 1 - enemy.progress / UNITS });
       }
     }
     const target = pickTarget(candidates, 'first');
     if (target < 0) return;
     const lead = this.enemies[target];
     gun.angle = Math.atan2(lead.body.y - y, lead.body.x - x);
-    tower.readyAt = this.tick + Math.round(TICK_HZ / gun.rate);
+    // Carry fractional ticks between shots, but never bank idle time.
+    const previous = this.tick - tower.readyAt < 1 ? tower.readyAt : this.tick;
+    tower.readyAt = previous + TICK_HZ / gun.rate;
+    if (gun.kind === 'mortar' || gun.kind === 'missile') {
+      this.launchProjectile(gun, lead, gun.kind);
+      return;
+    }
+    if (gun.kind === 'tesla') return this.arc(gun, lead);
+    if (gun.kind === 'frost') {
+      for (const { slot } of candidates) {
+        const victim = this.enemies[slot];
+        const pulse = this.hit(gun, victim, gun.damage);
+        if (slot === target) pulse.radius = gun.range;
+        victim.body.chilled = true;
+        if (gun.branch === 'deep') victim.deepUntil = this.tick + 20;
+        else victim.chillUntil = this.tick + 14;
+      }
+      return;
+    }
+    if (gun.kind === 'laser') {
+      const dx = Math.cos(gun.angle), dy = Math.sin(gun.angle);
+      const beam = this.hit(gun, lead, gun.damage * (gun.branch === 'focus' ? 3 : 1));
+      beam.endX = x + gun.range * dx;
+      beam.endY = y + gun.range * dy;
+      const halfWidth = gun.branch === 'sweep' ? 0.75 : 0.3;
+      for (const { slot } of candidates) {
+        if (slot === target) continue;
+        const e = this.enemies[slot];
+        const u = e.body.x - x, v = e.body.y - y;
+        if (u * dx + v * dy > 0 && Math.abs(u * dy - v * dx) <= halfWidth) this.hit(gun, e, gun.damage);
+      }
+      return;
+    }
     this.hit(gun, lead, gun.damage);
     if (gun.branch !== 'pierce') return;
 
@@ -267,6 +392,7 @@ export class Battle {
     }
     if (this.wave < WAVES.length && this.tick - this.launchedAt >= WAVE_TICKS) this.launch();
     else this.spawnDue();
+    this.advanceShots();
     for (const tower of this.towers.values()) this.fire(tower);
     this.enemies = this.enemies.filter(({ body }) => body.hp > 0);
     for (const { body, lastHit } of this.enemies) {
@@ -289,6 +415,7 @@ export class Battle {
       foundations: [...this.foundations], foundationCost: this.foundationCost, relics: { ...this.relics },
       guns: [...this.towers.values()].map(({ gun }) => ({ ...gun, relics: [...gun.relics] })),
       enemies: this.enemies.map(({ body }) => ({ ...body })),
+      projectiles: this.flights.map(({ shot }) => ({ ...shot })),
       shots: this.shots.map((shot) => ({ ...shot })),
     };
   }
