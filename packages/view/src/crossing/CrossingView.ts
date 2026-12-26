@@ -12,6 +12,25 @@ const mint = 0x7effdb,
   gold = 0xffdc7d;
 const keys: Relic[] = ['haste', 'power', 'range'];
 
+/** Shared by the camera and the offline footprint comparison. */
+export function islandBounds(land: Landscape) {
+  const points = land.sites
+    .filter((p) => p.terrain !== 'void')
+    .map((p) => land.world.screen([p.x, p.y, p.z]));
+  const xs = points.map(([x]) => x * GW),
+    ys = points.map(([, y]) => y * GH);
+  return {
+    x: min(...xs) - 60,
+    y: min(...ys) - 90,
+    w: max(...xs) - min(...xs) + 120,
+    h: max(...ys) - min(...ys) + 166,
+  };
+}
+
+export function fitIsland(bounds: ReturnType<typeof islandBounds>, width: number, height: number) {
+  return min(width / bounds.w, height / bounds.h);
+}
+
 /** A cached native-size glyph sheet, with one pan/zoom transform applied
  * to the entire sheet. Camera changes never touch simulation coordinates. */
 export class CrossingView {
@@ -21,7 +40,7 @@ export class CrossingView {
   private readonly surface: CanvasRenderingContext2D;
   private readonly bitmap: ImageData;
   private readonly pixels: Uint32Array;
-  private readonly bounds: { x: number; y: number; w: number; h: number };
+  private readonly bounds: ReturnType<typeof islandBounds>;
   private width = 1;
   private height = 1;
   private left = 0;
@@ -40,17 +59,7 @@ export class CrossingView {
     surface.canvas.height = this.land.world.rows * GH;
     this.bitmap = surface.createImageData(surface.canvas.width, surface.canvas.height);
     this.pixels = new Uint32Array(this.bitmap.data.buffer);
-    const points = this.land.sites
-      .filter((p) => p.terrain !== 'void')
-      .map((p) => this.land.world.screen([p.x, p.y, p.z]));
-    const xs = points.map(([x]) => x * GW),
-      ys = points.map(([, y]) => y * GH);
-    this.bounds = {
-      x: min(...xs) - 60,
-      y: min(...ys) - 90,
-      w: max(...xs) - min(...xs) + 120,
-      h: max(...ys) - min(...ys) + 166,
-    };
+    this.bounds = islandBounds(this.land);
     this.resize(canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
   }
   resize(width: number, height: number) {
@@ -65,7 +74,7 @@ export class CrossingView {
   }
   reset() {
     const { x, y, w, h } = this.bounds;
-    this.scale = this.fit = min(this.width / w, this.height / h);
+    this.scale = this.fit = fitIsland(this.bounds, this.width, this.height);
     this.left = round((this.width - w * this.scale) / 2 - x * this.scale);
     this.top = round((this.height - h * this.scale) / 2 - y * this.scale);
     this.dirty = true;
