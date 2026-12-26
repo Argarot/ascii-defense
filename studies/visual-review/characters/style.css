@@ -305,3 +305,43 @@ a {
     padding: 0 3px;
   }
 }
+#face {
+  font-size: 0.86rem;
+  color: #c7d6ec;
+}
+#face::before {
+  content: '[ ] ';
+  white-space: pre;
+}
+#face[aria-pressed='true']::before {
+  content: '[x] ';
+  color: var(--gold);
+}
+#face:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+@media (max-width: 705px) {
+  .ink-study .bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ink-study .moments span {
+    display: none;
+  }
+  .ink-study [role='group'] {
+    width: 100%;
+  }
+  .ink-study [data-mode] {
+    flex: auto;
+    padding: 0 4px;
+  }
+  .ink-study .meta {
+    width: 100px;
+    text-align: right;
+    font-size: 0.6rem;
+  }
+  .ink-study .moments button {
+    flex: auto;
+  }
+}

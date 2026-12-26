@@ -109,6 +109,23 @@ live. The comparison treatments below are proposals.
    Check the Drummer's raised sticks, the Guard's shield breaking and the
    Carrier's two Scout marks. Keep only changes that help in a crowd. The
    playable game retains the current seven families and weapon effects.
+
+   The director preferred Colour + shape but still saw blocks of colour.
+   [Enemy silhouettes](https://argarot.github.io/ascii-defense/visual-review/characters/?ink)
+   reuses that same reel. No fill retains the original glyphs and spacing.
+   Compact and Tiny redraw the poses at most five and three characters
+   wide respectively. All three let the road show between strokes. Switch
+   on Original font to check the island's bitmap letters in place of the
+   smoother text on the same grid. Watch the shield before and after
+   impact, then compare the two raised sticks with the Carrier's passengers.
+
+   At 60 samples per second over the 14-second replay, the earlier drawing
+   averaged 10.7 overlapping enemy pairs per frame, Compact 6.5 and Tiny 3.3.
+   Count each pair once per frame if its glyphs claim at least one common
+   grid position before drawing, including status marks. This measures
+   crowding alone. Tiny risks losing the green Courser in motion. Keep
+   new families for the biome art discussion. No change approved yet.
+
 2. **Ground and edges.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
    Soften field boundaries with irregular grass and gravel. Preserve
    road edges, surface marks and the centre of every legal site. The

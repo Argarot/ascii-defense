@@ -96,12 +96,12 @@ complete based on the previous game's issues.
 next threat on the road and see which action stopped it? Use the normal
 game on Pages, muted, at tablet fit and close zoom.
 
-1. Review [six characters under fire](https://argarot.github.io/ascii-defense/visual-review/characters/).
-   The director declined all three initial treatments and parked Hinge.
-   The live encounter still contains it. Keep it out of further art work.
-2. At Fit, compare the current roster with type colours alone, then the
-   same palette with simplified shapes. Watch the raised mallets and the
-   drum strike. Follow the shield across its break. Keep the island fixed.
+1. Review [Enemy silhouettes](https://argarot.github.io/ascii-defense/visual-review/characters/?ink).
+   Colour + shape came closer, but filled cells still made some enemies
+   look boxy. Hinge remains parked for art and present in the game.
+2. At Fit, freeze a crowded moment. Compare the old drawings with their
+   backgrounds removed, then try smaller glyph silhouettes. Follow the
+   Drummer's sticks and the Guard's shield. Save new types for biome art.
 3. Keep reviewing enemies until the director can read a specific action in
    traffic and likes the drawing. Discuss the next correction before making
    a change to the game. No treatment has been selected.
