@@ -1,4 +1,4 @@
-# The Crossing · Build 1
+# ASCII Defence · Playtest guide
 
 [Play on GitHub Pages](https://argarot.github.io/ascii-defense/) or
 [replay island 1](https://argarot.github.io/ascii-defense/?seed=1).
@@ -11,15 +11,17 @@ stays on its own branch.
 Defend the blue Core for five waves on a generated island. The two orange
 flags mark the entrances in use. Follow the lighter roads to their junction.
 
-- Click green ground and choose **Gunner**, or choose the Gunner first
-  and then click a site. It costs 60 of your starting 180 Scrap.
+- Click green ground and pick a tower, or select the tower first. You have
+  180 Scrap. Gunner catches leaks, Frost slows groups, Mortar leads its
+  shots, Tesla chains, Missile tracks and Laser strikes a line. Mortar and
+  Missile cannot target inside the orange ring. See [costs and upgrades](../PRD.md#towers-specialisation-and-experience).
   Rough brown ground needs a **Foundation** first. The first costs 20,
   then each additional foundation costs 10 more. They survive a sale.
 - Click a tower's base for range, stats, specialisation or sale. Spend 40
-  for **Pierce** to hit up to two nearby enemies at half damage, or
+  to specialise. For example, a Gunner can choose **Pierce** to hit up to two nearby enemies at half damage, or
   **Shatter** for triple damage against shields. Each choice is permanent
   on its tower. Selling refunds 70% of the investment.
-- Place a relic on its own site. Its links reach every adjacent Gunner,
+- Place a relic on its own site. Its links reach every adjacent tower,
   including diagonals. **Overclock** adds 25% fire rate, **Ember** adds
   50% damage and **Prism** adds 25% range. All three work together.
   Select a placed relic to move or pick it up for free, even mid-wave.
@@ -28,7 +30,7 @@ flags mark the entrances in use. Follow the lighter roads to their junction.
   purchases. Choose 1× or 2×. Losing the last point of Core health ends
   the battle. Clear the last attackers to win.
 - Drag to pan, scroll or pinch to zoom, and press **F** to fit the map.
-  **1/2** select Gunner or Foundation. **Q/W/E** select the three relics.
+  **1/2** select Gunner or Foundation. **3–7** select the other weapons in palette order. **Q/W/E** select the three relics.
   **Esc** cancels placement. **Space** launches, pauses or resumes.
   Open the menu for a retry or a new map. Reloading ends the run.
   Append `?seed=1` to the game URL to reproduce island 1 on this build.
@@ -37,9 +39,9 @@ flags mark the entrances in use. Follow the lighter roads to their junction.
 
 Open **Menu → Forge** before launching or from pause. You can also open
 it after a win or loss. Tap any combination of Overclock, Ember and Prism.
-Each lit connection places a relic beside a sample Gunner. The values
+Each lit connection places a relic beside the sample tower. Switch towers with Previous and Next. The values
 compare its base stats with the linked result. Tap again to unlink.
-All three together give 12 damage, 2.5 shots per second and 5 range.
+On Gunner, all three together give 12 damage, 2.5 shots per second and 5 range.
 **Back** returns to the menu or result. The preview resets when reopened.
 Your actual buildings, relics, Scrap and clock stay untouched. The Forge
 doesn't mint, unlock or save items yet.
@@ -91,10 +93,8 @@ and persistence remain outside Build 1.
   motion. A [worker](../../packages/app/src/crossing/worker.ts) advances
   the headless [battle](../../packages/engine/src/crossing/battle.ts) in
   20 Hz steps. Speed changes wall time per tick.
-- The [island adapter](../../packages/engine/src/crossing/island.ts) uses
-  the shipped tile library, road generator and flow field. The default
-  board spans 4×3 tiles plus the Core strip. The [cell trial](../lab/cell-islands.md)
-  draws a connected island and both active roads without the tile library. [Waves](../../packages/engine/src/crossing/waves.ts)
+- The [generator](../../packages/engine/src/crossing/cellIsland.ts) draws
+  a connected island and both active roads cell by cell. [Waves](../../packages/engine/src/crossing/waves.ts)
   define the same formations and timing on every island.
 - The [view](../../packages/view/src/crossing/CrossingView.ts) uses one
   global 4×5 bitmap character grid, cached terrain and ground-cell picking.
@@ -114,13 +114,11 @@ bundle with touch. Pass the public game URL as an argument to check that
 exact deployment in a signed-out browser. The script exercises menus,
 the Forge, launching, pausing, resuming and retrying at five tablet sizes.
 
-Run `node tools/crossing-sweep.mjs 100` to compare four simple spending
-rules on identical seeds 0–99. These scripts know both routes, place on
-ready ground and never sell. The initial results were 0 wins with three
-opening guns left alone, 71 with continued plain purchases, 78 alternating
-specialisations and 96 with specialisations and relics. These are controlled
-comparisons. They cannot estimate a human player's win rate or enjoyment.
+Run `node tools/crossing-arsenal.mjs 160` to compare branches with
+different buying rules. The [measurements](../lab/arsenal.md) describe
+what the script can establish. `node tools/crossing-sweep.mjs 100`
+compares four Gunner plans. Pass `tiles` after the count for the old maps.
 
-The [seed 1 regression](../../packages/harness/src/lab/crossingSweep.test.ts)
+The [tile-era seed 1 regression](../../packages/harness/src/lab/crossingSweep.test.ts)
 holds every command constant except one late Gunner. The control loses.
 The additional purchase saves the Core with 4 HP remaining.

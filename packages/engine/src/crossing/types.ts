@@ -15,9 +15,13 @@ export interface Island {
   routes: number[][];
 }
 export type Relic = 'haste' | 'power' | 'range';
-export type Branch = 'pierce' | 'shatter';
+export type TowerKind = 'gun' | 'frost' | 'mortar' | 'tesla' | 'missile' | 'laser';
+export type Branch = 'pierce' | 'shatter' | 'deep' | 'shards' | 'siege' | 'wide'
+  | 'relay' | 'surge' | 'warhead' | 'cluster' | 'focus' | 'sweep';
 export type Phase = 'planning' | 'running' | 'paused' | 'won' | 'lost';
 export interface Gun {
+  kind: TowerKind;
+  minRange: number;
   cell: number;
   branch: Branch | null;
   angle: number; /** radians in world space */
@@ -29,6 +33,7 @@ export interface Gun {
   relics: Relic[];
 }
 export interface Walker {
+  chilled?: boolean;
   id: number;
   kind: 'scout' | 'guard' | 'heavy';
   x: number;
@@ -40,7 +45,25 @@ export interface Walker {
   shield: number;
   maxShield: number;
 }
+/** Flight destination moves only for a homing missile. The impact remains
+ * visible briefly after the launch tick plus duration, even on a miss. */
+export interface Projectile {
+  id: number;
+  kind: 'mortar' | 'missile';
+  cell: number;
+  target: number;
+  tick: number;
+  duration: number;
+  x: number;
+  y: number;
+  radius: number;
+}
 export interface Shot {
+  kind: TowerKind;
+  from?: number; /** previous Tesla victim */
+  endX?: number; /** full beam end on the first laser hit */
+  endY?: number;
+  radius?: number; /** frost field on the first pulse hit */
   id: number;
   tick: number;
   cell: number;
@@ -62,6 +85,7 @@ export interface Frame {
   nextIn: number; /** ticks until auto call or 0 */
   guns: Gun[];
   enemies: Walker[];
+  projectiles: Projectile[];
   shots: Shot[]; /** recent shots, last ~6 ticks */
   foundations: number[];
   foundationCost: number;
@@ -69,7 +93,8 @@ export interface Frame {
   upcoming: string; /** next wave's forecast text */
 }
 export type BattleAction =
-  | { type: 'build' | 'foundation' | 'sell'; cell: number }
+  | { type: 'build'; cell: number; kind?: TowerKind }
+  | { type: 'foundation' | 'sell'; cell: number }
   | { type: 'specialise'; cell: number; branch: Branch }
   | { type: 'relic'; cell: number; relic: Relic } // cell=-1 returns to tray
   | { type: 'start' | 'pause' | 'resume' };

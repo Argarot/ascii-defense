@@ -12,11 +12,11 @@ out of the baseline, including assumptions in older design notes.
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
 Use the [playable release plan](../ROADMAP.md#playable-release-plan).
 Use one [product specification](../PRD.md) through release. The Crossing
-is a milestone. The menu and Forge preview already exist. Review the
-[cell-built island](../lab/cell-islands.md) before adding a second weapon.
-Test pace once players have several meaningful responses. Review
+is a milestone. The menu and Forge preview already exist. The normal game now has
+[cell generation and six weapons](../lab/arsenal.md). Test pace when
+formations demand distinct responses. Review
 [interface lettering and zoom](visual-direction.md#interface-lettering)
-as soon as two weapons can fire together.
+next, while several weapons fire together.
 
 ## Redesign phases
 
@@ -83,7 +83,7 @@ combat before adding progression.
 
 ## Later reviews
 
-- Revisit how terrain affects a purchase with a second weapon and formation.
+- Revisit how terrain affects a purchase with contrasting formations and biomes.
   Review discoveries once the battle supports different strategies. Reuse working systems where
   they help. Keep precise camera tuning and individual recipes for later.
 - Test any proposed economy, progression or cycle against a demonstrated

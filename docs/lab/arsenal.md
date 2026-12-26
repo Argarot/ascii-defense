@@ -1,0 +1,73 @@
+# Default island and six weapons
+
+The director found the cell trial usable but too round, asked for more
+terrain on screen and approved adoption. This increment draws each coast
+with a shallow inlet, fits the projected corners and puts controls in a
+dedicated strip. The seed defines the map independently of the viewport.
+
+## Terrain seen at fit
+
+Run `node tools/crossing-footprint.mjs 500` for the current camera and
+islands. The [trial baseline](cell-islands.md) used the earlier coast and
+camera. Both use seeds 0–499 and the same field dimensions. The new
+measurement includes the 45 px control strip in the denominator. The
+numerator counts visible ground, including scenic cells and roads.
+The final column covers immediate and convertible construction sites.
+
+| Field | Trial ground | Current ground | Current ready + rough |
+| --- | ---: | ---: | ---: |
+| iPad landscape, 884×750 | 53.09% | 67.29% | 45.17% |
+| iPad portrait, 820×800 | 46.17% | 61.56% | 41.32% |
+| Desktop, 1109×830 | 59.30% | 60.28% | 40.47% |
+
+Benefits concentrate on tablets. A wide desktop still has ocean at the
+sides when the full height constrains fit. There are 87.26 ready sites
+within base Gunner range of a road on average. Only 4.61 are within 10%
+of the best ready site's road coverage. The paths average 30.96 and
+30.85 steps. A separate generation run returned 20,000 valid maps without
+exhausting the retry limit. These checks cannot establish good balance.
+
+## A deliberately predictable opponent
+
+Run `node tools/crossing-arsenal.mjs 160`. Each policy has the same
+180 starting Scrap and five waves on seeds 0–159. Start with the named
+tower and branch. Every two seconds spend as soon as the next complete
+purchase is affordable. Repeat the specialised tower or buy basic Gunners.
+Linked plans put Ember, Overclock and Prism, in that order, beside the
+first tower as space permits. No sales, foundations or subsequent moves.
+
+The script ranks ready sites by road centres between minimum and maximum
+range. It counts the shared road twice and includes the destination. It
+ignores beam angles, future income, overkill and most synergies. Each number
+is the count of wins from 160 trials of one policy.
+
+| Tower | Branch | Repeat with relics | Add Gunners | Add Gunners with relics |
+| --- | --- | ---: | ---: | ---: |
+| Gunner | Pierce | 73 | 51 | 97 |
+| Gunner | Shatter | 81 | 73 | 113 |
+| Frost | Deep Chill | 43 | 147 | 152 |
+| Frost | Ice Shards | 113 | 130 | 147 |
+| Mortar | Siege | 114 | 89 | 151 |
+| Mortar | Wide Burst | 90 | 117 | 154 |
+| Tesla | Relay | 71 | 47 | 106 |
+| Tesla | Surge | 95 | 55 | 106 |
+| Missile | Warhead | 0 | 16 | 47 |
+| Missile | Cluster | 116 | 102 | 155 |
+| Laser | Focus | 124 | 82 | 145 |
+| Laser | Sweep | 27 | 58 | 139 |
+
+## What changes the decision
+
+Repeating Cluster with starting links initially won 152 times. Reducing
+Missile from 40 damage to 32 kept a splash lethal to a 16 HP scout and
+brought that number to 116. Raising Tesla from 12 to 14 made its repeated
+linked Relay plan improve from 31 to 71 wins while preserving the scout
+breakpoint. These are provisional values.
+
+Deep Chill wins 43 times when repeated with relics but 147 times when
+followed by plain Gunners without relics. This is evidence for complementary
+roles and a warning that the pair can answer almost every island. Several
+other openings with links and basic Gunners reach 145 wins or more.
+Warhead has the opposite problem. A single heavy strike can be wasted
+on a scout. Test distinct waves and a later Warhead purchase before
+recommending a seventh weapon or a uniform difficulty change.

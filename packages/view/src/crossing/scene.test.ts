@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Island, Walker } from '@ascii-defense/engine';
+import type { Gun, Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
 import { atlas, Sheet, strokes } from './glyphs';
 import { Landscape } from './landscape';
 import { poses, stance, Traffic } from './traffic';
 import { World } from './projection';
 import { gunner } from './machines';
+import { discharge, flight } from './ordnance';
+import { turret } from './turrets';
 
 const island: Island = {
   seed: 44,
@@ -51,7 +53,9 @@ const guard: Walker = {
 describe('Crossing glyph sheet', () => {
   it('has ink for every non-ASCII codepoint in the battlefield sources', () => {
     const sources = import.meta.glob<string>(['./**/*.ts', '!./**/*.test.ts'], {
-      query: '?raw', import: 'default', eager: true,
+      query: '?raw',
+      import: 'default',
+      eager: true,
     });
     expect(Object.keys(sources)).toContain('./glyphs.ts');
     expect(Object.keys(sources)).toContain('./traffic.ts');
@@ -93,7 +97,18 @@ describe('Crossing glyph sheet', () => {
     for (const p of sites) expect(pick(p.x, p.y, p.z)).toBe(p.id);
     expect(pick(2.5, 3, -0.45)).toBe(-1);
     const before = world.ground.slice();
-    const g = { cell: 12, angle: -Math.PI / 2, range: 4, damage: 8, rate: 2, kills: 0, refund: 30, relics: [] };
+    const g = {
+      kind: 'gun' as const,
+      minRange: 0,
+      cell: 12,
+      angle: -Math.PI / 2,
+      range: 4,
+      damage: 8,
+      rate: 2,
+      kills: 0,
+      refund: 30,
+      relics: [],
+    };
     for (const branch of [null, 'shatter', 'pierce'] as const) {
       world.begin();
       gunner(world, sites[12], { ...g, branch }, 1, true);
@@ -123,7 +138,8 @@ describe('Crossing crowds', () => {
     expect(new Set(Array.from(list.values(), (p) => p.i + p.j * world.cols)).size).toBe(bodies.length);
     const traffic = new Traffic();
     traffic.draw(world, island, bodies, [], new Map(), 100, 4, false);
-    for (const { i, j } of list.values()) expect(world.words[(i + j * world.cols) * 3]).toBe('O'.charCodeAt(0));
+    for (const { i, j } of list.values())
+      expect(world.words[(i + j * world.cols) * 3]).toBe('O'.charCodeAt(0));
   });
 
   it.each([1, 2])('varies a slow walker between ticks at %ix, isolated from scenery', (speed) => {
@@ -154,4 +170,139 @@ describe('Crossing crowds', () => {
     }
     expect(frames.size).toBeGreaterThanOrEqual(30);
   });
+});
+
+describe('Weapon silhouettes', () => {
+  it('gives each family and each permanent fork its own resting art without stealing ground cells', () => {
+    const { world, sites } = new Landscape(island);
+    const before = world.ground.slice();
+    const shapes = new Set<string>();
+    const branches = [
+      ['gun', 'pierce', 'shatter'],
+      ['frost', 'deep', 'shards'],
+      ['mortar', 'siege', 'wide'],
+      ['tesla', 'relay', 'surge'],
+      ['missile', 'warhead', 'cluster'],
+      ['laser', 'focus', 'sweep'],
+    ] as const;
+    const site = sites[12];
+    const [x, y] = world.screen([site.x, site.y, site.z]);
+    for (const [kind, first, second] of branches) {
+      for (const branch of [null, first, second]) {
+        const gun: Gun = {
+          cell: site.id,
+          kind,
+          branch,
+          angle: 0,
+          range: 4,
+          minRange: 0,
+          damage: 8,
+          rate: 2,
+          kills: 0,
+          refund: 42,
+          relics: [],
+        };
+        for (const angle of [-1.4, 3, 0]) {
+          world.begin();
+          const tip = turret(world, site, { ...gun, angle }, angle ? 1 : 100, 0);
+          expect(tip.every(Number.isFinite)).toBe(true);
+        }
+        const crop = [];
+        for (let j = Math.floor(y) - 13; j <= Math.floor(y) + 3; j++) {
+          for (let i = Math.floor(x) - 12; i <= Math.floor(x) + 12; i++)
+            crop.push(world.words[(j * world.cols + i) * 3]);
+        }
+        const key = crop.join(',');
+        expect(shapes.has(key), kind + ' ' + branch).toBe(false);
+        shapes.add(key);
+      }
+    }
+    expect(world.ground).toEqual(before);
+  });
+});
+
+describe('Weapon feedback', () => {
+  const shot: Shot = { kind: 'laser', id: 12, cell: 12, tick: 0, x: 1.5, y: 1.5, target: 1, hit: 'hit' };
+
+  it('draws one complete beam or pulse even with secondary hits', () => {
+    const w = new World(5, 3);
+    const emit = (s: Shot) => discharge(w, s, [2.5, 2.5, 0.7], [1.5, 1.5, 0.08], 1, false);
+    emit(shot);
+    emit({ ...shot, kind: 'frost' });
+    expect(w.words.some(Boolean)).toBe(false);
+    emit({ ...shot, endX: 0, endY: 0 });
+    const [u, v] = w.screen([0, 0, 0.1]);
+    expect(w.words[(Math.floor(v) * w.cols + Math.floor(u)) * 3]).toBe('+'.charCodeAt(0));
+    w.words.fill(0);
+    emit({ ...shot, kind: 'frost', radius: 3 });
+    expect(w.words.filter((k) => k === '*'.charCodeAt(0)).length).toBe(8);
+  });
+
+  it('chains Tesla through a defeated walker and keeps chilled walkers legible', () => {
+    const w = new World(5, 3);
+    const shots: Shot[] = [
+      { ...shot, kind: 'tesla', hit: 'kill', x: 0.5 },
+      { ...shot, id: 13, kind: 'tesla', from: 1, target: 2, x: 3.5 },
+    ];
+    const body = { ...guard, id: 2, x: 3.5, chilled: true };
+    // A chain segment can be seen between the victims even if the tower has been sold.
+    new Traffic().draw(w, island, [body], shots, new Map(), 0, 1, false);
+    const { i, j } = poses(w, island, [body]).get(2)!;
+    expect(w.words[(i + j * w.cols) * 3]).toBe('O'.charCodeAt(0));
+    expect(w.words[(i + (j + 1) * w.cols) * 3]).toBe('*'.charCodeAt(0));
+    const [x] = w.screen([2, 1.5, 0.048]);
+    expect(
+      Array.from({ length: w.rows }, (_, row) => w.words[(Math.floor(x) + row * w.cols) * 3]).some(Boolean),
+    ).toBe(true);
+  });
+
+  it('keeps the launch position of an airborne shell after a sale', () => {
+    const w = new World(5, 3);
+    const traffic = new Traffic();
+    const shell: Projectile = {
+      kind: 'mortar',
+      cell: 12,
+      x: 4.5,
+      y: 1.5,
+      id: 1,
+      tick: 6,
+      duration: 10,
+      target: 1,
+      radius: 1,
+    };
+    traffic.draw(w, island, [], [], new Map([[12, [2.85, 2.5, 0.92]]]), 0, 8, false, [shell]);
+    const before = w.words.slice();
+    w.words.fill(0);
+    traffic.draw(w, island, [], [], new Map(), 0, 8, false, [shell]);
+    expect(w.words).toEqual(before);
+  });
+
+  it.each(['missile', 'mortar'] as const)(
+    'shows %s flight between ticks and impact on an empty road',
+    (kind) => {
+      const w = new World(5, 3);
+      const shell: Projectile = {
+        kind,
+        cell: 12,
+        x: 4.5,
+        y: 1.5,
+        id: 1,
+        tick: 6,
+        duration: 10,
+        target: 1,
+        radius: 1,
+      };
+      const render = (tick: number, still = false) => {
+        w.words.fill(0);
+        flight(w, shell, [0.5, 1.5, 0.7], tick, still);
+        return w.words.slice();
+      };
+      expect(render(7, true)).toEqual(render(13, true));
+      expect(render(9)).not.toEqual(render(9.5));
+      const burst = render(18);
+      const [u, v] = w.screen([shell.x, shell.y, 0.08]);
+      expect(burst[(Math.floor(v) * w.cols + Math.floor(u)) * 3]).toBe('*'.charCodeAt(0));
+      expect(burst.filter(Boolean).length).toBeGreaterThan(20);
+    },
+  );
 });

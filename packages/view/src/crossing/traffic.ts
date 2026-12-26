@@ -1,4 +1,5 @@
-import type { Island, Shot, Walker } from '@ascii-defense/engine';
+import type { Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
+import { discharge, flight } from './ordnance';
 import { mix, strokes } from './glyphs';
 import type { Point, World } from './projection';
 
@@ -116,6 +117,7 @@ function walk(w: World, { body, u, v, i, j }: Pose, ms: number) {
     );
   }
   if (heavy) w.put(i, j + 1, '=', red, iron);
+  if (body.chilled) w.put(i, j + 1, '*', 0xd2fdff, 0x117ba6);
 }
 
 function impact(
@@ -132,7 +134,7 @@ function impact(
   const [u, v] = w.screen(end);
   const i = target?.i ?? floor(u),
     j = target?.j ?? floor(v);
-  if (tip && age < 2) {
+  if (tip && (!shot.kind || shot.kind === 'gun') && age < 2) {
     w.line(tip, end, mix(0xfff7b2, colour, 0.4 * age));
     w.token(tip, '*', white, 0xd9681e);
   }
@@ -151,6 +153,7 @@ function impact(
  * of a killed walker just long enough to draw the impact at that pose. */
 export class Traffic {
   private ends = new Map<number, Point>();
+  private launches = new Map<number, Point>();
   private lastTick = -1;
   draw(
     w: World,
@@ -161,17 +164,32 @@ export class Traffic {
     ms: number,
     tick: number,
     still: boolean,
+    projectiles: Projectile[] = [],
   ) {
-    if (tick < this.lastTick) this.ends.clear();
+    if (tick < this.lastTick) {
+      this.ends.clear();
+      this.launches.clear();
+    }
     this.lastTick = tick;
     const now = poses(w, map, bodies);
     const next = new Map<number, Point>();
     const flashing = new Map<number, number>();
+    // Recoil, a sale or a replacement cannot pull a round off its original trajectory.
+    const launches = new Map<number, Point>();
+    for (const shot of projectiles) {
+      const origin: Point = this.launches.get(shot.id) ??
+        tips.get(shot.cell) ?? [(shot.cell % map.width) + 0.5, floor(shot.cell / map.width) + 0.5, 0.7];
+      launches.set(shot.id, origin);
+      flight(w, shot, origin, tick, still);
+    }
+    this.launches = launches;
     for (const shot of shots) {
       const target = now.get(shot.target);
       const end = target?.p ?? this.ends.get(shot.target) ?? [shot.x, shot.y, 0.048];
       next.set(shot.target, end);
-      impact(w, shot, target, end, tips.get(shot.cell), tick, still);
+      const tip = shot.from === undefined ? tips.get(shot.cell) : next.get(shot.from);
+      if (tip) discharge(w, shot, tip, end, max(0, tick - shot.tick), still);
+      impact(w, shot, target, end, tip, tick, still);
       if (tick - shot.tick < 2) flashing.set(shot.target, shot.hit === 'shield' ? shield : white);
     }
     for (const pose of now.values()) {

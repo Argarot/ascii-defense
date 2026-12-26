@@ -1,6 +1,6 @@
 import {
-  gunStats,
-  GUN_COST,
+  towerStats,
+  TOWERS,
   BRANCH_COST,
   TICK_HZ,
   type Island,
@@ -8,7 +8,20 @@ import {
   type Relic,
 } from '@ascii-defense/engine';
 import { CrossingView } from '@ascii-defense/view';
-import { $, shell, inspector, refresh, hint, gunAt, slotAt, tools, type Tool } from './hud';
+import {
+  $,
+  shell,
+  inspector,
+  refresh,
+  hint,
+  gunAt,
+  slotAt,
+  tools,
+  toolKeys,
+  isTower,
+  weapons,
+  type Tool,
+} from './hud';
 import { installFrames } from './icons';
 import { preview, screen, type Screen } from './menus';
 import { Motion } from './motion';
@@ -34,11 +47,8 @@ let lastPanel = '',
 let time = 0;
 let last = performance.now();
 const fresh = () => crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-// The generator is fixed for this page, including retries and new islands.
-// Prefix the displayed seed so playtest reports identify the same terrain.
 const query = new URLSearchParams(location.search);
-const generator = query.get('map') === 'cells' ? 'cells' : 'tiles';
-const mapId = () => (generator === 'cells' ? 'C' : '') + String(island.seed).padStart(6, '0');
+const mapId = () => 'C' + String(island.seed).padStart(6, '0');
 const done = () => frame?.phase === 'lost' || frame?.phase === 'won';
 
 function notice(message: string) {
@@ -57,6 +67,7 @@ function freeze() {
   if (frame?.phase === 'running') send({ type: 'pause' });
 }
 let currentScreen: Screen = 'menu';
+let bench = 0;
 const linked = new Set<Relic>();
 
 function showDialog(mode: Screen, error = '') {
@@ -66,7 +77,8 @@ function showDialog(mode: Screen, error = '') {
   if (mode === 'error') $('error').textContent = error;
   if (mode === 'forge') {
     linked.clear();
-    $('blueprint').innerHTML = preview(linked);
+    bench = 0;
+    $('blueprint').innerHTML = preview(linked, weapons[bench]);
   }
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -82,7 +94,7 @@ function start(seed: number) {
   busy = true;
   $('island').textContent = 'SURVEYING';
   $('message').hidden = true;
-  send({ type: 'new', seed, generator });
+  send({ type: 'new', seed });
 }
 function resume() {
   close();
@@ -113,12 +125,12 @@ function update() {
   const key = [
     selected,
     tool,
-    frame.scrap >= GUN_COST,
+    ...weapons.map((kind) => frame.scrap >= TOWERS[kind].cost),
     frame.scrap >= BRANCH_COST,
     frame.scrap >= frame.foundationCost,
     frame.foundationCost,
     detail?.branch,
-    detail?.kills,
+    detail?.kind,
     detail?.cell,
     ...Object.values(frame.relics),
     relic && frame.guns.length,
@@ -128,6 +140,8 @@ function update() {
     if ($('tools').innerHTML !== next) $('tools').innerHTML = next;
     lastPanel = key;
   }
+  if (detail && $('kills').textContent !== String(detail.kills))
+    $('kills').textContent = String(detail.kills);
   board.classList.toggle('placing', tool !== null);
   help();
 }
@@ -146,19 +160,18 @@ function render(now: number) {
     if (frame.phase === 'planning' || frame.phase === 'running') time += delta * speed;
     const sampled = motion.sample(frame, now, speed);
     const target = hover < 0 ? selected : hover;
-    const range =
-      tool === 'gun' && target >= 0
-        ? gunStats(target, island.width, frame.relics).range
-        : tool && tool !== 'base'
-          ? -1
-          : 0;
+    const kind = tool && isTower(tool) ? tool : undefined;
+    const carried = tool && !isTower(tool) && tool !== 'base' ? tool : undefined;
+    const stats = kind && target >= 0 ? towerStats(kind, target, island.width, frame.relics) : undefined;
     view.render(
       sampled,
       time,
       hover,
       selected,
-      range,
-      tool && tool !== 'gun' && tool !== 'base' ? tool : undefined,
+      stats?.range ?? (carried ? -1 : 0),
+      carried,
+      kind,
+      stats?.minRange,
     );
   }
   requestAnimationFrame(render);
@@ -209,13 +222,14 @@ function select(cell = -1, id: Tool | null = null) {
 }
 function place(id: Tool, cell: number) {
   if (cell < 0) return;
-  if (id === 'gun') send({ type: 'build', cell });
+  if (isTower(id)) send({ type: 'build', cell, kind: id });
   else if (id === 'base') send({ type: 'foundation', cell });
   else send({ type: 'relic', relic: id, cell });
   // Keep a rejected tool armed for a second attempt on a legal site.
   const open = !gunAt(frame, cell) && !slotAt(frame, cell);
   const ready = island.cells[cell] === 'ready' || frame.foundations.includes(cell);
-  if (open && (id === 'base' ? island.cells[cell] === 'rough' && !ready : ready)) {
+  const cost = isTower(id) ? TOWERS[id].cost : id === 'base' ? frame.foundationCost : 0;
+  if (open && frame.scrap >= cost && (id === 'base' ? island.cells[cell] === 'rough' && !ready : ready)) {
     $('message').hidden = true;
     select();
   }
@@ -237,9 +251,17 @@ function command(action: string) {
   if (action === 'manual' || action === 'forge') return showDialog(action);
   if (action === 'retry') return start(island.seed);
   if (action === 'resume') return resume();
+  if (dialog.open && currentScreen === 'forge' && (action === 'forward' || action === 'previous')) {
+    bench = (bench + (action === 'forward' ? 1 : -1) + weapons.length) % weapons.length;
+    $('blueprint').innerHTML = preview(linked, weapons[bench]);
+    return;
+  }
   if (dialog.open || done()) return;
   if (tools.includes(action as Tool)) return choose(action as Tool);
   const r = slotAt(frame, selected);
+  const tower = gunAt(frame, selected);
+  const branch = tower && TOWERS[tower.kind].branches.find((b) => b.id === action);
+  if (branch) return send({ type: 'specialise', cell: selected, branch: branch.id });
   switch (action) {
     case 'pause':
       freeze();
@@ -283,10 +305,6 @@ function command(action: string) {
       hover = -1;
       help();
       break;
-    case 'pierce':
-    case 'shatter':
-      send({ type: 'specialise', cell: selected, branch: action });
-      break;
     case 'sell':
       send({ type: 'sell', cell: selected });
       select();
@@ -310,7 +328,7 @@ $('app').addEventListener('click', (e) => {
     if (linked.has(r)) linked.delete(r);
     else linked.add(r);
     b.setAttribute('aria-pressed', String(linked.has(r)));
-    $('blueprint').innerHTML = preview(linked);
+    $('blueprint').innerHTML = preview(linked, weapons[bench]);
     return;
   }
   if (b && !b.disabled) {
@@ -333,11 +351,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
   const k = e.key.toLowerCase();
   const short: Record<string, string> = {
-    '1': 'gun',
-    '2': 'base',
-    q: 'haste',
-    w: 'power',
-    e: 'range',
+    ...toolKeys,
     f: 'fit',
     escape: 'cancel',
     '+': 'plus',

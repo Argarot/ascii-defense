@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../sim/sim';
 import { SHIELD_REGEN_DELAY } from '../sim/traits';
 import { Battle, BRANCH_COST, GUN_COST, gunStats, MAX_HP, START_SCRAP, WAVE_INCOME } from './battle';
-import type { BattleAction, Branch, Island, Terrain } from './types';
+import { TOWERS, towerStats } from './towers';
+import type { BattleAction, Branch, Island, Terrain, TowerKind } from './types';
 import { WAVES, WAVE_TICKS } from './waves';
 
 // Unit fixture: equal-length paths force pairs to coincide exactly. The
@@ -217,5 +218,142 @@ describe('The Crossing', () => {
     // Every body either paid a bounty or took at least one Core HP.
     expect(last.kills + MAX_HP - last.hp).toBeGreaterThanOrEqual(WAVES.reduce((n, w) => n + w.arrivals.length, 0));
     expect(last.guns.reduce((n, g) => n + g.kills, 0)).toBe(last.kills);
+  });
+});
+
+describe('Combat towers', () => {
+  it('validates kinds and branches before spending, then applies relics and the right refund', () => {
+    const cell = at(9, 3);
+    for (const kind of Object.keys(TOWERS) as TowerKind[]) {
+      const { cost, branches } = TOWERS[kind];
+      for (const { id: branch } of branches) {
+        const b = new Battle(coincident());
+        expect(b.command({ type: 'build', cell, kind: 'constructor' as TowerKind })).toBeTruthy();
+        act(b, { type: 'build', cell, kind });
+        const wrong = kind === 'gun' ? 'deep' : 'pierce';
+        expect(b.command({ type: 'specialise', cell, branch: wrong })).toBeTruthy();
+        expect(b.inputs).toHaveLength(1);
+        expect(b.snapshot().scrap).toBe(START_SCRAP - cost);
+        act(b, { type: 'specialise', cell, branch });
+        act(b, { type: 'relic', cell: at(8, 4), relic: 'haste' });
+        act(b, { type: 'relic', cell: at(9, 4), relic: 'power' });
+        act(b, { type: 'relic', cell: at(10, 4), relic: 'range' });
+        const frame = b.snapshot();
+        const preview = towerStats(kind, cell, width, frame.relics, branch);
+        expect(preview.relics).toHaveLength(3);
+        expect(frame.guns[0]).toMatchObject({ ...preview, kind, branch });
+        const paid = cost + BRANCH_COST;
+        expect(frame.scrap).toBe(START_SCRAP - paid);
+        act(b, { type: 'sell', cell });
+        expect(b.snapshot().scrap).toBe(START_SCRAP - paid + Math.round(paid * 0.7));
+      }
+    }
+  });
+
+  it('chills every target, applies only the strongest slow and restores speed on expiry', () => {
+    const b = new Battle(coincident());
+    act(b, { type: 'build', kind: 'frost', cell: at(0, 2) });
+    act(b, { type: 'build', kind: 'frost', cell: at(1, 0) });
+    act(b, { type: 'start' });
+    const first = advance(b, 1);
+    expect(first.enemies.map(e => [e.hp, e.chilled])).toEqual([[8, true], [12, true]]);
+    expect(first.shots.filter(s => s.radius)).toHaveLength(2);
+    for (const enemy of advance(b, 1).enemies) expect(enemy.x).toBeCloseTo(0.676);
+    const thaw = advance(b, 13).enemies[0];
+    expect(thaw.chilled).toBe(false);
+    expect(advance(b, 1).enemies[0].y - thaw.y).toBeCloseTo(0.11);
+
+    for (const branch of ['deep', 'shards'] as const) {
+      const b = new Battle(coincident());
+      const cell = at(0, 2);
+      act(b, { type: 'build', kind: 'frost', cell });
+      act(b, { type: 'specialise', branch, cell });
+      act(b, { type: 'start' });
+      const enemy = advance(b, 2).enemies[0];
+      expect(enemy.hp).toBe(branch === 'deep' ? 12 : 8);
+      expect(enemy.x).toBeCloseTo(branch === 'deep' ? 0.654 : 0.676);
+    }
+  });
+
+  it('leads mortar shells around corners, tracks missiles and respects both blind spots', () => {
+    for (const kind of ['mortar', 'missile'] as const) {
+      const blind = new Battle(coincident());
+      act(blind, { type: 'build', kind, cell: at(0, 2) });
+      act(blind, { type: 'start' });
+      expect(advance(blind, 1).projectiles).toHaveLength(0);
+
+      const b = new Battle(coincident());
+      act(b, { type: 'build', cell: 0, kind });
+      act(b, { type: 'start' });
+      const shot = advance(b, 1).projectiles[0];
+      expect(shot.target).toBe(2);
+      act(b, { type: 'pause' });
+      expect(advance(b, 30).projectiles).toEqual([shot]);
+      act(b, { type: 'resume' });
+      const before = advance(b, shot.duration - 1);
+      expect(before.shots).toEqual([]);
+      if (kind === 'mortar') {
+        expect(shot).toMatchObject({ x: 1.5, y: 2.85 });
+        expect(before.projectiles).toEqual([shot]);
+      } else {
+        expect(shot.x).toBe(0.61);
+        expect(before.projectiles[0].x).toBe(before.enemies[1].x);
+      }
+      const impact = advance(b, 1);
+      expect(impact.shots.find(s => s.target === 2)?.hit).toBe('kill');
+      expect(impact.kills).toBeGreaterThan(1);
+      expect(advance(b, 6).projectiles).toHaveLength(0);
+    }
+  });
+
+  it('retains the launched warhead after sale without crediting the replacement Gunner', () => {
+    const b = new Battle(coincident());
+    act(b, { type: 'build', cell: 0, kind: 'missile' });
+    act(b, { type: 'specialise', cell: 0, branch: 'warhead' });
+    act(b, { type: 'start' });
+    const shot = advance(b, 1).projectiles[0];
+    act(b, { type: 'sell', cell: 0 });
+    act(b, { type: 'build', cell: 0 });
+    const impact = advance(b, shot.duration);
+    expect(impact.kills).toBe(1);
+    expect(impact.guns[0].kills).toBe(0);
+    expect(impact.shots).toMatchObject([{ kind: 'missile', target: 2, hit: 'kill' }]);
+  });
+
+  function atMerge(kind: TowerKind, branch?: Branch, steps = 1) {
+    const b = new Battle(coincident());
+    act(b, { type: 'start' });
+    advance(b, 70);
+    const cell = at(9, 3);
+    act(b, { type: 'build', cell, kind });
+    if (branch) act(b, { type: 'specialise', cell, branch });
+    return advance(b, steps);
+  }
+
+  it('gives the area upgrades broader reach than the direct damage upgrades', () => {
+    // First volley into three pairs separated by 0.66 cells.
+    expect(atMerge('mortar', 'wide', 15).kills).toBe(6);
+    expect(atMerge('mortar', 'siege', 15).kills).toBe(4);
+    expect(atMerge('missile', 'cluster', 10).kills).toBe(6);
+    expect(atMerge('missile', 'warhead', 10).kills).toBe(1);
+  });
+
+  it('arcs once per victim with falloff and distinct Relay and Surge limits', () => {
+    const chain = atMerge('tesla');
+    expect(chain.shots.map(s => [s.target, s.from])).toEqual([[1, undefined], [2, 1], [3, 2]]);
+    expect(chain.enemies[2].hp).toBeCloseTo(16 - TOWERS.tesla.damage * 0.7 ** 2);
+    expect(atMerge('tesla', 'relay').shots).toHaveLength(5);
+    const surge = atMerge('tesla', 'surge');
+    expect(surge.shots).toHaveLength(2);
+    expect(surge.kills).toBe(2);
+  });
+
+  it('extends one beam through the leading pair with separate focus and width upgrades', () => {
+    const beam = atMerge('laser').shots;
+    expect(beam.map(s => s.target)).toEqual([1, 2, 3, 4]);
+    expect(beam.filter(s => s.endX !== undefined)).toHaveLength(1);
+    expect(Math.hypot(beam[0].endX! - 9.5, beam[0].endY! - 3.5)).toBeCloseTo(TOWERS.laser.range);
+    expect(atMerge('laser', 'focus').kills).toBe(1);
+    expect(atMerge('laser', 'sweep').shots).toHaveLength(6);
   });
 });

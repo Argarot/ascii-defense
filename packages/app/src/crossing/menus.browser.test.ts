@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { glyphImage, headingRows } from '@ascii-defense/view';
-import { gunStats, type Relic } from '@ascii-defense/engine';
+import { towerStats, type Relic } from '@ascii-defense/engine';
+import { weapons } from './hud';
 import { motifs, minis } from './motifs';
 import { preview, screen } from './menus';
 
@@ -14,7 +15,7 @@ describe('Crossing interface', () => {
     expect(screen('error', undefined, '')).toContain('Island unavailable');
   });
 
-  it('compares every combination with a real Gunner surrounded by the same relics', () => {
+  it.each(weapons)('compares every relic combination with live rules for %s', (kind) => {
     const bench = document.createElement('div');
     for (let mask = 0; mask < 8; mask++) {
       const neighbours = {
@@ -22,9 +23,9 @@ describe('Crossing interface', () => {
         power: mask & 2 ? 3 : -1,
         range: mask & 4 ? 8 : -1,
       };
-      const gun = gunStats(4, 3, neighbours);
+      const gun = towerStats(kind, 4, 3, neighbours);
       const linked = new Set<Relic>(gun.relics);
-      bench.innerHTML = preview(linked);
+      bench.innerHTML = preview(linked, kind);
       expect(bench.querySelectorAll('.lit')).toHaveLength(linked.size);
       expect(Array.from(bench.querySelectorAll('.stat b'), (el) => Number(el.textContent))).toEqual([
         gun.damage,
