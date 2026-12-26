@@ -1,99 +1,50 @@
 #!/usr/bin/env node
-/**
- * Render the plan's item state from GitHub Issues into docs/ROADMAP.md.
- *
- * The item TREE is scope and lives in the document, hand-written, with stable
- * IDs. An item's STATE is never hand-written: an ID is **open** if an issue
- * titled `[<id>] …` is open, and **done** otherwise. That makes done-vs-left
- * correct by construction — closing a PR closes the issue and the next render
- * tells the truth — instead of 144 checkboxes maintained across 122 commits,
- * which is what this replaces.
- *
- *   node tools/plan-state.mjs            rewrite the generated block
- *   node tools/plan-state.mjs --check    exit 1 if the block is stale
- *
- * Needs `gh` and a token that can read issues, so it runs at the wrap and is
- * SKIPPED IN CI (like doc-drift's GitHub half). The block can therefore lag
- * reality between wraps — by a day at most, and never by a hand-edit.
+/** Render the commissioned issues in docs/ROADMAP.md. GitHub owns state.
+ * Historical issue numbers, later proposals and PRs are outside this list.
+ *   node tools/plan-state.mjs [--check]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DOC = join(ROOT, 'docs', 'ROADMAP.md');
-const START = '<!-- generated:state -->';
-const END = '<!-- /generated:state -->';
+const file = fileURLToPath(new URL('../docs/ROADMAP.md', import.meta.url));
+const doc = readFileSync(file, 'utf8');
+const start = '<!-- generated:state -->';
+const end = '<!-- /generated:state -->';
+const section = doc.indexOf('## Active work\n');
+const first = doc.indexOf(start);
+const last = doc.indexOf(end);
+if (section < 0 || section > first || last < first) throw new Error('Missing active work table or state markers');
 
-const doc = readFileSync(DOC, 'utf8');
-
-// Every id the tree declares, in order, with its milestone heading.
-const ids = [];
-let milestone = null;
-for (const line of doc.split('\n')) {
-  const h = /^### (M\d+|Backlog)\b\s*[—-]?\s*(.*)$/.exec(line);
-  if (h) milestone = h[1];
-  const m = /^\| `(\d+(?:\.\d+)+)` \|/.exec(line);
-  if (m && milestone) ids.push({ id: m[1], milestone });
+const table = doc.slice(section, first);
+const assignments = [...table.matchAll(/^\| ([A-Z]+\.\d+) \| \[#(\d+)\]\(https:\/\/github\.com\/Argarot\/ascii-defense\/issues\/\2\) \|/gm)];
+if (!assignments.length || assignments.length !== table.split('\n').filter(line => /^\| [A-Z]+\./.test(line)).length)
+  throw new Error('Expected one issue link per active plan ID');
+const grouped = { OPEN: [], CLOSED: [] };
+const seen = new Set();
+for (const [, id, number] of assignments) {
+  if (seen.has(id) || seen.has(number)) throw new Error('Duplicate plan ID or issue for ' + id);
+  seen.add(id);
+  seen.add(number);
+  // Read the named issue explicitly. Missing results must never count as closed.
+  const { state } = JSON.parse(execFileSync('gh', ['issue', 'view', number, '--repo',
+    'Argarot/ascii-defense', '--json', 'state'], { encoding: 'utf8' }));
+  if (state !== 'OPEN' && state !== 'CLOSED') throw new Error('Unknown issue state for ' + id);
+  grouped[state].push(id);
 }
-if (!ids.length) {
-  console.error('plan-state: no item rows found in docs/ROADMAP.md');
-  process.exit(1);
-}
-
-const raw = execFileSync('gh', ['issue', 'list', '--state', 'open', '--limit', '500', '--json', 'number,title'], {
-  cwd: ROOT,
-  encoding: 'utf8',
-}).trim();
-const openIssues = raw ? JSON.parse(raw) : [];
-const byId = new Map();
-for (const issue of openIssues) {
-  const m = /^\[(\d+(?:\.\d+)+)\]/.exec(issue.title);
-  if (m) byId.set(m[1], issue.number);
-}
-
-const groups = new Map();
-for (const { id, milestone: ms } of ids) {
-  if (!groups.has(ms)) groups.set(ms, { done: 0, open: [] });
-  const g = groups.get(ms);
-  if (byId.has(id)) g.open.push(`${id} (#${byId.get(id)})`);
-  else g.done += 1;
-}
-
-const totalOpen = [...groups.values()].reduce((n, g) => n + g.open.length, 0);
-const totalDone = [...groups.values()].reduce((n, g) => n + g.done, 0);
-
-const lines = [
-  START,
-  `*Rendered from open issues by \`node tools/plan-state.mjs\` — do not edit by hand.*`,
+const block = [
+  start,
+  '*From GitHub via `node tools/plan-state.mjs`.*',
   '',
-  `**${totalDone} of ${totalDone + totalOpen} items done; ${totalOpen} open.**`,
+  '**Open** ' + (grouped.OPEN.join(' · ') || 'none'),
   '',
-  '| | done | open | the open ids |',
-  '|---|---:|---:|---|',
-];
-for (const [ms, g] of groups) {
-  lines.push(`| **${ms}** | ${g.done} | ${g.open.length} | ${g.open.join(' · ') || '—'} |`);
-}
-lines.push('', END);
-const block = lines.join('\n');
-
-const s = doc.indexOf(START);
-const e = doc.indexOf(END);
-if (s === -1 || e === -1) {
-  console.error(`plan-state: docs/ROADMAP.md has no ${START} … ${END} block`);
-  process.exit(1);
-}
-const next = doc.slice(0, s) + block + doc.slice(e + END.length);
-
+  '**Closed** ' + (grouped.CLOSED.join(' · ') || 'none'),
+  end,
+].join('\n');
+const next = doc.slice(0, first) + block + doc.slice(last + end.length);
 if (process.argv.includes('--check')) {
-  if (next !== doc) {
-    console.error("docs/ROADMAP.md's item state is stale: run `node tools/plan-state.mjs`");
-    process.exit(1);
-  }
-  console.log(`plan state current: ${totalDone} done, ${totalOpen} open`);
-} else {
-  writeFileSync(DOC, next);
-  console.log(`plan state written: ${totalDone} done, ${totalOpen} open across ${groups.size} groups`);
+  if (next !== doc) throw new Error('Issue state changed. Run node tools/plan-state.mjs');
+} else if (next !== doc) {
+  writeFileSync(file, next);
 }
+console.log('Active plan: ' + grouped.OPEN.length + ' open, ' + grouped.CLOSED.length + ' closed.');

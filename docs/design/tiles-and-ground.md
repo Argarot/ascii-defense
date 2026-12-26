@@ -2,9 +2,7 @@
 
 **Design discovery · 2026-12-21 · [D61–D63](../ROADMAP.md#decisions)**
 
-This records design choices for future work. The [current game](../PRD.md)
-still uses its existing tile loadout, road tools and boon effects. The
-[implementation hold](../HANDOFF.md) remains in force.
+This note covers an earlier proposal. The [product requirements](../PRD.md) govern current work.
 
 [Phase I](redesign-brief.md#reopened-or-undecided) parked this proposal,
 including the Tilesmith, minted pool, sockets, imprints and editor. The

@@ -50,15 +50,15 @@ violates.
 3. **`engine` and `content` never import `render`, `view`, `app` or the DOM.**
    `render` never imports `engine`. Lint rule.
 4. **Road cells are never buildable.** Structural guarantee, not a runtime check.
-5. **Tile connectors guarantee connectivity.** There is no "is a path still
-   available?" check anywhere. If you are writing one, something upstream is
-   wrong.
+5. **Generation guarantees connectivity.** Tile connectors serve the old
+   generator. The cell trial builds connected paths directly. Placement
+   cannot change either graph. Verify routes before battle.
 6. **Fixed 20 Hz tick.** No frame delta reaches the simulation. Speed controls
    change ticks-per-frame, never tick size.
 7. **A tower occupies exactly one cell, always.** Footprints never change.
-8. **Wave budgets are never reduced to compensate for mining.** The model
+8. In the previous game, **wave budgets are never reduced to compensate for mining.** The model
    offsets choices that increase combat power and ignores those that do not.
-9. **Ore is stored per tier** even with one tier active.
+9. In the previous game, **ore is stored per tier** even with one tier active.
 10. **Nothing branches on colour.** `pathId` is data; presentation is the view's
     business. This is what keeps accessibility a later view change.
 11. **Content is JSON validated against a schema.** Generated types are
@@ -477,9 +477,11 @@ gates, decisions once minted, and the **closed** history — rounds 1–33 and
 every shipped item are frozen in `docs/history/`, because PRs and commits
 cite them. The rule is about the live queue, not the archive.
 
-An item's **state** is part of the tracker too: `docs/ROADMAP.md` lists the
-ids and never says whether one is done. `node tools/plan-state.mjs` renders
-that from open issues, so it cannot go stale by hand.
+The [active table](docs/ROADMAP.md#active-work) maps commissioned IDs to
+issues. Run `node tools/plan-state.mjs` to refresh their state. The schedule
+includes uncommissioned proposals and release reviews. The old numbered
+item tree is frozen in history. Never count either as delivered scope.
+Old PRD section numbers resolve through the [reference key](docs/PRD.md#reference-key).
 
 His whole queue is one query:
 

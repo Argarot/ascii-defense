@@ -47,6 +47,13 @@ substantial design discussions, delegation and reviews.
    Wait for Daniil's go. For a clear request or an identifiable approved
    plan, verify the checkout and proceed without asking again.
 
+## Product scope
+
+Use one PRD and one production schedule for ASCII Defence. The Crossing
+names the first playable milestone. Continue the same game to release.
+Use the [reference key](docs/PRD.md#reference-key) for old numbered sections.
+Check the current product rules before applying a legacy constraint.
+
 ## Where decisions live
 
 | Question | Authoritative record |

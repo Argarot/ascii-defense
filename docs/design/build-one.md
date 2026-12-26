@@ -92,8 +92,9 @@ and persistence remain outside Build 1.
   the headless [battle](../../packages/engine/src/crossing/battle.ts) in
   20 Hz steps. Speed changes wall time per tick.
 - The [island adapter](../../packages/engine/src/crossing/island.ts) uses
-  the shipped tile library, road generator and flow field. The current
-  board spans 4×3 tiles plus the Core strip. [Waves](../../packages/engine/src/crossing/waves.ts)
+  the shipped tile library, road generator and flow field. The default
+  board spans 4×3 tiles plus the Core strip. The [cell trial](../lab/cell-islands.md)
+  draws a connected island and both active roads without the tile library. [Waves](../../packages/engine/src/crossing/waves.ts)
   define the same formations and timing on every island.
 - The [view](../../packages/view/src/crossing/CrossingView.ts) uses one
   global 4×5 bitmap character grid, cached terrain and ground-cell picking.
