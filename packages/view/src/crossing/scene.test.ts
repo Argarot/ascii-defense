@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Gun, Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
-import { atlas, Sheet, strokes } from './glyphs';
+import type { EnemyKind, Gun, Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
+import { bearing, coverage } from './aim';
+import { atlas, mix, Sheet, strokes } from './glyphs';
 import { Landscape } from './landscape';
-import { poses, stance, Traffic } from './traffic';
+import { portraitSheet, poses, stance, Traffic } from './traffic';
 import { World } from './projection';
 import { gunner } from './machines';
 import { discharge, flight } from './ordnance';
@@ -256,6 +257,17 @@ describe('Weapon feedback', () => {
     ).toBe(true);
   });
 
+  it('keeps a fading beam on its original axis through rotation', () => {
+    const w = new World(5, 3);
+    const traffic = new Traffic();
+    const beam = { ...shot, endX: 2.5, endY: 0 };
+    traffic.draw(w, island, [], [beam], new Map([[12, [2.5, 2, 0.4]]]), 0, 1, false);
+    const before = w.words.slice();
+    w.words.fill(0);
+    traffic.draw(w, island, [], [beam], new Map([[12, [3, 2.5, 0.4]]]), 0, 1, false);
+    expect(w.words).toEqual(before);
+  });
+
   it('keeps the launch position of an airborne shell after a sale', () => {
     const w = new World(5, 3);
     const traffic = new Traffic();
@@ -305,4 +317,94 @@ describe('Weapon feedback', () => {
       expect(burst.filter(Boolean).length).toBeGreaterThan(20);
     },
   );
+});
+
+describe('Population cues', () => {
+  const kinds: EnemyKind[] = ['scout', 'guard', 'heavy', 'carrier', 'hinge', 'courser', 'drummer'];
+  it('draws seven distinct 36 by 30 portraits even without colour', () => {
+    const portraits = kinds.map((kind) => {
+      const sheet = portraitSheet(kind);
+      expect([sheet.cols, sheet.rows]).toEqual([9, 6]);
+      return sheet.words.filter((_, i) => i % 3 === 0).join(',');
+    });
+    expect(new Set(portraits).size).toBe(7);
+  });
+
+  it('preserves seven different enemy marks at one crossing during a blast', () => {
+    const w = new World(5, 3);
+    const bodies = kinds.map((kind, index) => ({ ...guard, id: index + 1, kind, x: 2.5 }));
+    const blast: Projectile = {
+      kind: 'mortar',
+      cell: 12,
+      x: 2.5,
+      y: 1.5,
+      id: 1,
+      tick: 0,
+      duration: 10,
+      target: 1,
+      radius: 1,
+    };
+    new Traffic().draw(w, island, bodies, [], new Map(), 10, 11, false, [blast]);
+    const marks = new Set(
+      [...poses(w, island, bodies).values()].map(({ i, j }) => w.words[(i + j * w.cols) * 3]),
+    );
+    expect(marks.size).toBe(7);
+  });
+
+  it('changes glyphs for an exposed Hinge, sprint, rally and pulse warning', () => {
+    const w = new World(5, 3);
+    const pose = (kind: EnemyKind, state: Partial<Walker> = {}) => {
+      const body = { ...guard, kind, shield: 0, ...state };
+      w.words.fill(0);
+      new Traffic().draw(w, island, [body], [], new Map(), 0, 0, true);
+      return w.words.filter((_, i) => i % 3 === 0).join(',');
+    };
+    expect(pose('hinge')).not.toEqual(pose('hinge', { open: true }));
+    expect(pose('courser')).not.toEqual(pose('courser', { sprinting: true }));
+    expect(pose('scout')).not.toEqual(pose('scout', { boosted: true }));
+    expect(
+      new Set([pose('drummer'), pose('drummer', { windup: 0.9 }), pose('drummer', { pulse: true })]).size,
+    ).toBe(3);
+  });
+});
+
+describe('Directional construction and inspection', () => {
+  it('rotates the beam strip and bearing without changing ground picking', () => {
+    const land = new Landscape(island);
+    const { world: w, sites } = land;
+    const owner = w.ground.slice();
+    const p = sites[12];
+    const [u, v] = w.screen([p.x, p.y, p.z]);
+    const badges = new Set<string>();
+    const k = land.cells[7][0] * 3 + 2;
+    const bg = w.words[k];
+    for (const facing of [0, 1, 2, 3] as const) {
+      w.begin();
+      coverage(land, p, 'laser', 6, 0, facing, 0.3);
+      expect(w.words[k]).toBe(facing === 3 ? mix(bg, 0x7effdb, 0.55) : mix(bg, 0x081927, 0.26));
+      bearing(w, p, facing);
+      const glyph = [];
+      for (let j = 0; j < 3; j++)
+        for (let i = -1; i <= 1; i++)
+          glyph.push(w.words[(Math.floor(u) + i + w.cols * (Math.floor(v) + j)) * 3]);
+      badges.add(glyph.join(','));
+    }
+    expect(badges.size).toBe(4);
+    expect(w.ground).toEqual(owner);
+  });
+
+  it('centres a Mortar circle three cells away and changes width without shifting aim', () => {
+    const land = new Landscape(island);
+    const { world: w, sites } = land;
+    const p = sites[12];
+    const [u, v] = w.screen([p.x, p.y - 3, 0.078]);
+    const k = land.cells[2][0] * 3 + 2;
+    const bg = w.words[k];
+    for (const radius of [0.8, 1.25]) {
+      w.begin();
+      coverage(land, p, 'mortar', 3, 0, 3, radius);
+      expect(w.words[k]).toBe(radius > 1 ? mix(bg, 0x7effdb, 0.55) : mix(bg, 0x081927, 0.26));
+      expect(w.words[(Math.floor(u) + w.cols * Math.floor(v)) * 3]).toBe(0x25c7);
+    }
+  });
 });
