@@ -62,6 +62,16 @@ future balance pass should isolate income from enemy behaviour and compare
 adaptive spending against the strongest repeated builds. Bots do not
 rotate a placed tower, move relics or respond to a looming breach.
 
+### Mixed build check
+
+A touch-driven Chromium playthrough of C000002 at 2× started with
+Relay Tesla and three relics, then bought Mortar, Laser, Missile,
+Frost and Gunner in that order. All six fired. The Core finished wave
+eight with 20 HP and the retry restored 180 Scrap. Tesla earned 185
+of 280 kills. It was also the first tower bought, held the best site
+chosen by this script and received the opening relics. Kill credit alone
+cannot isolate those advantages or measure control effects.
+
 ## A deliberately predictable opponent
 
 **Historical five-wave baseline.** Check out `5bf93ba` to reproduce

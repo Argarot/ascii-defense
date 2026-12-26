@@ -5,7 +5,7 @@
 
 The six-tower test was fun but different towers often produced the same
 plan. [Encounter work](https://github.com/Argarot/ascii-defense/issues/453)
-on `feat/populations` builds on `5bf93ba`. Verify the merged revision
+in [PR #454](https://github.com/Argarot/ascii-defense/pull/454) builds on `5bf93ba`. Verify the merged revision
 and Pages asset before attributing a playtest. Keep one release path on
 `main`. The archived product remains on `pre-redesign`.
 

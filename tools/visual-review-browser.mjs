@@ -36,6 +36,11 @@ try {
       const [before, after] = await page.locator('canvas').evaluateAll((cs) => cs.map((c) => c.toDataURL()));
       assert.notEqual(before, after, name + ' must show two different renders');
       assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth), width);
+      if (name === 'enemies') {
+        await page.locator('#scale').tap();
+        assert.equal(await page.locator('canvas').first().getAttribute('width'), '540');
+        await page.locator('#scale').tap();
+      }
       if (process.env.CAPTURE)
         await page.screenshot({ scale: 'css', path: '/tmp/AD-' + width + name + '.png', fullPage: true });
     }

@@ -23,6 +23,7 @@ const corner = track.findIndex(
 );
 const bend = track[corner];
 const centre = (world, p) => world.screen([p.x, p.y, p.z]);
+let wide = false;
 const studies = {
   enemies: {
     title: 'Read the opening',
@@ -31,7 +32,7 @@ const studies = {
     a: 'Live · moving plates',
     b: 'Study · bright split plates',
     legend:
-      'A staged column on island C000001. Enlarged to inspect individual glyphs. Both sides use the same positions and timing.',
+      'Staged column on C000001. Compare the same moment up close and in the wider view, which approaches play scale on a landscape tablet.',
     watch: 'Can you spot the vulnerable moment without following the Hinge from the start?',
     next: 'terrain',
     link: 'Terrain',
@@ -111,6 +112,13 @@ function enemies(study, t) {
   formations.draw(world, map, group, [], new Map(), t, floor(t / 50), false);
   if (study) {
     for (const { body, i, j } of poses(world, map, group).values()) {
+      if (body.kind !== 'hinge') continue;
+      for (const side of [-1, 1]) {
+        const plate = i + side * (body.open ? 2 : 1);
+        world.put(plate, j - 1, side < 0 ? '/' : '\\', 0xffb58e, 0x28152c);
+        world.put(plate, j + 1, side < 0 ? '\\' : '/', 0xffb58e, 0x28152c);
+        world.put(plate, j, side < 0 ? '[' : ']', 0xffb58e, 0x28152c);
+      }
       if (!body.open) continue;
       for (const side of [-1, 1]) {
         world.put(i + side * 2, j, side < 0 ? '<' : '>', 0xfff3bb, 0x582439);
@@ -125,7 +133,7 @@ function enemies(study, t) {
       world.put(i, j, '◆', 0x391025, 0xffffb9);
     }
   }
-  return crop(world, centre(world, bend), 63, 28);
+  return crop(world, centre(world, bend), wide ? 135 : 63, wide ? 60 : 28);
 }
 
 function terrain(study) {
@@ -264,7 +272,9 @@ function show() {
     if (studies[a.hash.slice(1)] === study) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  $('#motion').hidden = study !== studies.enemies;
+  $('.controls').hidden = study !== studies.enemies;
+  $('#scale').hidden = $('#motion').hidden = study !== studies.enemies;
+  $('#scale').textContent = wide ? 'Close up' : 'Wider view';
   $('#motion').textContent = paused ? 'Play' : 'Pause';
   draw();
 }
@@ -281,6 +291,10 @@ function step(now) {
   }
   requestAnimationFrame(step);
 }
+$('#scale').onclick = () => {
+  wide = !wide;
+  show();
+};
 $('#motion').onclick = () => {
   paused = !paused;
   show();

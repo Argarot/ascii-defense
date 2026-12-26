@@ -67,6 +67,15 @@ button {
   padding: 0.55em 1em;
   min-height: 44px;
 }
+.controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.controls button {
+  padding: 0.5em 0.7em;
+}
 button:hover,
 nav a:hover {
   color: #fff;

@@ -252,7 +252,7 @@ function render() {
   label(side + 73, 150, 'IN ' + Math.ceil(frame.nextIn / 20) + ' S', aqua, 'end');
   box(5, R - 14, 67, 10, line, dark);
   label(10, R - 11, 'WAVE 04  /  REPLAY', aqua);
-  if (menu) drawMenu();
+  if (menu) drawMenu(frame);
   screen.raster(pixels);
   ctx.putImageData(im, 0, 0);
   if (!singleGrid)
@@ -264,7 +264,7 @@ function render() {
     }
 }
 
-function drawMenu() {
+function drawMenu(frame) {
   for (let k = 1; k < screen.words.length; k += 3) {
     screen.words[k] = mix(screen.words[k], dark, 0.65);
     screen.words[k + 1] = mix(screen.words[k + 1], dark, 0.65);
@@ -279,11 +279,11 @@ function drawMenu() {
   label(x + 10, y - 1, 'ISLAND 01', teal);
   run(x + (singleGrid ? 39 : 30), y, '\u251c\u2500', teal);
   label(x + 10, y + 11, 'BATTLE PAUSED', ice);
-  label(x + 146, y + 11, '04 / 05', aqua, 'end');
+  label(x + 146, y + 11, pad(frame.wave) + ' / ' + pad(frame.waves), aqua, 'end');
   run(x + 10, y + 18, '\u2500'.repeat(136), line);
   label(x + 10, y + 25, 'FIELD MANUAL', teal);
   for (const [off, s] of [
-    [34, 'Hold the blue Core for five waves.'],
+    [34, 'Hold the blue Core for ' + frame.waves + ' waves.'],
     [40, 'Attackers enter at the orange flags.'],
     [51, 'Place a relic beside a Gunner to boost it.'],
     [57, 'Diagonal neighbours count.'],
