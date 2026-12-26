@@ -29,8 +29,8 @@ Stay on [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
 The director declined all [three directions](https://github.com/Argarot/ascii-defense/pull/455)
 and dropped the centipede. Hinge is parked. The playable seven-enemy
 schedules are unchanged. Use the [six-character study](https://argarot.github.io/ascii-defense/visual-review/characters/)
-for the next discussion. Look for recognition by pose, then by colour,
-at the normal scale. Check the Drummer at the bend under overlapping
+for the next discussion. At Fit, compare the effect of colour alone with
+the added value of simple shapes. Keep the island and its art direction. Check the Drummer at the bend under overlapping
 fire. See [the review notes](design/visual-direction.md#review-in-sections).
 Wait for art direction before implementation. Hold weapons, terrain,
 interface lettering, zoom detail and [speed](https://github.com/Argarot/ascii-defense/issues/441).

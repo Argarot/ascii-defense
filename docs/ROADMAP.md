@@ -99,9 +99,9 @@ game on Pages, muted, at tablet fit and close zoom.
 1. Review [six characters under fire](https://argarot.github.io/ascii-defense/visual-review/characters/).
    The director declined all three initial treatments and parked Hinge.
    The live encounter still contains it. Keep it out of further art work.
-2. At Fit, compare the raised mallets with the drum strike. Follow the
-   shield across its break. Check the poses in white, restore type colours
-   and compare with ordinary daylight on the same frame.
+2. At Fit, compare the current roster with type colours alone, then the
+   same palette with simplified shapes. Watch the raised mallets and the
+   drum strike. Follow the shield across its break. Keep the island fixed.
 3. Keep reviewing enemies until the director can read a specific action in
    traffic and likes the drawing. Discuss the next correction before making
    a change to the game. No treatment has been selected.
@@ -361,7 +361,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
-| D110 | **Stay on enemy art and park Hinge** (2026-12-26). Drop the centipede concept. The first three rosters failed the director's review. Draw characters with recognisable text strokes and stronger type colours. Judge them moving at Fit under overlapping fire before advancing. | ART.1 | Direction, artwork open |
+| D110 | **Stay on enemy art and park Hinge** (2026-12-26). Drop the centipede concept. The first three rosters failed the director's review. Use few, recognisable text marks and stronger type colours within ASCII Defence’s own artwork. Stone Story RPG illustrates economy of detail. Judge them moving at Fit under overlapping fire before advancing. | ART.1 | Direction, artwork open |
 | D109 | **Review visuals in sections** (2026-12-26). Start with enemies and their status cues. Separate terrain transitions, tower artwork and zoom detail, then revisit relief and biomes with geography. Name the next session's subject explicitly at each wrap. | ART.1, working agreement | Direction |
 | D108 | **Forecast on the road** (2026-12-26). Show upcoming groups and their routes where the player places towers. Tapping a road, entry or forecast opens inline details without a popup or a pause. | ENC.1 | Implemented |
 | D107 | **Park Capacitor** (2026-12-26). Automatic fire would usually trigger its death blast by accident. A very tough body that destroys the Core in one breach makes missing it too punishing. Revisit only if a boss encounter gives the player a deliberate timing or targeting choice. | Enemy scope | Parked |

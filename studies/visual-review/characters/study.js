@@ -1,36 +1,35 @@
 /* global document,matchMedia,innerWidth,innerHeight,requestAnimationFrame,performance,addEventListener */
 import { TICK_HZ, ENEMY } from '@ascii-defense/engine';
 import { sample, duration, first, last } from './reel';
-import { stage } from './render';
-import { cast, guidePose } from './cast';
+import { stage, portrait } from './render';
+import { cast, example, hex } from './cast';
 
 const $ = (s) => document.querySelector(s);
 const field = stage($('#field'));
 const guide = Object.keys(cast).map((kind) => {
   const node = document.createElement('div');
   node.className = 'portrait';
-  const [ink, caption] = cast[kind];
-  node.style.setProperty('--ink', ink);
+  const [, ink, , caption] = cast[kind];
   node.innerHTML =
-    '<pre aria-hidden="true"></pre><div><b>' + ENEMY[kind].name + '</b><small>' + caption + '</small></div>';
+    '<canvas aria-hidden="true"></canvas><div><b>' +
+    ENEMY[kind].name +
+    '</b><small>' +
+    caption +
+    '</small></div>';
   $('aside').append(node);
-  return { kind, pre: node.querySelector('pre') };
+  return { kind, node, ink, paint: portrait(node.querySelector('canvas')) };
 });
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let white = false,
-  dusk = true,
+let mode = 'shape',
   speed = 1,
   time = (338 - first) / TICK_HZ;
 const markers = [...document.querySelectorAll('[data-tick]')];
 function draw() {
   const tick = Math.min(first + time * TICK_HZ, last - 0.001);
   const frame = sample(tick);
-  field.draw(frame, (tick * 1000) / TICK_HZ, white, dusk);
-  for (const { kind, pre } of guide) {
-    const rows = guidePose(kind, frame.enemies);
-    const text = rows.map((line) => line.padStart(Math.floor((11 + line.length) / 2))).join('\n');
-    if (pre.textContent !== text) pre.textContent = text;
-  }
+  const ms = (tick * 1000) / TICK_HZ;
+  field.draw(frame, ms, mode);
+  for (const { kind, paint } of guide) paint(example(kind, frame.enemies), ms, mode);
   $('#scrub').value = time;
   $('#time').textContent = time.toFixed(1) + 's';
 }
@@ -44,10 +43,9 @@ function fit() {
   draw();
 }
 function refresh() {
-  for (const [id, value] of Object.entries({ white, colour: !white, day: !dusk, dusk })) {
-    $('#' + id).setAttribute('aria-pressed', String(value));
-  }
-  document.body.classList.toggle('white', white);
+  for (const b of document.querySelectorAll('[data-mode]'))
+    b.setAttribute('aria-pressed', String(mode === b.dataset.mode));
+  for (const { node, ink } of guide) node.style.setProperty('--ink', mode === 'live' ? '#dbebf2' : hex(ink));
   $('#run').textContent = playing ? 'Pause' : 'Play';
   $('#speed').textContent = speed + '×';
   draw();
@@ -68,14 +66,9 @@ $('#speed').onclick = () => {
   speed = speed === 1 ? 0.5 : speed === 0.5 ? 2 : 1;
   refresh();
 };
-for (const key of ['white', 'colour'])
-  $('#' + key).onclick = () => {
-    white = key === 'white';
-    refresh();
-  };
-for (const key of ['dusk', 'day'])
-  $('#' + key).onclick = () => {
-    dusk = key === 'dusk';
+for (const b of document.querySelectorAll('[data-mode]'))
+  b.onclick = () => {
+    mode = b.dataset.mode;
     refresh();
   };
 addEventListener('resize', fit);

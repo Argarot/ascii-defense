@@ -100,15 +100,15 @@ live. The comparison treatments below are proposals.
 1. **Threats under fire.** The director declined Brood, Foundry and
    Cipher in [the first roster](https://argarot.github.io/ascii-defense/visual-review/roster/).
    Colour helped but the drawings lacked identity. Drop the centipede and
-   park Hinge. In [The night march](https://argarot.github.io/ascii-defense/visual-review/characters/),
-   six families appear in a staged wave on island 43. The poses explore the
-   use of space between strokes seen in [Stone Story RPG](https://store.steampowered.com/app/603390/Stone_Story_RPG/).
-   The drawings are original. Characters use foreground type with a dark
-   edge on the global grid. The guide shows enlarged text from the replay.
-   At Fit, check the Drummer's raised sticks, the Guard's shield breaking
-   and the Carrier's passengers. Use white ink to isolate posture. Restore
-   colour, then daylight to check how much the terrain matters. Dusk is a
-   comparison setting. The game and its weapon effects stay unchanged.
+   park Hinge. Stone Story RPG illustrates how few marks a distinctive
+   character can take. Keep ASCII Defence's perspective, lighting, terrain
+   and typeface. Discard the side-view and dimmed scenery draft.
+   [Reading the road](https://argarot.github.io/ascii-defense/visual-review/characters/)
+   stages six families on island 43 at Fit. Compare current art, a palette
+   change alone, and a small set of distinguishing shapes in that palette.
+   Check the Drummer's raised sticks, the Guard's shield breaking and the
+   Carrier's two Scout marks. Keep only changes that help in a crowd. The
+   playable game retains the current seven families and weapon effects.
 2. **Ground and edges.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
    Soften field boundaries with irregular grass and gravel. Preserve
    road edges, surface marks and the centre of every legal site. The

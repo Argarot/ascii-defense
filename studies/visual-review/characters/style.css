@@ -15,7 +15,7 @@
 }
 h1,
 body,
-pre {
+canvas {
   margin: 0;
 }
 main {
@@ -154,20 +154,19 @@ aside {
 .portrait:last-child {
   border: none;
 }
-.portrait pre {
-  width: 112px;
+.portrait canvas {
+  width: 106px;
   flex: none;
-  white-space: pre;
-  color: var(--ink);
-  font:
-    600 15px/0.88 'DejaVu Sans Mono',
-    Menlo,
-    monospace;
-  font-variant-ligatures: none;
+  image-rendering: pixelated;
 }
-.white pre,
-.white b {
-  color: #fffaf0;
+.fit {
+  color: var(--soft);
+  font-size: 0.84rem;
+}
+@media (max-width: 560px) {
+  .fit {
+    display: none;
+  }
 }
 b,
 small {
@@ -225,7 +224,7 @@ a {
   .portrait {
     gap: 0;
   }
-  .portrait pre {
+  .portrait canvas {
     font-size: 14px;
     width: 98px;
   }
@@ -289,7 +288,7 @@ a {
   #time {
     font-size: 0.8rem;
   }
-  .portrait pre {
+  .portrait canvas {
     width: 76px;
     font-size: 11.3px;
   }
