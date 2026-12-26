@@ -75,6 +75,14 @@ try {
     await checkLayout('header, #board, #app button');
     assert.equal(await page.locator('.arsenal button').count(), 6);
     assert.equal(await page.locator('#tools').evaluate(el=>el.scrollHeight-el.clientHeight), 0);
+    await tap('forecast');
+    await checkLayout('#tools button');
+    await tap('road-1');
+    await tap('later');
+    await page.locator('.pack').first().tap();
+    assert((await page.locator('#dossier').innerText()).includes('HP'));
+    assert.equal(await dialog.count(),0);
+    await tap('cancel');
     await tap('menu');
     await checkLayout('#dialog, #dialog button');
     await tap('forge');
@@ -110,6 +118,10 @@ try {
     await tap('launch');
     await page.locator('[data-act=pause]:enabled').waitFor();
     await checkLayout('header, #app button');
+    await tap('forecast');
+    assert.equal(await dialog.count(),0);
+    assert.equal(await page.locator('[data-act=pause]').isEnabled(),true);
+    await tap('cancel');
     await tap('pause');
     await dialog.waitFor();
     await tap('resume');

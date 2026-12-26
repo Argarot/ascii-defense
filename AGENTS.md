@@ -101,6 +101,9 @@ Check the current product rules before applying a legacy constraint.
 - Keep replies dense. Lead with the recommendation, the trade-off and the
   evidence that could change it. Cut repetitive examples and progress
   narration. A simple delivery request deserves a direct result.
+- End a substantial game update with a short preview of the next session.
+  Name the player decision to improve, what the director will see and what
+  feedback could change the plan. Leave room to steer before implementation.
 - Settle the strategic pillars first. When two goals conflict, illustrate
   the trade-off with a concrete player decision. Keep detailed tuning and
   presentation choices for later unless they affect the strategic choice.

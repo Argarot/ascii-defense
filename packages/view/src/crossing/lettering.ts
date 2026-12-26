@@ -76,9 +76,13 @@ export function glyphImage(lines: string[], colour: number, accent?: number) {
       sheet.put(x, y, char, highlight ? accent : colour);
     }
   });
+  return sheetImage(sheet);
+}
+
+export function sheetImage(sheet: Sheet) {
   const canvas = document.createElement('canvas');
-  canvas.width = cols * GW;
-  canvas.height = lines.length * GH;
+  canvas.width = sheet.cols * GW;
+  canvas.height = sheet.rows * GH;
   const ctx = canvas.getContext('2d')!;
   const image = ctx.createImageData(canvas.width, canvas.height);
   const pixels = new Uint32Array(image.data.buffer);

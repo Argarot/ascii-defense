@@ -1,4 +1,4 @@
-import type { Branch, Relic, TowerKind } from './types';
+import type { Branch, Facing, Relic, TowerKind } from './types';
 
 interface TowerDef {
   name: string;
@@ -32,9 +32,9 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   mortar: {
-    name: 'Mortar', cost: 100, range: 6, minRange: 2, damage: 16, rate: 0.625,
-    summary: 'Delayed blast',
-    description: 'Aim ahead. After 0.7s the shell hits a fixed area. Cannot aim inside 2 cells.',
+    name: 'Mortar', cost: 80, range: 3, minRange: 0, damage: 16, rate: 0.625,
+    summary: 'Fixed blast',
+    description: 'Aim 3 cells ahead. Fires if an enemy will be inside the blast in 0.7s.',
     branches: [
       { id: 'siege', name: 'Siege', description: 'Double damage in a smaller blast. Radius 1.25 to 0.8.' },
       { id: 'wide', name: 'Wide Burst', description: 'Expand the blast radius from 1.25 to 1.9.' },
@@ -43,31 +43,54 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
   tesla: {
     name: 'Tesla', cost: 115, range: 3.5, minRange: 0, damage: 14, rate: 1.25,
     summary: 'Chain lightning',
-    description: 'Arc to 3 targets up to 2 cells apart. Each jump keeps 70% damage.',
+    description: 'Double shield damage. Arc to 3 targets, keeping 70% damage per jump.',
     branches: [
-      { id: 'relay', name: 'Relay', description: 'Reach 5 targets with jumps of up to 3 cells.' },
-      { id: 'surge', name: 'Surge', description: 'Strike just 2 targets at 50% higher damage each. No falloff.' },
+      { id: 'relay', name: 'Relay', description: 'Arc to 5 targets up to 3 cells apart. Slow by 40% for 0.3s.' },
+      { id: 'surge', name: 'Surge', description: 'Double the first hit. Jump once at half that damage.' },
     ],
   },
   missile: {
-    name: 'Missile', cost: 140, range: 7, minRange: 1.5, damage: 32, rate: 0.5,
+    name: 'Missile', cost: 160, range: 8, minRange: 3.5, damage: 32, rate: 0.5,
     summary: 'Homing splash',
-    description: 'Track one target. Nearby enemies take half damage. Blind inside 1.5 cells.',
+    description: 'Track one target. Nearby enemies take half damage. Blind inside 3.5 cells.',
     branches: [
-      { id: 'warhead', name: 'Warhead', description: 'Double direct damage. Give up splash.' },
+      { id: 'warhead', name: 'Warhead', description: 'Seek highest HP + shield. Double damage. No splash.' },
       { id: 'cluster', name: 'Cluster', description: 'Expand splash radius from 1 to 1.75 cells.' },
     ],
   },
   laser: {
-    name: 'Laser', cost: 140, range: 5.5, minRange: 0, damage: 12, rate: 1,
+    name: 'Laser', cost: 140, range: 6, minRange: 0, damage: 12, rate: 1,
     summary: 'Piercing beam',
-    description: 'Aim through the leading enemy and hit every body in line out to max range.',
+    description: 'Rotate along a road. Pierce every enemy in a straight line.',
     branches: [
-      { id: 'focus', name: 'Focus', description: 'Deal triple damage to the primary target.' },
-      { id: 'sweep', name: 'Sweep', description: 'Widen the beam from 0.6 to 1.5 cells.' },
+      { id: 'focus', name: 'Focus', description: 'Triple damage to the enemy closest to the Core in the beam.' },
+      { id: 'sweep', name: 'Sweep', description: 'Widen the beam to cover one extra cell on each side.' },
     ],
   },
 };
+
+export const DIRECTIONS = [
+  { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 },
+] as const;
+
+const BLAST_RADIUS = 1.25;
+const BEAM_HALF_WIDTH = 0.3;
+
+/** Exact world-space attack footprint, shared by placement and targeting.
+ * Delta is the target position minus the tower centre, in cells. */
+export function inFootprint(kind: TowerKind, dx: number, dy: number, range: number,
+  minRange: number, facing: Facing = 0, radius?: number): boolean {
+  const axis = DIRECTIONS[facing];
+  if (kind === 'laser') {
+    const along = dx * axis.dx + dy * axis.dy;
+    return along >= 0 && along <= range && Math.abs(dx * axis.dy - dy * axis.dx) <= (radius ?? BEAM_HALF_WIDTH);
+  }
+  if (kind === 'mortar') {
+    return (dx - range * axis.dx) ** 2 + (dy - range * axis.dy) ** 2 <= (radius ?? BLAST_RADIUS) ** 2;
+  }
+  const d = dx * dx + dy * dy;
+  return d >= minRange * minRange && d <= range * range;
+}
 
 export const RELIC_BONUS: Record<Relic, number> = { haste: 0.25, power: 0.5, range: 0.25 };
 export const RELICS = Object.keys(RELIC_BONUS) as Relic[];
@@ -84,10 +107,15 @@ export function towerStats(kind: TowerKind, cell: number, width: number,
       && Math.abs(Math.floor(cell / width) - Math.floor(other / width)) <= 1;
   });
   const factor = (key: Relic) => 1 + (relics.includes(key) ? RELIC_BONUS[key] : 0);
-  const damageFactor = branch === 'shards' || branch === 'siege' || branch === 'warhead'
-    ? 2 : branch === 'surge' ? 1.5 : 1;
+  const double = branch === 'shards' || branch === 'siege' || branch === 'warhead' || branch === 'surge';
+  // Prism enlarges the Mortar footprint without moving its centre off the road.
+  let radius: number | undefined;
+  if (kind === 'mortar') radius = (branch === 'wide' ? 1.9 : branch === 'siege' ? 0.8 : BLAST_RADIUS) * factor('range');
+  if (kind === 'laser') radius = branch === 'sweep' ? 1 : BEAM_HALF_WIDTH;
   return {
-    range: base.range * factor('range'), damage: base.damage * damageFactor * factor('power'),
+    ...(radius === undefined ? {} : { radius }),
+    range: kind === 'mortar' ? base.range : base.range * factor('range'),
+    damage: base.damage * (double ? 2 : 1) * factor('power'),
     minRange: base.minRange, rate: base.rate * factor('haste'), relics,
   };
 }

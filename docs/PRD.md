@@ -46,7 +46,7 @@ victory alone is a poor reason to weaken a combination.
 | Moment | Live | Direction or question |
 | --- | --- | --- |
 | Enter | A generated island opens ready for planning. No account or stored profile. | Keep a short path to play. Give distinct activities their own screens. Decide the first screen when a second lasting activity earns a visit. |
-| Survey | See entrances, paths, Core, sites, cost and next wave. | Present the island's distinctive threat before an irreversible choice. Let players inspect upcoming formations several waves ahead. |
+| Survey | See the population and approach paths. Inspect any wave by road, group and arrival time. | Recognise the island’s distinctive threat before an irreversible choice. |
 | Commit | Place, preview, specialise or sell. Launch when ready. | The first meaningful purchase should change where the defence works. |
 | Defend | Continuous waves, construction and relic movement in real time. | Build pressure, permit early calls, offer discoveries, reward a well-timed intervention and teach the final encounter. |
 | Resolve | A breach or final clearance ends play. Retry or draw a new island. | Explain the decisive wave, purchase and weakness. A win has a clear finish. Endless continuation is parked. |
@@ -68,7 +68,7 @@ corners of the tilted view. Two paths from the marked entrances join before
 the Core. Neighbouring road cells connect directly. Keep roads clear of
 incidental joins. All terrain appears up front. Fit reserves space for the
 controls so even a coastal site remains selectable. Retry keeps this
-geography. Shuffle generates a new island.
+geography and its enemy population. Shuffle generates a new island.
 
 | Terrain | Occupancy | Consequence |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ is outside that refund. Opening examples use actual costs.
 | --- | ---: | --- |
 | Three ready Gunners | 0 | Cover multiple stretches, wait for kill income before committing a fork. |
 | Frost, Gunner and one fork | 5 | Give one gun more time to fire or invest in breaking shields. |
-| Mortar, Gunner and a foundation | 0 | Buy a useful blast angle and cover the blind spot. |
+| Mortar, Gunner and a foundation | 20 | Open a site three cells from a bend and let the Gunner catch survivors. |
 
 Kills award Scrap. Each wave after the first pays 20 when launched.
 Rejected actions charge nothing. At zero Core HP the fight ends. Survive
@@ -119,7 +119,7 @@ for time saved and which enemies remain. Require sufficient clearance.
 The threshold, payout and treatment of an outstanding queue need testing.
 Drop the separate clear bonus. Mining bonuses depend on reopening mining.
 
-**Live timing.** Five waves launch 30 game seconds apart. The clock
+**Live timing.** Eight waves launch 30 game seconds apart. The clock
 offers 1× and 2×. The simulation always advances 20 ticks per game second.
 **Direction.** Provide a slower learning speed, an everyday setting and a
 fast setting for stable stretches. The replay preference points to the study's
@@ -129,9 +129,11 @@ hypothesis until the reference speed and meaningful decisions are measured.
 
 ## Towers, specialisation and experience
 
-**Live.** Each tower targets the eligible enemy with the shortest remaining
-route. Buy one permanent branch or keep the base weapon. Selling permits a
-new choice at that site. Rates below are attacks per second before bonuses.
+**Live.** Buy one permanent branch or keep the base weapon. Selling permits
+a new choice at that site. When an attack needs a primary target, it
+normally picks the eligible enemy closest to the Core by remaining road
+distance. Warhead prioritises remaining HP plus shield. Rates below are
+attacks per second before bonuses.
 The [weapon definitions](../packages/engine/src/crossing/towers.ts) also
 supply the inspector, build costs and Forge.
 
@@ -139,10 +141,17 @@ supply the inspector, build costs and Forge.
 | --- | ---: | ---: | ---: | --- | --- |
 | Gunner | 60 | 4 | 8 × 2 | Single shot | Pierce hits up to two neighbours for half damage. Shatter triples damage to shields. |
 | Frost | 75 | 3 | 4 × 1 | Pulse hits all in reach and slows 40% for 0.7 s | Deep Chill slows 60% for 1 s. Ice Shards doubles damage. |
-| Mortar | 100 | 2–6 | 16 × 0.625 | Predict a position 0.7 s ahead and commit to a blast of radius 1.25 | Siege doubles damage in radius 0.8. Wide Burst reaches 1.9. |
-| Tesla | 115 | 3.5 | 14 × 1.25 | Three targets, jumps up to two cells, 70% damage retained per jump | Relay reaches five targets with three-cell jumps. Surge hits two for 150% each. |
-| Missile | 140 | 1.5–7 | 32 × 0.5 | Track for 0.45 s. Splash deals half damage within one cell. | Warhead doubles the direct hit and loses splash. Cluster extends splash to 1.75. |
-| Laser | 140 | 5.5 | 12 × 1 | Shoot through the target to full range in a strip 0.6 cells wide | Focus triples the primary hit. Sweep widens the strip to 1.5. |
+| Mortar | 80 | 3 ahead | 16 × 0.625 | Blast a fixed point after 0.7 s, radius 1.25 | Siege doubles damage in radius 0.8. Wide Burst reaches 1.9. |
+| Tesla | 115 | 3.5 | 14 × 1.25 | Double shield damage. Three targets, two-cell jumps, 70% damage retained per jump. | Relay reaches five targets with three-cell jumps and slows 40% for 0.3 s. Surge doubles the first hit and jumps once for half that hit. |
+| Missile | 160 | 3.5–8 | 32 × 0.5 | Track for 0.45 s. Splash deals half damage within one cell. | Warhead hunts the toughest target, doubles the direct hit and loses splash. Cluster extends splash to 1.75. |
+| Laser | 140 | 6 | 12 × 1 | Pierce every enemy within 0.3 cells of a fixed line | Focus triples the hit nearest the Core in the beam. Sweep reaches one cell either side of the line. |
+
+Mortar and Laser face one of four grid directions. Preview the covered
+road cells before confirming the purchase. Rotate with the compass or
+R before building or during play, for free. Rotation preserves the firing
+timer and shells already in flight. The Mortar fires only when it expects
+an enemy inside its blast at impact. A later slow or speed boost can
+change who gets hit.
 
 The inner ring marks a minimum targeting distance. An explosion may still
 hit enemies inside it. Shells and missiles keep their damage and payload
@@ -171,14 +180,39 @@ direction remain open.
 
 ## Enemies and encounter design
 
-**Live.** [Formations](../packages/engine/src/crossing/waves.ts) vary
-the timing and population on each approach. Numbers below are per enemy.
+**Live.** The seed selects a population independently of terrain. Each
+[schedule](../packages/engine/src/crossing/waves.ts) opens with the same
+Scouts and Guards. From wave two, the population sets the recurring
+problem and the final formation.
+
+| Population | Pressure | Decision to try |
+| --- | --- | --- |
+| Convoy | Shielded escorts, Hinges and armoured Heavies | Cover an exposed bend, concentrate heavy hits or strip escort shields. |
+| Swarm | Dense packs and Carriers leave Scouts behind the first blast. | Cover the junction and leave a second firing position downstream. |
+| Raid | Coursers alternate approaches while Drummers speed up nearby allies. | Interrupt sprints along both roads or concentrate fire at the merge. |
+
+The roads show incoming types and paths during planning and in the last
+five seconds before a wave when no site or tool is selected. Tap an entry,
+road or forecast to inspect either approach and browse waves in the
+inspector. The island stays visible and a running battle continues.
+Each group lists its type, size and first arrival in game seconds from
+wave launch. These counts describe scheduled arrivals. A Carrier's
+Scouts appear only if it dies.
 
 | Body | HP + shield | Cells/sec | Core damage | Scrap | What the player can read |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Scout | 16 + 0 | 2.2 | 1 | 3 | A fast survivor can escape a late firing zone. |
 | Guard | 16 + 48 | 1.6 | 2 | 5 | Long breaks in fire let a shield return. Shield hits interrupt recovery. |
-| Heavy | 160 + 240 | 1.2 | 8 | 16 | A single leak can consume much of the remaining margin. |
+| Heavy | 320 + 0 | 1.2 | 8 | 16 | Four points of armour blunt small hits. One breach can consume much of the remaining margin. |
+| Hinge | 72 + 0 | 1.4 | 3 | 6 | Sheds six points of armour within half a cell of a bend on its own path. |
+| Carrier | 80 + 0 | 1.6 | 4 | 3 | Killing one releases three ordinary Scouts at and behind the wreck after the volley resolves. |
+| Courser | 40 + 0 | 1.8–3.6 | 2 | 4 | Sprints after two seconds without a hit. Any hit interrupts it and resets that timer. |
+| Drummer | 64 + 0 | 1.8 | 2 | 5 | One second of warning precedes a pulse every four seconds. Kill it before the next pulse. |
+
+Armour subtracts a flat amount from each hit, leaving at least a quarter
+of its damage. A Drummer adds 0.8 cells/s to other enemies within 2.5
+cells for two seconds. Further pulses refresh the boost. Chill applies
+to the resulting speed. See [movement and damage](../packages/engine/src/crossing/foes.ts).
 
 **Direction.** A population should give the whole battle a recognisable
 problem. Introduce a behaviour in isolation, mix it with a complementary
@@ -186,13 +220,12 @@ threat, then bring it back with an escort at the finish. Expose the cue,
 consequence and at least two credible answers. A hard immunity to one
 effect can be exceptional. Avoid making one named weapon mandatory.
 
-**Proposal for the next encounter set.** Hold the budget, start, wave
-value and relic access steady. Compare a packed column against staggered
-pressure across approaches. Then vary enemy composition. Look for changes
-to purchase order, location and branch. A player should recognise which
-defence is failing in time to act. A boss should test the lesson of its
-island through its escorts or behaviour. Pure health scaling risks making
-every finale favour the same single-target weapon.
+**Acceptance.** Compare all three populations on the same island in the
+lab. Hold starting funds and relic access steady, record actual kill
+income and look for changes to purchase order, location, facing and
+branch. In play, the player should recognise which defence is failing in
+time to act. A future boss should test the lesson of its island through
+its escorts or behaviour.
 
 **Difficulty direction.** Use one setting while finding the battle.
 On Standard, excellent combinations of towers and positioning alone can
@@ -213,7 +246,7 @@ preserves the previous placement and its bonuses.
 | --- | --- | --- |
 | Overclock | +25% fire rate | 2.5 shots/sec |
 | Ember | +50% damage | 12 damage |
-| Prism | +25% range | 5 cells |
+| Prism | +25% range, or +25% blast radius for Mortar at the same fixed point | 5 cells |
 
 All three can affect the same tower. The present set contains one of each.
 It cannot settle the design of duplicates, same-stat stacking or compounded
@@ -260,8 +293,9 @@ from an intact one without reading a stat.
 | Sound | Combat must be readable muted. | Propose restrained feedback for spending, shield breaks, danger, activation and results. Test priority, volume and mute. Music scope is undecided. |
 
 Keep [visual references](design/visual-direction.md) with the art decisions.
-The first full art review needs two weapon effects firing together. Keep
-testing the busiest encounter and most crowded relic cluster after that.
+Check enemy silhouettes and status changes under overlapping fire, then
+terrain transitions and tower detail at different zoom levels. Judge
+the busiest encounter and most crowded relic cluster after each change.
 
 ## Screens, learning and recovery
 
@@ -313,6 +347,7 @@ an equivalent restorable state. A seed alone cannot survive a generator change.
 
 | Area | Current treatment | What would justify revisiting it |
 | --- | --- | --- |
+| Capacitor | Parked. Automatic attacks leave little control over the death blast. A lethal breach is too punitive. | A boss encounter where the player can deliberately time or direct the explosion. |
 | Tilesmith, collectible terrain, barriers, editor | Parked. Cell generation can proceed independently. | Players want to author whole challenges. First test a full map under the same route validation. |
 | Prospecting, digging, crystals, sockets and imprints | Rough ground and foundations cover expansion. Other rules parked. | Demonstrate a new placement choice that cannot emerge from exposure, adjacency or cost. |
 | Miners, tiered ore, labs, aspects, shards and research | Parked. Scrap pays for the battle. | A meaningful sacrifice for future gain also engages a veteran. Compare one investment against spending directly on defence. |

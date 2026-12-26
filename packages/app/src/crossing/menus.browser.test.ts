@@ -30,7 +30,7 @@ describe('Crossing interface', () => {
       expect(Array.from(bench.querySelectorAll('.stat b'), (el) => Number(el.textContent))).toEqual([
         gun.damage,
         gun.rate,
-        gun.range,
+        kind === 'mortar' ? gun.radius : gun.range,
       ]);
     }
   });

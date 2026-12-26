@@ -39,12 +39,13 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
         'Field manual',
         `
     <div class="manual">
-      <p>${icon('flag')}<span>Defend the blue Core for ${frame.waves} waves. Follow the roads from both orange flags.</span></p>
-      <p>${icon('gun', true)}<span>Build on green ground. A foundation opens rough earth. Tap a tower to sell or specialise it once. The inner ring marks a blind spot.</span></p>
-      <p>${icon('range', true)}<span>Place a relic beside your towers. Diagonals count. Move relics freely, even in combat.</span></p>
+      <p>${icon('flag')}<span>Defend the blue Core for ${frame.waves} waves. Tap a road to trace it and inspect arriving groups. Times are relative to wave start.</span></p>
+      <p>${icon('gun', true)}<span>Build on green ground. Foundations open rough ground. Tap a tower to sell or specialise it once.</span></p>
+      <p>${icon('mortar', true)}<span>Aim Mortar or Laser along a grid axis before buying. Rotate freely from the tower panel. Missile cannot lock inside the orange ring.</span></p>
+      <p>${icon('range', true)}<span>Place a relic beside your towers. Diagonals count. Move freely in combat. Prism expands the Mortar blast.</span></p>
       <p>${icon('foe')}<span>Waves follow automatically. Pause stops building. Drag to pan and pinch or scroll to zoom.</span></p>
     </div>
-    <p class="shortcuts">Space launch / pause \u00b7 F fit \u00b7 Esc back<br>1 Gunner / 2 Foundation / 3-7 towers \u00b7 Q / W / E relics</p>` +
+    <p class="shortcuts">Space launch / pause \u00b7 F fit \u00b7 Esc back<br>1 Gunner / 2 Foundation / 3-7 towers / R rotate \u00b7 Q / W / E relics</p>` +
           back(),
       )
     );
@@ -67,7 +68,7 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
   return (
     run +
     panel(
-      planning ? 'The Crossing' : 'Paused',
+      planning ? 'ASCII Defence' : 'Paused',
       button('resume', 'Return to game', planning ? 'Back to island' : 'Resume', 'primary') +
         '<div class="activities">' +
         button('manual', 'Field manual', icon('flag', true) + 'Field manual', 'secondary') +
@@ -98,6 +99,6 @@ export function preview(linked: ReadonlySet<Relic>, kind: TowerKind = 'gun') {
     .join('')}</div>
     <div class="bench">
       <div>${icon(kind)}<b>${TOWERS[kind].name}</b><small>${linked.size} linked</small></div>
-      <div>${stat('Damage', base.damage, gun.damage)}${stat('Shots / s', base.rate, gun.rate)}${stat('Max range', base.range, gun.range)}</div>
+      <div>${stat('Damage', base.damage, gun.damage)}${stat('Shots / s', base.rate, gun.rate)}${kind === 'mortar' ? stat('Blast radius', base.radius!, gun.radius!) : stat('Max range', base.range, gun.range)}</div>
     </div><p class="tower-note">${TOWERS[kind].description}</p>`;
 }

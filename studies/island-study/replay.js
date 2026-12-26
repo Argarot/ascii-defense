@@ -174,7 +174,7 @@ function render() {
   for (const [i, title, val, c] of [
     [82, 'CORE', frame.hp + ' / ' + frame.maxHp, red],
     [140, 'SCRAP', frame.scrap, amber],
-    [190, 'WAVE', pad(frame.wave) + ' / 05', aqua],
+    [190, 'WAVE', pad(frame.wave) + ' / ' + pad(frame.waves), aqua],
   ]) {
     label(i, 5, title, pale);
     label(i + title.length * 3 + 4, 5, val, c);
@@ -243,15 +243,16 @@ function render() {
     '     *;   \u2571\u2500 \u2500\u2572;  \u2571 \u2571\u2500\u2572 \u2572; \u2571 \u2571   \u2572 \u2572;\u25c6 \u2502  *  \u2502 \u25c6; \u2572 \u2572   \u2571 \u2571;  \u2572 \u2572\u2500\u2571 \u2571;   \u2572\u2500 \u2500\u2571;     *',
   );
   sections(125, 'NEXT WAVE');
-  label(side + 80, 125, '05', aqua, 'end');
-  label(side + 5, 132, '4 heavies + 18 guards', ice, 'start', false);
-  label(side + 5, 138, '20 scouts', ice, 'start', false);
+  label(side + 80, 125, pad(frame.wave + 1), aqua, 'end');
+  const [first, ...rest] = frame.upcoming.split(' + ');
+  label(side + 5, 132, first, ice, 'start', false);
+  label(side + 5, 138, rest.join(' + '), ice, 'start', false);
   box(side + 5, 146, 75, 12, 0x336e7d, 0x123242);
   label(side + 11, 150, frame.remaining + ' LEFT', ice);
   label(side + 73, 150, 'IN ' + Math.ceil(frame.nextIn / 20) + ' S', aqua, 'end');
   box(5, R - 14, 67, 10, line, dark);
   label(10, R - 11, 'WAVE 04  /  REPLAY', aqua);
-  if (menu) drawMenu();
+  if (menu) drawMenu(frame);
   screen.raster(pixels);
   ctx.putImageData(im, 0, 0);
   if (!singleGrid)
@@ -263,7 +264,7 @@ function render() {
     }
 }
 
-function drawMenu() {
+function drawMenu(frame) {
   for (let k = 1; k < screen.words.length; k += 3) {
     screen.words[k] = mix(screen.words[k], dark, 0.65);
     screen.words[k + 1] = mix(screen.words[k + 1], dark, 0.65);
@@ -278,11 +279,11 @@ function drawMenu() {
   label(x + 10, y - 1, 'ISLAND 01', teal);
   run(x + (singleGrid ? 39 : 30), y, '\u251c\u2500', teal);
   label(x + 10, y + 11, 'BATTLE PAUSED', ice);
-  label(x + 146, y + 11, '04 / 05', aqua, 'end');
+  label(x + 146, y + 11, pad(frame.wave) + ' / ' + pad(frame.waves), aqua, 'end');
   run(x + 10, y + 18, '\u2500'.repeat(136), line);
   label(x + 10, y + 25, 'FIELD MANUAL', teal);
   for (const [off, s] of [
-    [34, 'Hold the blue Core for five waves.'],
+    [34, 'Hold the blue Core for ' + frame.waves + ' waves.'],
     [40, 'Attackers enter at the orange flags.'],
     [51, 'Place a relic beside a Gunner to boost it.'],
     [57, 'Diagonal neighbours count.'],

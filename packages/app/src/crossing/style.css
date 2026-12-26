@@ -451,9 +451,27 @@ em {
   justify-content: space-between;
 }
 .foes {
-  gap: 8px;
-  font-size: 13px;
-  margin: 10px 0 15px;
+  color: var(--quiet);
+  font-weight: normal;
+  font-size: 12px;
+  line-height: 15px;
+  text-transform: none;
+}
+#forecast {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  width: 100%;
+  padding: 4px 8px;
+  min-height: 55px;
+  gap: 3px;
+  margin-bottom: 7px;
+  background: #0e2235;
+}
+.forecast-label {
+  font-size: 12px;
+  color: var(--mint);
 }
 #launch,
 .primary,
@@ -662,9 +680,6 @@ dialog[data-screen='forge'] {
   .upgrade {
     padding: 5px 12px;
   }
-  .foes {
-    margin: 5px 0 10px;
-  }
 }
 @media (max-width: 1000px) {
   #app {
@@ -796,6 +811,7 @@ dialog[data-screen='forge'] {
   }
   #forecast {
     flex: 1;
+    margin-bottom: 0;
   }
   .forecast-label,
   .forecast-label strong,
@@ -928,7 +944,8 @@ dialog[data-screen='forge'] {
     font-size: 11px;
   }
   .forecast-label .lettering {
-    display: none;
+    max-width: 48%;
+    height: auto;
   }
   dialog {
     padding: 14px;
@@ -1112,5 +1129,244 @@ dialog[data-screen='forge'] {
   }
   .detail .stat {
     padding-block: 0;
+  }
+}
+.compass {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.compass button {
+  min-width: 0;
+  font-size: 16px;
+}
+.aim-status {
+  font-size: 13px;
+  margin: 12px 0;
+  color: var(--mint);
+}
+.aim-status.warning {
+  color: var(--gold);
+}
+.commit .price {
+  margin: 0;
+}
+.detail.rotatable .upgrade {
+  padding-block: 5px;
+}
+.report {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.browsing,
+.route-choice,
+.pack {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.browsing {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.browsing b {
+  margin-inline: auto;
+  color: var(--mint);
+}
+.route-choice button {
+  flex: 1;
+  padding-inline: 0;
+  letter-spacing: 0;
+}
+.route-choice button:first-child {
+  color: var(--gold);
+}
+.route-choice button:last-child {
+  color: #9ce5ff;
+}
+.manifest {
+  margin-top: 8px;
+}
+.pack {
+  padding: 1px 6px;
+  width: 100%;
+  text-transform: none;
+  justify-content: flex-start;
+  margin-bottom: 3px;
+  background: #12293d;
+}
+.pack span:first-child {
+  width: 4ch;
+  font-size: 12px;
+  color: var(--quiet);
+  font-weight: normal;
+}
+.pack span:last-child {
+  margin-left: auto;
+  color: var(--mint);
+}
+.pack img {
+  width: 36px;
+  height: 30px;
+}
+.notes {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.notes > b {
+  color: var(--gold);
+}
+.notes small {
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+}
+#dossier {
+  margin: 6px 0 12px;
+  padding: 8px;
+  background: #081622;
+  border-left: 3px solid var(--mint);
+  font-size: 13px;
+}
+#dossier strong {
+  color: var(--mint);
+}
+#dossier p {
+  margin: 4px 0 0;
+}
+.compass button[aria-pressed='true'] {
+  font-size: 13px;
+  padding-inline: 1px;
+}
+@media (max-height: 820px) and (orientation: landscape) {
+  .detail.rotatable .stat {
+    padding: 1px 0;
+  }
+  .detail.rotatable .featured,
+  .detail.rotatable .backline,
+  .detail.rotatable .benefits {
+    margin: 4px 0;
+  }
+  .detail.rotatable .secondary {
+    margin-top: 3px;
+  }
+  .detail.rotatable .upgrade small {
+    margin-top: 2px;
+    line-height: 16px;
+  }
+}
+@media (max-width: 760px) and (min-height: 601px), (orientation: portrait) and (min-width: 761px) {
+  .report .pack {
+    min-height: 42px;
+    margin-bottom: 1px;
+  }
+  .report {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 4px;
+  }
+  .browsing {
+    margin: 0;
+  }
+  .manifest {
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 10px;
+    grid-column: 1/-1;
+  }
+  #dossier {
+    margin: 4px 0;
+  }
+  .notes small {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  #tools .compass {
+    grid-column: 1/-1;
+  }
+  #tools .aim-status {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  #tools .aiming .abandon,
+  #tools .aiming .commit {
+    grid-column: auto;
+  }
+  #tools .rotatable .compass {
+    grid-column: 2;
+    grid-row: 1;
+    margin-right: 52px;
+  }
+  #tools .rotatable .featured {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #forecast {
+    padding: 1px 6px;
+  }
+  #encounter {
+    padding-block: 4px;
+  }
+  .forecast-label .lettering {
+    max-height: 16px;
+    width: auto;
+  }
+}
+@media (max-width: 590px) {
+  .report {
+    display: block;
+  }
+  .route-choice {
+    margin: 2px 0;
+  }
+  .manifest {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .pack {
+    font-size: 12px;
+    padding: 0 3px;
+    gap: 4px;
+  }
+  .pack img,
+  .notes small {
+    display: none;
+  }
+  .notes,
+  #dossier {
+    font-size: 12px;
+  }
+  #dossier {
+    padding: 2px;
+  }
+  #tools .rotatable .compass {
+    gap: 1px;
+    grid-column: 1/-1;
+    grid-row: auto;
+    margin: 0;
+  }
+  #tools .rotatable .compass button {
+    font-size: 12px;
+  }
+  #tools .rotatable .featured {
+    grid-column: 1/-1;
+  }
+  #tools .rotatable .benefits {
+    display: none;
+  }
+  #tools .rotatable .upgrade {
+    min-height: 44px;
+  }
+  #forecast {
+    min-width: 0;
+    min-height: 48px;
+  }
+  #forecast .foes {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 10px;
   }
 }

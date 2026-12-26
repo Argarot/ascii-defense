@@ -12,11 +12,31 @@ out of the baseline, including assumptions in older design notes.
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
 Use the [playable release plan](../ROADMAP.md#playable-release-plan).
 Use one [product specification](../PRD.md) through release. The Crossing
-is a milestone. The menu and Forge preview already exist. The normal game now has
-[cell generation and six weapons](../lab/arsenal.md). Test pace when
-formations demand distinct responses. Review
-[interface lettering and zoom](visual-direction.md#interface-lettering)
-next, while several weapons fire together.
+is a milestone. The menu and Forge preview already exist. The
+[earlier six-weapon build](../lab/arsenal.md) preserved the tension of
+pushing attackers back, but the director found the towers interchangeable,
+the enemies hard to distinguish and the map mostly a question of efficiency.
+[Three populations and distinct firing zones](../PRD.md#enemies-and-encounter-design)
+give us a way to test those concerns. Whether they solve them is open.
+
+## Visual review in sections
+
+**Next session · Enemies and status.** Start the design review with a
+muted fight on the normal island. Can Daniil recognise a threat on the
+road, see its state change under fire and decide what to do? Check at fit
+and close zoom. The [review plan](../ROADMAP.md#the-next-session) lists
+the example islands. Agree on one readability priority before changing
+more artwork.
+
+| Later section | Question for the director | Bring to the review |
+| --- | --- | --- |
+| Terrain transitions | Where does a road, shoreline or change of ground become hard to follow? | The same bend with and without traffic, keeping terrain and hit testing fixed. |
+| Tower detail and zoom | What extra information should a closer view reveal about a weapon or its upgrade? | A comparison at the same camera angle, including an active firing zone and links. Review [interface lettering](visual-direction.md#interface-lettering) separately from battlefield glyph density. |
+| Relief and eventual biomes | Which cues distinguish regions without hiding the road or suggesting false combat bonuses? | Reopen with geography. Test enemy composition before climate-based weapon modifiers. |
+
+**At each wrap**, explicitly say what the next session will cover and what
+decision it needs. Leave later sections open. Further art, level-of-detail
+rendering, terrain rules, XP, economy and balance need separate scope.
 
 ## Redesign phases
 
@@ -52,8 +72,11 @@ to boss. Add relics, compare builds and validate the integrated experience.
 Preserve the normal entry point and the old game on its branch. No separate
 mode. Assess release readiness independently from internal milestones.
 
-D98 sets the direction for Build 2. Bring the results of each playable
-change into the next decision. Keep the release feature list open.
+D98 sets the direction for Build 2. [D105–D109](../ROADMAP.md#decisions)
+record the encounter choices, the cut and the visual agenda. The
+on-road preview must convey the groups and their paths. Tapping the
+road or entry should reveal details inline while combat continues.
+Keep the release feature list open.
 
 ## Phase II opening review
 

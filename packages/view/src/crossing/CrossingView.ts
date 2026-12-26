@@ -1,4 +1,13 @@
-import type { Frame, Island, Relic, TowerKind } from '@ascii-defense/engine';
+import {
+  towerStats,
+  type Facing,
+  type Frame,
+  type Island,
+  type Relic,
+  type TowerKind,
+} from '@ascii-defense/engine';
+import { drawForecast, type RoutePreview } from './forecast';
+import { bearing, coverage, wash } from './aim';
 import { isReducedMotion } from '../motion';
 import { GW, GH, mix } from './glyphs';
 import { Landscape, ocean, type Site } from './landscape';
@@ -114,25 +123,6 @@ export class CrossingView {
     return { x: this.left + u * GW * this.scale, y: this.top + v * GH * this.scale };
   }
 
-  private wash(cell: number, hue: number, strength: number) {
-    const w = this.land.world;
-    for (const k of this.land.cells[cell]) w.tint(k % w.cols, floor(k / w.cols), hue, strength);
-  }
-  private range(p: Site, radius: number, kind?: TowerKind, minimum = 0) {
-    const w = this.land.world;
-    // The tint is strongest where a covered route runs. The outline is
-    // continuous in world space even where the ground itself is lowered.
-    for (const site of this.land.sites) {
-      if (site.terrain === 'void') continue;
-      const dx = site.x - p.x,
-        dy = site.y - p.y;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < minimum * minimum) this.wash(site.id, 0xff7145, site.road ? 0.4 : 0.17);
-      else if (d2 <= radius * radius) this.wash(site.id, mint, site.road ? 0.33 : 0.125);
-    }
-    w.trace(ring(p.x, p.y, 0.078, radius, 80), kind === 'frost' ? 0x8beeff : 0xa8fbe5);
-    if (minimum) w.trace(ring(p.x, p.y, 0.078, minimum, 40), 0xff8059);
-  }
   private outline(p: Site, ink: number, size: number) {
     const edges = ring(p.x, p.y, p.z + 0.012, size);
     for (let k = 0; k < 4; k++) this.land.world.edge(edges[k], edges[(k + 1) % 4], ink);
@@ -167,6 +157,9 @@ export class CrossingView {
     carried?: Relic,
     previewKind?: TowerKind,
     minRange = 0,
+    facing: Facing = 0,
+    radius?: number,
+    routePreview?: RoutePreview,
   ) {
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
@@ -176,22 +169,65 @@ export class CrossingView {
     const nearby = new Set<number>();
     w.begin();
     this.land.animate(ms);
+    if (routePreview) {
+      const sx = GW * this.scale,
+        sy = GH * this.scale;
+      drawForecast(
+        this.land,
+        frame.population,
+        routePreview,
+        {
+          left: max(0, Math.ceil(-this.left / sx)),
+          top: max(0, Math.ceil(-this.top / sy)),
+          right: min(w.cols, floor((this.width - this.left) / sx)),
+          bottom: min(w.rows, floor((this.height - this.top) / sy)),
+        },
+        ms,
+      );
+    }
     for (const cell of frame.foundations) foundation(w, sites[cell]);
     const inspection =
       frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);
-    if (preview > 0 && anchor) this.range(anchor, preview, previewKind, minRange);
-    else if (preview === 0 && inspection)
-      this.range(sites[inspection.cell], inspection.range, inspection.kind, inspection.minRange);
+    let guide: { site: Site; facing: Facing } | undefined;
+    const model =
+      preview > 0 && anchor && (previewKind === 'mortar' || previewKind === 'laser')
+        ? {
+            ...towerStats(previewKind, anchor.id, map.width, frame.relics),
+            kind: previewKind,
+            facing,
+            cell: anchor.id,
+            branch: null,
+            angle: (facing * Math.PI) / 2,
+            kills: 0,
+            refund: 0,
+          }
+        : undefined;
+    if (preview > 0 && anchor) {
+      coverage(this.land, anchor, previewKind ?? 'gun', preview, minRange, facing, radius ?? model?.radius);
+      if (previewKind === 'mortar' || previewKind === 'laser') guide = { site: anchor, facing };
+    } else if (preview === 0 && inspection) {
+      const p = sites[inspection.cell];
+      coverage(
+        this.land,
+        p,
+        inspection.kind ?? 'gun',
+        inspection.range,
+        inspection.minRange,
+        inspection.facing,
+        inspection.radius,
+      );
+      if (inspection.facing !== undefined) guide = { site: p, facing: inspection.facing };
+    }
     const activeRelic =
       placed.find((k) => frame.relics[k] === hover) ?? placed.find((k) => frame.relics[k] === selected);
     const origin = preview === -1 ? anchor : activeRelic ? sites[frame.relics[activeRelic]] : undefined;
     const tint = carried ? relicInk[carried] : activeRelic && preview !== -1 ? relicInk[activeRelic] : mint;
-    const canPlace =
-      preview === -1 &&
+    const vacant =
       anchor &&
       (anchor.terrain === 'ready' || frame.foundations.includes(anchor.id)) &&
       !frame.guns.some((g) => g.cell === anchor.id) &&
       !placed.some((k) => frame.relics[k] === anchor.id);
+    const canPlace = preview === -1 && vacant;
     if (origin) {
       for (const p of sites) {
         if (
@@ -202,12 +238,12 @@ export class CrossingView {
         )
           continue;
         nearby.add(p.id);
-        this.wash(p.id, tint, 0.24);
+        wash(this.land, p.id, tint, 0.24);
         this.outline(p, tint, 0.46);
       }
     }
-    if (sites[hover]) this.wash(hover, mint, 0.32);
-    if (sites[selected]) this.wash(selected, gold, 0.27);
+    if (sites[hover]) wash(this.land, hover, mint, 0.32);
+    if (sites[selected]) wash(this.land, selected, gold, 0.27);
 
     for (const gun of frame.guns)
       for (const key of gun.relics) {
@@ -231,9 +267,10 @@ export class CrossingView {
       actors.push({ order: depth(p.x, p.y), paint: () => paint(p) });
     };
     add(map.core, (p) => core(w, p, frame.hp / frame.maxHp, ms));
-    map.routes.forEach((route, i) => add(route[0], (p) => entry(w, p, i, ms)));
+    map.entries.forEach((cell, i) => add(cell, (p) => entry(w, p, i, ms)));
     for (const key of placed) add(frame.relics[key], (p) => relic(w, p, key, ms));
     if (canPlace && carried) add(anchor.id, (p) => relic(w, p, carried, ms));
+    if (model && vacant) add(model.cell, (p) => turret(w, p, model, 100, ms));
     for (const gun of frame.guns) {
       const age = still ? 100 : max(0, frame.tick - (latest.get(gun.cell) ?? -100));
       add(gun.cell, (p) => {
@@ -256,6 +293,7 @@ export class CrossingView {
         if (nearby.has(gun.cell))
           wire(w, origin, sites[gun.cell], carried ?? activeRelic ?? 'haste', ms, true);
     }
+    if (guide) bearing(w, guide.site, guide.facing);
     this.traffic.draw(w, map, frame.enemies, frame.shots, tips, ms, frame.tick, still, frame.projectiles);
     this.present();
   }

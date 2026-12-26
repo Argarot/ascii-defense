@@ -157,23 +157,51 @@ try {
     assert.deepEqual(wrong, [], 'Picking a cell centre at fit');
     assert.deepEqual(await island(), sample);
   }
+  for (const lane of [0,1]) {
+    await select(sample.entries[lane]);
+    assert.equal(await page.locator('[data-act=road-'+lane+']').getAttribute('aria-pressed'),'true');
+    await click('later');
+    assert.match(await page.locator('.manifest').innerText(),lane?/Guard/:/Hinge/);
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    await click('cancel');
+  }
   for (const [kind, branch, cost] of [
-    ['gun','pierce',60], ['frost','deep',75], ['mortar','siege',100],
-    ['tesla','relay',115], ['missile','cluster',140], ['laser','focus',140],
+    ['gun','pierce',60], ['frost','deep',75], ['mortar','siege',80],
+    ['tesla','relay',115], ['missile','cluster',160], ['laser','focus',140],
   ]) {
     await select(site);
     await click(kind);
+    const fixed = ['mortar','laser'].includes(kind);
+    if(fixed) {
+      await page.waitForSelector('.aiming');
+      await click('aim-1');
+      assert.equal((await state()).scrap,180);
+      assert.equal((await state()).guns.length,0);
+      await click('confirm');
+    }
     await page.waitForFunction(k => globalThis.__crossing.frame.guns[0]?.kind === k, kind);
     assert.equal((await state()).scrap, 180 - cost);
     await place('power', ember);
     await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].relics.includes('power'));
     await select(site);
+    if (fixed) {
+      assert.equal((await state()).guns[0].facing,1);
+      await click('aim-2');
+      await page.waitForFunction(()=>globalThis.__crossing.frame.guns[0].facing===2);
+      assert.equal((await state()).scrap,180-cost);
+    }
+    if (cost+40>180) {
+      await click('two');
+      await click('launch');
+      await page.waitForFunction(()=>globalThis.__crossing.frame.scrap>=40,null,{timeout:25000});
+    }
     await click(branch);
     await page.waitForFunction(b => globalThis.__crossing.frame.guns[0].branch === b, branch);
     const refund = (await state()).guns[0].refund;
     await click('sell');
     await page.waitForFunction(() => globalThis.__crossing.frame.guns.length === 0);
-    assert.equal((await state()).scrap, 180 - cost - 40 + refund);
+    if(cost+40<=180)assert.equal((await state()).scrap, 180 - cost - 40 + refund);
+    else assert((await state()).scrap>=refund);
     await click('menu');
     await click('retry');
     await page.waitForFunction(() => globalThis.__crossing.frame.scrap === 180);

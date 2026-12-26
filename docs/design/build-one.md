@@ -8,22 +8,37 @@ stays on its own branch.
 
 ## Play a battle
 
-Defend the blue Core for five waves on a generated island. The two orange
-flags mark the entrances in use. Follow the lighter roads to their junction.
+Defend the blue Core through eight waves. Follow the amber A and blue B
+paths until they merge. During planning the portraits by each flag show
+which enemies are coming. The paths light again five seconds before each
+subsequent wave if you have no build or inspection active.
+
+- Tap a road or the forecast above Launch to open the inspector. Switch
+  roads at a junction, browse all eight waves and tap an enemy group to
+  see its behaviour. Times begin at the start of that wave. The battle
+  keeps running. Tap a build site or close the inspector to return.
+- Try wave two on [Convoy](https://argarot.github.io/ascii-defense/?seed=1),
+  [Swarm](https://argarot.github.io/ascii-defense/?seed=4) and
+  [Raid](https://argarot.github.io/ascii-defense/?seed=2). The opening is shared.
+  The [enemy guide](../PRD.md#enemies-and-encounter-design) covers all seven bodies.
 
 - Click green ground and pick a tower, or select the tower first. You have
-  180 Scrap. Gunner catches leaks, Frost slows groups, Mortar leads its
-  shots, Tesla chains, Missile tracks and Laser strikes a line. Mortar and
-  Missile cannot target inside the orange ring. See [costs and upgrades](../PRD.md#towers-specialisation-and-experience).
+  180 Scrap. Gunner catches leaks, Frost slows groups, Tesla chains, and
+  Missile tracks targets outside its orange exclusion ring. See [costs and upgrades](../PRD.md#towers-specialisation-and-experience).
   Rough brown ground needs a **Foundation** first. The first costs 20,
   then each additional foundation costs 10 more. They survive a sale.
+- Mortar and Laser show a preview before purchase. The compass follows
+  the tilted grid. Choose a direction and confirm the build. Mortar
+  anticipates arrivals in a blast centred three cells ahead. Laser fires
+  along a fixed strip. Rotate either for free with its compass or **R**.
+  A shell in flight lands at the old target even if you turn the tower.
 - Click a tower's base for range, stats, specialisation or sale. Spend 40
   to specialise. For example, a Gunner can choose **Pierce** to hit up to two nearby enemies at half damage, or
   **Shatter** for triple damage against shields. Each choice is permanent
   on its tower. Selling refunds 70% of the investment.
 - Place a relic on its own site. Its links reach every adjacent tower,
   including diagonals. **Overclock** adds 25% fire rate, **Ember** adds
-  50% damage and **Prism** adds 25% range. All three work together.
+  50% damage and **Prism** adds 25% range. Prism increases Mortar blast radius while keeping the aim fixed. All three work together.
   Select a placed relic to move or pick it up for free, even mid-wave.
 - Launch when ready. Waves start 30 game seconds apart. Kills pay Scrap
   and later waves bring 20 extra each. Build during combat. Pause locks
@@ -95,7 +110,8 @@ and persistence remain outside Build 1.
   20 Hz steps. Speed changes wall time per tick.
 - The [generator](../../packages/engine/src/crossing/cellIsland.ts) draws
   a connected island and both active roads cell by cell. [Waves](../../packages/engine/src/crossing/waves.ts)
-  define the same formations and timing on every island.
+  use a separate seeded draw. Retry reproduces the map and population.
+  The player cannot trigger a counter by buying a particular tower.
 - The [view](../../packages/view/src/crossing/CrossingView.ts) uses one
   global 4×5 bitmap character grid, cached terrain and ground-cell picking.
   Canvas displays the composed grid. Walker offsets affect the picture only.
@@ -119,6 +135,6 @@ different buying rules. The [measurements](../lab/arsenal.md) describe
 what the script can establish. `node tools/crossing-sweep.mjs 100`
 compares four Gunner plans. Pass `tiles` after the count for the old maps.
 
-The [tile-era seed 1 regression](../../packages/harness/src/lab/crossingSweep.test.ts)
-holds every command constant except one late Gunner. The control loses.
-The additional purchase saves the Core with 4 HP remaining.
+Run `node tools/crossing-arsenal.mjs 8 all` to hold island geometry
+constant while changing the population. See [the results and limitations](../lab/arsenal.md).
+Use `node tools/visual-review-browser.mjs` to verify the three art comparisons.

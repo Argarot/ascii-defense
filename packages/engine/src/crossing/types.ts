@@ -14,6 +14,10 @@ export interface Island {
   /** Two active routes, including start and ending at the Core. */
   routes: number[][];
 }
+export type Population = 'convoy' | 'swarm' | 'raid';
+export type EnemyKind = 'scout' | 'guard' | 'heavy' | 'carrier' | 'courser' | 'hinge' | 'drummer';
+/** Quarter turns clockwise from world east, in radians facing * PI / 2. */
+export type Facing = 0 | 1 | 2 | 3;
 export type Relic = 'haste' | 'power' | 'range';
 export type TowerKind = 'gun' | 'frost' | 'mortar' | 'tesla' | 'missile' | 'laser';
 export type Branch = 'pierce' | 'shatter' | 'deep' | 'shards' | 'siege' | 'wide'
@@ -21,6 +25,8 @@ export type Branch = 'pierce' | 'shatter' | 'deep' | 'shards' | 'siege' | 'wide'
 export type Phase = 'planning' | 'running' | 'paused' | 'won' | 'lost';
 export interface Gun {
   kind: TowerKind;
+  facing?: Facing;
+  radius?: number; /** Mortar splash radius or Laser half-width in cells */
   minRange: number;
   cell: number;
   branch: Branch | null;
@@ -35,7 +41,12 @@ export interface Gun {
 export interface Walker {
   chilled?: boolean;
   id: number;
-  kind: 'scout' | 'guard' | 'heavy';
+  kind: EnemyKind;
+  open?: boolean;
+  sprinting?: boolean;
+  boosted?: boolean;
+  windup?: number; /** Drummer pulse progress from 0 to 1 */
+  pulse?: boolean;
   x: number;
   y: number;
   dx: number;
@@ -73,6 +84,7 @@ export interface Shot {
   hit: 'shield' | 'break' | 'kill' | 'hit';
 }
 export interface Frame {
+  population: Population;
   tick: number;
   phase: Phase;
   wave: number;
@@ -93,7 +105,8 @@ export interface Frame {
   upcoming: string; /** next wave's forecast text */
 }
 export type BattleAction =
-  | { type: 'build'; cell: number; kind?: TowerKind }
+  | { type: 'build'; cell: number; kind?: TowerKind; facing?: Facing }
+  | { type: 'rotate'; cell: number; facing: Facing }
   | { type: 'foundation' | 'sell'; cell: number }
   | { type: 'specialise'; cell: number; branch: Branch }
   | { type: 'relic'; cell: number; relic: Relic } // cell=-1 returns to tray

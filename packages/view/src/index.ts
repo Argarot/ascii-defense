@@ -33,3 +33,4 @@ export { RenderClock, RENDER_DELAY, TICK_MS as WORLD_TICK_MS } from './board/ren
 export { setPaletteSet } from './palette';
 export { CrossingView } from './crossing/CrossingView';
 export { glyphImage, headingRows } from './crossing/lettering';
+export { enemyPortrait } from './crossing/traffic';

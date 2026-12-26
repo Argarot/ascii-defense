@@ -1,30 +1,34 @@
 # ASCII Defence · Handoff
 
-**Phase V · D102–104 · Entry 47** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D105–109 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
-The director accepted cell generation, wanted less ocean and asked for a
-larger combat increment. Broad coastlines and two routes now use one
-generator on the normal path. The old game stays on `pre-redesign`. Old
-trial seeds refer to different layouts. Record the build with the seed.
+The six-tower test was fun but different towers often produced the same
+plan. [Encounter work](https://github.com/Argarot/ascii-defense/issues/453)
+in [PR #454](https://github.com/Argarot/ascii-defense/pull/454) builds on `5bf93ba`. Verify the merged revision
+and Pages asset before attributing a playtest. Keep one release path on
+`main`. The archived product remains on `pre-redesign`.
 
-Gunner, Frost, Mortar, Tesla, Missile and Laser all support building, sales,
-relic links, two permanent branches and Forge previews. Bastion overlaps
-relics. Refinery depends on parked mining. Keep one product schedule.
-The lead owns engineering choices, estimates and independent pushback.
+- Try [Convoy](https://argarot.github.io/ascii-defense/?seed=1),
+  [Raid](https://argarot.github.io/ascii-defense/?seed=2) or
+  [Swarm](https://argarot.github.io/ascii-defense/?seed=4).
+  Wave one is shared. Inspect the roads before buying. The inspector
+  never pauses the clock. Mortar and Laser now require a facing and can
+  turn freely. See the [controls](design/build-one.md).
+- The [matched-island trials](lab/arsenal.md#three-populations-on-the-same-eight-islands)
+  show differences for Wide Burst and Deep Chill. Both Tesla branches
+  and Cluster still passed every repeated linked trial. Keep balance
+  provisional. Capacitor stays parked.
+- Automated coverage includes all 24 schedules by road, enemy rules,
+  aim, projectile commitment, touch, retries and the visual studies.
+  Real device judgement and the director's playtest are outstanding.
 
-## Evidence and next decision
+## Next session
 
-- [Reproduction and evidence](lab/arsenal.md) include coverage on 500
-  maps and fixed policies on 160. The browser checks cover both buying
-  orders, links, upgrades, sales, retry, tablet layouts and camera picking.
-  Confirm the deployed revision and bundle before relying on a Pages URL.
-- Next is [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
-  Pair the scheduled review with a playable readability improvement.
-  Ask where the player loses the threat under overlapping fire. Retain the
-  [initial speed and lettering feedback](design/build-one.md#first-playtest).
-- After that, vary enemy formations and test [pace](https://github.com/Argarot/ascii-defense/issues/441)
-  during purchases. Build content and verify mechanics first. Keep tuning
-  for [dedicated balance sessions](ROADMAP.md#dedicated-balance-work).
-  Preserve the new geography until the biome
-  and terrain review. Further production requires the director's go-ahead.
+Start the due design review with [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
+First ask where the player lost sight of a threat under overlapping fire
+and whether the forecast changed a placement. [Review the Hinge](https://argarot.github.io/ascii-defense/visual-review/#enemies)
+at a bend before expanding the [art work](design/visual-direction.md#review-in-sections).
+Aim for one playable clarity improvement after agreement. Keep terrain
+edges, detail at zoom, lettering and [speed](https://github.com/Argarot/ascii-defense/issues/441)
+as separate decisions. Avoid new systems or general tuning in this pass.

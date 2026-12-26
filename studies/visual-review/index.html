@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#091622" />
+    <title>ASCII Defence · Art studies</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header><a href="../?seed=1">&lt; Play ASCII Defence</a><span>ART STUDIES / 01</span></header>
+      <nav aria-label="Study">
+        <a href="#enemies">01 Enemies</a><a href="#terrain">02 Terrain</a><a href="#towers">03 Towers</a>
+      </nav>
+      <section>
+        <div class="heading">
+          <div>
+            <h1></h1>
+            <p id="intro"></p>
+          </div>
+          <div class="controls"><button id="motion">Pause</button><button id="scale">Wider view</button></div>
+        </div>
+        <div id="pair">
+          <figure>
+            <figcaption><b>A</b> <span id="before"></span></figcaption>
+            <canvas aria-label="Current treatment"></canvas>
+          </figure>
+          <figure>
+            <figcaption><b>B</b> <span id="after"></span></figcaption>
+            <canvas aria-label="Proposed treatment"></canvas>
+          </figure>
+        </div>
+        <p id="legend"></p>
+      </section>
+      <footer><strong>Watch for</strong><span id="watch"></span><a id="advance"></a></footer>
+    </main>
+    <script type="module" src="./review.js"></script>
+  </body>
+</html>

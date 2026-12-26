@@ -5,6 +5,9 @@ import {
   TICK_HZ,
   type Island,
   type Frame,
+  type Facing,
+  ENEMY,
+  type EnemyKind,
   type Relic,
 } from '@ascii-defense/engine';
 import { CrossingView } from '@ascii-defense/view';
@@ -22,6 +25,8 @@ import {
   weapons,
   type Tool,
 } from './hud';
+import { directional, initialFacing } from './aim';
+import { briefing, type RoadPreview } from './forecast';
 import { installFrames } from './icons';
 import { preview, screen, type Screen } from './menus';
 import { Motion } from './motion';
@@ -37,6 +42,8 @@ const send = (data: Request) => worker.postMessage(data);
 let frame: Frame, island: Island, view: CrossingView;
 let motion = new Motion();
 let tool: Tool | null = null;
+let facing: Facing = 0;
+let route: RoadPreview | undefined;
 let selected = -1,
   hover = -1,
   speed: 1 | 2 = 1;
@@ -101,7 +108,9 @@ function resume() {
   if (frame.phase === 'paused') send({ type: 'resume' });
 }
 function help() {
-  const text = hint(frame, island, hover, selected, tool);
+  const text = route
+    ? 'Tap a group for details. Times from wave start.'
+    : hint(frame, island, hover, selected, tool);
   if ($('tip').textContent !== text) $('tip').textContent = text;
 }
 function update() {
@@ -123,6 +132,9 @@ function update() {
   const detail = gunAt(frame, selected);
   const relic = slotAt(frame, selected);
   const key = [
+    route?.wave,
+    route?.lane,
+    route?.unit,
     selected,
     tool,
     ...weapons.map((kind) => frame.scrap >= TOWERS[kind].cost),
@@ -130,13 +142,15 @@ function update() {
     frame.scrap >= frame.foundationCost,
     frame.foundationCost,
     detail?.branch,
+    detail?.facing,
+    facing,
     detail?.kind,
     detail?.cell,
     ...Object.values(frame.relics),
     relic && frame.guns.length,
   ].join('/');
   if (lastPanel !== key) {
-    const next = inspector(frame, island, selected, tool);
+    const next = route ? briefing(frame, route) : inspector(frame, island, selected, tool, facing);
     if ($('tools').innerHTML !== next) $('tools').innerHTML = next;
     lastPanel = key;
   }
@@ -159,19 +173,26 @@ function render(now: number) {
   if (view && !busy) {
     if (frame.phase === 'planning' || frame.phase === 'running') time += delta * speed;
     const sampled = motion.sample(frame, now, speed);
-    const target = hover < 0 ? selected : hover;
+    const pinned = selected >= 0 && (directional(tool) || directional(gunAt(frame, selected)?.kind));
+    const target = pinned || hover < 0 ? selected : hover;
     const kind = tool && isTower(tool) ? tool : undefined;
     const carried = tool && !isTower(tool) && tool !== 'base' ? tool : undefined;
     const stats = kind && target >= 0 ? towerStats(kind, target, island.width, frame.relics) : undefined;
+    const announce =
+      frame.phase === 'planning' ||
+      (frame.phase === 'running' && frame.wave < frame.waves && frame.nextIn <= 5 * TICK_HZ);
     view.render(
       sampled,
       time,
-      hover,
+      pinned ? -1 : hover,
       selected,
       stats?.range ?? (carried ? -1 : 0),
       carried,
       kind,
       stats?.minRange,
+      facing,
+      stats?.radius,
+      route ?? (announce && !tool && selected < 0 ? { wave: frame.wave } : undefined),
     );
   }
   requestAnimationFrame(render);
@@ -199,6 +220,7 @@ worker.onmessage = ({ data }: MessageEvent<Update>) => {
     view = new CrossingView(board, island);
     resize();
     hover = selected = -1;
+    route = undefined;
     tool = null;
     lastPanel = lastHud = '';
     $('island').textContent = 'ISLAND ' + mapId();
@@ -217,12 +239,29 @@ worker.onmessage = ({ data }: MessageEvent<Update>) => {
 function select(cell = -1, id: Tool | null = null) {
   selected = cell;
   tool = id;
+  const routeWave = route?.wave;
+  route = undefined;
+  if (!tool && cell >= 0 && cell !== island.core) {
+    const lane = island.routes.findIndex((path) => path.includes(cell));
+    if (lane === 0 || lane === 1) {
+      route = { wave: routeWave ?? Math.min(frame.wave, frame.waves - 1), lane };
+      selected = -1;
+    }
+  }
   $('tools').scrollTop = 0;
   update();
 }
-function place(id: Tool, cell: number) {
+function place(id: Tool, cell: number, confirm = false) {
   if (cell < 0) return;
-  if (isTower(id)) send({ type: 'build', cell, kind: id });
+  if (directional(id) && !confirm) {
+    if (gunAt(frame, cell) || slotAt(frame, cell)) return notice('Site occupied');
+    if (island.cells[cell] !== 'ready' && !frame.foundations.includes(cell))
+      return notice(island.cells[cell] === 'rough' ? 'Build a foundation first' : 'Choose open ground');
+    if (cell !== selected || tool !== id) facing = initialFacing(island, frame, cell, id);
+    select(cell, id);
+    return;
+  }
+  if (isTower(id)) send({ type: 'build', cell, kind: id, ...(directional(id) ? { facing } : {}) });
   else if (id === 'base') send({ type: 'foundation', cell });
   else send({ type: 'relic', relic: id, cell });
   // Keep a rejected tool armed for a second attempt on a legal site.
@@ -257,9 +296,41 @@ function command(action: string) {
     return;
   }
   if (dialog.open || done()) return;
+  if (action === 'forecast') {
+    if (route) return select();
+    selected = -1;
+    tool = null;
+    route = { wave: Math.min(frame.wave, frame.waves - 1), lane: 0 };
+    $('tools').scrollTop = 0;
+    return update();
+  }
+  if (route) {
+    if (action === 'earlier' || action === 'later') {
+      route.wave = Math.max(0, Math.min(frame.waves - 1, route.wave + (action === 'earlier' ? -1 : 1)));
+      route.unit = undefined;
+    } else if (action === 'road-0' || action === 'road-1') {
+      route.lane = action === 'road-0' ? 0 : 1;
+      route.unit = undefined;
+    } else if (action.startsWith('unit-') && Object.hasOwn(ENEMY, action.slice(5))) {
+      route.unit = action.slice(5) as EnemyKind;
+    }
+    update();
+  }
   if (tools.includes(action as Tool)) return choose(action as Tool);
   const r = slotAt(frame, selected);
   const tower = gunAt(frame, selected);
+  if (action === 'confirm' && directional(tool) && selected >= 0) return place(tool, selected, true);
+  if (action === 'turn' || /^aim-[0-3]$/.test(action)) {
+    const next = (
+      action === 'turn' ? ((tower?.facing ?? facing) + 1) % 4 : Number(action.slice(-1))
+    ) as Facing;
+    if (tower?.facing !== undefined) send({ type: 'rotate', cell: selected, facing: next });
+    else if (directional(tool)) {
+      facing = next;
+      update();
+    }
+    return;
+  }
   const branch = tower && TOWERS[tower.kind].branches.find((b) => b.id === action);
   if (branch) return send({ type: 'specialise', cell: selected, branch: branch.id });
   switch (action) {
@@ -353,6 +424,10 @@ window.addEventListener('keydown', (e) => {
   const short: Record<string, string> = {
     ...toolKeys,
     f: 'fit',
+    r: 'turn',
+    ...(directional(tool) && selected >= 0 && !(e.target instanceof HTMLButtonElement)
+      ? { enter: 'confirm' }
+      : {}),
     escape: 'cancel',
     '+': 'plus',
     '=': 'plus',
