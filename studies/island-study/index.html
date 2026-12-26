@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#07111b" />
+    <title>ASCII Defence &#183; Island 1 replay</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #050e18;
+        color: #a8c2d4;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
+      }
+      main {
+        width: min(100%, 1584px);
+        min-width: 0;
+      }
+      nav,
+      footer,
+      .buttons {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      nav,
+      footer {
+        padding: 10px 12px;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .buttons {
+        gap: 5px;
+      }
+      button {
+        appearance: none;
+        -webkit-appearance: none;
+        border-radius: 4px;
+        font: inherit;
+        font-size: 14px;
+        min-height: 46px;
+        min-width: 54px;
+        color: #d6ebf6;
+        background: #0f2030;
+        padding: 0 13px;
+        border: 1px solid #2e5066;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      button[aria-pressed='true'] {
+        background: #113939;
+        border-color: #6cdec6;
+        color: #9cffe6;
+      }
+      button:active {
+        background: #23545e;
+        color: white;
+      }
+      button:focus-visible {
+        outline: 2px solid #f6cf72;
+      }
+      #viewport {
+        width: 100%;
+        overflow: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        background: #091927;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #viewport.large {
+        max-height: calc(100svh - 122px);
+      }
+      .large canvas {
+        width: 1584px;
+        max-width: none;
+      }
+      footer {
+        font-size: 13px;
+        color: #95b8cb;
+      }
+      #meta {
+        color: #7fe6cf;
+      }
+      @media (max-width: 930px) {
+        button {
+          padding: 0 10px;
+          min-width: 48px;
+        }
+        nav,
+        footer {
+          padding: 8px;
+          gap: 6px;
+        }
+        .buttons {
+          gap: 4px;
+        }
+      }
+      @media (max-width: 768px) {
+        .buttons:last-child {
+          width: 100%;
+        }
+        .buttons:last-child button {
+          flex: 1;
+        }
+        #viewport.large {
+          max-height: calc(100svh - 180px);
+        }
+      }
+      @media (max-width: 550px) {
+        .buttons {
+          width: 100%;
+        }
+        .buttons button {
+          flex: 1;
+        }
+        #viewport.large {
+          max-height: calc(100svh - 225px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Replay controls">
+        <div class="buttons" role="group" aria-label="Interface style">
+          <button id="a">A &#183; One grid</button><button id="b">B &#183; Fitted text</button>
+        </div>
+        <div class="buttons" role="group" aria-label="Speed">
+          <button data-rate="1">1&#215;</button><button data-rate="1.5">1.5&#215;</button
+          ><button data-rate="2">2&#215;</button>
+        </div>
+        <div class="buttons">
+          <button id="p">Pause</button><button id="m">Menu</button><button id="reset">Replay</button
+          ><button id="native">Full size</button>
+        </div>
+      </nav>
+      <div id="viewport">
+        <canvas width="1584" height="820" aria-label="ASCII Defence, Island 1, wave four replay"></canvas>
+      </div>
+      <footer>
+        <span id="tip">Wave 4 replay &#183; Switch A and B during combat or in the menu.</span
+        ><span id="meta">Loading&#8230;</span>
+      </footer>
+    </main>
+    <script type="module" src="./replay.js"></script>
+  </body>
+</html>
