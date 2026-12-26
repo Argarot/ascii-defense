@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D105–111 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D105–112 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
 The playable encounter is [PR #454](https://github.com/Argarot/ascii-defense/pull/454)
@@ -21,19 +21,21 @@ Keep one release path on `main`. The archive remains on `pre-redesign`.
   provisional. Capacitor stays parked.
 - Automated coverage includes all 24 schedules by road, enemy rules,
   aim, projectile commitment, touch, retries and the visual studies.
-  The new poses await the director's judgement on iPad.
+  [Road machines, #458](https://github.com/Argarot/ascii-defense/pull/458)
+  established a visual direction. Its WebKit sample was below the 30 fps
+  target. Physical tablet performance remains unverified.
 
 ## Next session
 
-Stay on [ART.1](https://github.com/Argarot/ascii-defense/issues/442).
-Compact in [#457](https://github.com/Argarot/ascii-defense/pull/457)
-had an acceptable size. Its flat shapes clashed with the island and the
-director saw little benefit at 2× LOD. Prioritise visual coherence over
-keeping current identities. Compare [Road machines](https://argarot.github.io/ascii-defense/visual-review/characters/?volume)
-at Fit first. Tap a name to compare enlargement with working parts at
-4×. Clockwork uses the recorded paths to show six speculative designs.
-No drawing, ability change or shield treatment is approved. Hinge stays out of the study. The playable
-seven-enemy schedules are unchanged. Revisit additional families with
-biome artwork. See [the review notes](design/visual-direction.md#review-in-sections).
-Wait for art direction before implementation. Hold weapons, terrain,
-interface lettering, other zoom work and [speed](https://github.com/Argarot/ascii-defense/issues/441).
+**ART.1 · Ground and edges.** Start with the [terrain comparison](https://argarot.github.io/ascii-defense/visual-review/#terrain).
+Compare the same shore and bend at Fit, with and without traffic. How far
+can adjacent surfaces blend while a player still sees which sites need
+foundations? Preserve the exact selection outline. Keep generation and
+balance unchanged. See the [visual agenda](design/discussion-roadmap.md#visual-review-in-sections).
+
+D112 approves blending Siege engines and Clockwork. Future sprite work
+starts with the [enemy art guide](design/enemy-art.md) and its reference
+sheet. Keep model choices, abilities, shield treatments and biome mixes
+open. Hinge remains parked. The seven-enemy playable build is unchanged.
+[ART.1](https://github.com/Argarot/ascii-defense/issues/442) stays open.
+Keep [speed](https://github.com/Argarot/ascii-defense/issues/441) separate.

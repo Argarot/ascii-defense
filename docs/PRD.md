@@ -292,10 +292,17 @@ from an intact one without reading a stat.
 | Inspection | Base selection, range, chargeable cost, current bonuses and placement feedback. | Explain marginal changes, ineligible actions and threat intent with few taps. Preserve focus when the inspector changes size. |
 | Sound | Combat must be readable muted. | Propose restrained feedback for spending, shield breaks, danger, activation and results. Test priority, volume and mute. Music scope is undecided. |
 
+**Enemy art direction · D112.** Follow the [enemy art guide](design/enemy-art.md).
+Combine the weight and working mechanisms of Siege engines with the forms
+and motion of Clockwork. Use one projected world, readable type colour
+and a distinctive outline at Fit. Closer views reveal how parts connect.
+Biomes may favour different families. Exact models, roles and assignments
+remain open. The [live roster](#enemies-and-encounter-design) is unchanged.
+
 Keep [visual references](design/visual-direction.md) with the art decisions.
-Check enemy silhouettes and status changes under overlapping fire, then
-terrain transitions and tower detail at different zoom levels. Judge
-the busiest encounter and most crowded relic cluster after each change.
+Check silhouettes and state changes under overlapping fire when adopting
+artwork. Judge the busiest encounter and most crowded relic cluster after
+each change.
 
 ## Screens, learning and recovery
 

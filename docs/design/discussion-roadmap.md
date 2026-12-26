@@ -21,20 +21,24 @@ give us a way to test those concerns. Whether they solve them is open.
 
 ## Visual review in sections
 
-**Review in progress · Enemies and status.** The first three rosters
-missed the mark. D110 parks Hinge. Use the [review plan](../ROADMAP.md#the-next-session)
-to assess which poses and type colours hold up under fire. Agree on the
-enemy direction before moving to attacks or changing the playable art.
+**Enemy style agreed · D112.** [Siege engines and Clockwork](enemy-art.md)
+can share a world and mix differently across biomes. Keep model selection,
+role mapping and playable adoption open. Hinge remains parked.
 
-| Later section | Question for the director | Bring to the review |
+**Ground and edges is next.** The remaining order is a recommendation.
+Keep each discussion focused on one judgement.
+
+| Section | Question for the director | Bring to the review |
 | --- | --- | --- |
-| Terrain transitions | Where does a road, shoreline or change of ground become hard to follow? | The same bend with and without traffic, keeping terrain and hit testing fixed. |
-| Tower detail and zoom | What extra information should a closer view reveal about a weapon or its upgrade? | A comparison at the same camera angle, including an active firing zone and links. Review [interface lettering](visual-direction.md#interface-lettering) separately from battlefield glyph density. |
-| Relief and eventual biomes | Which cues distinguish regions without hiding the road or suggesting false combat bonuses? | Reopen with geography. Test enemy composition before climate-based weapon modifiers. |
+| Ground and edges | Can players spot a legal site and a site that needs a foundation as the square boundaries soften? | One road bend at the shore, with rough and ready ground. Hold the map and camera fixed. Compare at rest and under traffic, then show exact targeting. |
+| Tower artwork and zoom | Can a player read a tower's job, direction and upgrades at rest? | The same tower at Fit, magnified and with added working parts. Preserve the footprint, range and aim preview. |
+| Attacks and status | Which weapon hit, and what changed for the target? | A flying Gunner round, a blast, a Frost pulse and a sustained Laser. Check Tesla chains and missile flight in mixed fire. Keep a shield break and a speed change readable at ordinary speed. |
+| Relics and links | Can a player follow a bonus from its source to each beneficiary? | Overlapping links with quiet idle wiring, placement highlights and inspected totals. Leave parked imprint mechanics out. |
+| Interface and menus | Can players read the battle and understand their next choice on a tablet? | [Lettering options](visual-direction.md#interface-lettering), HUD, road forecasts, inspector, menus, manual and Forge. Keep focus and controls usable in both orientations. |
+| Relief and biomes | What makes a region distinct while preserving a readable road? | Revisit with geography. Compare terrain height and material variation. Try different mixes of enemy forms. Leave effects on mechanics for a separate decision. |
 
-**At each wrap**, explicitly say what the next session will cover and what
-decision it needs. Leave later sections open. Further art, level-of-detail
-rendering, terrain rules, XP, economy and balance need separate scope.
+At each wrap, name the next session and its decision. A review leaves
+implementation, terrain rules, XP, economy and balance under separate scope.
 
 ## Redesign phases
 
