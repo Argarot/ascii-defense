@@ -26,16 +26,15 @@ can share a world and mix differently across biomes. Keep model selection,
 role mapping and playable adoption open. Hinge remains parked.
 
 **Terrain direction agreed · D113–114.** Use recognisable obstacles on
-rough ground and compose larger features across sites. Keep the [last
-terrain study](https://argarot.github.io/ascii-defense/visual-review/highlands/?final) as the backdrop for the next comparison.
+rough ground and compose larger features across sites. Favour low joined rubble, keep pits occasional and soften edge cliffs.
 
-**Tower artwork and zoom are next.** The remaining order is a recommendation.
+**Review [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/) · D115.** The same scene now covers the next two questions. Check the new scale before choosing materials.
 Keep each discussion focused on one judgement.
 
 | Section | Question for the director | Bring to the review |
 | --- | --- | --- |
-| Tower artwork and zoom | Can a player read a tower's job, direction and upgrades at rest? | All six weapons on the same island at Fit, magnified and with added working parts. Preserve the footprint, range and aim preview. |
-| Attacks and status | Which weapon hit, and what changed for the target? | A flying Gunner round, a blast, a Frost pulse and a sustained Laser. Check Tesla chains and missile flight in mixed fire. Keep a shield break and a speed change readable at ordinary speed. |
+| Tower artwork and zoom | Can a player read a tower's job, direction and upgrades at rest? | All six weapons at the junction, then Base and both branch models in Lineup. Check the smaller Mortar against the ridge. |
+| Attacks and status | Which weapon hit, and what changed for the target? | Use Next shot and Impact to compare events. Check mixed fire at normal speed and compare Traverse on Gunner and Missile Rack. Keep a shield break and a speed change readable at ordinary speed. |
 | Relics and links | Can a player follow a bonus from its source to each beneficiary? | Overlapping links with quiet idle wiring, placement highlights and inspected totals. Leave parked imprint mechanics out. |
 | Interface and menus | Can players read the battle and understand their next choice on a tablet? | [Lettering options](visual-direction.md#interface-lettering), HUD, road forecasts, inspector, menus, manual and Forge. Keep focus and controls usable in both orientations. |
 | Relief and biomes | What makes a region distinct while preserving a readable road? | Revisit with geography. Compare terrain height and material variation. Try different mixes of enemy forms. Leave effects on mechanics for a separate decision. |

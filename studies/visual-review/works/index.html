@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1119" />
+    <title>Gunworks · ASCII Defence</title>
+    <link rel="stylesheet" href="./works.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><span aria-hidden="true">/◈/</span> Gunworks <small>ASCII DEFENCE</small></h1>
+        <div role="group" aria-label="Scene">
+          <button data-mode="field">Battle</button><button data-mode="lineup">Lineup</button>
+        </div>
+        <div role="group" aria-label="Workshop style">
+          <button data-style="forge">Foundry</button><button data-style="arc">Arc</button>
+        </div>
+      </header>
+      <div id="tools">
+        <div class="battle" role="group" aria-label="Camera">
+          <button data-cam="fit">Fit</button><button data-cam="junction">Junction</button
+          ><button data-cam="close">Close</button>
+        </div>
+        <div class="battle" role="group" aria-label="Biome">
+          <button data-look="meadow">Meadow</button><button data-look="terrace">Terraces</button
+          ><button data-look="ruins">Ruins</button>
+        </div>
+        <div class="lineup" role="group" aria-label="Orientation">
+          <button id="left" aria-label="Turn left">↶</button><span id="bearing"></span
+          ><button id="right" aria-label="Turn right">↷</button>
+        </div>
+        <span class="lineup" id="method"></span>
+        <div role="group" aria-label="Motion and detail">
+          <button class="battle" id="turn" title="Ease turning before a shot">Traverse</button
+          ><button id="detail">Detail</button><button id="idle">Idle</button>
+        </div>
+      </div>
+      <section id="stage">
+        <canvas
+          id="map"
+          class="battle"
+          aria-label="Tower study. Drag to pan. Tap a weapon at its base."
+        ></canvas>
+        <div id="rack" class="lineup"></div>
+      </section>
+      <nav aria-label="Select weapon"></nav>
+      <div id="choice" class="battle">
+        <div id="parts" role="group" aria-label="Specialisation"></div>
+        <span id="spec"></span>
+      </div>
+      <footer>
+        <button id="play">Pause</button>
+        <div role="group" aria-label="Playback speed">
+          <button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button
+          ><button data-rate="1">1×</button>
+        </div>
+        <input aria-label="Playback time" type="range" min="0" step="1" />
+        <output></output>
+        <button id="shot">Next shot ›</button>
+      </footer>
+    </main>
+    <script type="module" src="./study.js"></script>
+  </body>
+</html>
