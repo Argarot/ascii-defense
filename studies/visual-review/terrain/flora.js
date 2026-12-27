@@ -92,8 +92,8 @@ function fir(w, i, j, h, c, s) {
   w.put(i, j - h, '^', c[4]);
 }
 
-export function grove(land, p, style) {
-  const { world: w, sites, map } = land;
+export function grove(land, p, style, drawTree) {
+  const { world: w, sites, map, density = 1 } = land;
   const { salt, z } = p;
   const alpine = style === 'terrace',
     hanging = style === 'ruins';
@@ -117,21 +117,23 @@ export function grove(land, p, style) {
     if (k && (open || !pine)) h = s < 0.18 ? 1 : 2;
     // Grow scrub beneath the road silhouette instead of shearing off tall crowns.
     for (let up = 1; up <= h; up++) {
-      const id = w.ground[(j - up) * w.cols + i];
+      const id = w.ground[(j - up * density) * w.cols + i];
       if (sites[id]?.road || sites[id]?.terrain === 'core') h = max(1, up - 1);
     }
     // Retain the ground's own marks and contours beneath the shadow.
-    const radius = h > 4 ? 5 : 3;
-    for (let v = -1; v <= 1; v++)
+    const radius = (h > 4 ? 5 : 3) * density;
+    for (let v = -density; v <= density; v++)
       for (let u = -radius; u <= radius; u++) {
-        const shade = 0.82 - (u / radius) ** 2 - 0.44 * v * v;
-        if (shade > 0) w.tint(i + 1 + u, j + v, dark, shade);
+        const shade = 0.82 - (u / radius) ** 2 - 0.44 * (v / density) ** 2;
+        if (shade > 0) w.tint(i + density + u, j + v, dark, shade);
       }
     trees.push({ i, j, h, s, pine, d: depth(x, y) });
   }
-  for (const { i, j, h, s, pine } of trees.sort((a, b) => a.d - b.d)) {
+  for (const tree of trees.sort((a, b) => a.d - b.d)) {
+    const { i, j, h, s, pine } = tree;
     const c = foliage(style, p.light * 0.57 + s * 0.43);
-    if (h <= 1) {
+    if (drawTree) drawTree(w, tree, c, style);
+    else if (h <= 1) {
       w.put(i, j, '|', bark, dark);
       w.put(i, j - 1, 'o', heart, bark);
       w.put(i + 1, j, '/', c[4]);

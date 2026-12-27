@@ -26,7 +26,8 @@ function grade([lo, mid, hi], t) {
 }
 function cliffs(land, i, j, { s, wall: h, size, shore }, r) {
   const w = land.world;
-  const seam = sin(i * 0.43 + s.y * 6) + cos(i * 1.03 + h * 0.21);
+  const u=i/(land.density??1);
+  const seam = sin(u * 0.43 + s.y * 6) + cos(u * 1.03 + h * 0.21);
   if (!shore) {
     const sun = seam > -0.25;
     const lip = h === 1 && r > 0.09;
@@ -39,7 +40,7 @@ function cliffs(land, i, j, { s, wall: h, size, shore }, r) {
     );
     return;
   }
-  const fall = size > 1 && s.water > 0.6 && cos(i * 0.23 + sin(i * 0.09)) + 0.3 * cos(i * 0.58) < 0.28;
+  const fall = size > 1 && s.water > 0.6 && cos(u * 0.23 + sin(u * 0.09)) + 0.3 * cos(u * 0.58) < 0.28;
   if (fall) {
     if (h === 1) land.falls.push([i, j, size - 1, i % 5]);
     const light = 0.28 + r * 0.3 + 0.21 * cos(i * 2) + 0.13 * cos(i * 0.36) + (0.09 * h) / size;

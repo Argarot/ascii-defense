@@ -54,10 +54,18 @@ function field(land, style) {
   const lookup = (x, y) =>
     x < 0 || y < 0 || x >= map.width || y >= map.height ? undefined : sites[y * map.width + x];
   return (x, y) => {
+    if (x < -0.5 || y < -0.5 || x >= map.width + 0.5 || y >= map.height + 0.5) return;
     const X = floor(x - 0.5),
       Y = floor(y - 0.5),
       a = x - X - 0.5,
       b = y - Y - 0.5;
+    if (land.density) {
+      const present = (x, y) => {
+        const q = lookup(x, y);
+        return q && q.terrain !== 'void';
+      };
+      if (!present(X, Y) && !present(X + 1, Y) && !present(X, Y + 1) && !present(X + 1, Y + 1)) return;
+    }
     const u = clamp(a + 0.15 * sin(3 * y + x) + 0.08 * cos(7 * x - 6 * y) + 0.036 * sin(y * 21)),
       v = clamp(b + 0.13 * cos(4 * x - y) + 0.07 * sin(7 * y + 8 * x) + 0.043 * sin(x * 20));
     const l = smooth(a),
@@ -99,7 +107,8 @@ function field(land, style) {
     // Expose vertical faces above valleys while keeping ascent slopes.
     const cliff = clamp((drop - 0.13) * 6) * smooth(clamp(1 - abs(b - 0.5) * 2));
     const level = style === 'terrace' ? 0.315 : 0.22;
-    if (style !== 'meadow' || rock + tree > 0.25) z += (level * Math.round(z / level) - z) * cliff;
+    if (!land.density && (style !== 'meadow' || rock + tree > 0.25))
+      z += (level * Math.round(z / level) - z) * cliff;
     const dx = x - p.x,
       dy = y - p.y,
       ports = map.ports[p.id];
@@ -139,7 +148,8 @@ function field(land, style) {
 
 // Follow a column from the back of the island to the front. A raised
 // contour hides its own back slope. Its front drop exposes a rock face.
-function surface(land, style) {
+export function surface(land, style, paint = finish, shape) {
+  const d = land.density ?? 1;
   const { world: w } = land;
   const [ox, oy] = w.screen([0, 0, 0]),
     [ax, ay] = w.screen([1, 0, 0]),
@@ -149,12 +159,13 @@ function surface(land, style) {
   const visible = new Array(w.ground.length);
   for (let i = 0; i < w.cols; i++) {
     let back;
-    for (let row = oy - 4; row < w.rows - oy + 5; row += 0.2) {
+    for (let row = oy - 4 * d; row < w.rows - oy + 5 * d; row += d === 2 ? 1 / 3 : 0.2) {
       const x = ((i + 0.5 - ox) * (by - oy) - (row - oy) * (bx - ox)) / det;
       const y = ((row - oy) * (ax - ox) - (i + 0.5 - ox) * (ay - oy)) / det;
       const s = at(x, y);
       if (!s && !back) continue;
-      const j = floor(row - (s ? s.z : -0.88) * lift);
+      if (shape && s) shape(s);
+      const j = floor(row - (s ? s.z : -0.88) * lift * d);
       if (back) {
         const start = back.j + 1;
         for (let r = start; r < j; r++)
@@ -177,7 +188,7 @@ function surface(land, style) {
       (visible[k - 3]?.s.z ?? s.z) +
       0.68 * ((visible[k + w.cols]?.s.z ?? s.z) - (visible[k - w.cols]?.s.z ?? s.z));
     w.ground[k] = wall ? -1 : s.p.id;
-    finish(land, style, i, j, sample, slope);
+    paint(land, style, i, j, sample, slope * d);
   }
 }
 

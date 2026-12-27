@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D105–112 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D105–113 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
 The playable encounter is [PR #454](https://github.com/Argarot/ascii-defense/pull/454)
@@ -27,14 +27,15 @@ Keep one release path on `main`. The archive remains on `pre-redesign`.
 
 ## Next session
 
-**ART.1 · Ground and edges.** Review [Island 43](https://argarot.github.io/ascii-defense/visual-review/terrain/).
-The earlier transition looked blurred. Compare three alternatives with
-the grid hidden. Pause Combat and switch surfaces on the same frame.
-Check the shore and the junction, toggle Relief and Scenery separately,
-then use Build grid to check predictions. Exact site selection and the
-visibility of foundation costs matter. No terrain style is approved yet.
-Keep generation and
-balance unchanged. See the [visual agenda](design/discussion-roadmap.md#visual-review-in-sections).
+**ART.1 · Review [Highlands](https://argarot.github.io/ascii-defense/visual-review/highlands/).**
+D113 keeps all three biome directions. The first study's rough sites were
+ambiguous, and its height changes looked like fences. Compare Slabs,
+Briars and Fissures on the same ground. Check predictions with Grid.
+At Ridge and Peaks, compare Relief and Fine detail separately. This
+is a study on island 43. Keep the visual choice and adoption open.
+See the [review notes](design/visual-direction.md) and
+[agenda](design/discussion-roadmap.md#visual-review-in-sections).
+If the ground works, take towers next, then projectile legibility.
 
 D112 approves blending Siege engines and Clockwork. Future sprite work
 starts with the [enemy art guide](design/enemy-art.md) and its reference

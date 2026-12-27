@@ -1,6 +1,6 @@
 # Battlefield and interface direction
 
-**Design direction · D64–D67, D95, D98–D99 and D112.** [Phase II](one-battle.md#reading-a-fight)
+**Design direction · D64–D67, D95, D98–D99 and D112–D113.** [Phase II](one-battle.md#reading-a-fight)
 sets combat priorities. [Build 1](build-one.md) implements the tilted
 battlefield and a text interface. The public replay preserves the initial
 comparison. The illustrations are study frames.
@@ -191,11 +191,30 @@ live. The earlier comparisons below record the path to D112.
      sites. The biggest risk is mistaking scenery for an obstacle or
      losing count of adjacent sites. Run `node tools/terrain-study.mjs`
      to verify projected centres, site markers and road clearance.
-   - These are visual alternatives. Keep adoption, exact relief, biome
-     assignment and any mechanical effects open. If all three make
-     construction hard to read, revisit ground cues before tower art.
+   - **Director feedback (D113).** Keep all three as biomes. Terraces
+     has a strong palette, but the ledges read as fences and the blend
+     between grass and rough sites obscures the cost of building. Leave
+     the grid hidden by default and let the player reveal it without
+     recolouring the land.
+
+   **[Second study · Highlands](https://argarot.github.io/ascii-defense/visual-review/highlands/)** uses the
+   same island, camera direction and battle. Change the representation
+   of rough ground independently of the biome. Slabs, briars and fissures
+   each pair a distinct material with a local shape near the centre of
+   each site. All mean the same thing. A foundation is required. Predict
+   the cost before tapping or checking the optional stroke-only grid.
+
+   Inspect Ridge with Relief off and on. Look for exposed rock faces,
+   upper surfaces and shadows on the ground below. At Peaks, switch
+   Fine detail off for plain magnification, then on for twice as many
+   glyphs on each axis, including new tree and rock drawings. Test at
+   Fit again with Combat active. The ridges, mountain groups and large
+   ruins are composed for island 43. These comparisons leave generation,
+   mechanical height, biome assignment and adoption open.
 
 3. **Tower detail at zoom.** [Compare a three-weapon platform](https://argarot.github.io/ascii-defense/visual-review/#towers).
+   The current towers clash with the richer ground. Check their scale,
+   materials and lighting against all three biomes before adding detail.
    Draw Siege barrel supports, Relay terminals and Cluster tubes when
    the view has room. The study uses three times the density on each
    axis, nine times the glyph count. Before choosing a threshold, measure
@@ -203,6 +222,8 @@ live. The earlier comparisons below record the path to D112.
    Preserve the single global sheet and aim indicators.
 4. **Weapon fire and state changes.** The director found the Gunner trail
    primitive, blast and Frost waves clumsy, and the Laser underwhelming.
+   The richer terrain also made projectiles hard to follow. Retain the
+   biome palette when testing contrast at Fit under mixed fire.
    Show a bullet in flight, separate the shapes and timing of impact and
    chill, and give the beam a forceful onset and sustained energy. Test
    against Tesla and Missile fire. Preserve the threat and its response.
