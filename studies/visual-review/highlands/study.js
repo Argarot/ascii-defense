@@ -1,5 +1,6 @@
 /* global document, addEventListener, requestAnimationFrame, location, URLSearchParams, matchMedia, performance */
 import { TICK_HZ } from '@ascii-defense/engine';
+import { GW, GH } from '../../../packages/view/src/crossing/glyphs';
 import { stage } from '../characters/render';
 import { sample, first, duration } from '../characters/reel';
 import { hills } from './land';
@@ -89,8 +90,13 @@ function aim(lens) {
   if (crop) {
     const [x, y, z] = crop;
     view.zoom(z, 0, 0);
-    const { x: a, y: b } = view.project(x + base.map.width * y);
-    view.pan(view.width / 2 - a, view.height / 2 - b);
+    // Aim from the fixed ground plane. A direct link has no painted
+    // landscape yet, and a change of biome must preserve the same crop.
+    const [u, v] = base.world.screen([x + 0.5, y + 0.5, 0]);
+    view.pan(
+      view.width / 2 - view.left - u * GW * view.scale,
+      view.height / 2 - view.top - v * GH * view.scale,
+    );
   }
   update();
 }
