@@ -14,6 +14,9 @@ const dx = x1 - x0,
   rise = y0 - view.screen([0, 0, 1])[1];
 const axis = hypot(dy, ry) ** 2 / rise;
 const body = {
+  haste: 0x148887,
+  power: 0xc84c1c,
+  range: 0x814ac3,
   gun: 0x477da3,
   mortar: 0xc06529,
   laser: 0x22856e,
@@ -22,6 +25,9 @@ const body = {
   missile: 0xb63832,
 };
 export const light = {
+  haste: 0x52ffe8,
+  power: 0xffad4f,
+  range: 0xdca0ff,
   gun: 0xffc555,
   mortar: 0xff9237,
   laser: 0x53ffab,

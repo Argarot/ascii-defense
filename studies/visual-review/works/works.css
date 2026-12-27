@@ -142,6 +142,16 @@ nav {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
+main[data-bank='towers'] nav [data-relic],
+main[data-bank='relics'] nav [data-tower] {
+  display: none;
+}
+main[data-bank='relics'] nav {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+main[data-bank='relics'] #parts button {
+  color: var(--teal);
+}
 nav button {
   display: flex;
   align-items: center;
@@ -381,6 +391,10 @@ strong {
   }
 }
 @media (max-width: 430px) {
+  header button {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
   button {
     padding-inline: 6px;
   }
@@ -391,7 +405,7 @@ strong {
     padding: 5px;
   }
   h1 {
-    font-size: 14px;
+    font-size: 13px;
   }
   nav button {
     font-size: 11px;
@@ -400,6 +414,11 @@ strong {
     width: 30px;
     height: 30px;
   }
+}
+@media (max-width: 360px) {
+  h1 { display: none; }
+  nav canvas { width: 25px; }
+  nav button { font-size: 10px; }
 }
 @media (max-height: 520px) {
   main {

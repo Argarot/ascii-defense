@@ -143,7 +143,7 @@ function beam(fx, event) {
     // The two outer lenses leave slim, intermittent curtains flanking
     // the main beam. They share its firing clock.
     for (const side of [-1, 1]) {
-      const start = offset(from, axis, -0.08, side * 0.49, 0),
+      const start = offset(from, axis, -0.07, side * (0.437 + 0.071) * 0.735, 0),
         stop = offset(end, axis, 0, side, 0);
       for (let n = 0; n < 4; n++) {
         const part = (n * 0.25 + age * 1.3) % 1;
@@ -179,7 +179,15 @@ function beam(fx, event) {
   for (let i = 0; i < hits.length; i++) {
     const hit = hits[i];
     const pos = clamp(((hit.to[0] - from[0]) * axis[0] + (hit.to[1] - from[1]) * axis[1]) / distance);
-    strike(fx, hit, age - pos * 0.052, axis, id * 37 + i, true, i === 0);
+    const contact = age - pos * 0.052;
+    if (contact >= 0 && contact < 0.125) {
+      // A short, cooling ablation plume joins a walker to the elevated
+      // optical axis. Never tilt the long lens to meet an offset target.
+      const p = fx.lerp(from, end, pos);
+      const top = offset(hit.to, axis, 0, 0, 0.14);
+      fx.line(fx.lerp(p, top, contact / 0.125), top, contact < 0.058 ? mint : jade);
+    }
+    strike(fx, hit, contact, axis, id * 37 + i, true, i === 0);
   }
 }
 

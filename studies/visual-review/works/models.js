@@ -8,8 +8,16 @@ const weapons = { gun, mortar, laser, tesla, frost, missile };
 export const kinds = Object.keys(weapons);
 const cache = new Map();
 export const size = 0.735;
-// Only animate the idle part at a low rate. Recoil and tracking use
-// the shot clock independently. Stagger the six idle cycles.
+// Idle sweep only applies to tracking mounts at rest. No offset on a
+// firing tick, no drift from the chosen facing on Mortar or Laser.
+export function sweep(kind, seconds) {
+  const a = seconds * Math.PI / 7;
+  if (kind === 'gun') return 0.73 * Math.sin(4 * a);
+  if (kind === 'missile') return 0.52 * Math.sin(2 * a);
+  return 0;
+}
+
+// Stagger idle parts independently of aim and recoil.
 const periods = { gun: 3, mortar: 1.5, laser: 3, tesla: 2, frost: 3, missile: 6 };
 function carriage({ box, tube, mark, rod }, branch, style, high, detail) {
   const rail = style === 'forge' ? 'trim' : 'silver';
@@ -34,19 +42,20 @@ function carriage({ box, tube, mark, rod }, branch, style, high, detail) {
 export function model(kind, branch, style, angle, kick, time, density) {
   const radial = kind === 'tesla' || kind === 'frost';
   const bearing = radial ? 0 : Math.round((angle * 128) / Math.PI);
-  const t = Math.floor(time * 8 + kinds.indexOf(kind) / 6) % (periods[kind] * 8);
+  const t = Math.floor(time * 12 + kinds.indexOf(kind) / 6) % (periods[kind] * 12);
   const recoil = Math.round(kick * 12);
   const key = [kind, branch, style, bearing, recoil, t, density].join('/');
   if (cache.has(key)) return cache.get(key);
-  const machine = foundry(kind, style, density, 0, size);
+  const scale = kind === 'missile' ? 0.84 : size;
+  const machine = foundry(kind, style, density, 0, scale);
   const height = branch ? 0.3 : 0.2,
     detail = density > 2;
   carriage(machine, branch, style, height, detail);
   machine.rotate((bearing * Math.PI) / 128);
   const tip = machine
-    .orient(weapons[kind]({ ...machine, style, detail, kick: recoil / 12, time: t / 8, branch }))
-    .map((v) => v * size);
-  const value = { tip, height: height * size, cells: machine.finish() };
+    .orient(weapons[kind]({ ...machine, style, detail, kick: recoil / 12, time: t / 12, branch }))
+    .map((v) => v * scale);
+  const value = { tip, height: height * scale, cells: machine.finish() };
   if (cache.size >= 120) cache.delete(cache.keys().next().value);
   cache.set(key, value);
   return value;

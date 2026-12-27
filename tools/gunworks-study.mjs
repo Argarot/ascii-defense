@@ -16,6 +16,7 @@ try {
   const { hills } = await load('highlands/land');
   const { model, kinds, branchAt } = await load('works/models');
   const { terrain, replay, pose } = await load('works/replay');
+  const { artifact, jewels } = await load('works/relics');
   const { brushes, effects } = await load('works/render');
   const base = new Landscape(island);
   const land = hills(base, 'terrace', 'mixed', 1, true, false, true, terrain);
@@ -51,6 +52,18 @@ try {
         }
         assert.equal(variants.size, 3, kind + ' upgrades');
       }
+  for (const key of jewels) {
+    for (const d of [2, 4, 5]) {
+      const a = artifact(key, 0, d), b = artifact(key, 0.6, d);
+      visible(a.cells);
+      visible(b.cells);
+      assert.notDeepEqual(a.cells, b.cells);
+    }
+  }
+  const linked = replay({}, true);
+  const frame = linked.sample(linked.first);
+  for (const key of jewels) assert.ok(frame.guns.some((g) => g.relics.includes(key)), key);
+  assert.ok(frame.guns.some((g) => g.relics.length >= 2));
   let shots = 0;
   for (let n = 0; n <= 2; n++) {
     const kit = Object.fromEntries(kinds.map((k) => [k, branchAt(k, n)]).filter((pair) => pair[1]));

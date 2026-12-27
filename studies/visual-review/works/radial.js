@@ -13,6 +13,10 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
   const relay = branch === 'relay';
   const surge = branch === 'surge';
   const load = (relay ? 0.97 : surge ? 1.12 : 1.02) + 0.065 * kick;
+  // The distributor advances by exactly one contact per two-second
+  // cache cycle. The shaft and feed pipes stay fixed to the plinth.
+  const poles = relay ? 5 : 3;
+  const spin = (time * PI) / poles;
   const insulator = forge ? 'ceramic' : 'body';
   const live = kick > 0.4;
   tube(axis(0), axis(0.16), 0.37, 'dark', 0.32, 8);
@@ -50,18 +54,25 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
     tube(axis(load + 0.065), axis(load + 0.143), 0.312, 'trim');
     tube(axis(load + 0.143), axis(load + 0.295), 0.29, 'energy', 0.14);
     tube(axis(load + 0.29), axis(load + 0.35), 0.14, live ? 'hot' : 'silver', 0.07);
-    if (detail) {
-      for (let i = 0; i < 6; i++) {
-        const a = across + (i * turn) / 6;
-        rod(radial(a, 0.304, load + 0.132), radial(a, 0.12, load + 0.32), 0.021, 'steel');
-      }
+    for (let i = 0; i < poles; i++) {
+      const a = across + spin + (i * turn) / poles;
+      const shoe = radial(a, 0.31, load + 0.126);
+      rod(shoe, radial(a, 0.102, load + 0.33), 0.047, 'dark');
+      box(shoe, [0.102, 0.123, 0.133], 'trim', 0, a);
+      if (detail) mark(radial(a, 0.366, load + 0.136), 'o', 'hot');
     }
     return axis(load + 0.35);
   }
   const radius = relay ? 0.204 : 0.26;
   for (let i = 0; i < 3; i++) {
-    const a = across + (i * turn) / 3;
+    const a = across + (relay ? 0 : spin) + (i * turn) / 3;
     rod(axis(load - 0.095), radial(a, radius, load), 0.034, 'steel');
+    if (!relay) {
+      // Sliding shoes sweep the rim of the toroid. Keep this silhouette
+      // much tighter than the five long outriggers on Relay.
+      box(radial(a, radius, load), [0.19, 0.108, 0.179], 'body', 0, a);
+      box(radial(a, radius, load + 0.093), [0.135, 0.083, 0.041], 'energy', 0, a);
+    }
   }
   const n = detail ? 16 : 10;
   for (let i = 0; i < n; i++) {
@@ -74,7 +85,7 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
   if (relay) {
     // Five charging contacts reach out beyond the coil together.
     for (let i = 0; i < 5; i++) {
-      const a = across + (i * turn) / 5 - PI / 10;
+      const a = across + spin + (i * turn) / 5 - PI / 10;
       const r = 0.41 + kick * 0.06;
       const end = radial(a, r, load + 0.09);
       rod(radial(a, 0.2, load), end, 0.041, 'body');
@@ -85,50 +96,54 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
   return axis(pin);
 }
 
-// A cryostat clamped around a floating spindle. The jaws open together
-// when the spindle lifts, exposing the cold ring below it.
-export function frost({ tube, rod, box, panel, mark, branch, style, kick, time, detail }) {
+// The refrigeration plant runs continuously, including between hits.
+// Alternating prism faces repeat every third turn. The outer jaws
+// counter-rotate on a separate bearing while the coolant tanks stay put.
+export function frost({ tube, rod, box, panel, mark, branch, style, time, detail }) {
   const deep = branch === 'deep';
   const shards = branch === 'shards';
   const forge = style === 'forge';
-  const lift = kick * 0.11 + 0.018 * sin((time * PI * 2) / 3);
+  const phase = (time * turn) / 3;
+  const lift = 0.066 * sin(phase);
   tube(axis(0), axis(0.145), 0.38, 'dark', 0.345, 8);
   tube(axis(0.14), axis(0.204), 0.354, forge ? 'trim' : 'silver', 0.381, 8);
-  tube(axis(0.205), axis(0.27), 0.284, kick > 0.4 ? 'hot' : 'energy', 0.226, 8);
+  tube(axis(0.205), axis(0.27), 0.284, 'energy', 0.226, 8);
   tube(axis(0.272), axis(0.3), 0.182, 'bore', 0.195, 8);
   const width = deep ? 0.261 : 0.191;
   const waist = (deep ? 0.755 : 0.67) + lift;
   const tip = axis((deep ? 1.28 : shards ? 0.99 : 1.105) + lift);
-  const heel = axis(0.32 + lift);
+  const heel = axis(0.37 + lift);
   // Alternate light through the cut faces. The far facet reflects
   // below the waist on the opposite side, like a prism.
-  const facet = (i) => radial(0.16 + (i * turn) / 6, width, waist);
+  const edge = 0.16 + phase / 3;
+  const facet = (i) => radial(edge + (i * turn) / 6, width, waist);
   for (let i = 0; i < 6; i++) {
-    panel([facet(i), facet(i + 1), tip], i === 1 ? 'energy' : 'body');
-    panel([facet(i + 1), facet(i), heel], i === 0 ? 'energy' : 'body');
-  }
-  rod(facet(1), tip, 0.019, 'hot');
-  if (detail) {
-    rod(facet(1), heel, 0.015, 'hot');
-    const glint = radial(1.87, width * 0.83, waist - 0.067);
-    rod(facet(1), glint, 0.011, 'energy');
-    mark(glint, '*', 'hot');
+    panel([facet(i), facet(i + 1), tip], i % 2 ? 'energy' : 'body');
+    panel([facet(i + 1), facet(i), heel], i % 2 ? 'body' : 'energy');
+    if (i % 2 === 0) continue;
+    rod(facet(i), tip, 0.019, 'hot');
+    if (detail) {
+      rod(facet(i), heel, 0.015, 'hot');
+      const glint = radial(edge + (i * turn) / 6 + 0.55, width * 0.83, waist - 0.067);
+      rod(facet(i), glint, 0.011, 'energy');
+      mark(glint, '*', 'hot');
+    }
   }
   const jaws = shards ? 6 : 4;
   for (let i = 0; i < jaws; i++) {
-    const a = across + (i * turn) / jaws + (shards ? 0 : PI / 4);
-    const r = 0.294 + kick * 0.077;
+    const a = across + (i * turn) / jaws + (shards ? 0 : PI / 4) - (deep ? 0 : phase / jaws);
+    const r = 0.312;
     const foot = radial(a, 0.191, 0.124);
     const knuckle = radial(a, r, 0.34);
     if (forge) {
       rod(foot, knuckle, 0.079, 'copper');
       tube(knuckle, radial(a, r, 0.447), 0.096, 'trim', 0.069, 6);
     } else {
-      box(radial(a, r, 0.245), [0.37, 0.163, 0.102], 'ceramic', 1.03 - kick * 0.31, a);
-      box(radial(a, r + 0.054, 0.313), [0.23, 0.164, 0.105], 'body', 1.03 - kick * 0.31, a);
+      box(radial(a, r, 0.245), [0.37, 0.163, 0.102], 'ceramic', 1.03, a);
+      box(radial(a, r + 0.054, 0.313), [0.23, 0.164, 0.105], 'body', 1.03, a);
     }
     if (shards) {
-      const point = radial(a, 0.545 + kick * 0.085, 0.817 - kick * 0.075);
+      const point = radial(a, 0.554, 0.817);
       tube(knuckle, point, 0.134, 'body', 0, 4);
       const shoulder = radial(a + 0.25, r + 0.078, 0.355);
       panel([radial(a, r + 0.118, 0.297), shoulder, point], 'energy');
@@ -137,7 +152,7 @@ export function frost({ tube, rod, box, panel, mark, branch, style, kick, time, 
       tube(knuckle, radial(a, r + 0.097, 0.625), 0.095, 'body', 0, 4);
     }
     if (detail) {
-      // The jaw rides on a short piston. Its anchor stays on the drum.
+      // Each jaw has a short piston anchored to the drum.
       const pin = radial(a, r + 0.071, 0.313);
       rod(radial(a, 0.33, 0.092), pin, 0.031, 'steel');
       rod(radial(a - 0.13, r + 0.073, 0.313), radial(a + 0.13, r + 0.073, 0.313), 0.038, 'trim');

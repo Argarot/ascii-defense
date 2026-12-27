@@ -1,7 +1,8 @@
 import { GW, GH } from '../../../packages/view/src/crossing/glyphs';
 import { World } from '../../../packages/view/src/crossing/projection';
 import { printRelief } from '../characters/relief';
-import { model, branchAt } from './models';
+import { artifact, jewels } from './relics';
+import { model, branchAt, sweep } from './models';
 import { place } from './render';
 const { round, cos, sin, min, max, PI } = Math;
 const rig = new World(2, 2);
@@ -44,10 +45,13 @@ export function display(canvas, kind, n, style, d, angle, time, idle = false, ic
   ctx.clearRect(0, 0, width, height);
   const age = time % 2.5;
   const kick = idle ? 0 : max(0, 1 - age / (kind === 'gun' ? 0.21 : 0.44)) ** 2;
-  const m = model(kind, branchAt(kind, n), style, angle, kick, time, d);
-  const scale = min(width / (icon ? 96 : 99), height / (icon ? 88 : 102));
+  const yaw = angle + (idle && !icon ? sweep(kind, time) : 0);
+  const m = jewels.includes(kind)
+    ? artifact(kind, time, d)
+    : model(kind, branchAt(kind, n), style, yaw, kick, time, d);
+  const scale = min(width / (icon ? 96 : 99), height / (icon ? 104 : 114));
   const x = round(width * 0.5 - scale * 3 * cos(angle)),
-    y = round(height * 0.5 + scale * (icon ? 20 : 18));
+    y = round(height * 0.5 + scale * (icon ? 22 : 21));
   if (!guides.has(d)) guides.set(d, dial(d));
   const cells = icon ? [] : [...guides.get(d)];
   const offset = 26 * d;

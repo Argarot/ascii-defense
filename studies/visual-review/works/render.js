@@ -1,12 +1,12 @@
 import { TICK_HZ as HZ } from '@ascii-defense/engine';
 import { GW, GH, mix } from '../../../packages/view/src/crossing/glyphs';
-import { depth } from '../../../packages/view/src/crossing/projection';
-import { relicInk } from '../../../packages/view/src/crossing/machines';
+import { depth, rise } from '../../../packages/view/src/crossing/projection';
+import { artifact, network, pins, jewels } from './relics';
 import { printRelief } from '../characters/relief';
-import { model } from './models';
+import { model, sweep } from './models';
 import { pose, volley, lerp } from './replay';
 import { ray } from './rays';
-import { field } from './fields';
+import { field, frostAura } from './fields';
 import { explosive } from './explosives';
 const { floor, round, max, cos, sin, abs } = Math;
 const palette = { gun: ray, laser: ray, tesla: field, frost: field, mortar: explosive, missile: explosive };
@@ -43,21 +43,6 @@ export function brushes(world, d) {
     back,
     ground: under,
   };
-}
-
-function connections(fx, site, frame, land, gun, t) {
-  for (const key of gun.relics) {
-    const a = land.sites[frame.relics[key]],
-      colour = relicInk[key];
-    const at = (f) => lerp([a.x, a.y, a.z + 0.05], [site.x, site.y, site.z + 0.05], f);
-    const n = 16 * fx.d;
-    for (let i = 0; i < n; i++) {
-      const f = 0.24 + (i * 0.46) / n,
-        p = at(f);
-      fx.under(p, '·', colour, 0x183041);
-    }
-    fx.under(at(0.3 + 0.39 * ((t * 0.45 + a.id * 0.36) % 1)), 'o', 0xf2f6da, colour);
-  }
 }
 
 function shadow(fx, s, gun) {
@@ -105,7 +90,7 @@ export function effects(fx, land, reel, style, tick) {
 
 export function place(out, m, x, y, d) {
   const u = round(x),
-    v = round(y - m.height * 5.26 * d);
+    v = round(y - (m.height * rise * d) / GH);
   for (const c of m.cells) out.push({ ...c, x: c.x + u, y: c.y + v });
 }
 
@@ -116,8 +101,18 @@ export function renderField(view, land, state) {
     time = tick / HZ;
   const fx = brushes(state.world, d);
   const weapons = [];
+  const focus = state.focus;
+  network(fx, land, frame, focus, time);
+  for (const k of jewels) {
+    const site = land.sites[frame.relics[k]];
+    const [x, y] = fx.screen([site.x, site.y, site.z]);
+    shadow(fx, [round(x), round(y)], {});
+    const image = artifact(k, time, d);
+    weapons.push({ x, y, image, order: depth(site.x, site.y) });
+  }
   for (const gun of frame.guns) {
     const s = land.sites[gun.cell];
+    if (gun.kind === 'frost') frostAura(fx, [s.x, s.y, s.z], gun.range, time, gun.branch);
     const [x, y] = fx.screen([s.x, s.y, s.z]);
     if (
       (x / d + 16) * GW * scale + left < 0 ||
@@ -128,8 +123,8 @@ export function renderField(view, land, state) {
       continue;
     const { angle, kick } = live
       ? pose(reel, gun, tick, turn)
-      : { angle: gun.facing === undefined ? 0 : gun.angle, kick: 0 };
-    connections(fx, s, frame, land, gun, time);
+      : { angle: gun.facing === undefined ? sweep(gun.kind, time) : gun.angle, kick: 0 };
+    pins(fx, s, gun, focus);
     shadow(fx, [round(x), round(y)], gun);
     const image = model(gun.kind, gun.branch, style, angle, kick, time, d);
     weapons.push({ x, y, image, order: depth(s.x, s.y) });
