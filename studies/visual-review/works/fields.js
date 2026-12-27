@@ -3,37 +3,37 @@ const offset = ([x, y, z], angle, r, h) => [x + cos(angle) * r, y + sin(angle) *
 const ice = [0xdcffff, 0x8eeafb, 0x55bfcf, 0x4989a3];
 const hoar = [0x5bb4d7, 0x4397b7, 0x37768b];
 
-// Each gust has its own speed and curl. Frost settles in its wake and
-// a few snow crystals peel away, hang for a moment, then fall.
-function gusts({ under, random, d }, { id, end, age, radius, branch }) {
-  const count = d > 2 ? 14 : 11;
-  const start = random(id) * 2 * PI;
+// Place drifting flakes in equal-area bands. Each has its own clock,
+// including a short rest on the ground. The three lifetimes divide
+// the fourteen-second reel so a scrub or a loop gives the same snow.
+export function frostAura({ under, random, d }, centre, radius, time, branch) {
+  const [x, y, z] = centre;
+  const seed = x * 53 + y * 193;
+  const count = Math.round(radius * radius * (branch === 'deep' ? 9 : 7));
   for (let i = 0; i < count; i++) {
-    const seed = id * 113 + i * 13;
-    const angle = start + i * 2.4;
-    const outer = radius * (0.72 + 0.26 * random(seed + 1));
-    const twist = (random(seed + 2) - 0.5) * 0.68;
-    const steps = d > 2 ? 14 : 10;
-    for (let n = 0; n < steps; n++) {
-      const t = n / steps;
-      const wait = age - (0.18 + 0.086 * random(seed + 3)) * t;
-      if (wait < 0 || wait > 0.16) continue;
-      const a = angle + twist * t;
-      const lane = 0.42 + (outer - 0.42) * t;
-      const [x, y] = offset(end, a, lane, 0);
-      const z = end[2] * (1 - t) + 0.04;
-      const ch = branch === 'shards' ? '^' : n % 4 === 0 ? '+' : n % 2 ? ',' : '~';
-      under([x, y, z], ch, ice[min(3, 1 + Math.floor(wait * 18))]);
-    }
-    for (let n = 0; n < 3; n++) {
-      const r = 0.43 + (outer - 0.43) * random(seed + n + 6);
-      const t = (age - (0.19 * r) / radius) / (0.32 + 0.12 * random(seed + n + 9));
-      if (t < 0 || t >= 1) continue;
-      const a = angle + (twist * r) / radius + 0.13 * t;
-      const up = 0.36 * sin(PI * t);
-      const [x, y] = offset(end, a, r + 0.12 * t, 0);
-      const z = end[2] * (1 - r / radius) + up + 0.08;
-      under([x, y, z], t < 0.65 ? (n ? '*' : '+') : '.', ice[Math.floor(t * 4)]);
+    const repeats = 6 + (i % 3);
+    const clock = (time * repeats) / 14 + random(seed + i);
+    const cycle = Math.floor(clock);
+    const t = clock - cycle;
+    if (t < 0.045 || t > 0.94) continue;
+    const key = seed + i * 173 + (cycle % repeats) * 13;
+    const distance = (radius - 0.04) * Math.sqrt((i + random(key + 1)) / count);
+    const angle = 2 * PI * random(key + 2);
+    const fall = min(1, t / 0.76);
+    const swaying = sin(5.2 * fall + 6 * random(key + 3));
+    const drift = min(0.23, radius - distance - 0.04) * (fall - 0.4 + 0.34 * swaying);
+    const u = x + distance * cos(angle) + drift;
+    const v = y + distance * sin(angle) + 0.2 * drift;
+    const h = 0.028 + z * (1 - distance / radius) + (1 - fall) * (0.52 + 0.62 * random(key + 4));
+    const faint = t < 0.14 || t > 0.81;
+    const main = i % 4 === 0;
+    const glyph = faint ? '·' : fall === 1 ? '_' : main ? '*' : i % 3 ? '+' : '.';
+    const tint = faint ? ice[2] : main ? ice[0] : ice[1];
+    under([u, v, h], glyph, tint);
+    // Wider crystals gain side branches at high density.
+    if (main && d > 2 && !faint && fall < 1) {
+      under([u - 0.027, v + 0.011, h], '·', ice[1]);
+      under([u + 0.027, v - 0.011, h], '·', ice[1]);
     }
   }
 }
@@ -42,13 +42,12 @@ function gusts({ under, random, d }, { id, end, age, radius, branch }) {
 // needles from the shaded foot, leaving the moving enemy unobscured.
 function frost(fx, event) {
   const { under, mark, random } = fx;
-  const { hits, end, age, radius, branch, id } = event;
-  gusts(fx, event);
+  const { hits, age, branch, id } = event;
   for (let i = 0; i < hits.length; i++) {
     const [x, y] = hits[i].to;
-    const t = age - (0.185 * hypot(x - end[0], y - end[1])) / radius;
-    if (t < 0) continue;
     const seed = id * 137 + i * 23;
+    const t = age - 0.035 * random(seed + 8);
+    if (t < 0) continue;
     const duration = (branch === 'deep' ? 0.44 : 0.35) + 0.09 * random(seed);
     const u = t / duration;
     if (u >= 1) continue;
@@ -74,20 +73,22 @@ function frost(fx, event) {
 
 // A discharge follows a single stable, kinked channel. The bright
 // leader crosses each gap first, then the filament drains to purple.
-function channel({ line, lerp, random }, start, to, seed, age, hop, surge) {
-  if (age < 0 || age >= 0.25) return;
+function channel({ d, screen, put, line, lerp, random }, start, to, seed, age, hop, surge) {
+  if (age < 0 || age >= 0.38) return;
   const dx = to[0] - start[0],
     dy = to[1] - start[1];
   const bearing = Math.atan2(dy, dx) + PI / 2;
   const span = hypot(dx, dy);
-  const amp = min(0.245, 0.063 + 0.068 * span);
+  const amp = min(0.32, 0.078 + 0.087 * span);
   // Short jumps arch over tightly packed targets.
-  const lift = hop ? 0.61 : 0.33;
+  const lift = hop ? 0.74 : 0.38;
   const steps = span > 2 ? 7 : 5;
   const sign = random(seed) > 0.5 ? 1 : -1;
-  const charge = age < 0.12;
-  const core = charge ? 0xfff2ff : age < 0.185 ? 0xdcb3ff : 0xab76ea;
-  const corona = charge ? (surge ? 0xd376ff : 0xa04fff) : age < 0.185 ? 0x7044bf : undefined;
+  const charge = age < 0.21;
+  const core = charge ? 0xffffff : age < 0.3 ? 0xf5daff : 0xc3a2ef;
+  const plasma = charge ? 0xffecff : age < 0.3 ? 0xcd8aff : undefined;
+  const corona = surge ? 0xdf84ff : 0xb472ff;
+  const path = [start];
   let prev = start;
   for (let n = 1; n <= steps; n++) {
     const t = n / steps;
@@ -102,9 +103,38 @@ function channel({ line, lerp, random }, start, to, seed, age, hop, surge) {
       line(next, spur, 0xe5b6ff);
       line(spur, tip, 0xb06af7);
     }
-    line(prev, t <= lead ? next : lerp(prev, next, lead * steps - n + 1), core, corona);
+    path.push(t <= lead ? next : lerp(prev, next, lead * steps - n + 1));
     prev = next;
   }
+
+  // Outline the whole stroke before filling its centre. Otherwise a
+  // sharp bend can overwrite its own white filament. Dark outer ink
+  // separates the discharge from both pale roads and saturated grass.
+  if (age < 0.3) {
+    const width = charge && d > 2 && !hop ? 2 : 1;
+    let [x, y] = screen(path[0]);
+    for (let i = 1; i < path.length; i++) {
+      const [u, v] = screen(path[i]);
+      const dx = u - x;
+      const dy = v - y;
+      const horizontal = Math.abs(dx) > Math.abs(dy);
+      const length = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+      for (let k = 0; k < length; k++) {
+        const a = x + (dx * k) / length;
+        const b = y + (dy * k) / length;
+        for (let w = 1; w <= width; w++) {
+          const ox = horizontal ? 0 : w;
+          const oy = horizontal ? w : 0;
+          const bg = charge ? (w === 1 ? 0x9546f7 : 0x4c209b) : 0x634496;
+          put(a - ox, b - oy, horizontal ? '_' : '|', corona, bg);
+          put(a + ox, b + oy, horizontal ? '─' : '|', corona, bg);
+        }
+      }
+      x = u;
+      y = v;
+    }
+  }
+  for (let i = 1; i < path.length; i++) line(path[i - 1], path[i], core, plasma);
 }
 
 function tesla(fx, { hits, from, age, id, branch }) {

@@ -23,7 +23,7 @@ export default defineConfig({
       {
         test: {
           name: 'browser',
-          include: ['packages/*/src/**/*.browser.test.ts'],
+          include: ['packages/*/src/**/*.browser.test.ts', 'studies/visual-review/works/*.browser.test.js'],
           browser: {
             enabled: true,
             headless: true,

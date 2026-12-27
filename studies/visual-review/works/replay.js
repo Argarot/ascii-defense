@@ -3,7 +3,7 @@
 import { TICK_HZ as HZ } from '@ascii-defense/engine';
 import { stance } from '../../../packages/view/src/crossing/traffic';
 import { island, loadout } from '../characters/reel';
-import { model } from './models';
+import { model, sweep } from './models';
 const { min, max, abs, sin, cos, atan2 } = Math;
 export const terrain = { coastalScale: 0.73, pit: (p) => p.salt < 0.2 };
 export const lerp = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
@@ -13,8 +13,8 @@ function target(frame, shot) {
   const [x, y] = stance(island, b);
   return [x, y, 0.17];
 }
-export function replay(kit) {
-  const { first, last, sample, duration } = loadout(kit);
+export function replay(kit, linked = false) {
+  const { first, last, sample, duration } = loadout(kit, linked);
   const tracks = new Map(),
     events = [],
     flight = new Map();
@@ -80,13 +80,14 @@ export function pose(reel, gun, tick, turn) {
     a = e;
   }
   let angle = gun.angle;
+  const age = a ? (tick - a.tick) / HZ : 1;
   if (turn && b && (gun.kind === 'gun' || gun.kind === 'missile')) {
     const delta = atan2(sin(b.angle - angle), cos(b.angle - angle));
     const window = min(b.tick - (a?.tick ?? 0), HZ * (0.13 + abs(delta) / (gun.kind === 'gun' ? 8 : 5)));
     const t = max(0, 1 - (b.tick - tick) / window);
-    angle += delta * t * t * (3 - 2 * t);
+    const quiet = max(0, min(1, (age - 0.45) * 2, ((b.tick - tick) / HZ - 0.38) * 2));
+    angle += delta * t * t * (3 - 2 * t) + quiet * sweep(gun.kind, tick / HZ);
   }
-  const age = a ? (tick - a.tick) / HZ : 1;
   const span = gun.kind === 'gun' ? 0.19 : 0.36;
   return { angle, kick: max(0, 1 - age / span) ** 2 };
 }
@@ -105,5 +106,8 @@ export function volley(e, land, style, tick) {
     i = Math.floor(n);
   const end =
     e.kind === 'frost' ? [s.x, s.y, s.z] : lerp(e.positions[i], e.positions[i + 1] ?? e.positions[i], n - i);
+  // All lenses lie along the bore axis. Never slope the beam down to
+  // a road-height endpoint. Contact sparks remain on the actual targets.
+  if (e.kind === 'laser') end[2] = from[2];
   return { ...e, age, from, end, hits: e.hits.map((h) => ({ ...h, start: h.start ?? from })) };
 }

@@ -20,72 +20,118 @@ function slide(p, x, z, pitch, travel) {
   return { at, sleeve, bore };
 }
 
-// The two runners point at the target even when the camera looks
-// almost straight into the muzzle. The trunnion stays put on recoil.
+// The rear socket stays planted. Elevation moves the top of the light
+// bipod, and each telescoping leg follows its own pin on the cradle.
 export function mortar(p) {
   const { box, tube, rod, mark, branch, kick, detail, time } = p;
   const siege = branch === 'siege',
     wide = branch === 'wide',
     forge = p.style === 'forge';
-  const pitch = siege ? 0.56 : 0.67;
-  const { at, sleeve, bore } = slide(p, -0.065, 0.455, pitch, 0.16 * kick);
-  const end = siege ? 1.08 : wide ? 0.82 : 0.87;
-  const lip = siege ? 0.224 : wide ? 0.375 : 0.274;
+  const cycle = Math.sin((time * Math.PI * 4) / 3);
+  const pitch = (siege ? 0.72 : 0.84) + 0.127 * cycle * (1 - kick);
+  const socket = [-0.278, 0, 0.117];
+  const fixed = slide(p, socket[0], socket[2], pitch, 0);
+  const { at, sleeve, bore } = slide(p, socket[0], socket[2], pitch, 0.108 * kick);
+  const end = siege ? 1.53 : wide ? 1.21 : 1.29;
+  const lip = siege ? 0.16 : wide ? 0.219 : 0.146;
+  const collar = forge ? 'trim' : 'silver';
+
+  box([-0.258, 0, 0.053], [0.26, 0.4, 0.114], 'dark');
+  tube([-0.278, -0.157, 0.117], [-0.278, 0.157, 0.117], 0.106, 'steel');
+  fixed.sleeve(0.021, 0.435, 0.149, 'body', 0.166);
+  fixed.sleeve(0.388, 0.478, 0.174, collar);
   for (const sign of sides) {
-    const y = 0.295 * sign;
-    box([-0.01, y, 0.06], [0.74, 0.13, 0.13], 'dark');
-    box([0.31, y, 0.09], [0.19, 0.15, 0.13], 'trim', 0.23);
-    box([-0.18, y, 0.25], [0.49, 0.132, 0.18], 'body', 0.93);
-    rod([0.27, y, 0.13], [-0.065, y, 0.455], 0.072, 'steel');
-    if (forge) {
-      tube([-0.065, y, 0.455], [-0.065, 0.414 * sign, 0.455], 0.182, 'dark', 0.173, 8);
-      tube([-0.065, 0.41 * sign, 0.455], [-0.065, 0.453 * sign, 0.455], 0.127, 'trim', 0.105, 8);
-      if (detail) mark([-0.065, 0.468 * sign, 0.455], '+', 'bore');
-    } else {
-      box([0.005, 0.361 * sign, 0.39], [0.38, 0.135, 0.29], 'body', -0.44);
-      box([0.072, 0.433 * sign, 0.4], [0.24, 0.03, 0.073], 'energy', -0.44);
+    const foot = [0.254, 0.272 * sign, 0.05],
+      pin = fixed.at(0.394, 0.143 * sign);
+    const joint = foot.map((v, i) => v + (pin[i] - v) * 0.53);
+    box(foot, [0.216, 0.132, 0.092], 'steel');
+    rod(foot, pin, 0.045, 'silver');
+    rod(foot, joint, 0.068, forge ? 'copper' : 'dark');
+    tube(fixed.at(0.394, 0.111 * sign), fixed.at(0.394, 0.205 * sign), 0.077, 'body');
+    if (detail) {
+      rod(fixed.at(0.111, 0.14 * sign), pin, 0.022, collar);
+      mark(fixed.at(0.394, 0.21 * sign), '+', 'silver');
+      mark([foot[0], foot[1], 0.103], 'o', 'dark');
     }
     if (siege) {
-      // A long recoil cylinder lives beside each side of the tube.
-      rod(at(0.41, 0.256 * sign, -0.066), at(0.81, 0.256 * sign, -0.066), 0.054, 'silver');
-      tube(at(0.7, 0.256 * sign, -0.066), at(0.94, 0.234 * sign, -0.066), 0.089, 'body');
-      box(at(0.86, 0.19 * sign, -0.066), [0.105, 0.166, 0.159], 'trim', pitch);
-    } else if (wide) {
-      box(at(0.654, 0.324 * sign), [0.29, 0.078, 0.16], 'body', pitch);
-    }
-    if (detail) {
-      rod([-0.34, y, 0.14], [-0.13, y, 0.375], 0.029, 'silver');
-      mark([0.314, y, 0.171], 'o', 'dark');
+      rod(pin, at(1.16, 0.123 * sign), 0.043, 'silver');
+      rod(at(0.639, 0.141 * sign), at(1.163, 0.123 * sign), 0.066, 'body');
     }
   }
-  // Rounded breech, insulated jacket and a wide metal band. The back
-  // plug is stepped so that rear views cannot be mistaken for a bore.
-  sleeve(-0.34, -0.18, 0.141, 'steel', 0.263);
-  sleeve(-0.215, 0.178, 0.273, 'body', 0.244);
-  sleeve(-0.188, -0.109, 0.286, 'trim');
-  sleeve(0.17, 0.37, 0.24, 'dark', 0.204);
-  sleeve(0.32, 0.422, 0.238, 'trim');
-  sleeve(0.419, end - 0.11, 0.203, 'body', wide ? 0.35 : lip - 0.048);
-  sleeve(end - 0.139, end - 0.076, lip - 0.012, 'dark');
-  sleeve(end - 0.093, end, lip, 'trim');
-  // A pressure pin rises and settles in the breech.
-  const height = 0.323 + 0.033 * Math.sin((time * Math.PI * 4) / 3) + 0.048 * kick;
-  tube(at(0.016, 0, 0.219), at(0.016, 0, height), 0.047, 'steel');
-  tube(at(0.016, 0, height), at(0.016, 0, height + 0.048), 0.069, forge ? 'trim' : 'energy');
+  sleeve(0.427, end - 0.06, 0.118, 'steel', 0.112);
+  sleeve(0.53, 0.755, 0.139, 'body');
+  if (siege) sleeve(1.083, 1.193, 0.186, 'dark');
+  if (wide) sleeve(0.801, end - 0.066, 0.119, 'body', lip - 0.015);
   if (detail) {
-    sleeve(-0.39, -0.334, 0.093, 'trim');
-    sleeve(0.244, 0.285, 0.247, forge ? 'copper' : 'silver');
-    sleeve(end - 0.21, end - 0.164, wide ? 0.348 : lip - 0.016, 'steel');
-    for (const sign of sides) {
-      rod(at(-0.17, 0.15 * sign, 0.202), at(0.38, 0.15 * sign, 0.202), 0.032, forge ? 'copper' : 'silver');
-    }
+    sleeve(0.75, 0.781, 0.131, collar);
+    sleeve(end - 0.171, end - 0.13, lip - 0.018, 'dark');
   }
-  return bore(end, lip * 0.805);
+  sleeve(end - 0.113, end, lip, collar);
+  return bore(end, lip * 0.867);
 }
 
+// An exposed pintle, small feed box and one short, plain barrel.
+// The breech moves across the top of the receiver as the belt advances.
+export function gun(p) {
+  const { box, tube, rod, mark, branch, kick, time, detail } = p;
+  const pierce = branch === 'pierce',
+    shatter = branch === 'shatter',
+    forge = p.style === 'forge';
+  const cycle = (time * Math.PI * 2) / 3;
+  const pitch = 0.025 + 0.093 * Math.sin(cycle) * (1 - kick);
+  const { at, sleeve, bore } = slide(p, 0, 0.392, pitch, 0.094 * kick);
+  tube([0, 0, 0], [0, 0, 0.079], 0.218, 'dark', 0.176, 8);
+  tube([0, 0, 0.061], [0, 0, 0.314], 0.091, 'steel', 0.106, 8);
+  box([0, 0, 0.264], [0.219, 0.336, 0.091], 'dark');
+  tube([0, -0.169, 0.349], [0, 0.169, 0.349], 0.092, 'steel', 0.092, 8);
+  box([-0.05, 0, 0.393], [0.467, 0.252, 0.196], 'body');
+  box([-0.238, 0, 0.421], [0.096, 0.267, 0.178], 'dark');
+  box([-0.07, 0, 0.494], [0.339, 0.182, 0.036], 'bore');
+  const bolt = -0.065 + 0.101 * Math.cos(2 * cycle) - kick * 0.068;
+  box([bolt, 0, 0.542], [0.141, 0.11, 0.074], 'silver');
+  if (forge) {
+    tube([-0.1, 0.128, 0.313], [-0.1, 0.343, 0.313], 0.129, 'steel', 0.129, 8);
+  } else box([-0.1, 0.24, 0.307], [0.271, 0.181, 0.198], 'steel');
+  box([-0.106, 0.213, 0.429], [0.19, 0.224, 0.078], 'dark');
+  for (let i = 0; i < 3; i++) {
+    const y = 0.074 + 0.084 * i;
+    const z = 0.484 + 0.026 * Math.sin(2 * cycle + 1.7 * i);
+    rod([-0.171, y, z], [-0.022, y, z], 0.04, 'copper');
+  }
+  if (detail) {
+    mark([bolt, 0, 0.586], '-', 'dark');
+    mark([0, -0.171, 0.349], '+', 'silver');
+    box([-0.107, 0.335, 0.331], [0.162, 0.036, 0.043], 'dark');
+  }
+
+  sleeve(0.138, 0.354, 0.108, 'dark', 0.093);
+  if (pierce) {
+    // Long penetrator with a second band over its forward brace.
+    sleeve(0.338, 1.012, 0.073, 'steel');
+    rod(at(0.301, 0, -0.083), at(0.771, 0, -0.079), 0.038, 'body');
+    for (const f of [0.702, 0.899]) sleeve(f, f + 0.076, 0.101, 'trim');
+    return bore(1.012, 0.064);
+  }
+  if (shatter) {
+    // Two spreading jaws around one charged bore.
+    sleeve(0.33, 0.615, 0.104, 'energy');
+    for (const sign of sides) {
+      const y = sign * (0.124 + 0.044 * kick);
+      box(at(0.481, y), [0.314, 0.09, 0.142], 'body', pitch, sign * 0.21);
+      box(at(0.647, y + 0.032 * sign), [0.095, 0.094, 0.207], 'steel', pitch);
+    }
+    sleeve(0.589, 0.688, 0.111, 'dark');
+    return bore(0.688, 0.078);
+  }
+  sleeve(0.341, 0.715, 0.062, 'steel');
+  sleeve(0.65, 0.733, 0.08, 'dark');
+  return bore(0.733, 0.058);
+}
+
+// Reserved heavy model from the first review. The roster uses gun().
 // A squat tracking gun on a broad rotary race. Leave air below the
 // barrel. Short exposed feeds join the side drums to the receiver.
-export function gun(p) {
+export function reserveGun(p) {
   const { box, tube, rod, mark, kick, branch, detail, time } = p;
   const pierce = branch === 'pierce',
     shatter = branch === 'shatter',

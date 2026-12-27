@@ -8,6 +8,7 @@ import { renderer } from '../highlands/scene';
 import { replay, terrain } from './replay';
 import { kinds, branchAt } from './models';
 import { light } from './metal';
+import { jewels, titles, benefit } from './relics';
 import { display } from './gallery';
 import { renderField, sparks } from './render';
 
@@ -25,6 +26,8 @@ const player = stage(canvas),
 view.bounds.y -= 38;
 view.bounds.h += 48;
 let kind = get('tower', ['mortar', ...kinds]);
+let jewel = get('relic', jewels);
+let relics = params.has('relic') || params.get('bank') === 'relics';
 let mode = get('view', ['field', 'lineup']),
   cam = get('camera', ['junction', 'fit', 'close']),
   look = get('look', ['meadow', 'terrace', 'ruins']);
@@ -32,10 +35,10 @@ const load = {};
 const variant = TOWERS[kind].branches.find((b) => b.id === params.get('branch'));
 if (variant) load[kind] = variant.id;
 const state = {
-  style: get('style', ['forge', 'arc']),
+  style: get('style', ['arc', 'forge']),
   live: !params.has('idle'),
   turn: !params.has('snap'),
-  reel: replay(load),
+  reel: replay(load, true),
   world: base.world,
 };
 const scene = renderer(player, base, (v, l) => renderField(v, l, state));
@@ -64,7 +67,7 @@ const motion = {
   mortar: 'Fixed bearing',
   laser: 'Fixed bearing',
   tesla: 'Radial discharge',
-  frost: 'Radial pulse',
+  frost: 'Snow field',
   missile: 'Tracks targets',
 };
 const items = () => [{ name: 'Base', description: TOWERS[kind].description }, ...TOWERS[kind].branches];
@@ -74,23 +77,36 @@ function button(attr, value, label) {
   b.textContent = label;
   return b;
 }
-for (const k of kinds) {
-  const b = button('tower', k, names[k]);
+for (const k of [...kinds, ...jewels]) {
+  const b = jewels.includes(k) ? button('relic', k, titles[k]) : button('tower', k, names[k]);
   b.style.setProperty('--accent', '#' + light[k].toString(16).padStart(6, '0'));
   b.prepend(document.createElement('canvas'));
   $('nav').append(b);
 }
+function sources() {
+  const frame = state.reel.sample(state.reel.first);
+  return frame.guns.filter((gun) => gun.relics.includes(jewel));
+}
 function labels() {
   $('#parts').replaceChildren();
   $('#rack').replaceChildren();
-  for (const [i, item] of items().entries()) {
-    $('#parts').append(button('branch', i, item.name));
+  const lineup = relics
+    ? jewels.map((key) => ({
+        name: titles[key],
+        description: benefit(key) + (key === 'range' ? '. Mortar gains blast radius.' : ' for adjacent towers.'),
+      }))
+    : items();
+  if (relics) {
+    for (const g of sources()) $('#parts').append(button('inspect', g.kind, names[g.kind] + ' ›'));
+  }
+  for (const [i, item] of lineup.entries()) {
+    if (!relics) $('#parts').append(button('branch', i, item.name));
     const row = document.createElement('article'),
       frame = document.createElement('div'),
       title = document.createElement('small');
-    title.textContent = i ? 'II  /  ' + (i === 1 ? 'A' : 'B') : 'I  /  BASE';
+    title.textContent = relics ? '0' + (i + 1) + '  /  RELIC' : i ? 'II  /  ' + (i === 1 ? 'A' : 'B') : 'I  /  BASE';
     frame.append(document.createElement('canvas'), title);
-    const b = button('branch', i, '');
+    const b = relics ? button('relic', jewels[i], '') : button('branch', i, '');
     const strong = document.createElement('strong');
     strong.textContent = item.name === 'Base' ? names[kind] : item.name;
     const text = document.createElement('span');
@@ -101,7 +117,10 @@ function labels() {
   }
 }
 function icons() {
-  for (const b of all('[data-tower]')) {
+  main.dataset.bank = relics ? 'relics' : 'towers';
+  for (const b of all('nav [data-relic]'))
+    display(b.querySelector('canvas'), b.dataset.relic, 0, state.style, 2, 0, 1, true, true);
+  for (const b of all('nav [data-tower]')) {
     const k = b.dataset.tower;
     const branch = TOWERS[k].branches.findIndex((a) => a.id === load[k]) + 1;
     display(b.querySelector('canvas'), k, branch, state.style, 2, 0, 1, true, true);
@@ -114,13 +133,17 @@ function draw() {
   const { style, live, reel } = state;
   if (mode === 'lineup') {
     for (const [n, c] of all('#rack canvas').entries())
-      display(c, kind, n, style, detail ? 5 : 2, (angle * PI) / 2, time, !live);
+      display(c, relics ? jewels[n] : kind, n, style, detail ? 5 : 2,
+        relics ? 0 : (angle * PI) / 2, time, !live);
   } else {
     const f = reel.sample(tick());
     state.frame = f;
-    // The study owns the weapon pass. Let the existing scene composite
-    // the Core, relics and infantry, keeping walkers above all barrels.
-    const backdrop = { ...f, guns: [], shots: [], projectiles: [], enemies: live ? f.enemies : [] };
+    // Gunworks draws the relics, conduits and guns in one depth pass.
+    // Leave the core and the infantry to the existing scene.
+    const backdrop = {
+      ...f, guns: [], relics: { haste: -1, power: -1, range: -1 },
+      shots: [], projectiles: [], enemies: live ? f.enemies : [],
+    };
     scene.draw(backdrop, (1000 * f.tick) / HZ, false, -1);
     sparks(view, state);
   }
@@ -129,15 +152,19 @@ function draw() {
 }
 function locate() {
   view.reset();
-  const g = state.reel.sample(tick()).guns.find((g) => g.kind === kind);
-  const s = base.sites[g.cell];
+  const frame = state.reel.sample(tick());
+  const id = relics ? frame.relics[jewel] : frame.guns.find((g) => g.kind === kind).cell;
+  const s = base.sites[id];
   if (cam === 'fit') return;
   const close = cam === 'close';
-  const target = close
-    ? [s.x - (kind === 'laser' ? 2.35 : 0), s.y + (kind === 'mortar' ? 1.08 : 0), 0.43]
-    : [12.55, 14.15, 0.5];
-  const width = close ? (kind === 'laser' ? 345 : 275) : 653,
-    height = close ? (kind === 'mortar' ? 219 : 196) : 346;
+  const target = !close
+    ? [12.55, 14.15, 0.5]
+    : relics
+      ? [s.x, s.y, 0.39]
+      : [s.x - (kind === 'laser' ? 2.35 : 0), s.y + (kind === 'mortar' ? 1.08 : 0), 0.43];
+  const aerial = kind === 'missile' || kind === 'mortar';
+  const width = close ? (relics ? 255 : kind === 'laser' ? 345 : 275) : 653,
+    height = close ? (relics ? 210 : aerial ? 246 : 196) : 368;
   const scale = min(view.width / width, view.height / height);
   view.zoom(max(1.05, scale / view.fit), 0, 0);
   const [u, v] = base.world.screen(target);
@@ -158,6 +185,8 @@ function terrainPass() {
 }
 function update(camera = false) {
   main.dataset.mode = mode;
+  const bank = main.dataset.bank;
+  state.focus = relics ? jewel : kind;
   if (mode === 'field') {
     if (camera) {
       player.fit($('#stage').clientWidth, $('#stage').clientHeight);
@@ -165,7 +194,7 @@ function update(camera = false) {
     }
     terrainPass();
   }
-  const props = { tower: kind, rate, cam, look, style: state.style, mode, branch: selected() };
+  const props = { bank, relic: jewel, tower: kind, rate, cam, look, mode, branch: selected() };
   for (const [name, value] of Object.entries(props))
     for (const el of all('[data-' + name + ']'))
       if (el.tagName === 'BUTTON') press(el, el.dataset[name] === String(value));
@@ -175,15 +204,25 @@ function update(camera = false) {
   press($('#detail'), detail && !$('#detail').disabled);
   $('#play').textContent = running ? 'Pause' : 'Play';
   $('#shot').textContent =
-    mode === 'lineup' ? 'Fire' : impactTime() !== undefined ? 'Impact ›' : 'Next shot ›';
+    relics ? (mode === 'lineup' ? 'On map ›' : 'Next relic ›') : mode === 'lineup' ? 'Fire' : impactTime() !== undefined ? 'Impact ›' : 'Next shot ›';
   $('#shot').disabled =
-    mode === 'field' &&
+    mode === 'field' && !relics &&
     !state.reel.tracks.get(state.reel.sample(tick()).guns.find((g) => g.kind === kind).cell).length;
-  $('#method').textContent = names[kind] + '  /  ' + motion[kind];
+  $('#method').textContent = relics ? 'Eight adjacent cells' : names[kind] + '  /  ' + motion[kind];
   const radial = kind === 'tesla' || kind === 'frost';
-  $('#bearing').textContent = radial ? '360°' : directions[angle];
-  $('#left').disabled = $('#right').disabled = radial;
-  $('#spec').textContent = items()[selected()].description;
+  $('#bearing').textContent = relics ? '8 cells' : radial ? '360°' : directions[angle];
+  $('#left').disabled = $('#right').disabled = relics || radial;
+  const frame = state.reel.sample(state.reel.first);
+  const gun = frame.guns.find((g) => g.kind === kind);
+  const links = gun.relics.map((k) => titles[k] + ' ' + benefit(k, kind === 'mortar'));
+  $('#spec').textContent = relics
+    ? titles[jewel] + ' ' + benefit(jewel) + (jewel === 'range' ? ' · Mortar gains blast radius' : '')
+    : items()[selected()].description + (links.length ? ' · ' + links.join(' · ') : '');
+  if (mode === 'field' && !camera &&
+      (view.width !== $('#stage').clientWidth || view.height !== $('#stage').clientHeight)) {
+    player.fit($('#stage').clientWidth, $('#stage').clientHeight);
+    locate();
+  }
   scrub.max = round(state.reel.duration * 1000) - 1;
   time = min(time, Number(scrub.max) / 1000);
   draw();
@@ -191,7 +230,9 @@ function update(camera = false) {
 }
 function select(k) {
   kind = k;
+  relics = false;
   labels();
+  icons();
   if (mode === 'field') cam = 'close';
   update(true);
 }
@@ -199,7 +240,7 @@ function choose(n) {
   const id = branchAt(kind, n);
   if (id) load[kind] = id;
   else delete load[kind];
-  state.reel = replay(load);
+  state.reel = replay(load, true);
   icons();
   update();
 }
@@ -220,7 +261,22 @@ function impactTime() {
   const selected = stops().find((s) => Math.abs(s.fire - time) < 0.001);
   if (selected && selected.hit < state.reel.duration) return selected.hit;
 }
+function inspectRelic(k) {
+  jewel = k;
+  relics = true;
+  if (mode === 'field') cam = 'close';
+  labels();
+  icons();
+  update(true);
+}
 function nextShot() {
+  if (relics) {
+    if (mode === 'lineup') {
+      mode = 'field';
+      inspectRelic(jewel);
+    } else inspectRelic(jewels[(jewels.indexOf(jewel) + 1) % jewels.length]);
+    return;
+  }
   const hit = impactTime();
   state.live = true;
   if (mode === 'lineup') {
@@ -238,11 +294,14 @@ const actions = {
     mode = v;
     update(true);
   },
-  style: (v) => {
-    state.style = v;
+  bank: (v) => {
+    relics = v === 'relics';
+    labels();
     icons();
-    update();
+    update(true);
   },
+  relic: inspectRelic,
+  inspect: select,
   look: (v) => {
     look = v;
     update();
@@ -317,7 +376,9 @@ canvas.onpointerup = (e) => {
     const bounds = canvas.getBoundingClientRect();
     const k = scene.pick(e.clientX - bounds.x, e.clientY - bounds.y),
       g = state.frame.guns.find((g) => g.cell === k);
-    if (g) select(g.kind);
+    const key = jewels.find((id) => state.frame.relics[id] === k);
+    if (key) inspectRelic(key);
+    else if (g) select(g.kind);
   }
   drag = null;
 };
@@ -330,7 +391,7 @@ $('#rack').onpointerdown = (e) => {
   }
 };
 $('#rack').onpointerup = (e) => {
-  if (turnX !== undefined && Math.abs(e.clientX - turnX) > 24 && kind !== 'tesla' && kind !== 'frost') {
+  if (turnX !== undefined && Math.abs(e.clientX - turnX) > 24 && !relics && kind !== 'tesla' && kind !== 'frost') {
     if (e.clientX > turnX) actions.right();
     else actions.left();
   }

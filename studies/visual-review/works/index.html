@@ -14,8 +14,8 @@
         <div role="group" aria-label="Scene">
           <button data-mode="field">Battle</button><button data-mode="lineup">Lineup</button>
         </div>
-        <div role="group" aria-label="Workshop style">
-          <button data-style="forge">Foundry</button><button data-style="arc">Arc</button>
+        <div role="group" aria-label="Inspect">
+          <button data-bank="towers">Towers</button><button data-bank="relics">Relics</button>
         </div>
       </header>
       <div id="tools">
@@ -41,11 +41,11 @@
         <canvas
           id="map"
           class="battle"
-          aria-label="Tower study. Drag to pan. Tap a weapon at its base."
+          aria-label="Gunworks. Drag to pan. Tap a tower or relic at its base."
         ></canvas>
         <div id="rack" class="lineup"></div>
       </section>
-      <nav aria-label="Select weapon"></nav>
+      <nav aria-label="Choose a tower or relic"></nav>
       <div id="choice" class="battle">
         <div id="parts" role="group" aria-label="Specialisation"></div>
         <span id="spec"></span>
