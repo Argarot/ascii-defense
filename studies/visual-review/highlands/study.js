@@ -19,7 +19,7 @@ const scene = renderer(player, base);
 const crops = {
   fit: null,
   peaks: [10, 10, 3.35],
-  grove: [6, 6, 2.9],
+  grove: [6, 6, 2.9, 0.75], // Centre the upper shelf, clear of the exposed drop.
   bend: [11, 13, 2.25],
   shore: [10, 22, 2.8],
 };
@@ -88,11 +88,11 @@ function aim(lens) {
   view.reset();
   const crop = crops[lens];
   if (crop) {
-    const [x, y, z] = crop;
-    view.zoom(z, 0, 0);
-    // Aim from the fixed ground plane. A direct link has no painted
+    const [x, y, zoom, height = 0] = crop;
+    view.zoom(zoom, 0, 0);
+    // Aim from a fixed point on the island. A direct link has no painted
     // landscape yet, and a change of biome must preserve the same crop.
-    const [u, v] = base.world.screen([x + 0.5, y + 0.5, 0]);
+    const [u, v] = base.world.screen([x + 0.5, y + 0.5, height]);
     view.pan(
       view.width / 2 - view.left - u * GW * view.scale,
       view.height / 2 - view.top - v * GH * view.scale,
