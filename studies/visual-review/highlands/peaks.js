@@ -162,3 +162,5 @@ export function peak(land, p, style) {
   pine(land, u - 5 * d * dir, v + 2 * d, 3, style);
   pine(land, u + 5 * d * dir, v + 2.5 * d, 4 + floor(p.salt * 2), style);
 }
+
+export { stone, crag, tooth, bluff, pine, scree };

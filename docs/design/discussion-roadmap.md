@@ -25,13 +25,16 @@ give us a way to test those concerns. Whether they solve them is open.
 can share a world and mix differently across biomes. Keep model selection,
 role mapping and playable adoption open. Hinge remains parked.
 
-**Ground and edges is next.** The remaining order is a recommendation.
+**Terrain direction agreed · D113–114.** Use recognisable obstacles on
+rough ground and compose larger features across sites. Keep the [last
+terrain study](https://argarot.github.io/ascii-defense/visual-review/highlands/?final) as the backdrop for the next comparison.
+
+**Tower artwork and zoom are next.** The remaining order is a recommendation.
 Keep each discussion focused on one judgement.
 
 | Section | Question for the director | Bring to the review |
 | --- | --- | --- |
-| Ground and edges | Can players spot a legal site and a site that needs a foundation as the square boundaries soften? | One road bend at the shore, with rough and ready ground. Hold the map and camera fixed. Compare at rest and under traffic, then show exact targeting. |
-| Tower artwork and zoom | Can a player read a tower's job, direction and upgrades at rest? | The same tower at Fit, magnified and with added working parts. Preserve the footprint, range and aim preview. |
+| Tower artwork and zoom | Can a player read a tower's job, direction and upgrades at rest? | All six weapons on the same island at Fit, magnified and with added working parts. Preserve the footprint, range and aim preview. |
 | Attacks and status | Which weapon hit, and what changed for the target? | A flying Gunner round, a blast, a Frost pulse and a sustained Laser. Check Tesla chains and missile flight in mixed fire. Keep a shield break and a speed change readable at ordinary speed. |
 | Relics and links | Can a player follow a bonus from its source to each beneficiary? | Overlapping links with quiet idle wiring, placement highlights and inspected totals. Leave parked imprint mechanics out. |
 | Interface and menus | Can players read the battle and understand their next choice on a tablet? | [Lettering options](visual-direction.md#interface-lettering), HUD, road forecasts, inspector, menus, manual and Forge. Keep focus and controls usable in both orientations. |

@@ -13,6 +13,9 @@ try {
   const { landscape, placement } = await server.ssrLoadModule('/studies/visual-review/terrain/ground.js');
   const { hills } = await server.ssrLoadModule('/studies/visual-review/highlands/land.js');
   const { lines } = await server.ssrLoadModule('/studies/visual-review/highlands/scene.js');
+  const { ranges, reveal, sunken } = await server.ssrLoadModule(
+    '/studies/visual-review/highlands/landforms.js',
+  );
   const before = JSON.stringify(island),
     base = new Landscape(island);
   const frame = sample(first);
@@ -33,6 +36,20 @@ try {
       }
       if (p.terrain === 'ready' || p.terrain === 'rough') centres.push([p, k]);
     }
+    if (land.grouped) {
+      assert.deepEqual(
+        ranges(land)
+          .map((g) => g.length)
+          .sort(),
+        [3, 5],
+        label + ' mountain groups',
+      );
+      const rough = land.sites.filter((p) => p.terrain === 'rough');
+      const shapes = new Set(rough.map((p) => sunken(p, land.kind)));
+      assert.equal(shapes.size, land.kind === 'mixed' ? 2 : 1, label + ' rough shapes');
+      assert.ok(land.obscured.length > 0, label + ' overhangs');
+      reveal(land, true, -1);
+    }
     const previous = w.words.slice();
     paint(land, frame, -1);
     if (land.density)
@@ -51,14 +68,14 @@ try {
       const label = look + (raised ? ' high' : ' low');
       check(landscape(base, look, raised), label, placement);
       for (const density of [1, 2])
-        for (const kind of ['scree', 'briar', 'cracks']) {
+        for (const kind of ['scree', 'briar', 'cracks', 'mixed', 'piles', 'pits']) {
           check(
             hills(base, look, kind, density, raised, true),
             label + ' ' + kind + ' ' + density,
             (land, frame) => lines(land, frame, true, -1),
           );
         }
-      console.log(label, '· both studies, all materials and detail levels passed');
+      console.log(label, '· all studies, all materials and detail levels passed');
     }
   }
 } finally {

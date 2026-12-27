@@ -7,6 +7,7 @@ import { finish } from '../terrain/surfaces';
 import { canopy } from './canopy';
 import { peak } from './peaks';
 import { rough } from './rough';
+import { broken, coastDistances, formations, headland, treatments } from './landforms';
 
 const { floor, sin, cos, min, max, abs } = Math;
 const clamp = (t) => max(0, min(1, t));
@@ -16,7 +17,7 @@ const site = (p) => p.terrain === 'ready' || p.terrain === 'rough';
 
 // Art-direct the ridges on this one island. The road is the datum.
 // Cap the rise behind each crest so it never swallows the site behind.
-function heights(base, style, raised) {
+function heights(base, style, raised, coast) {
   const sites = base.sites.map((p) => ({ ...p }));
   const width = base.map.width;
   const amount = { meadow: 0.78, terrace: 1, ruins: 0.87 }[style];
@@ -35,7 +36,9 @@ function heights(base, style, raised) {
       shelf(7.1, 19.1, 2.55, 3.6) ||
       shelf(14, 18.6, 4.3, 1.32) ||
       shelf(3, 10.9, 2.4, 1.9);
-    p.z = amount * (ridge ? 0.86 + 0.15 * p.light : 0.04 + 0.11 * p.light);
+    p.z =
+      amount *
+      (coast ? headland(p, coast[p.id], ridge) : ridge ? 0.86 + 0.15 * p.light : 0.04 + 0.11 * p.light);
     for (const id of [p.id - width - 1, p.id - width, p.id - width + 1, p.id - 1]) {
       const q = sites[id];
       if (!q || q.terrain === 'void' || abs(q.x - x) > 1) continue;
@@ -129,6 +132,7 @@ function material(land, style, i, j, sample, slope) {
   const weather = sin(3 * x + y) + cos(4 * y - 1.5 * x) + 0.47 * sin(9 * y + 5 * x);
   const light = clamp(0.26 + s.light * 0.41 + z * 0.27 + 0.076 * weather + 0.87 * slope - 0.4 * s.tree);
   const rough = edge > 0.48;
+  if (rough && land.grouped) return broken(land, style, i, j, s, edge, light, r);
   const base = rough ? earth[kind][style === 'meadow' ? 0 : style === 'terrace' ? 1 : 2] : grass;
   const glint = rough ? { scree: 0xe9dcba, briar: 0xe78498, cracks: 0xf3b072 }[kind] : lid;
   const bright = mix(base, glint, rough ? 0.33 : 0.64);
@@ -196,12 +200,15 @@ export function hills(base, style, kind, density, raised = true, retainBare = fa
       return [x * 2, y * 2];
     };
   }
+  const grouped = Object.hasOwn(treatments, kind);
+  const coast = grouped && raised ? coastDistances(base) : null;
   const land = Object.assign(Object.create(Object.getPrototypeOf(base)), {
+    grouped,
     map,
     world,
     kind,
     density,
-    sites: heights(base, style, raised),
+    sites: heights(base, style, grouped || raised, coast),
     falls: [],
     ripples: [],
     spray: [],
@@ -221,12 +228,14 @@ export function hills(base, style, kind, density, raised = true, retainBare = fa
   if (retainBare) land.simple = bare;
   for (const p of ordered) {
     if (p.terrain === 'forest') (density === 2 ? canopy : grove)(land, p, style);
-    if (p.terrain === 'mountain') peak(land, p, style);
-    if (site(p) && style !== 'terrace') dress(land, p, style);
+    if (!grouped && p.terrain === 'mountain') peak(land, p, style);
+    // Fallen trunks now mark a site that needs clearing.
+    if (site(p) && style !== 'terrace') dress(land, p, style, !grouped);
   }
+  if (grouped) formations(land, style, ordered);
   for (const p of ordered) {
     if (track(p)) for (const k of land.cells[p.id]) world.words.set(bare.subarray(k * 3, k * 3 + 3), k * 3);
-    if (p.terrain === 'rough') rough(land, p, style, kind);
+    if (!grouped && p.terrain === 'rough') rough(land, p, style, kind);
   }
   world.cache();
   return land;
