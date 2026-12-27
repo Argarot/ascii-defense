@@ -18,7 +18,7 @@ const site = (p) => p.terrain === 'ready' || p.terrain === 'rough';
 
 // Art-direct the ridges on this one island. The road is the datum.
 // Cap the rise behind each crest so it never swallows the site behind.
-function heights(base, style, raised, coast) {
+function heights(base, style, raised, coast, coastalScale) {
   const sites = base.sites.map((p) => ({ ...p }));
   const width = base.map.width;
   const amount = { meadow: 0.78, terrace: 1, ruins: 0.87 }[style];
@@ -40,6 +40,7 @@ function heights(base, style, raised, coast) {
     p.z =
       amount *
       (coast ? headland(p, coast[p.id], ridge) : ridge ? 0.86 + 0.15 * p.light : 0.04 + 0.11 * p.light);
+    if (coast && coast[p.id] <= 3) p.z *= coastalScale;
     for (const id of [p.id - width - 1, p.id - width, p.id - width + 1, p.id - 1]) {
       const q = sites[id];
       if (!q || q.terrain === 'void' || abs(q.x - x) > 1) continue;
@@ -192,7 +193,16 @@ function cast(land) {
   }
 }
 
-export function hills(base, style, kind, density, raised = true, retainBare = false, joined = true) {
+export function hills(
+  base,
+  style,
+  kind,
+  density,
+  raised = true,
+  retainBare = false,
+  joined = true,
+  profile = {},
+) {
   const { map } = base;
   const world = new World(map.width, map.height);
   if (density === 2) {
@@ -210,7 +220,7 @@ export function hills(base, style, kind, density, raised = true, retainBare = fa
     world,
     kind,
     density,
-    sites: heights(base, style, grouped || raised, coast),
+    sites: heights(base, style, grouped || raised, coast, profile.coastalScale ?? 1),
     falls: [],
     ripples: [],
     spray: [],
@@ -220,7 +230,7 @@ export function hills(base, style, kind, density, raised = true, retainBare = fa
     .filter((p) => p.terrain !== 'void')
     .sort((a, b) => depth(a.x, a.y) - depth(b.x, b.y));
   land.sea(ordered);
-  if (grouped && joined) land.banks = banks(land, sunken);
+  if (grouped && joined) land.banks = banks(land, profile.pit ?? sunken);
   const shape = contours(land);
   surface(land, style, material, shape);
   cast(land);

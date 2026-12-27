@@ -82,8 +82,11 @@ export function relief(poses, ms, detail, mode) {
 const glyphs = new Map(),
   sheet = new Sheet(1, 1);
 function glyph({ ch, fg, bg }) {
-  const key = ch + '-' + fg + '-' + bg;
-  if (glyphs.has(key)) return glyphs.get(key);
+  const key = ch.charCodeAt(0) * 0x1000000 + fg;
+  let papers = glyphs.get(key);
+  if (!papers) glyphs.set(key, (papers = new Map()));
+  const cached = papers.get(bg);
+  if (cached) return cached;
   sheet.put(0, 0, ch, fg, bg ?? 0);
   const stamp = new Uint32Array(GW * GH);
   sheet.raster(stamp);
@@ -92,14 +95,14 @@ function glyph({ ch, fg, bg }) {
     for (let k = 0; k < stamp.length; k++) {
       if (!(bytes[k * 4] | bytes[k * 4 + 1] | bytes[k * 4 + 2])) stamp[k] = 0;
     }
-  glyphs.set(key, stamp);
+  papers.set(bg, stamp);
   return stamp;
 }
 
 // Each patch covers a fixed, aligned set of cells on the common sheet.
 // Batch the visible patches into a single upload rather than issuing one
 // canvas draw for every character.
-const side = 24,
+const side = 16,
   W = side * GW,
   H = side * GH;
 const batches = new WeakMap();
@@ -116,7 +119,10 @@ function batch(ctx, count) {
     b = { capacity, columns, paint, image, canvas, pixels: new Uint32Array(image.data.buffer) };
     batches.set(ctx, b);
   }
-  b.pixels.fill(0);
+  // A handful of hit sparks can follow a large sheet of terrain. Only
+  // clear and upload the rows actually used by this pass.
+  b.rows = H * Math.ceil(count / b.columns);
+  b.pixels.fill(0, 0, b.canvas.width * b.rows);
   return b;
 }
 export function printRelief(ctx, { density, cells }, left, top, scale) {
@@ -140,7 +146,7 @@ export function printRelief(ctx, { density, cells }, left, top, scale) {
     patches.get(key).marks.push(c);
   }
   if (!patches.size) return;
-  const { canvas, paint, columns, image, pixels } = batch(ctx, patches.size);
+  const { canvas, paint, columns, image, pixels, rows } = batch(ctx, patches.size);
   let i = 0;
   for (const patch of patches.values()) {
     patch.u = (i % columns) * W;
@@ -152,12 +158,12 @@ export function printRelief(ctx, { density, cells }, left, top, scale) {
       for (let y = 0; y < GH; y++, at += canvas.width) {
         for (let x = 0; x < GW; x++) {
           const index = c.a === undefined ? y * GW + x : ((y + c.b * GH) >> 1) * GW + ((x + c.a * GW) >> 1);
-          pixels[at + x] = data[index];
+          if (data[index]) pixels[at + x] = data[index];
         }
       }
     }
   }
-  paint.putImageData(image, 0, 0);
+  paint.putImageData(image, 0, 0, 0, 0, canvas.width, rows);
   ctx.save();
   ctx.translate(left, top);
   ctx.scale(step, step);

@@ -37,7 +37,7 @@ export function lines(land, frame, grid, focus) {
 // The study doubles terrain resolution only. Draw the original actors
 // on the same projection at their original size, aligned to pairs of
 // fine cells. Use the replay's existing transparent glyph compositor.
-export function renderer(player, base) {
+export function renderer(player, base, overlay) {
   const { view } = player;
   const actors = new World(base.map.width, base.map.height);
   const cells = new Map(),
@@ -68,6 +68,7 @@ export function renderer(player, base) {
     );
     printRelief(view.ctx, { density, cells: water }, left, top, scale);
     printRelief(view.ctx, { density: 1, cells }, left, top, scale);
+    overlay?.(view, land);
   };
   view.land = { map: base.map, world: actors, animate: () => {} };
   return {

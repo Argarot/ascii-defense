@@ -16,4 +16,5 @@ for (const [lane, train] of groups.entries()) {
   }
 }
 export { island };
+export const loadout = (kit) => record(arrivals.slice(), kit);
 export const { first, last, sample, duration } = record(arrivals);

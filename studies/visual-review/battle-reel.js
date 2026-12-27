@@ -3,7 +3,7 @@ import { Battle, generateCellIsland, TICK_HZ } from '@ascii-defense/engine';
 import { UNITS, routePoint } from '../../packages/engine/src/crossing/foes';
 
 export const island = generateCellIsland(43);
-export function record(arrivals) {
+export function record(arrivals, kit = {}) {
   const battle = new Battle(island);
   const cell = (x, y) => x + y * island.width;
   function order(input) {
@@ -13,7 +13,7 @@ export function record(arrivals) {
   // Stage a mixed wave with all families. Everything after setup (aim, hits,
   // speed, exposure, pulses, child spawns, etc.) comes from the real battle.
   battle.waves = [{ arrivals: arrivals.sort((a, b) => a.at - b.at) }];
-  battle.scrap = 1400;
+  battle.scrap = 1400 + Object.keys(kit).length * 200;
   for (const [kind, x, y, facing] of [
     ['gun', 6, 11],
     ['frost', 9, 13],
@@ -24,6 +24,7 @@ export function record(arrivals) {
   ]) {
     if (island.cells[cell(x, y)] === 'rough') order({ type: 'foundation', cell: cell(x, y) });
     order({ type: 'build', kind, cell: cell(x, y), facing });
+    if (kit[kind]) order({ type: 'specialise', cell: cell(x, y), branch: kit[kind] });
   }
   for (const [relic, x, y] of [
     ['power', 10, 15],
@@ -49,7 +50,7 @@ export function record(arrivals) {
   function sample(tick) {
     const i = Math.floor(tick);
     const a = frames[i],
-      b = frames[i + 1];
+      b = frames[i + 1] ?? a;
     const next = new Map(b.enemies.map((body) => [body.id, body.distance]));
     const enemies = a.enemies.map((body) => {
       const distance = body.distance + ((next.get(body.id) ?? body.distance) - body.distance) * (tick - i);

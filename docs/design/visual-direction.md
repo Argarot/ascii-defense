@@ -1,6 +1,6 @@
 # Battlefield and interface direction
 
-**Design direction · D64–D67, D95, D98–D99 and D112–D114.** [Phase II](one-battle.md#reading-a-fight)
+**Design direction · D64–D67, D95, D98–D99 and D112–D115.** [Phase II](one-battle.md#reading-a-fight)
 sets combat priorities. [Build 1](build-one.md) implements the tilted
 battlefield and a text interface. The public replay preserves the initial
 comparison. The illustrations are study frames.
@@ -242,21 +242,46 @@ live. The earlier comparisons below record the path to D112.
    effect of the switch on this one island. Leave adoption and the
    generator open. Move to tower art using the same combat replay.
 
-3. **Tower detail at zoom.** [Compare a three-weapon platform](https://argarot.github.io/ascii-defense/visual-review/#towers).
-   The current towers clash with the richer ground. Check their scale,
-   materials and lighting against all three biomes before adding detail.
-   Draw Siege barrel supports, Relay terminals and Cluster tubes when
-   the view has room. The study uses three times the density on each
-   axis, nine times the glyph count. Before choosing a threshold, measure
-   frame cost, flicker, picking and memory on a moving tablet viewport.
-   Preserve the single global sheet and aim indicators.
-4. **Weapon fire and state changes.** The director found the Gunner trail
-   primitive, blast and Frost waves clumsy, and the Laser underwhelming.
-   The richer terrain also made projectiles hard to follow. Retain the
-   biome palette when testing contrast at Fit under mixed fire.
-   Show a bullet in flight, separate the shapes and timing of impact and
-   chill, and give the beam a forceful onset and sustained energy. Test
-   against Tesla and Missile fire. Preserve the threat and its response.
+   **Outcome · D115.** Favour piles with occasional pits. Soften the edge
+   cliffs. In the weapon study, 94 rough sites carry rubble and 18
+   form eight groups of pits. Reduce relief in the first three coastal
+   rows to 73% before limiting slopes. Keep the earlier study intact.
+   These are art settings for this island. Foundations work as before.
+
+3. **Tower silhouettes and zoom · D115.** [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/)
+   uses the real placement and combat recording on island 43. Start
+   at Junction for proportions. The director liked the heavy machinery
+   but found the bores enormous against the mountains. Scale the first
+   pass to 73.5% before projection. Shorten and narrow the Gunner and
+   Mortar barrels a further 9% and 8%. Keep the shot origin on the lip.
+
+   Check [Lineup](https://argarot.github.io/ascii-defense/visual-review/works/?view=lineup&tower=mortar)
+   for each base model and its two mutually exclusive upgrades.
+   Both branches add a raised carriage and paired lamps. Give each a
+   distinct working part visible at rest, such as Siege's recoil
+   cylinders or Wide Burst's flared muzzle. Compare brass fittings and
+   pipes in Foundry with ceramic covers and angular fins in Arc. Keep
+   the directional Mortar and Laser distinct from the tracking Gunner
+   and Missile Rack and the radial Tesla and Frost. Compare coarse
+   and detailed models at a fixed zoom. The review adds no XP tiers.
+
+4. **Firing and impacts · D115.** Follow a round through the junction
+   at normal speed before stepping through Next shot and Impact. The
+   Gunner fires a short flying round. Mortar sends a shell up and over,
+   then throws a low bank of dust and hot fragments. The rack's rocket
+   banks into its target and throws smoke upwards. Tesla uses a stable
+   branching channel. Laser opens its rails and sustains a hot core.
+   Frost leaves broken gusts and crystals at contacts. Keep continuous
+   auras quiet. Reserve intense colour for brief local events.
+
+   Traverse compares instant aim with eased turning before recorded
+   Gunner and Missile Rack shots. A live weapon cannot know its next
+   target in advance. Requiring alignment to fire would affect target
+   acquisition and damage. Test that separately if requested. The
+   replay preserves 20 Hz battle events. It does not test turn costs.
+   Confirm the scale, motion, visibility of status changes and tablet
+   frame rate before adoption.
+
 5. **Relics and links.** Show overlapping beneficiaries and source totals.
    Revisit the look of permanent wires, hover and placement highlights.
    Imprints are an older visual exploration pending a gameplay decision.
