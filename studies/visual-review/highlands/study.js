@@ -1,5 +1,6 @@
 /* global document, addEventListener, requestAnimationFrame, location, URLSearchParams, matchMedia, performance */
 import { TICK_HZ } from '@ascii-defense/engine';
+import { GW, GH } from '../../../packages/view/src/crossing/glyphs';
 import { stage } from '../characters/render';
 import { sample, first, duration } from '../characters/reel';
 import { hills } from './land';
@@ -18,7 +19,7 @@ const scene = renderer(player, base);
 const crops = {
   fit: null,
   peaks: [10, 10, 3.35],
-  grove: [6, 6, 2.9],
+  grove: [6, 6, 2.9, 0.75], // Centre the upper shelf, clear of the exposed drop.
   bend: [11, 13, 2.25],
   shore: [10, 22, 2.8],
 };
@@ -87,10 +88,15 @@ function aim(lens) {
   view.reset();
   const crop = crops[lens];
   if (crop) {
-    const [x, y, z] = crop;
-    view.zoom(z, 0, 0);
-    const { x: a, y: b } = view.project(x + base.map.width * y);
-    view.pan(view.width / 2 - a, view.height / 2 - b);
+    const [x, y, zoom, height = 0] = crop;
+    view.zoom(zoom, 0, 0);
+    // Aim from a fixed point on the island. A direct link has no painted
+    // landscape yet, and a change of biome must preserve the same crop.
+    const [u, v] = base.world.screen([x + 0.5, y + 0.5, height]);
+    view.pan(
+      view.width / 2 - view.left - u * GW * view.scale,
+      view.height / 2 - view.top - v * GH * view.scale,
+    );
   }
   update();
 }

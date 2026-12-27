@@ -46,6 +46,17 @@ try {
     }
     console.log('Visual review passed', width);
   }
+  // A camera shortcut must work before any Fit landscape is attached.
+  await page.setViewportSize({ width: 1180, height: 820 });
+  for (const camera of ['grove', 'peaks', 'bend', 'shore']) {
+    const link = new URL('./highlands/?look=terrace&camera=' + camera, target).href;
+    const response = await page.goto(link, { timeout: 40000 });
+    assert.equal(response.status(), 200);
+    await page.locator('[data-camera="' + camera + '"][aria-pressed=true]').waitFor();
+    assert.equal(await page.locator('#lod').getAttribute('aria-pressed'), 'true');
+    await page.locator('[data-camera=fit]').tap();
+    assert.equal(await page.locator('#lod').isDisabled(), true);
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
