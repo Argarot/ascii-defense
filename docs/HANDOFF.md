@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D105–113 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D105–114 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
 The playable encounter is [PR #454](https://github.com/Argarot/ascii-defense/pull/454)
@@ -27,15 +27,17 @@ Keep one release path on `main`. The archive remains on `pre-redesign`.
 
 ## Next session
 
-**ART.1 · Review [Highlands](https://argarot.github.io/ascii-defense/visual-review/highlands/).**
-D113 keeps all three biome directions. The first study's rough sites were
-ambiguous, and its height changes looked like fences. Compare Slabs,
-Briars and Fissures on the same ground. Check predictions with Grid.
-At Ridge and Peaks, compare Relief and Fine detail separately. This
-is a study on island 43. Keep the visual choice and adoption open.
-See the [review notes](design/visual-direction.md) and
-[agenda](design/discussion-roadmap.md#visual-review-in-sections).
-If the ground works, take towers next, then projectile legibility.
+**ART.1 · Tower artwork and level of detail.** Compare all six weapons
+on [island 43 under fire](https://argarot.github.io/ascii-defense/visual-review/highlands/?final&look=terrace&camera=bend&rough=mixed&combat).
+Check facing and silhouettes at Fit, then upgrade parts at close range.
+Keep shots, hits and status effects for the following review.
+
+D113–114 close terrain exploration for now. The director liked slabs
+and wants physical obstacles tailored to each biome. The [last study](https://argarot.github.io/ascii-defense/visual-review/highlands/?final)
+compares piles, pits and both together, linked mountain ranges and a
+coastal cliff bias. Grid reveals sites behind the crests. The exact mix,
+cliff profile and playable adoption stay open. See the [review notes](design/visual-direction.md#review-in-sections)
+and [agenda](design/discussion-roadmap.md#visual-review-in-sections).
 
 D112 approves blending Siege engines and Clockwork. Future sprite work
 starts with the [enemy art guide](design/enemy-art.md) and its reference

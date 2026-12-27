@@ -57,6 +57,15 @@ try {
     await page.locator('[data-camera=fit]').tap();
     assert.equal(await page.locator('#lod').isDisabled(), true);
   }
+  const final = new URL('./highlands/?final&camera=peaks&rough=pits', target).href;
+  assert.equal((await page.goto(final, { timeout: 40000 })).status(), 200);
+  await page.locator('[data-kind=pits][aria-pressed=true]').waitFor();
+  await page.locator('[data-camera=peaks][aria-pressed=true]').waitFor();
+  await page.locator('[data-kind=mixed]').tap();
+  await page.locator('#build').tap();
+  assert.match(await page.locator('#caption').innerText(), /Needs foundation/);
+  await page.locator('#relief').tap();
+  assert.equal(await page.locator('#relief').getAttribute('aria-pressed'), 'false');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

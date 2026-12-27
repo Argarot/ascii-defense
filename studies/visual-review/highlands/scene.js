@@ -2,6 +2,7 @@
 import { GW, GH, mix } from '../../../packages/view/src/crossing/glyphs';
 import { World } from '../../../packages/view/src/crossing/projection';
 import { printRelief } from '../characters/relief';
+import { reveal } from './landforms';
 
 // Draw just strokes on the terrain. A grid must never recolour a biome.
 export function lines(land, frame, grid, focus) {
@@ -103,6 +104,7 @@ export function renderer(player, base) {
       const id = grid + '-' + focus + '-' + frame.guns.length;
       if (id !== stamp) {
         land.world.begin();
+        reveal(land, grid, focus);
         if (grid || focus >= 0) lines(land, frame, grid, focus);
         if (land.world.raster(pixels)) ctx.putImageData(bitmap, 0, 0);
         stamp = id;

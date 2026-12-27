@@ -1,6 +1,6 @@
 # Battlefield and interface direction
 
-**Design direction · D64–D67, D95, D98–D99 and D112–D113.** [Phase II](one-battle.md#reading-a-fight)
+**Design direction · D64–D67, D95, D98–D99 and D112–D114.** [Phase II](one-battle.md#reading-a-fight)
 sets combat priorities. [Build 1](build-one.md) implements the tilted
 battlefield and a text interface. The public replay preserves the initial
 comparison. The illustrations are study frames.
@@ -172,7 +172,7 @@ live. The earlier comparisons below record the path to D112.
    suggestions. Neither is required. Leave additional roster and biome
    decisions for later.
 
-2. **Ground and edges · in review.** [Island 43](https://argarot.github.io/ascii-defense/visual-review/terrain/)
+2. **Ground and edges · direction established.** [Island 43](https://argarot.github.io/ascii-defense/visual-review/terrain/)
    keeps the same generated island, routes and camera in every treatment.
    The [earlier crop](https://argarot.github.io/ascii-defense/visual-review/#terrain)
    looked blurred to the director. Try hiding the square grid until
@@ -211,6 +211,30 @@ live. The earlier comparisons below record the path to D112.
    Fit again with Combat active. The ridges, mountain groups and large
    ruins are composed for island 43. These comparisons leave generation,
    mechanical height, biome assignment and adoption open.
+
+   **Outcome · D114.** Slabs were the strongest signal in Highlands.
+   A rough site should look uneven enough to require a foundation.
+   Use the material of the biome. Carry one feature across neighbouring
+   cells when its scale calls for it, especially a mountain range.
+
+   **[Closing study · Ranges and hollows](https://argarot.github.io/ascii-defense/visual-review/highlands/?final).** At Ridge,
+   switch Piles to Pits, then Mixed. Broken banks expose roots, slate
+   or old brickwork. A dark inner face, dry floor and lit rim distinguish
+   a depression from open water. A pile casts a shadow beyond its foot.
+   Both require one foundation. Reserve fallen logs for obstructed ground.
+   The mixed example uses 69 piles and 43 hollows. That ratio is provisional.
+
+   At Peaks and Shore the five central and three southern mountain cells
+   form two ranges. Each has a continuous base and a shared skyline.
+   The crests can hide buildable ground. Tap a footprint or enable Grid
+   to reveal the obscured sites. Keep roads and the Core clear.
+
+   Edge cliffs shifts some relief outwards. Across the three looks on
+   island 43, 44 of 68 drops sit in the outer two rows of coastal cells,
+   up from 34 of 79 with the old shelves. Count a drop where the next
+   site south is at least 0.25 lower in drawing units. This checks the
+   effect of the switch on this one island. Leave adoption and the
+   generator open. Move to tower art using the same combat replay.
 
 3. **Tower detail at zoom.** [Compare a three-weapon platform](https://argarot.github.io/ascii-defense/visual-review/#towers).
    The current towers clash with the richer ground. Check their scale,

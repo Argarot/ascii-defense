@@ -5,6 +5,7 @@ import { stage } from '../characters/render';
 import { sample, first, duration } from '../characters/reel';
 import { hills } from './land';
 import { renderer } from './scene';
+import { treatments } from './landforms';
 
 const $ = (q) => document.querySelector(q);
 const canvas = $('canvas'),
@@ -16,22 +17,39 @@ const player = stage(canvas),
 view.bounds.y -= 38;
 view.bounds.h += 48;
 const scene = renderer(player, base);
+const params = new URLSearchParams(location.search);
+const finalPass = params.has('final');
 const crops = {
   fit: null,
-  peaks: [10, 10, 3.35],
+  peaks: finalPass ? [10, 10, 2.85, 0.95] : [10, 10, 3.35],
   grove: [6, 6, 2.9, 0.75], // Centre the upper shelf, clear of the exposed drop.
   bend: [11, 13, 2.25],
-  shore: [10, 22, 2.8],
+  shore: finalPass ? [10, 21, 2.55, 0.36] : [10, 22, 2.8],
 };
-const descriptions = { scree: 'Stone slabs', briar: 'Thorny briars', cracks: 'Open fissures' };
-const params = new URLSearchParams(location.search);
+const descriptions = finalPass
+  ? treatments
+  : { scree: 'Stone slabs', briar: 'Thorny briars', cracks: 'Open fissures' };
+if (finalPass) {
+  document.title = 'ASCII Defence · Ranges and hollows';
+  $('header p').lastChild.textContent = ' TERRAIN III';
+  $('header a').textContent = 'Previous ↗';
+  $('header a').href = './';
+  const labels = { mixed: 'Mixed', piles: 'Piles', pits: 'Pits' };
+  const keys = Object.keys(labels);
+  for (const b of document.querySelectorAll('[data-kind]')) {
+    b.dataset.kind = keys.shift();
+    b.textContent = labels[b.dataset.kind];
+  }
+  $('#relief').textContent = 'Edge cliffs';
+  $('#relief').title = 'Move more cliffs towards the coast';
+}
 const choice = (key, options) => options.find((k) => k === params.get(key)) ?? options[0];
 let look = choice('look', ['meadow', 'terrace', 'ruins']),
   kind = choice('rough', Object.keys(descriptions));
 let camera = choice('camera', Object.keys(crops)),
   battle = params.has('combat'),
   focus = -1;
-let raised = true,
+let raised = !finalPass || !params.has('inland'),
   grid = false,
   detail = true,
   time = 6000,
@@ -80,7 +98,7 @@ function update() {
   play.textContent = paused ? 'Play' : 'Pause';
   $('#caption').textContent = grid
     ? '+ Ready    # Needs foundation'
-    : descriptions[kind] + ' · Needs foundation';
+    : descriptions[kind] + (finalPass ? ' · Foundation required' : ' · Needs foundation');
   draw();
 }
 function aim(lens) {

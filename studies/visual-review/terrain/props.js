@@ -8,7 +8,7 @@ const directions = [
   [-1, 0],
 ];
 
-function meadow(w, p, neighbours) {
+function meadow(w, p, neighbours, fallenTrees) {
   const { x, y, z, salt: s } = p;
   const bank = neighbours.findIndex((q) => q?.terrain === 'water');
   if (bank >= 0 && s < 0.87) {
@@ -29,7 +29,7 @@ function meadow(w, p, neighbours) {
     // A windthrow at the treeline. The cut end sits above the contact shadow.
     const [dx, dy] = directions[wood];
     const end = (t, h) => [x + dx * 0.29 + (dy + dx * 0.3) * t, y + dy * 0.29 - dx * t, z + h];
-    if (s > 0.78) {
+    if (fallenTrees && s > 0.78) {
       for (let i = -4; i <= 4; i++) {
         w.token(end(i * 0.08, 0), '_', 0x152c2b, 0x49372d);
         w.token(end(i * 0.08, 0.11), i % 3 ? '-' : '/', 0xc68c53, 0x85553c);
@@ -193,9 +193,9 @@ function ruins(w, p) {
   }
 }
 
-export function dress(land, p, style) {
+export function dress(land, p, style, fallenTrees = true) {
   if (style === 'ruins') return ruins(land.world, p);
   const neighbours = directions.map(([dx, dy]) => land.at(p.x + dx, p.y + dy));
-  if (style === 'meadow') meadow(land.world, p, neighbours);
+  if (style === 'meadow') meadow(land.world, p, neighbours, fallenTrees);
   if (style === 'terrace') terrace(land.world, p, neighbours);
 }
