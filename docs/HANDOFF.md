@@ -27,10 +27,13 @@ Keep one release path on `main`. The archive remains on `pre-redesign`.
 
 ## Next session
 
-**ART.1 · Ground and edges.** Start with the [terrain comparison](https://argarot.github.io/ascii-defense/visual-review/#terrain).
-Compare the same shore and bend at Fit, with and without traffic. How far
-can adjacent surfaces blend while a player still sees which sites need
-foundations? Preserve the exact selection outline. Keep generation and
+**ART.1 · Ground and edges.** Review [Island 43](https://argarot.github.io/ascii-defense/visual-review/terrain/).
+The earlier transition looked blurred. Compare three alternatives with
+the grid hidden. Pause Combat and switch surfaces on the same frame.
+Check the shore and the junction, toggle Relief and Scenery separately,
+then use Build grid to check predictions. Exact site selection and the
+visibility of foundation costs matter. No terrain style is approved yet.
+Keep generation and
 balance unchanged. See the [visual agenda](design/discussion-roadmap.md#visual-review-in-sections).
 
 D112 approves blending Siege engines and Clockwork. Future sprite work

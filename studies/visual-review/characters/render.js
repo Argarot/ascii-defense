@@ -74,6 +74,7 @@ export function stage(canvas) {
     }
   };
   return {
+    view,
     fit(width, height) {
       view.resize(width, height);
       canvas.style.width = width + 'px';
