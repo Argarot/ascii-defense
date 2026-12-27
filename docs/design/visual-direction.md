@@ -8,8 +8,8 @@ comparison. The illustrations are study frames.
 **For new enemies, start with the [enemy art guide](enemy-art.md).**
 Use its model sheet, palette, animation rules and review checklist.
 The director approved combining Siege engines and Clockwork. The
-[visual agenda](discussion-roadmap.md#visual-review-in-sections) moves
-on to terrain boundaries.
+[visual agenda](discussion-roadmap.md#visual-review-in-sections) tests
+threat recognition in playable battles next.
 
 ## One character grid
 
@@ -35,9 +35,9 @@ offsets for objects would break that property.
   sequence. Stone Story RPG is a motion reference.
 
 Keep the deterministic 20 Hz simulation independent of presentation.
-Evaluate interpolation and the existing [WebGL2 renderer](../../packages/render/src/GLTerm.ts)
-before choosing a rendering implementation. The studies demonstrate the
-look. They establish no performance result for the game.
+The playable view interpolates snapshots and batches glyphs into a
+Canvas 2D surface. The studies establish no performance result for
+the live game. Measure the same fight at Fit and close range.
 
 ## Camera and map size
 
@@ -54,11 +54,10 @@ look. They establish no performance result for the game.
   A click always selects the ground cell under the pointer. Select a tower
   by its base, even when its barrel extends over a neighbouring cell.
 - Use panning for now. Revisit a strategic overhead view after playtesting.
-- **Close-up detail, deferred.** Build 1 magnifies the existing image.
-  Daniil wants closer views to reveal additional glyphs. In the visuals
-  session, compare the same Gunner and relic at two distances. Look for
-  readable mechanisms and links while preserving ground selection, range
-  and occupancy. The replay's Full size button only changes the viewport.
+- **Close-up detail.** At twice Fit, double the terrain and actor
+  glyph densities. The finer strokes reveal mechanisms and joints.
+  Keep footprint, pointing direction, selection, range and occupancy
+  unchanged through the transition.
 - [Island shape and dimensions](terrain-and-progression.md#the-island)
   belong to generation. With the same seed and run inputs, changing monitors or
   resizing the window should leave the terrain, sites and routes
@@ -67,9 +66,9 @@ look. They establish no performance result for the game.
 
 ## Reading a build
 
-Keep links and readable upgrades as visual goals. The imprint and socket
-examples below illustrate earlier exploration. They are outside the
-[first playable proposal](one-battle.md).
+For current mechanics see the [live relic set](../PRD.md#relics-discovery-and-intervention).
+Use the earlier image below to discuss inspection. Imprints, sockets
+and multiple copies of a relic remain outside the current build.
 
 ![Centre tower with two speed links, one damage link and a violet imprint](references/relic-inspection.png)
 
@@ -78,16 +77,10 @@ illustrate the discussion. The foundation shown is taller than the current prefe
 
 Keep active relic connections **always visible** as short ground traces to
 affected occupants. On inspection, highlight exact coverage including empty
-cells and show the sources and combined bonuses. For example, two speed
-auras and a speed imprint all contribute to the same tower. Keep the
-[additive rules](identity-and-relics.md) and [imprint capacity](tiles-and-ground.md).
-
-Make an imprint conspicuous even with a tower on the cell. The study uses
-a coloured inlay extending up the foundation and a symbol on its near edge.
-Daniil leans towards a modest rise per tier with armoured supports. Leave
-the exact silhouette, wire routing and imprint treatment for playtesting.
-Check several overlapping links and a busy road at normal size before
-spending more time on individual details.
+cells and show the sources and combined bonuses. At the receiving end
+the base pins identify individual bonuses even when the machinery
+obscures part of a link. Earlier [stacking ideas](identity-and-relics.md)
+and [imprint capacity](tiles-and-ground.md) have no bearing on this pass.
 
 ## Separate activity screens
 
