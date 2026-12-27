@@ -98,11 +98,13 @@ complete based on the previous game's issues.
 and their adoption remain open. Move to the next visual section.
 
 1. Compare the same stretch of road, rough ground and shoreline at Fit.
-   Start from the [existing terrain comparison](https://argarot.github.io/ascii-defense/visual-review/#terrain).
-   Show the boundaries both at rest and with traffic.
+   Use [Island 43](https://argarot.github.io/ascii-defense/visual-review/terrain/). Compare Meadow,
+   Terraces and Ruins to Current. Switch between Quiet and Combat at
+   the same instant, then isolate relief and props.
 2. Decide how far grass, gravel and water can cross a visual boundary
    while a player can still tell where a tower fits and where a foundation
-   costs Scrap. Preserve exact placement previews and hit testing.
+   costs Scrap. Test hiding the grid until placement. See the
+   [review notes](design/visual-direction.md). The art choice remains open.
 3. Keep this a visual review. Leave generation, costs, relief mechanics
    and balance alone. Follow the [remaining visual agenda](design/discussion-roadmap.md#visual-review-in-sections).
    At each wrap, name the next session and the decision it should settle.

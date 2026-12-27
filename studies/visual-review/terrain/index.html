@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090f1a" />
+    <title>ASCII Defence · Island 43</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><span aria-hidden="true">/\^/\</span> Island 43</h1>
+        <p>ASCII DEFENCE <b>/</b> TERRAIN STUDY</p>
+      </header>
+      <nav aria-label="Compare terrain">
+        <div role="group" aria-label="Ground treatment">
+          <button data-look="current">Current</button><button data-look="meadow">Meadow</button
+          ><button data-look="terrace">Terraces</button><button data-look="ruins">Ruins</button>
+        </div>
+        <div role="group" aria-label="Scene">
+          <button data-scene="quiet">Quiet</button><button data-scene="battle">Combat</button>
+        </div>
+        <div role="group" aria-label="Overlays">
+          <button id="relief">Relief</button><button id="props">Scenery</button
+          ><button id="build">Build grid</button>
+        </div>
+      </nav>
+      <section aria-label="Terrain preview">
+        <canvas aria-label="Island 43. Drag to pan. Tap to inspect terrain."></canvas>
+      </section>
+      <footer>
+        <div role="group" aria-label="Camera">
+          <button data-camera="fit">Fit</button><button data-camera="grove">Grove</button
+          ><button data-camera="bend">Junction</button><button data-camera="shore">Shore</button>
+        </div>
+        <div class="time">
+          <button id="play">Pause</button>
+          <input
+            id="scrub"
+            type="range"
+            min="0"
+            max="13999"
+            step="1"
+            aria-label="Replay time in milliseconds"
+          />
+          <output for="scrub"></output>
+        </div>
+      </footer>
+      <div class="note"><span id="caption"></span><span id="tip">Drag to pan · Tap to inspect</span></div>
+    </main>
+    <script type="module" src="./study.js"></script>
+  </body>
+</html>

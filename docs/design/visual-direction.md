@@ -172,12 +172,29 @@ live. The earlier comparisons below record the path to D112.
    suggestions. Neither is required. Leave additional roster and biome
    decisions for later.
 
-2. **Ground and edges · next.** [Compare an identical island crop](https://argarot.github.io/ascii-defense/visual-review/#terrain).
-   Soften field boundaries with irregular grass and gravel. Preserve
-   road edges, surface marks and the centre of every legal site. The
-   risk is losing an accurate count of adjacent spaces. Keep the exact
-   selection outline. Try more relief and biome palettes only after the
-   construction test passes.
+2. **Ground and edges · in review.** [Island 43](https://argarot.github.io/ascii-defense/visual-review/terrain/)
+   keeps the same generated island, routes and camera in every treatment.
+   The [earlier crop](https://argarot.github.io/ascii-defense/visual-review/#terrain)
+   looked blurred to the director. Try hiding the square grid until
+   construction and using specific transitions at each type of boundary.
+
+   - **Meadow** uses worn tracks, small flowers, windfalls and reed beds.
+     **Terraces** puts retaining stones, exposed shelves and dark firs
+     along the slopes. **Ruins** uses old paving and broken masonry. Its
+     larger landmarks are hand-placed for this island.
+   - Pause **Combat** at the junction, change treatment and switch to
+     **Quiet**. Compare the low and raised surfaces with **Relief**.
+     **Scenery** toggles the extra props. Both switches leave the route
+     and costs alone. Current shows the playable ground as a control.
+   - Predict where you could build beside the bend. Tap to inspect a
+     footprint and check **Build grid** for ready (+) and rough (#)
+     sites. The biggest risk is mistaking scenery for an obstacle or
+     losing count of adjacent sites. Run `node tools/terrain-study.mjs`
+     to verify projected centres, site markers and road clearance.
+   - These are visual alternatives. Keep adoption, exact relief, biome
+     assignment and any mechanical effects open. If all three make
+     construction hard to read, revisit ground cues before tower art.
+
 3. **Tower detail at zoom.** [Compare a three-weapon platform](https://argarot.github.io/ascii-defense/visual-review/#towers).
    Draw Siege barrel supports, Relay terminals and Cluster tubes when
    the view has room. The study uses three times the density on each
