@@ -1,6 +1,6 @@
 # Battlefield and interface direction
 
-**Design direction · D64–D67, D95, D98–D99 and D112–D116.** [Phase II](one-battle.md#reading-a-fight)
+**Design direction · D64–D67, D95, D98–D99 and D112–D117.** [Phase II](one-battle.md#reading-a-fight)
 sets combat priorities. [Build 1](build-one.md) implements the tilted
 battlefield and a text interface. The public replay preserves the initial
 comparison. The illustrations are study frames.
@@ -95,13 +95,47 @@ Daniil corrected the earlier home screen choice. **Give different activities
 their own screens.** The [parked systems](redesign-brief.md#reopened-or-undecided)
 do not require screens in the redesign. The menu hierarchy remains open.
 
+## Playable baseline
+
+**D117 · Approved.** The [playable battle](https://argarot.github.io/ascii-defense/?seed=1)
+uses the revised Arc direction from [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/).
+Use the study for controlled comparisons and the actual game to judge
+how the parts work together. Keep Foundry and the earlier heavy Gunner
+as references.
+
+- **Read the investment.** Short, exposed mechanisms for Gunner and
+  Mortar leave room for the heavy homing rack to feel expensive.
+  Mortar and Laser show their chosen axis while idle. Tracking mounts
+  scan. Tesla and Frost have no privileged direction. A specialisation
+  changes the working assembly as well as the base.
+- **Find the relic without the inspector.** Preserve the floating
+  crystal, turning lens and flywheel at Fit. Give each a deliberate
+  idle cycle and occasional local crackle. Keep wires connected at
+  rest. A moving or selected relic highlights its recipients. Keep
+  the small coloured indicators visible on the receiving tower.
+- **Read an attack from muzzle to contact.** Use live shots for firing,
+  impact and hit cues. Keep the beam on its axis, arcs bright and
+  missiles visibly steering. Show the Mortar footprint through debris
+  and dust. Frost snow marks reach, while contact ice marks an attack.
+  Never delay a shot for an animation.
+- **Let terrain recede.** Generated Meadow islands use joined, low
+  rubble with occasional pits, grouped mountains and gentler coastal
+  relief. Reveal obscured pads during placement. Rough ground keeps
+  its foundation cost. Close zoom adds glyphs to the same footprint.
+  Other landscape looks remain available for comparison.
+- **Open.** The next comparison tests the mass and separation of road
+  machines against these weapons. Keep the current seven combat roles
+  and the Hinge opening cue. Avoid committing to larger enemies until
+  the player can follow a shield break through a real cluster at Fit.
+  Measure tablet frame pacing in motion. The approval settles the
+  direction, while usability, lettering and performance remain open.
+
 ## Review in sections
 
 The [combat test](build-one.md) showed that players can follow the
 battle while still missing which enemies matter. Keep the review narrow.
 The [study](../../studies/visual-review/review.js) shares the game atlas
-and renderer. Only the current enemy poses and the on-road forecast are
-live. The earlier comparisons below record the path to D112.
+and renderer. The comparisons below record how the playable baseline evolved.
 
 1. **Threats under fire.** The director declined Brood, Foundry and
    Cipher in [the first roster](https://argarot.github.io/ascii-defense/visual-review/roster/).
@@ -280,7 +314,7 @@ live. The earlier comparisons below record the path to D112.
    acquisition and damage. Test that separately if requested. The
    replay preserves 20 Hz battle events. It does not test turn costs.
    Confirm the scale, motion, visibility of status changes and tablet
-   frame rate before adoption.
+   frame rate on the playable build.
 
 5. **Relics and links.** Show overlapping beneficiaries and source totals.
    Revisit the look of permanent wires, hover and placement highlights.
@@ -308,8 +342,8 @@ live. The earlier comparisons below record the path to D112.
    highlight neighbouring pads and see every connected tower. Select
    a recipient to see its contributing relics and bonuses.
 
-   The recording now includes a genuine overlapping pair. The base
-   relic rules and the playable game are unchanged. Keep enemy scale
+   The recording includes a genuine overlapping pair. D117 carries the
+   revised presentation into play with the same relic rules. Keep enemy scale
    for the next review. Compare larger, vehicle-inspired bodies on
    the same roads before changing spacing or abilities.
 

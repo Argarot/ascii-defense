@@ -285,12 +285,19 @@ from an intact one without reading a stat.
 
 | Surface | Current contract | Review before expansion |
 | --- | --- | --- |
-| Battlefield | One dense global glyph grid. Orthographic tilt, visible sides and cosmetic relief. Ground-based picking. | Preserve aligned edges, silhouettes and enemy priority over overhangs. Check at fit and after panning. |
+| Battlefield | Arc machinery, connected relics and Meadow terrain share one projected glyph grid. Orthographic tilt, visible sides, cosmetic relief and ground-based picking. | Preserve aligned edges, silhouettes and enemy priority over overhangs. Check at fit and after panning. |
 | Motion | Fixed simulation and separate visual interpolation. Offsets across the road affect appearance only. | Target 60 displayed frames/s and at least 30 distinct visible updates/s in motion. Inspect actual slow movement and crowded fights, including low frame rates. |
-| Zoom | Magnifies the composed world. Fit restores the whole island. | Compare additional authored detail at close range. The same cell and target must remain under the pointer. Camera options and overhead view are open. |
+| Zoom | Close zoom adds terrain and model detail. Fit restores the whole island. | Preserve scale, heading, selected object and threat cues across detail changes. The same cell and target must remain under the pointer. Camera options and overhead view are open. |
 | HUD | Glyph artwork, headings and borders with responsive monospaced text and native controls. | Review lettering against an all-grid treatment in a real fight. Preserve readable costs and touch targets independently of zoom. |
 | Inspection | Base selection, range, chargeable cost, current bonuses and placement feedback. | Explain marginal changes, ineligible actions and threat intent with few taps. Preserve focus when the inspector changes size. |
 | Sound | Combat must be readable muted. | Propose restrained feedback for spending, shield breaks, danger, activation and results. Test priority, volume and mute. Music scope is undecided. |
+
+**Visual hierarchy.** Use the [playable art baseline](design/visual-direction.md#playable-baseline).
+The silhouettes distinguish starter equipment from expensive weapons,
+show where a fixed weapon fires and expose specialisation hardware.
+A scarce relic must be easy to find without selecting it. Its bonuses
+must be traceable to the recipients. Enemies and hit feedback remain
+legible over the wiring and the quiet parts of an aura.
 
 **Enemy art direction · D112.** Follow the [enemy art guide](design/enemy-art.md).
 Combine the weight and working mechanisms of Siege engines with the forms

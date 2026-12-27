@@ -15,7 +15,7 @@ function preview(frame, width, ghost, move) {
   if (!move) return frame;
   const relics = { ...frame.relics, [move.key]: move.cell };
   const guns = frame.guns.map((g) => ({
-    ...g, relics: towerStats(g.kind, g.cell, width, relics).relics,
+    ...g, ...towerStats(g.kind, g.cell, width, relics, g.branch),
   }));
   return { ...frame, relics, guns };
 }

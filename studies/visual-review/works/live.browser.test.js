@@ -1,6 +1,8 @@
 /* global document */
 import { expect, test } from 'vitest';
 import { Battle, generateCellIsland, TICK_HZ, TOWERS } from '@ascii-defense/engine';
+import { loadout, island as junction } from '../characters/reel';
+import { liveFire } from '../../../packages/view/src/crossing/arc/live-fire';
 import { CrossingView } from '../../../packages/view/src/crossing/CrossingView';
 
 const width = 820;
@@ -152,6 +154,38 @@ test('Arc rotates a directional preview and preserves base picking through camer
     view.render(west, 0, -1, cell, 0);
     expect(pick(view, cell)).toBe(cell);
     expect(west).toEqual(battle.snapshot());
+  } finally {
+    view.destroy();
+  }
+}, 30000);
+
+test('Arc follows all six weapons without future frames, including skipped updates and pause', () => {
+  const { first, last, sample } = loadout({}, true);
+  const fire = liveFire(junction);
+  const { view } = battlefield(junction);
+  const observed = new Set();
+  let shots = 0;
+  try {
+    for (let tick = first; tick < last; tick += 3) {
+      const snapshot = sample(tick);
+      const frame = { ...snapshot, tick: tick - 0.25 };
+      const { events } = fire.sample(frame);
+      const ids = events.map((e) => e.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(fire.sample(frame).events.map((e) => e.id)).toEqual(ids);
+      for (const e of events) {
+        expect(e.positions.every((p) => p.every(Number.isFinite))).toBe(true);
+        observed.add(e.kind);
+      }
+      if (events.length) shots++;
+      if (tick % 12 === first % 12 || observed.size < 6)
+        view.render(frame, (frame.tick * 1000) / TICK_HZ, -1, -1, 0);
+    }
+    expect(shots).toBeGreaterThan(0);
+    expect([...observed].sort()).toEqual(Object.keys(TOWERS).sort());
+    const reset = new Battle(junction).snapshot();
+    expect(fire.sample(reset).events).toEqual([]);
+    view.render(reset, 0, -1, -1, 0);
   } finally {
     view.destroy();
   }
