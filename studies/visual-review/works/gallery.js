@@ -49,9 +49,12 @@ export function display(canvas, kind, n, style, d, angle, time, idle = false, ic
   const m = jewels.includes(kind)
     ? artifact(kind, time, d)
     : model(kind, branchAt(kind, n), style, yaw, kick, time, d);
-  const scale = min(width / (icon ? 96 : 99), height / (icon ? 104 : 114));
+  // The Warhead nose sits highest when the rack swings north.
+  // Reserve room for that heading in every pose, including idle.
+  const rack = kind === 'missile';
+  const scale = min(width / (icon ? 96 : 99), height / (rack ? 130 : icon ? 104 : 114));
   const x = round(width * 0.5 - scale * 3 * cos(angle)),
-    y = round(height * 0.5 + scale * (icon ? 22 : 21));
+    y = round(height * 0.5 + scale * (rack ? 32 : icon ? 22 : 21));
   if (!guides.has(d)) guides.set(d, dial(d));
   const cells = icon ? [] : [...guides.get(d)];
   const offset = 26 * d;

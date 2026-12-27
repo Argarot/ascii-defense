@@ -77,7 +77,7 @@ export function foundry(kind, style, density, angle, size) {
   }
   const W = 28 * density,
     X = 14 * density,
-    Y = 16 * density;
+    Y = (kind === 'missile' ? 18 : 16) * density;
   const pitch = density * size;
   const Z = new Float32Array(W * W).fill(-100),
     facet = new Array(W * W),

@@ -1,6 +1,6 @@
 # Battlefield and interface direction
 
-**Design direction · D64–D67, D95, D98–D99 and D112–D115.** [Phase II](one-battle.md#reading-a-fight)
+**Design direction · D64–D67, D95, D98–D99 and D112–D116.** [Phase II](one-battle.md#reading-a-fight)
 sets combat priorities. [Build 1](build-one.md) implements the tilted
 battlefield and a text interface. The public replay preserves the initial
 comparison. The illustrations are study frames.
@@ -285,6 +285,34 @@ live. The earlier comparisons below record the path to D112.
 5. **Relics and links.** Show overlapping beneficiaries and source totals.
    Revisit the look of permanent wires, hover and placement highlights.
    Imprints are an older visual exploration pending a gameplay decision.
+   **Outcome · D116.** The director chose Arc over Foundry for the
+   [joint review](https://argarot.github.io/ascii-defense/visual-review/works/). Use the hardware to signal cost. Gunner
+   becomes a pintle gun with a short feed and exposed breech. Keep the
+   previous heavy design as `reserveGun` for future art. Give Mortar a
+   light barrel and bipod. Dust and fragments travel across its actual
+   footprint. The large Missile Rack tips and scans. Its seekers steer
+   towards recorded targets. Match the Warhead calibre to its sleeve.
+   Keep Laser aligned with its lens even on elevated ground. Use a
+   bright core and a persistent fork for Tesla. Show Frost's range with
+   continuous snow and reserve ice at the feet for actual contacts.
+   The underlying slow still applies at the existing attack interval.
+
+   [Ember, Prism and Overclock](https://argarot.github.io/ascii-defense/visual-review/works/?view=lineup&bank=relics)
+   should be easier to spot than ordinary weapons. Use a large amber
+   crystal between rising jaws, a violet lens inside a moving gimbal
+   and a broad turquoise flywheel with a counter-rotating lower ring.
+   Stagger short local arcs and sparks. Preserve colour and shape at
+   rest without lighting up the surrounding ground in pulses. Keep the
+   road readable. Draw wires even when idle and repeat their colours
+   as pins on the forward rim of the recipient. Inspect the source to
+   highlight neighbouring pads and see every connected tower. Select
+   a recipient to see its contributing relics and bonuses.
+
+   The recording now includes a genuine overlapping pair. The base
+   relic rules and the playable game are unchanged. Keep enemy scale
+   for the next review. Compare larger, vehicle-inspired bodies on
+   the same roads before changing spacing or abilities.
+
 6. **Interface and menus.** Revisit lettering with two weapons firing.
    Check the inspector, manual and Forge. Keep incoming groups by the
    flags and timing in the inspector. Preserve the battle view.

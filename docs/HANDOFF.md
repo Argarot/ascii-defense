@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D105–115 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D105–116 · Entry 48** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Working agreement](../AGENTS.md)
 
 The playable encounter is [PR #454](https://github.com/Argarot/ascii-defense/pull/454)
@@ -27,15 +27,22 @@ Keep one release path on `main`. The archive remains on `pre-redesign`.
 
 ## Next session
 
-**ART.1 · Review [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/) on island 43.**
-D115 covers the director's scale correction and the combined weapon
-and fire study. Compare the silhouettes at Junction first. Check
-the upgraded parts in [Lineup](https://argarot.github.io/ascii-defense/visual-review/works/?view=lineup&tower=mortar).
-Use Next shot and Impact at quarter speed. Traverse compares the
-tracking weapons with instant turns in a recording. Only discuss
-a change to shot timing if the visual test justifies it.
-Keep adoption separate. Follow with relics and links once the
-weapons and mixed fire are readable.
+**ART.1 · Review [Arc and the three relics](https://argarot.github.io/ascii-defense/visual-review/works/) on island 43.**
+D116 follows [the first tower study](https://github.com/Argarot/ascii-defense/pull/465).
+The director preferred Arc. Keep the old Gunner in reserve. The
+[revision](https://github.com/Argarot/ascii-defense/pull/466) gives the two
+starters lighter mechanisms and the rack more mass. Compare firing and
+idle movement in the junction. Try [Relics in Lineup](https://argarot.github.io/ascii-defense/visual-review/works/?view=lineup&bank=relics),
+then On map. Check whether Ember, Prism and Overclock stand out
+immediately and the recipient remains readable. The new recording seats
+all three beside real recipients. Expect some shot times to differ.
+The game and the older terrain and enemy studies keep their old setup.
+
+**Next comparison.** Revisit enemy scale and machinery on this junction.
+Test heavier road silhouettes against tight spacing, shield visibility
+and how quickly a player can identify a threat behind the larger
+relics. Keep Hinge parked. Recheck the tablet frame budget. Leave
+gameplay changes and production adoption for a separate decision.
 
 D113–115 close terrain exploration for now. Gunworks uses low joined
 piles with occasional pits and gentler coastal cliffs. The [earlier
@@ -44,7 +51,7 @@ keeps its original mix. See the [review notes](design/visual-direction.md#review
 and [agenda](design/discussion-roadmap.md#visual-review-in-sections).
 Check the models and replay with `node tools/gunworks-study.mjs`.
 Run `node tools/gunworks-browser.mjs` after the production build.
-The moving junction averaged about 26 fps in headless Chromium at
+The D115 junction averaged about 26 fps in headless Chromium at
 1180 × 820 with tablet emulation. The target is 30. Verify speed
 and legibility on a physical iPad before adoption.
 

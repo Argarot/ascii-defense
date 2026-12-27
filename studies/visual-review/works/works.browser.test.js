@@ -72,6 +72,25 @@ test('Gunworks redraws all six weapons, three relics and linked recipients on ro
     selected('button[data-bank="towers"]');
     expect(find('#spec').textContent).toContain('Ember');
     expect(panel.contentDocument.documentElement.scrollWidth).toBe(820);
+
+    // Exercise cold deep links too. The map is initially hidden in
+    // Lineup, and still needs the correct size when the player returns.
+    panel.src = '/studies/visual-review/works/index.html?view=lineup&bank=relics';
+    await vi.waitFor(() => selected('#rack [data-relic="power"]'), { timeout: 18000 });
+    click('#shot');
+    selected('button[data-cam="close"]');
+    expect(find('#map').clientWidth).toBeGreaterThan(700);
+    if (find('#play').textContent === 'Pause') click('#play');
+    click('#idle');
+    const resting = snapshot();
+    click('#play');
+    await vi.waitFor(() => expect(snapshot() === resting).toBe(false), { timeout: 5000 });
+    click('#play');
+    panel.src = '/studies/visual-review/works/index.html?camera=close&relic=range&still';
+    await vi.waitFor(() => selected('nav [data-relic="range"]'), { timeout: 18000 });
+    expect(find('#spec').textContent).toContain('Prism');
+    click('#shot');
+    selected('nav [data-relic="haste"]');
   } finally {
     panel.remove();
   }

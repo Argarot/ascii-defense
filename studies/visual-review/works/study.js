@@ -157,11 +157,14 @@ function locate() {
   const s = base.sites[id];
   if (cam === 'fit') return;
   const close = cam === 'close';
-  const target = close && relics ? [s.x, s.y, 0.39] : close
-    ? [s.x - (kind === 'laser' ? 2.35 : 0), s.y + (kind === 'mortar' ? 1.08 : 0), 0.43]
-    : [12.55, 14.15, 0.5];
+  const target = !close
+    ? [12.55, 14.15, 0.5]
+    : relics
+      ? [s.x, s.y, 0.39]
+      : [s.x - (kind === 'laser' ? 2.35 : 0), s.y + (kind === 'mortar' ? 1.08 : 0), 0.43];
+  const aerial = kind === 'missile' || kind === 'mortar';
   const width = close ? (relics ? 255 : kind === 'laser' ? 345 : 275) : 653,
-    height = close ? (relics ? 210 : kind === 'mortar' ? 219 : 196) : 368;
+    height = close ? (relics ? 210 : aerial ? 246 : 196) : 368;
   const scale = min(view.width / width, view.height / height);
   view.zoom(max(1.05, scale / view.fit), 0, 0);
   const [u, v] = base.world.screen(target);
