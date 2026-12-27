@@ -69,6 +69,11 @@ nav [data-kind][aria-pressed='true'] {
     padding: 4px 6px;
   }
 }
+@media (max-width: 460px) {
+  header a:has(+ #joined) {
+    display: none;
+  }
+}
 @media (max-width: 660px) {
   header a {
     font-size: 11px;

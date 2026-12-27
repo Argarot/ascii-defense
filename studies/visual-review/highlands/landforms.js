@@ -96,8 +96,9 @@ export function ranges(land) {
 
 export function formations(land, style, ordered) {
   const w = land.world;
-  for (const p of ordered)
-    if (p.terrain === 'rough') (sunken(p, land.kind) ? hollow : debris)(land, p, style);
+  if (!land.banks)
+    for (const p of ordered)
+      if (p.terrain === 'rough') (sunken(p, land.kind) ? hollow : debris)(land, p, style);
 
   // Tall summits may overhang a different site. Save only the obscured
   // glyphs, so Grid can show what is actually underneath the rock.

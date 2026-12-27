@@ -217,12 +217,18 @@ live. The earlier comparisons below record the path to D112.
    Use the material of the biome. Carry one feature across neighbouring
    cells when its scale calls for it, especially a mountain range.
 
-   **[Closing study · Ranges and hollows](https://argarot.github.io/ascii-defense/visual-review/highlands/?final).** At Ridge,
-   switch Piles to Pits, then Mixed. Broken banks expose roots, slate
-   or old brickwork. A dark inner face, dry floor and lit rim distinguish
-   a depression from open water. A pile casts a shadow beyond its foot.
-   Both require one foundation. Reserve fallen logs for obstructed ground.
-   The mixed example uses 69 piles and 43 hollows. That ratio is provisional.
+   **[Closing study · Ranges and hollows](https://argarot.github.io/ascii-defense/visual-review/highlands/?final).** The director
+   found the first version too loud and repetitive. At Ridge, switch
+   Joined off to compare those tall, isolated obstacles. Keep the revised
+   ground low and uneven. Show grass between fragments, concentrate the
+   rubble along shared folds and give a hollow one eroded outer rim.
+   Reserve the stronger silhouettes and highlights for mountains and actors.
+
+   Group rough sites that share an edge. On island 43 that gives 38
+   patches across 112 sites. Mixed assigns one treatment per patch,
+   covering 73 sites with rubble and 39 with hollows. Piles and Pits
+   isolate each treatment. Both need one foundation per site. Use
+   Grid to see exact boundaries. The mix and grouping are provisional.
 
    At Peaks and Shore the five central and three southern mountain cells
    form two ranges. Each has a continuous base and a shared skyline.

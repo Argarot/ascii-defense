@@ -19,6 +19,7 @@ view.bounds.h += 48;
 const scene = renderer(player, base);
 const params = new URLSearchParams(location.search);
 const finalPass = params.has('final');
+let joined = finalPass && !params.has('separate');
 const crops = {
   fit: null,
   peaks: finalPass ? [10, 10, 2.85, 0.95] : [10, 10, 3.35],
@@ -34,6 +35,11 @@ if (finalPass) {
   $('header p').lastChild.textContent = ' TERRAIN III';
   $('header a').textContent = 'Previous ↗';
   $('header a').href = './';
+  const toggle = document.createElement('button');
+  toggle.id = 'joined';
+  toggle.textContent = 'Joined';
+  toggle.title = 'Combine rough sites into lower banks of debris or eroded hollows';
+  $('header a').after(toggle);
   const labels = { mixed: 'Mixed', piles: 'Piles', pits: 'Pits' };
   const keys = Object.keys(labels);
   for (const b of document.querySelectorAll('[data-kind]')) {
@@ -79,12 +85,12 @@ const press = (b, active) => b.setAttribute('aria-pressed', String(active));
 function update() {
   const close = view.scale > view.fit * 1.1;
   const density = detail && close ? 2 : 1;
-  const key = [look, kind, density, raised].join('-');
+  const key = [look, kind, density, raised, joined].join('-');
   let land = cache.get(key);
   if (!land) {
     // Keep only the recent comparisons, especially on tablets.
     while (cache.size >= 3) cache.delete(cache.keys().next().value);
-    land = hills(base, look, kind, density, raised);
+    land = hills(base, look, kind, density, raised, false, joined);
     cache.set(key, land);
   }
   scene.set(land);
@@ -92,6 +98,7 @@ function update() {
     for (const b of document.querySelectorAll('[data-' + id + ']')) press(b, b.dataset[id] === value);
   press($('#build'), grid);
   press($('#relief'), raised);
+  if (finalPass) press($('#joined'), joined);
   press($('#lod'), detail && close);
   $('#lod').disabled = !close;
   $('#lod').textContent = close ? 'Fine detail' : 'Zoom for detail';
@@ -126,6 +133,7 @@ const controls = {
   look: (v) => (look = v),
   kind: (v) => (kind = v),
   scene: (v) => (battle = v === 'battle'),
+  joined: () => (joined = !joined),
   relief: () => (raised = !raised),
   build: () => (grid = !grid),
   lod: () => (detail = !detail),
