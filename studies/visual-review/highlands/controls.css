@@ -1,0 +1,101 @@
+header {
+  justify-content: flex-start;
+}
+header a {
+  margin-left: auto;
+  padding: 8px;
+  color: var(--soft);
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+header p {
+  margin-left: 10px;
+}
+button {
+  padding: 5px clamp(9px, 1.2vw, 22px);
+}
+button[aria-pressed='false']:hover {
+  background: #1a2b42;
+  color: #e9f4ff;
+  border-color: var(--line);
+}
+nav [data-kind][aria-pressed='true'] {
+  color: #ffdeaf;
+  background: #483029;
+  border-color: #dfab77;
+}
+#caption {
+  white-space: pre-wrap;
+}
+#lod {
+  white-space: nowrap;
+}
+.time {
+  max-width: 42%;
+}
+@media (max-width: 940px) {
+  button {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  .time {
+    gap: 4px;
+  }
+  #play {
+    min-width: 62px;
+  }
+  header p {
+    font-size: 11px;
+  }
+}
+@media (max-width: 799px) {
+  header p {
+    display: none;
+  }
+  nav > div:first-child {
+    min-width: 0;
+  }
+  nav > div {
+    flex: 1 0 auto;
+  }
+  footer > div:first-child {
+    min-width: 100%;
+  }
+  .time {
+    min-width: 0;
+    max-width: none;
+  }
+  button {
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 660px) {
+  header a {
+    font-size: 11px;
+    padding: 3px;
+  }
+  header {
+    justify-content: space-between;
+  }
+  header h1 span {
+    display: none;
+  }
+  nav > div:first-child {
+    min-width: 100%;
+  }
+  #tip,
+  #caption {
+    font-size: 11px;
+  }
+}
+@media (max-height: 560px) {
+  header {
+    display: flex;
+  }
+  header p {
+    display: none;
+  }
+  main {
+    min-height: 365px;
+  }
+}

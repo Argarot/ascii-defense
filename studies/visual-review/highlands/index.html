@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#090f1a" />
+    <title>ASCII Defence · Reading the highlands</title>
+    <link rel="stylesheet" href="../terrain/style.css" />
+    <link rel="stylesheet" href="./controls.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><span aria-hidden="true">/\^/\</span> Island 43</h1>
+        <p>ASCII DEFENCE <b>/</b> TERRAIN II</p>
+        <a href="../terrain/">First study ↗</a>
+        <div role="group" aria-label="Scene">
+          <button data-scene="quiet">Quiet</button><button data-scene="battle">Combat</button>
+        </div>
+      </header>
+      <nav aria-label="Compare ground">
+        <div role="group" aria-label="Biome">
+          <button data-look="meadow">Meadow</button><button data-look="terrace">Terraces</button
+          ><button data-look="ruins">Ruins</button>
+        </div>
+        <div role="group" aria-label="Rough ground">
+          <button data-kind="scree">Slabs</button><button data-kind="briar">Briars</button
+          ><button data-kind="cracks">Fissures</button>
+        </div>
+        <div role="group" aria-label="Terrain options">
+          <button id="relief">Relief</button><button id="build">Grid</button>
+        </div>
+      </nav>
+      <section>
+        <canvas aria-label="Drag the island to pan. Tap a site to check the ground."></canvas>
+      </section>
+      <footer>
+        <div role="group" aria-label="Camera">
+          <button data-camera="fit">Fit</button><button data-camera="peaks">Peaks</button
+          ><button data-camera="grove">Ridge</button><button data-camera="bend">Junction</button
+          ><button data-camera="shore">Shore</button>
+        </div>
+        <button id="lod" title="Toggle twice the glyph density when zoomed in">Fine detail</button>
+        <div class="time">
+          <button id="play">Pause</button>
+          <input aria-label="Time within the combat replay" type="range" min="0" step="1" />
+          <output></output>
+        </div>
+      </footer>
+      <div class="note">
+        <span id="caption"></span><span id="tip">Drag to pan · Tap a site to inspect</span>
+      </div>
+    </main>
+    <script type="module" src="./study.js"></script>
+  </body>
+</html>

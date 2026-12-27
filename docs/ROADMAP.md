@@ -4,7 +4,7 @@
 
 ## Where the project is today
 
-**2026-12-26 · Phase V.** We have one browser game. The first milestone,
+**2026-12-27 · Phase V.** We have one browser game. The first milestone,
 *The Crossing*, established a playable five-wave battle. It demonstrated
 that the island, building, upgrades and pressure can feel good together.
 In the director's six-weapon playtest the battle stayed fun, tense and
@@ -93,21 +93,20 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**ART.1 · Ground and edges.** The director approved mixing the two
-[Road machines families](design/enemy-art.md) in D112. Individual sprites
-and their adoption remain open. Move to the next visual section.
+**ART.1 · Reading the ground.** D113 keeps all three settings as biome
+directions. Use [Highlands](https://argarot.github.io/ascii-defense/visual-review/highlands/) for the
+second pass. Keep the terrain visual until the director reviews it.
 
-1. Compare the same stretch of road, rough ground and shoreline at Fit.
-   Use [Island 43](https://argarot.github.io/ascii-defense/visual-review/terrain/). Compare Meadow,
-   Terraces and Ruins to Current. Switch between Quiet and Combat at
-   the same instant, then isolate relief and props.
-2. Decide how far grass, gravel and water can cross a visual boundary
-   while a player can still tell where a tower fits and where a foundation
-   costs Scrap. Test hiding the grid until placement. See the
-   [review notes](design/visual-direction.md). The art choice remains open.
-3. Keep this a visual review. Leave generation, costs, relief mechanics
-   and balance alone. Follow the [remaining visual agenda](design/discussion-roadmap.md#visual-review-in-sections).
-   At each wrap, name the next session and the decision it should settle.
+1. At Fit, find a ready site and one that needs a foundation. Compare
+   slabs, briars and fissures while holding the biome fixed. Tap to
+   verify or switch on the optional grid. Can the same rule work across
+   all three biomes?
+2. At Ridge, switch relief off and on. Decide whether the upper ground
+   reads as higher. At Peaks, compare magnification with fine detail.
+   See the [review notes](design/visual-direction.md).
+3. If the ground reads well, turn to tower silhouettes and upgrades on
+   this terrain. Follow with weapon fire and impacts against the same
+   colours. Keep generation, costs and balance unchanged.
 
 ## Island
 
@@ -358,6 +357,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D113 | **Keep Meadow, Terraces and Ruins as visual biome directions.** The director found the [first study](https://github.com/Argarot/ascii-defense/pull/460) coherent across all three, but rough ground looked muddy and elevation resembled fencing. Default to a hidden grid with an optional overlay that preserves biome colours. Compare clearer site cues, exposed rock faces, new mountains and detail at zoom. Revisit towers and projectile contrast against the richer terrain. No gameplay or biome rules approved by this review. | ART.1 | Direction agreed, artwork open |
 | D112 | **Blend Siege engines and Clockwork.** The director endorsed both families in [Road machines](https://github.com/Argarot/ascii-defense/pull/458). Use the [enemy art guide](design/enemy-art.md) for future sprites. Allow different biome mixes. No per-model selection, biome allocation, ability change or switch in the game yet. Move on to the other visual sections. | ART.1 | Art direction approved |
 | D111 | **Choose a coherent enemy style first.** Compact is a size reference. Match the island’s volume and lighting. Existing enemy identities and abilities may be reconsidered once the visual family works. No replacement roster, shield treatment or gameplay change approved. | ART.1 | Direction, artwork open |
 | D110 | **Stay on enemy art and park Hinge** (2026-12-26). Drop the centipede concept. The first three rosters failed the director's review. Use few, recognisable text marks and stronger type colours within ASCII Defence’s own artwork. Stone Story RPG illustrates economy of detail. Judge them moving at Fit under overlapping fire before advancing. | ART.1 | Direction, artwork open |
