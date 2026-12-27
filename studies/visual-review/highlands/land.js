@@ -7,7 +7,8 @@ import { finish } from '../terrain/surfaces';
 import { canopy } from './canopy';
 import { peak } from './peaks';
 import { rough } from './rough';
-import { broken, coastDistances, formations, headland, treatments } from './landforms';
+import { broken, coastDistances, formations, headland, sunken, treatments } from './landforms';
+import { bankSurface, banks, scatter } from './banks';
 
 const { floor, sin, cos, min, max, abs } = Math;
 const clamp = (t) => max(0, min(1, t));
@@ -131,7 +132,7 @@ function material(land, style, i, j, sample, slope) {
   const edge = s.bare * (1 - core) + (p.terrain === 'rough' ? core : 0);
   const weather = sin(3 * x + y) + cos(4 * y - 1.5 * x) + 0.47 * sin(9 * y + 5 * x);
   const light = clamp(0.26 + s.light * 0.41 + z * 0.27 + 0.076 * weather + 0.87 * slope - 0.4 * s.tree);
-  const rough = edge > 0.48;
+  const rough = !land.banks && edge > 0.48;
   if (rough && land.grouped) return broken(land, style, i, j, s, edge, light, r);
   const base = rough ? earth[kind][style === 'meadow' ? 0 : style === 'terrace' ? 1 : 2] : grass;
   const glint = rough ? { scree: 0xe9dcba, briar: 0xe78498, cracks: 0xf3b072 }[kind] : lid;
@@ -140,7 +141,8 @@ function material(land, style, i, j, sample, slope) {
   const vein = sin(x * 12 - 4 * y + weather * 1.7) + cos(8 * y - 5 * x + 0.67 * sin(9 * y));
   const level = light + (rough ? vein * 0.086 : 0.038 * vein);
   const tone = mix(shade, bright, Math.round(9 * clamp(level)) / 9);
-  const lip = edge > 0.38 && edge < 0.56,
+  if (p.bank) return bankSurface(land, style, i, j, s, tone, r);
+  const lip = !land.banks && edge > 0.38 && edge < 0.56,
     grassland = !rough && weather > 0.38;
   let mark = ' ',
     ink = mix(tone, glint, 0.32),
@@ -190,7 +192,7 @@ function cast(land) {
   }
 }
 
-export function hills(base, style, kind, density, raised = true, retainBare = false) {
+export function hills(base, style, kind, density, raised = true, retainBare = false, joined = true) {
   const { map } = base;
   const world = new World(map.width, map.height);
   if (density === 2) {
@@ -218,7 +220,9 @@ export function hills(base, style, kind, density, raised = true, retainBare = fa
     .filter((p) => p.terrain !== 'void')
     .sort((a, b) => depth(a.x, a.y) - depth(b.x, b.y));
   land.sea(ordered);
-  surface(land, style, material, contours(land));
+  if (grouped && joined) land.banks = banks(land, sunken);
+  const shape = contours(land);
+  surface(land, style, material, shape);
   cast(land);
   for (let k = 0; k < world.ground.length; k++) {
     const id = world.ground[k];
@@ -232,6 +236,7 @@ export function hills(base, style, kind, density, raised = true, retainBare = fa
     // Fallen trunks now mark a site that needs clearing.
     if (site(p) && style !== 'terrace') dress(land, p, style, !grouped);
   }
+  if (land.banks) scatter(land, style, shape);
   if (grouped) formations(land, style, ordered);
   for (const p of ordered) {
     if (track(p)) for (const k of land.cells[p.id]) world.words.set(bare.subarray(k * 3, k * 3 + 3), k * 3);

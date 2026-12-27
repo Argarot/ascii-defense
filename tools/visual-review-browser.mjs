@@ -62,6 +62,11 @@ try {
   await page.locator('[data-kind=pits][aria-pressed=true]').waitFor();
   await page.locator('[data-camera=peaks][aria-pressed=true]').waitFor();
   await page.locator('[data-kind=mixed]').tap();
+  const joined = page.locator('#joined');
+  assert.equal(await joined.getAttribute('aria-pressed'), 'true');
+  await joined.tap();
+  assert.equal(await joined.getAttribute('aria-pressed'), 'false');
+  await joined.tap();
   await page.locator('#build').tap();
   assert.match(await page.locator('#caption').innerText(), /Needs foundation/);
   await page.locator('#relief').tap();

@@ -34,8 +34,10 @@ Keep shots, hits and status effects for the following review.
 
 D113–114 close terrain exploration for now. The director liked slabs
 and wants physical obstacles tailored to each biome. The [last study](https://argarot.github.io/ascii-defense/visual-review/highlands/?final)
-compares piles, pits and both together, linked mountain ranges and a
-coastal cliff bias. Grid reveals sites behind the crests. The exact mix,
+defaults to low, connected patches. Turn Joined off for the earlier
+isolated obstacles. Keep the contrast down around the six weapons.
+Piles and pits share one foundation rule. The ranges and coastal
+cliff bias are visual proposals. Grid reveals sites behind the crests. The exact mix,
 cliff profile and playable adoption stay open. See the [review notes](design/visual-direction.md#review-in-sections)
 and [agenda](design/discussion-roadmap.md#visual-review-in-sections).
 

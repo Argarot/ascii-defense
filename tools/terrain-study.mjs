@@ -45,7 +45,22 @@ try {
         label + ' mountain groups',
       );
       const rough = land.sites.filter((p) => p.terrain === 'rough');
-      const shapes = new Set(rough.map((p) => sunken(p, land.kind)));
+      if (land.banks) {
+        assert.equal(land.banks.length, 38, label + ' connected patches');
+        assert.equal(land.banks.flatMap((b) => b.members).length, 112, label + ' covered sites');
+        for (const p of rough) {
+          assert.ok(p.bank?.members.includes(p));
+          for (const [dx, dy] of [
+            [1, 0],
+            [0, 1],
+          ]) {
+            const q = land.at(p.x + dx, p.y + dy);
+            if (q?.terrain === 'rough') assert.ok(p.bank === q.bank, label + ' divided patch');
+            else assert.ok(!q?.bank, label + ' spill');
+          }
+        }
+      }
+      const shapes = new Set(rough.map((p) => p.bank?.pit ?? sunken(p, land.kind)));
       assert.equal(shapes.size, land.kind === 'mixed' ? 2 : 1, label + ' rough shapes');
       assert.ok(land.obscured.length > 0, label + ' overhangs');
       reveal(land, true, -1);
@@ -69,6 +84,12 @@ try {
       check(landscape(base, look, raised), label, placement);
       for (const density of [1, 2])
         for (const kind of ['scree', 'briar', 'cracks', 'mixed', 'piles', 'pits']) {
+          if (kind === 'mixed')
+            check(
+              hills(base, look, kind, density, raised, true, false),
+              label + ' separate ' + density,
+              (land, frame) => lines(land, frame, true, -1),
+            );
           check(
             hills(base, look, kind, density, raised, true),
             label + ' ' + kind + ' ' + density,
