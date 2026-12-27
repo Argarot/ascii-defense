@@ -123,6 +123,16 @@ Production rendering still needs a common grid solution for every layer.
 Preserve simulation positions, timing, targeting and ground picking.
 The study's batching, subdivision counts and zoom switch remain examples.
 
+## Compare against the live silhouettes
+
+D117 uses Siege engines for the six comparison roles in the first Arc
+battle. Hinge keeps an opening pair of plates. This gives the next review
+a reference scale. Keep the towers, relics, camera, spacing and shot
+times fixed when comparing heavier vehicles. Revisit the mixture with
+Clockwork once a threat is recognisable among its neighbours. Reserve
+the strongest colour changes for a shield break or another state that
+changes a decision.
+
 ## Review before adopting a sprite
 
 - At Fit, follow it through a straight, a turn and a crowded merge with

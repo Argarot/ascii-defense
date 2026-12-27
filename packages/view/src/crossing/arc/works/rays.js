@@ -1,0 +1,198 @@
+const { abs, sin, cos, floor, ceil, max, min, hypot } = Math;
+const white = 0xfffbe0,
+  straw = 0xffd56a,
+  amber = 0xff902c,
+  rust = 0xb65024;
+const hot = 0xf0ffdb,
+  mint = 0x80ffaf,
+  emerald = 0x23ed95,
+  jade = 0x10ab83,
+  cool = 0x287c75;
+const shield = 0x85dfff;
+const clamp = (t) => max(0, min(t, 1));
+const offset = ([x, y, z], [u, v], a, b, h) => [x + u * a - v * b, y + v * a + u * b, z + h];
+
+// Most of the impact sits behind the victim. A single sharp chip and
+// the tips of a few sparks can cross its silhouette as they fly clear.
+function strike(fx, hit, t, axis, seed, beam, primary) {
+  if (t < 0 || t > 0.27) return;
+  const { to, hit: result } = hit;
+  const blocked = result === 'shield' || result === 'break';
+  const tint = blocked ? shield : beam ? mint : straw;
+  const count = result === 'break' || result === 'kill' ? 7 : primary ? 5 : 3;
+  if (t < 0.068)
+    fx.mark(offset(to, axis, -0.035, 0, 0.14), '✧', white, blocked ? 0x348dc2 : beam ? jade : amber);
+  for (let k = 0; k < count; k++) {
+    const n = seed + 9 * k;
+    const life = t / (0.132 + fx.random(n) * 0.136);
+    if (life >= 1) continue;
+    const a = fx.random(n + 1) * 6.283;
+    const v = 0.19 + 0.24 * fx.random(n + 2);
+    const p = offset(
+      to,
+      axis,
+      life * (v * cos(a) + (beam ? 0.12 : -0.12)),
+      life * v * sin(a),
+      0.12 + (0.35 + 0.52 * fx.random(n + 3)) * life - 0.53 * life * life,
+    );
+    const colour = life < 0.2 ? white : life < 0.66 ? tint : beam ? jade : rust;
+    const ch = life > 0.66 ? '·' : k % 2 ? '/' : '\\';
+    if (life > 0.32 && k % 2 === 0) fx.mark(p, ch, colour);
+    else fx.point(p, ch, colour, life < 0.32 ? tint : undefined);
+  }
+}
+
+function round(fx, event) {
+  const { age, from, end, axis, branch, id, hits } = event;
+  if (age > 0.434) return;
+  const distance = hypot(end[0] - from[0], end[1] - from[1], end[2] - from[2]);
+  const travel = 0.082 + 0.038 * clamp(distance / 3);
+  const t = age / travel;
+  if (age < 0.069) {
+    const r = 1 - age / 0.069;
+    for (const k of [-1, 1]) {
+      fx.line(from, offset(from, axis, 0.145 * r, k * 0.12 * r, 0.072 * r), straw);
+    }
+    fx.point(from, '*', white, amber);
+  }
+  if (t < 1) {
+    // A short physical round. The hot brass base and white tip travel
+    // together, leaving clear air behind them even at a long range.
+    const span = min(0.42, (branch === 'pierce' ? 0.3 : 0.23) / max(0.1, distance));
+    const head = fx.lerp(from, end, t);
+    const heel = fx.lerp(from, end, max(0, t - span));
+    const neck = fx.lerp(heel, head, 0.54);
+    fx.line(heel, neck, straw, amber);
+    fx.line(neck, head, white, straw);
+    fx.point(head, '◆', white, straw);
+    if (branch === 'shatter') fx.point(heel, '*', shield, 0x458cba);
+  }
+  for (let k = 0; k < hits.length; k++) {
+    const elapsed = age - travel;
+    if (k && elapsed >= 0 && elapsed < 0.04) {
+      fx.point(fx.lerp(end, hits[k].to, elapsed / 0.04), '•', white, straw);
+    }
+    strike(fx, hits[k], elapsed - (k ? 0.04 : 0), axis, id * 31 + k, false, k === 0);
+  }
+}
+
+// Lay a continuous pale core down the long screen axis. A narrow green
+// sheath thickens at the travelling pressure front and cools from the
+// emitter outwards. Small open strokes soften the outer silhouette.
+function lance(fx, event, front) {
+  const { age, branch, from, end } = event;
+  const [x, y] = fx.screen(from);
+  const [u, v] = fx.screen(end);
+  const dx = u - x,
+    dy = v - y;
+  const horizontal = abs(dx) > abs(dy);
+  const length = max(1, ceil(max(abs(dx), abs(dy))));
+  const glyph = abs(dx) > 2 * abs(dy) ? '━' : abs(dy) > 2 * abs(dx) ? '┃' : dx * dy > 0 ? '╲' : '╱';
+  const focus = branch === 'focus';
+  const extent = (1 + 0.5 * fx.d) * (focus ? 0.51 : 0.68);
+  for (let i = 0; i <= length * front; i++) {
+    const t = i / length;
+    const a = x + t * dx,
+      b = y + t * dy;
+    const time = age - 0.052 * t;
+    const release = clamp((time - 0.152) / 0.165);
+    const hump = clamp(1 - abs(t - 4.8 * age) * 7);
+    const glow = (1 - release) * (0.93 + 0.46 * hump + 0.2 * clamp(1 - t * 6));
+    if (time > 0.32) {
+      if (time < 0.427 && fx.random(i + 13) < (0.427 - time) * 8)
+        fx.put(a, b, glyph, time < 0.363 ? emerald : cool);
+      continue;
+    }
+    const radius = extent * glow;
+    const row = horizontal ? b : a;
+    const j = floor(row);
+    const left = min(j, floor(row - radius + 0.5));
+    const right = max(j, floor(row + radius - 0.5));
+    for (let k = left; k <= right; k++) {
+      const dist = abs(k + 0.5 - row);
+      const core = dist < 0.44 * radius || k === j;
+      const paper = core
+        ? release < 0.28
+          ? hot
+          : release < 0.68
+            ? mint
+            : emerald
+        : dist < radius * 0.8
+          ? emerald
+          : jade;
+      fx.put(
+        horizontal ? a : k,
+        horizontal ? k : b,
+        glyph,
+        release > 0.88 ? emerald : core ? hot : mint,
+        release > 0.88 ? undefined : paper,
+      );
+    }
+    if (release < 0.6 && i % 4 === 0) {
+      const r = i % 8 ? left - 1 : right + 1;
+      fx.put(horizontal ? a : r, horizontal ? r : b, glyph, hump > 0.5 ? mint : emerald);
+    }
+  }
+}
+
+function beam(fx, event) {
+  const { age, from, end, axis, id, branch, hits } = event;
+  if (age > 0.5) return;
+  const front = clamp(age / 0.052);
+  if (branch === 'sweep' && age < 0.25) {
+    // The two outer lenses leave slim, intermittent curtains flanking
+    // the main beam. They share its firing clock.
+    for (const side of [-1, 1]) {
+      const start = offset(from, axis, -0.07, side * (0.437 + 0.071) * 0.735, 0),
+        stop = offset(end, axis, 0, side, 0);
+      for (let n = 0; n < 4; n++) {
+        const part = (n * 0.25 + age * 1.3) % 1;
+        if (part < front)
+          fx.line(
+            fx.lerp(start, stop, part),
+            fx.lerp(start, stop, min(front, part + 0.122)),
+            age < 0.14 ? mint : jade,
+          );
+      }
+    }
+  }
+  lance(fx, event, front);
+  if (age < 0.225) {
+    const span = (1 - age / 0.225) * 0.34;
+    for (const side of [-1, 1]) {
+      fx.line(from, offset(from, axis, 0, side * span, 0), mint);
+      fx.line(from, offset(from, axis, 0, 0, side * span), emerald);
+    }
+    fx.point(from, '✧', hot, mint);
+  }
+  // Ionised fragments slide off the pulse, then separate and cool.
+  for (let i = 0; i < 14; i++) {
+    const n = id * 17 + i;
+    const start = fx.random(n) * 0.8;
+    const t = (age - start * 0.05 - fx.random(n + 25) * 0.19) / 0.23;
+    if (t < 0 || t >= 1) continue;
+    const p = fx.lerp(from, end, start + 0.19 * t);
+    const pos = offset(p, axis, 0, (i % 2 ? 1 : -1) * (0.093 + 0.25 * t), 0.19 * t);
+    fx.point(pos, t < 0.42 ? '✧' : '·', t < 0.3 ? hot : t < 0.61 ? emerald : cool);
+  }
+  const distance = max(0.1, hypot(end[0] - from[0], end[1] - from[1]));
+  for (let i = 0; i < hits.length; i++) {
+    const hit = hits[i];
+    const pos = clamp(((hit.to[0] - from[0]) * axis[0] + (hit.to[1] - from[1]) * axis[1]) / distance);
+    const contact = age - pos * 0.052;
+    if (contact >= 0 && contact < 0.125) {
+      // A short, cooling ablation plume joins a walker to the elevated
+      // optical axis. Never tilt the long lens to meet an offset target.
+      const p = fx.lerp(from, end, pos);
+      const top = offset(hit.to, axis, 0, 0, 0.14);
+      fx.line(fx.lerp(p, top, contact / 0.125), top, contact < 0.058 ? mint : jade);
+    }
+    strike(fx, hit, contact, axis, id * 37 + i, true, i === 0);
+  }
+}
+
+export function ray(fx, event) {
+  if (event.age < 0) return;
+  if (event.kind === 'gun') round(fx, event);
+  if (event.kind === 'laser') beam(fx, event);
+}

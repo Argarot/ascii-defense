@@ -65,6 +65,18 @@ doesn't mint, unlock or save items yet.
 In portrait on tablets, the tools sit below the island and keep the same
 height during inspection so looking at a Gunner preserves the camera.
 
+## Reading the Arc battlefield
+
+- Select a build tool to see the site boundaries. A plus marks a free
+  pad. A hash marks rough ground that needs a Foundation. Piles and
+  hollows follow the same rule, one site at a time.
+- Look for Ember's amber jaws, Prism's violet lens and Overclock's
+  turquoise wheel. Trace a link to the coloured marks on a tower base
+  and select the tower for totals. Select structures at the ground.
+- Zoom past twice the fitted size to see finer ground and moving parts.
+  Return to Fit to check the whole route. Snow shows Frost's reach.
+  The slow still applies on hits.
+
 ## First playtest
 
 [Compare interface lettering and speed on Island 1](https://argarot.github.io/ascii-defense/island-study/).

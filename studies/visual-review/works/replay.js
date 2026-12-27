@@ -3,10 +3,10 @@
 import { TICK_HZ as HZ } from '@ascii-defense/engine';
 import { stance } from '../../../packages/view/src/crossing/traffic';
 import { island, loadout } from '../characters/reel';
-import { model, sweep } from './models';
+import { sweep } from './models';
 const { min, max, abs, sin, cos, atan2 } = Math;
 export const terrain = { coastalScale: 0.73, pit: (p) => p.salt < 0.2 };
-export const lerp = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
+export { lerp, volley } from '../../../packages/view/src/crossing/arc/works/volley';
 function target(frame, shot) {
   const b = frame.enemies.find((b) => b.id === shot.target);
   if (!b) return [shot.x, shot.y, 0.17];
@@ -66,7 +66,7 @@ export function replay(kit, linked = false) {
       }
     }
   }
-  return { first, duration, events, tracks, sample };
+  return { first, duration, events, tracks, sample, pose };
 }
 
 export function pose(reel, gun, tick, turn) {
@@ -90,24 +90,4 @@ export function pose(reel, gun, tick, turn) {
   }
   const span = gun.kind === 'gun' ? 0.19 : 0.36;
   return { angle, kick: max(0, 1 - age / span) ** 2 };
-}
-
-export function volley(e, land, style, tick) {
-  const s = land.sites[e.cell];
-  const age = (tick - e.tick) / HZ;
-  // Cache the exact start separately from the moving gun and its recoil.
-  if (e.style !== style) {
-    const { tip, height } = model(e.kind, e.branch, style, e.angle, 1, e.tick / HZ, 2);
-    e.style = style;
-    e.offset = [tip[0], tip[1], tip[2] + height];
-  }
-  const from = [s.x + e.offset[0], s.y + e.offset[1], s.z + e.offset[2]];
-  const n = min(e.positions.length - 1, max(0, age * HZ)),
-    i = Math.floor(n);
-  const end =
-    e.kind === 'frost' ? [s.x, s.y, s.z] : lerp(e.positions[i], e.positions[i + 1] ?? e.positions[i], n - i);
-  // All lenses lie along the bore axis. Never slope the beam down to
-  // a road-height endpoint. Contact sparks remain on the actual targets.
-  if (e.kind === 'laser') end[2] = from[2];
-  return { ...e, age, from, end, hits: e.hits.map((h) => ({ ...h, start: h.start ?? from })) };
 }

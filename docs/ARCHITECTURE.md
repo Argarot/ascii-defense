@@ -27,8 +27,18 @@ Mortar and Laser use four cardinal bearings. The shared `inFootprint`
 function checks cell centres for previews and continuous positions for
 combat. Mortar uses the predicted position at impact. Rotation preserves
 the firing clock and launched payloads.
-The view draws the snapshots with fractional tick interpolation. The
-[checks](lab/arsenal.md) separate camera footprint from simulated wins.
+The view draws the snapshots with fractional tick interpolation.
+[CrossingView](../packages/view/src/crossing/CrossingView.ts) projects
+ground, picks cells and crops raster uploads to the viewport. At twice
+Fit it builds the finer terrain sheet on demand. Model coordinates use
+the same projection at both densities. The [Arc module](../packages/view/src/crossing/arc/live.js)
+composes live towers, relics, road machines and effects. Its typed entry
+accepts snapshots and preview data. Only the study imports its replay.
+The game [tracks shots](../packages/view/src/crossing/arc/live-fire.js)
+by launch ID and retains their original muzzle through recoil, rotation
+and sale. Live interpolation can ease a known turn over one tick. Longer
+look-ahead in the recorded comparison is deliberately unavailable.
+The [checks](lab/arsenal.md) separate camera footprint from simulated wins.
 
 Status: **live state is the tracker** — `gh issue list --label scope`; the plan is [ROADMAP.md](ROADMAP.md).
 

@@ -193,6 +193,7 @@ function render(now: number) {
       facing,
       stats?.radius,
       route ?? (announce && !tool && selected < 0 ? { wave: frame.wave } : undefined),
+      tool !== null,
     );
   }
   requestAnimationFrame(render);
@@ -217,7 +218,7 @@ worker.onmessage = ({ data }: MessageEvent<Update>) => {
     motion = new Motion();
     time = 0;
     view?.destroy();
-    view = new CrossingView(board, island);
+    view = new CrossingView(board, island, true);
     resize();
     hover = selected = -1;
     route = undefined;

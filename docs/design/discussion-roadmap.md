@@ -1,6 +1,6 @@
 # Discussion roadmap
 
-**2026-12-26 · Phase V, playable increments** · [Current handoff](../HANDOFF.md)
+**2026-12-27 · Phase V, playable increments** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
@@ -23,16 +23,17 @@ give us a way to test those concerns. Whether they solve them is open.
 
 **Enemy style agreed · D112.** [Siege engines and Clockwork](enemy-art.md)
 can share a world and mix differently across biomes. Keep model selection,
-role mapping and playable adoption open. Hinge remains parked.
+role mapping and size open. The live Hinge retains its bend cue. Further Hinge work stays parked.
 
 **Terrain direction agreed · D113–114.** Use recognisable obstacles on
 rough ground and compose larger features across sites. Favour low joined rubble, keep pits occasional and soften edge cliffs.
 
-**Review [Arc and the three relics](https://argarot.github.io/ascii-defense/visual-review/works/) · D116.**
-Read starter and heavy weapons alongside the rarer support machines.
-Then compare the enemy silhouettes with larger mechanical designs
-on the same roads.
-Keep each discussion focused on one judgement.
+**Playable baseline · D117.** The director approved the combined
+[Arc revision](visual-direction.md#playable-baseline). Use the live
+battle for the scheduled design review. Can the player follow a threat
+and see the reason to respond? Judge recognition before changing enemy
+scale. If players identify the threat yet ignore it, review the purchase
+incentives separately. The table below includes prior checks for reuse.
 
 | Section | Question for the director | Bring to the review |
 | --- | --- | --- |

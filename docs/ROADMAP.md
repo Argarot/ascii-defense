@@ -23,7 +23,9 @@ deliberate balancing for dedicated sessions with representative encounters.
 Keep the [opening comparisons](lab/arsenal.md) as input for those sessions.
 
 **Review cadence.** Six recorded entries follow the last scheduled review.
-ART.1 reviews weapons and scarce relics together after [enemy style](design/enemy-art.md) and [terrain](design/visual-direction.md#review-in-sections).
+The [approved Arc artwork](design/visual-direction.md#playable-baseline) is now in
+the battle. ART.1 stays open for threat recognition, tablet performance
+and the interface. Start the scheduled design review on this build.
 The director still won with one of each tower
 beside relics and stopped tracking threats once Tesla and Missile Rack
 were up. Keep this question about tactics separate from legibility.
@@ -93,18 +95,22 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**ART.1 · Machinery and scale.** Judge the revised
-[Arc weapons and base relics](https://argarot.github.io/ascii-defense/visual-review/works/) in motion.
+**Design review · Play the combined battle.** Use the [playable
+build](https://argarot.github.io/ascii-defense/?seed=1) before producing
+more art. The earlier playtest raised two different problems.
 
-1. Can the player pick out a starter, the expensive homing rack and the
-   three scarce relics at Junction? Check the overlapping bonuses from
-   both ends of the connection and follow a shot through the new effects.
-2. Revisit the size and construction of the enemy roster in this same
-   scene. Compare the current models with larger forms inspired by real
-   vehicles. Check the busiest bend, turns, shields and speed changes.
-3. Keep the combat rules, armour interactions and real turn delays out
-   of this comparison. Continue to lettering and the inspector after
-   the player can follow one target under mixed fire.
+1. **Can I see the threat?** Follow a shielded unit through overlapping
+   fire in a player-built cluster at Fit. Check whether a player can
+   identify it, spot the break and see which weapon caused it. Record
+   tablet frame pacing. Use close zoom to diagnose missed cues.
+2. **Does it change my decision?** Compare a second population with
+   the same opening. If the player sees the danger and still buys the
+   same towers every time, send that evidence to encounter design.
+3. **Next art comparison.** If scale is the blocker, hold the Arc
+   weapons and relics fixed and compare larger vehicle-inspired enemies
+   on the same bend. Check adjacent bodies and shields before approving
+   a roster. Lettering and inspection follow. Keep turn costs, balance
+   and speed changes separate.
 
 ## Island
 
@@ -132,7 +138,7 @@ wave tests the population's main threat. A boss remains future work.
 | ENC.1 | COM.1 | Implemented. Show incoming groups on their roads. Entry, road and forecast inspection share an inline view of the schedule. | Without coaching, predict the threatened approach and choose a counter. Match groups to queued spawns, including overlaps. |
 | COM.2 | ENC.1 | Implemented for playtest. A fixed blast, aimed beam and broad hunting area reward different locations. Tesla interrupts groups or concentrates its damage. | Compare free rotation against purchasing another firing position. Try the same opening across all three populations. |
 | ENC.2 | COM.2 | Implemented for playtest. Introduce a behaviour and bring it back in a mixed formation. | Show two plausible responses, including a branch change on an existing family. Keep the geography stable for this comparison. |
-| ART.1 | ENC.2 | D112–D116 set the direction for terrain, weapons and relics. Recheck road machines against the new silhouettes and move to lettering. | Follow one threat under overlapping fire at fit and close zoom. If the action disappears, remove visual competition first. Retain ground picking. |
+| ART.1 | ENC.2 | D117 brings Arc into play. Check road machines under mixed fire and measure tablet performance before the next model and lettering pass. | Follow one threat under overlapping fire at fit and close zoom. If the action disappears, remove visual competition first. Retain ground picking. |
 | TIME.1 | ENC.1 | Give the player slow, everyday and fast speed during a real purchase. Use the existing replay as a reference. | Record time to notice, select and afford the action. If input consumes the window, fix the controls. Compare identical simulated outcomes at every rate. |
 | ECO.1 | COM.1, ENC.2 | Cap numerical XP from time and kills. Make a newly purchased specialist helpful in a late wave. Show remaining growth, permanent forks and refund. | Compare a veteran, a late addition and a replacement bought from sale. Test kill concentration and parking. Delay extra tiers if one fork is still automatic. |
 | TIME.2 | TIME.1, ECO.1 | Show early-call eligibility and bonus. Start a second wave while survivors remain. | Verify the reward tracks time saved and is paid once. Check whether always calling or never calling dominates. Keep the ordinary pause free of gameplay actions. |
@@ -322,7 +328,7 @@ further expansion if the six-entry limit arrives first.
 | ~~46~~ | Cell-based generation trial | [Implementation](https://github.com/Argarot/ascii-defense/pull/449), [lab](lab/cell-islands.md) | Default retained during review. |
 | ~~47~~ | Default cell islands and six tower families | [Playtest](design/build-one.md), [evidence](lab/arsenal.md) | D102–103. Revisit geography with biomes. Challenge dominant plans with a second formation. |
 | ~~48~~ | Three populations, directional weapons and on-road forecasts | [Encounter rules](PRD.md#enemies-and-encounter-design), [technical checks](design/crossing-plan.md#build-2--make-a-purchase-matter) | D105–109. Test whether the threat changes the plan. |
-| **Visual review · machinery and scale** | *(NEXT · ART.1)* | [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Can players find a relic and identify the threat under fire in [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/)? |
+| **Design review · threat recognition** | *(NEXT · ART.1)* | [Playable Arc, #467](https://github.com/Argarot/ascii-defense/pull/467) · [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Can a player identify the danger under fire, and does that knowledge change a purchase? |
 
 ## Active work
 
@@ -355,7 +361,8 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
-| D116 | **Make value and function visible.** The director prefers Arc. Reserve the old heavy Gunner for a possible future weapon. Simplify both starters, match the homing projectile to its launcher and make the impact area readable. Give each scarce relic a large recognisable silhouette and distinctive movement with occasional local discharges. Review the [combined study](https://argarot.github.io/ascii-defense/visual-review/works/?view=lineup&bank=relics) before resizing enemies or adopting any of the art. | ART.1 | Art direction agreed, revised proportions and motion in review |
+| D117 | **Use Arc in the playable game.** The director approved the combined weapon and relic revision. [PR #467](https://github.com/Argarot/ascii-defense/pull/467) brings the [art baseline](design/visual-direction.md#playable-baseline) to generated islands, with linked relics, close detail and shots driven by real battle snapshots. Retain the seven enemy roles. Revisit enemy mass and frame pacing in play. | ART.1 | Approved for the default game, review still open |
+| D116 | **Make value and function visible.** The director prefers Arc. Reserve the old heavy Gunner for a possible future weapon. Simplify both starters, match the homing projectile to its launcher and make the impact area readable. Give each scarce relic a large recognisable silhouette and distinctive movement with occasional local discharges. Review the [combined study](https://argarot.github.io/ascii-defense/visual-review/works/?view=lineup&bank=relics) before resizing enemies or adopting any of the art. | ART.1 | Combined revision approved in D117 |
 | D115 | **Keep weapons recognisable at island scale.** The director liked the mechanical direction but the barrels rivalled mountains. Reduce the hardware, especially the bores. Show facing, specialisation and tier in the silhouette. Review idle motion, tracking, firing, travel, impacts and quiet auras together. Use the [island 43 study](https://argarot.github.io/ascii-defense/visual-review/works/) with more low rubble than pits and gentler edge cliffs. Real turning limits would change which shots land. Leave them open. | ART.1 | Direction agreed, scale and animation under review |
 | D114 | **Give rough sites a physical obstacle.** The director preferred slabs in [Highlands](https://github.com/Argarot/ascii-defense/pull/462), accepted biome-specific materials if legible and asked for uneven piles, depressions and larger features spanning cells. Keep the rubble low and muted, with grass between fragments. Join adjacent rough sites into patches and mountain cells into ranges. The [closing comparison](https://argarot.github.io/ascii-defense/visual-review/highlands/?final) tests piles, pits, a mix and a coastal bias for cliffs. No change to site costs or map generation. Move to towers and their level of detail next. | ART.1 | Direction agreed, mix and cliff placement provisional |
 | D113 | **Keep Meadow, Terraces and Ruins as visual biome directions.** The director found the [first study](https://github.com/Argarot/ascii-defense/pull/460) coherent across all three, but rough ground looked muddy and elevation resembled fencing. Default to a hidden grid with an optional overlay that preserves biome colours. Compare clearer site cues, exposed rock faces, new mountains and detail at zoom. Revisit towers and projectile contrast against the richer terrain. No gameplay or biome rules approved by this review. | ART.1 | Direction agreed, artwork open |

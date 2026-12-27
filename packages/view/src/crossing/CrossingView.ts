@@ -9,7 +9,8 @@ import {
 import { drawForecast, type RoutePreview } from './forecast';
 import { bearing, coverage, wash } from './aim';
 import { isReducedMotion } from '../motion';
-import { GW, GH, mix } from './glyphs';
+import { createArc } from './arc/live.js';
+import { GW, GH, mix, Sheet } from './glyphs';
 import { Landscape, ocean, type Site } from './landscape';
 import { depth, ring, type Point } from './projection';
 import { core, entry, foundation, relic, relicInk, wire } from './machines';
@@ -44,12 +45,15 @@ export function fitIsland(bounds: ReturnType<typeof islandBounds>, width: number
 /** A cached native-size glyph sheet, with one pan/zoom transform applied
  * to the entire sheet. Camera changes never touch simulation coordinates. */
 export class CrossingView {
-  private readonly land: Landscape;
+  private land: Landscape;
+  private readonly arc?: ReturnType<typeof createArc>;
+  private density = 1;
+  private crop?: Sheet;
   private readonly traffic = new Traffic();
   private readonly ctx: CanvasRenderingContext2D;
   private readonly surface: CanvasRenderingContext2D;
-  private readonly bitmap: ImageData;
-  private readonly pixels: Uint32Array;
+  private bitmap!: ImageData;
+  private pixels!: Uint32Array;
   private readonly bounds: ReturnType<typeof islandBounds>;
   private width = 1;
   private height = 1;
@@ -58,19 +62,33 @@ export class CrossingView {
   private scale = 1;
   private fit = 1;
   private dirty = true;
-  constructor(canvas: HTMLCanvasElement, island: Island) {
-    this.land = new Landscape(island);
+  // Historical review pages supply their own actor pass. The playable
+  // client opts into the complete Arc scene, including live projectiles.
+  constructor(canvas: HTMLCanvasElement, island: Island, arc = false) {
+    const base = new Landscape(island);
+    this.arc = arc ? createArc(base) : undefined;
+    this.land = this.arc?.land ?? base;
     const ctx = canvas.getContext('2d', { alpha: false });
     const surface = document.createElement('canvas').getContext('2d', { alpha: false });
     if (!surface || !ctx) throw new Error('The battlefield needs a 2D canvas');
     this.ctx = ctx;
     this.surface = surface;
-    surface.canvas.width = this.land.world.cols * GW;
-    surface.canvas.height = this.land.world.rows * GH;
-    this.bitmap = surface.createImageData(surface.canvas.width, surface.canvas.height);
-    this.pixels = new Uint32Array(this.bitmap.data.buffer);
+    if (!this.arc) this.allocate(this.land.world.cols, this.land.world.rows);
     this.bounds = islandBounds(this.land);
+    if (this.arc) {
+      const peaks = this.land.sites.filter((p) => p.terrain === 'mountain');
+      const top = min(this.bounds.y - 38,
+        ...peaks.map((p) => this.land.world.screen([p.x, p.y, p.z])[1] * GH - 145));
+      this.bounds.h += this.bounds.y - top + 10;
+      this.bounds.y = top;
+    }
     this.resize(canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
+  }
+  private allocate(cols: number, rows: number) {
+    this.surface.canvas.width = cols * GW;
+    this.surface.canvas.height = rows * GH;
+    this.bitmap = this.surface.createImageData(cols * GW, rows * GH);
+    this.pixels = new Uint32Array(this.bitmap.data.buffer);
   }
   resize(width: number, height: number) {
     this.width = max(1, width);
@@ -112,15 +130,16 @@ export class CrossingView {
   pick(x: number, y: number): number {
     const w = this.land.world;
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return -1;
-    const i = floor((x - this.left) / (GW * this.scale)),
-      j = floor((y - this.top) / (GH * this.scale));
+    const i = floor(((x - this.left) * this.density) / (GW * this.scale)),
+      j = floor(((y - this.top) * this.density) / (GH * this.scale));
     return i >= 0 && i < w.cols && j >= 0 && j < w.rows ? w.ground[j * w.cols + i] : -1;
   }
   project(cell: number): { x: number; y: number } {
     const p = this.land.sites[cell];
     if (!p) return { x: -1, y: -1 };
     const [u, v] = this.land.world.screen([p.x, p.y, p.z]);
-    return { x: this.left + u * GW * this.scale, y: this.top + v * GH * this.scale };
+    const step = this.scale / this.density;
+    return { x: this.left + u * GW * step, y: this.top + v * GH * step };
   }
 
   private outline(p: Site, ink: number, size: number) {
@@ -129,7 +148,33 @@ export class CrossingView {
   }
   private present() {
     const { world } = this.land;
-    if (world.raster(this.pixels)) {
+    const scale = this.scale / this.density;
+    let sheet: Sheet = world;
+    let left = this.left, top = this.top;
+    if (this.arc) {
+      // Only upload the visible rectangle, even when the detailed sheet
+      // exceeds a tablet's canvas limit. Round up to avoid reallocating
+      // on every small step of a pinch.
+      const span = (px: number) => 32 * Math.ceil((px + 2) / 32);
+      const cols = min(world.cols, span(this.width / (GW * scale)));
+      const rows = min(world.rows, span(this.height / (GH * scale)));
+      const x = clamp(floor(-left / (GW * scale)), 0, world.cols - cols);
+      const y = clamp(floor(-top / (GH * scale)), 0, world.rows - rows);
+      if (!this.crop || this.crop.cols !== cols || this.crop.rows !== rows) {
+        this.crop = new Sheet(cols, rows);
+        this.allocate(cols, rows);
+      }
+      sheet = this.crop;
+      for (let j = 0; j < rows; j++) {
+        const start = ((j + y) * world.cols + x) * 3;
+        sheet.words.set(world.words.subarray(start, start + cols * 3), j * cols * 3);
+      }
+      left += x * GW * scale;
+      top += y * GH * scale;
+      // Clear the last transparent actor pass even if terrain is static.
+      this.dirty = true;
+    }
+    if (sheet.raster(this.pixels)) {
       this.surface.putImageData(this.bitmap, 0, 0);
       this.dirty = true;
     }
@@ -138,13 +183,13 @@ export class CrossingView {
     const ctx = this.ctx;
     ctx.fillStyle = '#' + ocean.toString(16).padStart(6, '0');
     ctx.fillRect(0, 0, this.width, this.height);
-    ctx.imageSmoothingEnabled = (this.scale * this.ctx.canvas.width) / this.width < 1;
+    ctx.imageSmoothingEnabled = (scale * this.ctx.canvas.width) / this.width < 1;
     ctx.drawImage(
       this.surface.canvas,
-      this.left,
-      this.top,
-      this.bitmap.width * this.scale,
-      this.bitmap.height * this.scale,
+      left,
+      top,
+      this.bitmap.width * scale,
+      this.bitmap.height * scale,
     );
   }
 
@@ -160,7 +205,13 @@ export class CrossingView {
     facing: Facing = 0,
     radius?: number,
     routePreview?: RoutePreview,
+    building = preview !== 0,
   ) {
+    const detail = this.scale >= 2 * this.fit;
+    if (this.arc) {
+      this.density = detail ? 2 : 1;
+      this.land = detail ? this.arc.detail() : this.arc.land;
+    }
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
       ms = still ? 0 : timeMs;
@@ -168,10 +219,11 @@ export class CrossingView {
     const placed = keys.filter((k) => frame.relics[k] >= 0);
     const nearby = new Set<number>();
     w.begin();
+    this.arc?.prepare(this.land, frame, building, anchor?.id ?? -1);
     this.land.animate(ms);
     if (routePreview) {
-      const sx = GW * this.scale,
-        sy = GH * this.scale;
+      const sx = (GW * this.scale) / this.density,
+        sy = (GH * this.scale) / this.density;
       drawForecast(
         this.land,
         frame.population,
@@ -244,6 +296,27 @@ export class CrossingView {
     }
     if (sites[hover]) wash(this.land, hover, mint, 0.32);
     if (sites[selected]) wash(this.land, selected, gold, 0.27);
+
+    if (this.arc) {
+      core(w, sites[map.core], frame.hp / frame.maxHp, ms);
+      map.entries.forEach((cell, i) => entry(w, sites[cell], i, ms));
+      if (sites[selected]) {
+        this.outline(sites[selected], gold, 0.49);
+        this.outline(sites[selected], 0xfff7ce, 0.4);
+      }
+      if (sites[hover] && hover !== selected) this.outline(sites[hover], 0xc3fff7, 0.47);
+      if (guide) bearing(w, guide.site, guide.facing);
+      this.present();
+      const { ctx, width, height, left, top, scale } = this;
+      this.arc.draw(
+        { ctx, width, height, left, top, scale },
+        frame, ms, still, detail,
+        carried ?? activeRelic ?? inspection?.cell ?? -1,
+        vacant ? model : undefined,
+        canPlace && carried ? { key: carried, cell: anchor.id } : undefined,
+      );
+      return;
+    }
 
     for (const gun of frame.guns)
       for (const key of gun.relics) {

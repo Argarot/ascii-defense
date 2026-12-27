@@ -40,6 +40,7 @@ const state = {
   turn: !params.has('snap'),
   reel: replay(load, true),
   world: base.world,
+  aim: (gun, tick, turn) => state.reel.pose(state.reel, gun, tick, turn),
 };
 const scene = renderer(player, base, (v, l) => renderField(v, l, state));
 const cache = new Map();
