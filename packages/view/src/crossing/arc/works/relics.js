@@ -124,7 +124,10 @@ function crackle(key, time, d, phase, size, image) {
     : polar(phase - 0.9, 0.54, 1.09));
   const cells = image.cells.slice();
   const ink = light[key];
-  const mark = (x, y, ch, fg, bg) => cells.push({ x: floor(x), y: floor(y), ch, fg, bg });
+  // Local sparks sit on the visible side of this relic, behind nearer
+  // hardware. Give the overlay the depth of the front of the flywheel.
+  const mark = (x, y, ch, fg, bg) =>
+    cells.push({ x: floor(x), y: floor(y), ch, fg, bg, depth: size });
   if (age < 0.32) {
     let [x, y] = start;
     for (let n = 1; n <= 6; n++) {
@@ -235,8 +238,11 @@ export function pins(fx, s, gun, focus) {
       const h = min(span - abs(n), round(d * 0.46));
       for (let v = -h; v <= h; v++) {
         const rim = abs(v) === h;
-        fx.front.push({
+        // The front lip is just ahead of the carriage. Pins are hardware,
+        // never hit feedback over an enemy or a neighbouring tower.
+        fx.back.push({
           x: cx + n, y: cy + v, ch: rim ? '─' : '◆',
+          depth: fx.depth(s.x, s.y, s.z) + 0.48,
           fg: rim ? 0x192437 : key === focus ? 0xffffff : colour,
           bg: rim ? 0x192437 : colour,
         });

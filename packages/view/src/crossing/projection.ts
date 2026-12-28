@@ -10,7 +10,9 @@ const xScale = 40 / Math.sqrt(tangent),
 export const rise = xScale * Math.sqrt(1 - tangent * tangent);
 const ca = cos(turn),
   sa = sin(turn);
-export const depth = (x: number, y: number) => x * sa + y * ca;
+// Increasing towards the viewer. Elevation tilts towards us by the
+// complementary angle to the ground's foreshortening in screen().
+export const depth = (x: number, y: number, z = 0) => x * sa + y * ca + z * yScale / rise;
 
 export function ring(x: number, y: number, z: number, r: number, n = 4, angle = 0, ry = r): Point[] {
   const scale = n === 4 ? Math.SQRT2 : 1;

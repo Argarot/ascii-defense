@@ -73,7 +73,7 @@ function frost(fx, event) {
 
 // A discharge follows a single stable, kinked channel. The bright
 // leader crosses each gap first, then the filament drains to purple.
-function channel({ d, screen, put, line, lerp, random }, start, to, seed, age, hop, surge) {
+function channel({ d, screen, put, line, lerp, random, depth }, start, to, seed, age, hop, surge) {
   if (age < 0 || age >= 0.38) return;
   const dx = to[0] - start[0],
     dy = to[1] - start[1];
@@ -119,15 +119,18 @@ function channel({ d, screen, put, line, lerp, random }, start, to, seed, age, h
       const dy = v - y;
       const horizontal = Math.abs(dx) > Math.abs(dy);
       const length = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+      const from = depth(...path[i - 1]);
+      const span = depth(...path[i]) - from;
       for (let k = 0; k < length; k++) {
         const a = x + (dx * k) / length;
         const b = y + (dy * k) / length;
+        const z = from + (span * k) / length;
         for (let w = 1; w <= width; w++) {
           const ox = horizontal ? 0 : w;
           const oy = horizontal ? w : 0;
           const bg = charge ? (w === 1 ? 0x9546f7 : 0x4c209b) : 0x634496;
-          put(a - ox, b - oy, horizontal ? '_' : '|', corona, bg);
-          put(a + ox, b + oy, horizontal ? '─' : '|', corona, bg);
+          put(a - ox, b - oy, horizontal ? '_' : '|', corona, bg, z);
+          put(a + ox, b + oy, horizontal ? '─' : '|', corona, bg, z);
         }
       }
       x = u;

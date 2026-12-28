@@ -1,3 +1,4 @@
+import { delta } from './precision';
 import type { Branch, Facing, Relic, TowerKind } from './types';
 
 interface TowerDef {
@@ -83,13 +84,15 @@ export function inFootprint(kind: TowerKind, dx: number, dy: number, range: numb
   const axis = DIRECTIONS[facing];
   if (kind === 'laser') {
     const along = dx * axis.dx + dy * axis.dy;
-    return along >= 0 && along <= range && Math.abs(dx * axis.dy - dy * axis.dx) <= (radius ?? BEAM_HALF_WIDTH);
+    const across = Math.abs(dx * axis.dy - dy * axis.dx);
+    return along >= 0 && delta(along, range) <= 0 && delta(across, radius ?? BEAM_HALF_WIDTH) <= 0;
   }
   if (kind === 'mortar') {
-    return (dx - range * axis.dx) ** 2 + (dy - range * axis.dy) ** 2 <= (radius ?? BLAST_RADIUS) ** 2;
+    const d = (dx - range * axis.dx) ** 2 + (dy - range * axis.dy) ** 2;
+    return delta(d, (radius ?? BLAST_RADIUS) ** 2) <= 0;
   }
   const d = dx * dx + dy * dy;
-  return d >= minRange * minRange && d <= range * range;
+  return delta(d, minRange * minRange) >= 0 && delta(d, range * range) <= 0;
 }
 
 export const RELIC_BONUS: Record<Relic, number> = { haste: 0.25, power: 0.5, range: 0.25 };

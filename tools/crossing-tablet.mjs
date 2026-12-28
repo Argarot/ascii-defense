@@ -21,7 +21,7 @@ try {
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const target = url ?? server.resolvedUrls.local[0];
+  const target = url ?? server.resolvedUrls.local[0] + '?seed=1';
   const response = await page.goto(target, { timeout: 40000 });
   assert.equal(response.status(), 200);
   assert.equal(page.url(), target);
@@ -35,6 +35,36 @@ try {
   };
   const counters = () => page.locator('#island, #cash, #hp, #wave').allTextContents();
   const dialog = page.locator('#dialog[open]');
+
+  // Exercise real touch hit-testing in the production bundle. An armed
+  // Mortar safely rejects rough ground and opens a preview on a valid pad.
+  // No development-only projection API or hard-coded camera coordinates.
+  async function purchase() {
+    const board = await page.locator('#board').boundingBox();
+    const confirm = page.locator('[data-act=confirm]');
+    const cash = page.locator('#cash');
+    assert.equal(await cash.innerText(), '180');
+    await tap('mortar');
+    const offsets = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74];
+    for (const u of offsets) {
+      for (const v of offsets) {
+        const x = Math.round(board.x + u * board.width);
+        const y = Math.round(board.y + v * board.height);
+        await page.touchscreen.tap(x, y);
+        if (!(await confirm.isVisible())) continue;
+        await page.locator('.compass button[aria-pressed=false]').first().tap();
+        await confirm.tap();
+        await cash.filter({ hasText: /^100$/ }).waitFor();
+        await page.touchscreen.tap(x, y);
+        await tap('siege');
+        await cash.filter({ hasText: /^60$/ }).waitFor();
+        await tap('sell');
+        await cash.filter({ hasText: /^144$/ }).waitFor();
+        return;
+      }
+    }
+    assert.fail('No buildable site responded to touch');
+  }
 
   // Check before tapping. Playwright otherwise scrolls a clipped button into view.
   async function checkLayout(scope) {
@@ -115,6 +145,7 @@ try {
     await tap('resume');
     await dialog.waitFor({ state: 'hidden' });
     assert.deepEqual(await counters(), before, 'The Forge changed battle state');
+    await purchase();
     await tap('launch');
     await page.locator('[data-act=pause]:enabled').waitFor();
     await checkLayout('header, #app button');

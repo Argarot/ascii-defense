@@ -298,8 +298,7 @@ export class CrossingView {
     if (sites[selected]) wash(this.land, selected, gold, 0.27);
 
     if (this.arc) {
-      core(w, sites[map.core], frame.hp / frame.maxHp, ms);
-      map.entries.forEach((cell, i) => entry(w, sites[cell], i, ms));
+      this.arc.landmarks(this.land, frame, ms);
       if (sites[selected]) {
         this.outline(sites[selected], gold, 0.49);
         this.outline(sites[selected], 0xfff7ce, 0.4);

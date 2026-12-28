@@ -105,7 +105,7 @@ function crown(land, c, u, v) {
 
 // The tallest face belongs where there is open sky above its foot.
 // Measure clearance in world space so the same peak wins at both zooms.
-export function massif(land, group, style) {
+export function massif(land, group, style, peaks) {
   const { world: w, density: d } = land;
   const sites = group.map((p) => {
     const [u, v] = w.screen([p.x, p.y, p.z]);
@@ -128,7 +128,7 @@ export function massif(land, group, style) {
   // A wide range supports a broad summit. Two or three peaks share
   // a needle, with the rest stepping down into the surrounding foothills.
   const high = sites.reduce((a, b) => (a.clearance >= b.clearance ? a : b));
-  for (const s of sites) {
+  for (const s of sites) peaks.set(s.p, () => {
     const { u, v, p, clearance } = s;
     if (s === high && sites.length > 1 && clearance >= 20) {
       if (sites.length >= 4 && clearance >= 29) {
@@ -144,11 +144,7 @@ export function massif(land, group, style) {
       const height = min(clearance, 11 + p.light * 6) / form.at(-1)[0];
       rock(s, form, 0, 1, form === spur ? 0.8 : 1.12, height, 0);
     }
-  }
-
-  // Broken rock and small stands of firs gather along the apron.
-  for (const s of sites) {
-    const { p, u, v } = s;
+    // Keep the apron with its own peak. A nearer crown can hide both.
     const seed = p.salt * 37;
     rock(s, bluff, -2.7, 1.7, 0.63, 0.46 + p.light * 0.29, 10);
     rock(s, tooth, 2.6, 1.6, 0.57, 0.28 + p.salt * 0.26, 11);
@@ -161,5 +157,5 @@ export function massif(land, group, style) {
     const side = s.u < high.u ? -1 : 1;
     pine(land, u + side * 5.4 * d, v + 1.7 * d, 4 + floor(p.light * 2), style);
     pine(land, u + side * 3.5 * d, v + 2.5 * d, 2.8, style);
-  }
+  });
 }

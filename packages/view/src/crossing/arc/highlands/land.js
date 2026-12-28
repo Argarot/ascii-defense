@@ -233,14 +233,15 @@ export function hills(
   }
   const bare = world.words.slice();
   if (retainBare) land.simple = bare;
+  const trees = density === 2 ? canopy : grove;
   for (const p of ordered) {
-    if (p.terrain === 'forest') (density === 2 ? canopy : grove)(land, p, style);
+    if (!grouped && p.terrain === 'forest') trees(land, p, style);
     if (!grouped && p.terrain === 'mountain') peak(land, p, style);
     // Fallen trunks now mark a site that needs clearing.
     if (site(p) && style !== 'terrace') dress(land, p, style, !grouped);
   }
   if (land.banks) scatter(land, style, shape);
-  if (grouped) formations(land, style, ordered);
+  if (grouped) formations(land, style, ordered, trees);
   for (const p of ordered) {
     if (track(p)) for (const k of land.cells[p.id]) world.words.set(bare.subarray(k * 3, k * 3 + 3), k * 3);
     if (!grouped && p.terrain === 'rough') rough(land, p, style, kind);

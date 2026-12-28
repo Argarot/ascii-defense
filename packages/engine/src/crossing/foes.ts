@@ -1,5 +1,6 @@
 import { TICK_HZ } from '../sim/sim';
 import { SHIELD_REGEN_DELAY, SHIELD_REGEN_TICKS } from '../sim/traits';
+import { delta } from './precision';
 import type { EnemyKind, Shot, Walker } from './types';
 import { ENEMY } from './waves';
 
@@ -78,7 +79,7 @@ function beat(drummer: Enemy, allies: Enemy[], tick: number): void {
     if (ally === drummer) continue;
     const dx = body.x - ally.body.x;
     const dy = body.y - ally.body.y;
-    if (dx * dx + dy * dy <= PULSE_RADIUS ** 2) {
+    if (delta(dx * dx + dy * dy, PULSE_RADIUS ** 2) <= 0) {
       ally.boostUntil = tick + BOOST;
       ally.body.boosted = true;
     }
@@ -115,12 +116,12 @@ export function impact(enemy: Enemy, tick: number, damage: number, shieldMultipl
   const { body } = enemy;
   const before = body.shield;
   const absorbed = Math.min(before, damage * shieldMultiplier);
-  body.shield -= absorbed;
+  body.shield = delta(before, absorbed);
   // The shield multiplier cannot amplify the remainder. Closed plates
   // blunt small hits but every weapon still deals at least a quarter.
-  const hit = damage - absorbed / shieldMultiplier;
+  const hit = delta(damage, absorbed / shieldMultiplier);
   const armour = body.open ? 0 : ENEMY[body.kind].armour;
-  body.hp -= Math.max(hit / 4, hit - armour);
+  body.hp = delta(body.hp, Math.max(hit / 4, hit - armour));
   enemy.lastHit = tick;
   if (body.kind === 'courser') body.sprinting = false;
   return body.hp <= 0 ? 'kill' : body.shield > 0 ? 'shield' : before > 0 ? 'break' : 'hit';
@@ -129,7 +130,8 @@ export function impact(enemy: Enemy, tick: number, damage: number, shieldMultipl
 export function recover(enemies: Enemy[], tick: number): void {
   for (const { body, lastHit } of enemies) {
     if (body.shield < body.maxShield && tick - lastHit > SHIELD_REGEN_DELAY) {
-      body.shield = Math.min(body.maxShield, body.shield + body.maxShield / SHIELD_REGEN_TICKS);
+      const next = body.shield + body.maxShield / SHIELD_REGEN_TICKS;
+      body.shield = delta(next, body.maxShield) >= 0 ? body.maxShield : next;
     }
   }
 }

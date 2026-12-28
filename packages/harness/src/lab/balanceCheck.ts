@@ -50,10 +50,12 @@ for (const want of WANTED) {
   const plan = planOf(planKey);
   for (let i = SHARD; i < N; i += SHARDS) {
     const seed = corpusSeed(i);
-    let death: number | null | 'refused';
+    let death: number | null;
     try {
       death = runLab(specFor(threat, plan, seed), content).deathWave;
-    } catch { death = 'refused'; }
+    } catch (cause) {
+      throw new Error('Balance run failed for ' + want + ', seed ' + seed, { cause });
+    }
     console.log(JSON.stringify({ run: want, seed, death, horizon: plan.horizon ?? threat.finalWave }));
   }
 }

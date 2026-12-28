@@ -202,6 +202,9 @@ export function foundry(kind, style, density, angle, size) {
   }
   function finish() {
     const cells = [];
+    // Convert local face depth back to the same world units as the
+    // mounting point. A long barrel can pass in front of another base.
+    const units = (10 * size) / hypot(dy, ry);
     for (let k = W; k < facet.length - W; k++) {
       const f = facet[k];
       if (!f) continue;
@@ -232,13 +235,15 @@ export function foundry(kind, style, density, angle, size) {
         ch = ',';
         fg = shade(bg, 9);
       }
-      if (!l) cells.push({ x: x - 1, y, ch: '|', fg: 0x101526 });
-      if (!r) cells.push({ x: x + 1, y, ch: '|', fg: 0x101526 });
-      if (!b) cells.push({ x, y: y + 1, ch: '⎺', fg: 0x101526 });
-      cells.push({ x, y, ch, fg, bg });
+      const depth = Z[k] * units;
+      if (!l) cells.push({ x: x - 1, y, ch: '|', fg: 0x101526, depth });
+      if (!r) cells.push({ x: x + 1, y, ch: '|', fg: 0x101526, depth });
+      if (!b) cells.push({ x, y: y + 1, ch: '⎺', fg: 0x101526, depth });
+      cells.push({ x, y, ch, fg, bg, depth });
     }
     for (const { k, z, ch, fg } of marks)
-      if (z + 0.055 > Z[k]) cells.push({ x: (k % W) - X, y: floor(k / W) - Y, ch, fg, bg: facet[k]?.bg });
+      if (z + 0.055 > Z[k])
+        cells.push({ x: (k % W) - X, y: floor(k / W) - Y, ch, fg, bg: facet[k]?.bg, depth: max(z, Z[k]) * units });
     return cells;
   }
   return { rotate, orient, finish, tube, box, panel, mark, rod: (a, b, r, m) => tube(a, b, r, m, r, 6) };

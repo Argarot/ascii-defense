@@ -26,7 +26,11 @@ specialisations and owns flight time, impact, chill and kill attribution.
 Mortar and Laser use four cardinal bearings. The shared `inFootprint`
 function checks cell centres for previews and continuous positions for
 combat. Mortar uses the predicted position at impact. Rotation preserves
-the firing clock and launched payloads.
+the firing clock and launched payloads. [Combat comparisons](../packages/engine/src/crossing/precision.ts)
+treat differences below 1e-9 as ties at exact boundaries. Pausing or
+changing speed settles ticks already due at the old rate and preserves
+the fractional tick remaining. A long suspension drops the backlog.
+
 The view draws the snapshots with fractional tick interpolation.
 [CrossingView](../packages/view/src/crossing/CrossingView.ts) projects
 ground, picks cells and crops raster uploads to the viewport. At twice
@@ -34,6 +38,12 @@ Fit it builds the finer terrain sheet on demand. Model coordinates use
 the same projection at both densities. The [Arc module](../packages/view/src/crossing/arc/live.js)
 composes live towers, relics, road machines and effects. Its typed entry
 accepts snapshots and preview data. Only the study imports its replay.
+Terrain owns picking. Weapon faces, relics and projectiles carry camera
+depth through compositing. The Core and entry flags use upright masks at
+their bases. Traffic shadows lie under machinery. Enemy bodies and hit
+indicators have deliberate foreground priority so threats stay readable.
+The [overlap checks](../studies/visual-review/works/depth.browser.test.js)
+exercise both terrain densities.
 The game [tracks shots](../packages/view/src/crossing/arc/live-fire.js)
 by launch ID and retains their original muzzle through recoil, rotation
 and sale. Live interpolation can ease a known turn over one tick. Longer

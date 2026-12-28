@@ -6,8 +6,6 @@ import {
   type Island,
   type Frame,
   type Facing,
-  ENEMY,
-  type EnemyKind,
   type Relic,
 } from '@ascii-defense/engine';
 import { CrossingView } from '@ascii-defense/view';
@@ -37,8 +35,12 @@ installFrames();
 $('app').innerHTML = shell();
 const board = $('board') as HTMLCanvasElement;
 const dialog = $('dialog') as HTMLDialogElement;
-const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-const send = (data: Request) => worker.postMessage(data);
+let worker: Worker | undefined;
+const send = (data: Request) => worker?.postMessage(data);
+// A player can open the menu or switch tabs before the worker responds
+// to launch or resume. Queue clock commands in input order, independent
+// of the last painted frame. The worker still owns all battle state.
+let clock: 'planning' | 'running' | 'paused' = 'planning';
 let frame: Frame, island: Island, view: CrossingView;
 let motion = new Motion();
 let tool: Tool | null = null;
@@ -71,13 +73,16 @@ function close() {
   dialog.innerHTML = '';
 }
 function freeze() {
-  if (frame?.phase === 'running') send({ type: 'pause' });
+  if (busy || done() || clock !== 'running') return;
+  clock = 'paused';
+  send({ type: 'pause' });
 }
 let currentScreen: Screen = 'menu';
 let bench = 0;
 const linked = new Set<Relic>();
 
 function showDialog(mode: Screen, error = '') {
+  cancelGesture();
   currentScreen = mode;
   dialog.dataset.screen = mode;
   dialog.innerHTML = screen(mode, frame, island ? mapId() : '');
@@ -98,14 +103,30 @@ function back() {
 }
 function start(seed: number) {
   close();
+  cancelGesture();
+  clock = 'planning';
   busy = true;
   $('island').textContent = 'SURVEYING';
   $('message').hidden = true;
+  if (!worker) {
+    try {
+      worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return fail('The browser could not start the battle engine. Reload the page or try again.');
+    }
+    worker.onerror = () => fail('The battle engine stopped. Try a new island or reload the page.');
+    worker.onmessageerror = () => fail('Battle update unavailable. Try a new island.');
+    worker.onmessage = receive;
+  }
   send({ type: 'new', seed });
+  if (speed !== 1) send({ type: 'speed', speed });
 }
 function resume() {
   close();
-  if (frame.phase === 'paused') send({ type: 'resume' });
+  if (clock === 'paused') {
+    clock = 'running';
+    send({ type: 'resume' });
+  }
 }
 function help() {
   const text = route
@@ -131,40 +152,45 @@ function update() {
   }
   const detail = gunAt(frame, selected);
   const relic = slotAt(frame, selected);
-  const key = [
-    route?.wave,
-    route?.lane,
-    route?.unit,
-    selected,
-    tool,
-    ...weapons.map((kind) => frame.scrap >= TOWERS[kind].cost),
-    frame.scrap >= BRANCH_COST,
-    frame.scrap >= frame.foundationCost,
-    frame.foundationCost,
-    detail?.branch,
-    detail?.facing,
-    facing,
-    detail?.kind,
-    detail?.cell,
-    ...Object.values(frame.relics),
-    relic && frame.guns.length,
-  ].join('/');
+  const key = route
+    ? ['road', route.wave, route.lane, route.group].join('/')
+    : [
+        selected,
+        tool,
+        ...weapons.map((kind) => frame.scrap >= TOWERS[kind].cost),
+        frame.scrap >= BRANCH_COST,
+        frame.scrap >= frame.foundationCost,
+        frame.foundationCost,
+        detail?.branch,
+        detail?.facing,
+        facing,
+        detail?.kind,
+        detail?.cell,
+        ...Object.values(frame.relics),
+        relic && frame.guns.length,
+      ].join('/');
   if (lastPanel !== key) {
     const next = route ? briefing(frame, route) : inspector(frame, island, selected, tool, facing);
-    if ($('tools').innerHTML !== next) $('tools').innerHTML = next;
+    const panel = $('tools');
+    const focus = document.activeElement;
+    const action = focus instanceof HTMLButtonElement && panel.contains(focus) ? focus.dataset.act : undefined;
+    panel.innerHTML = next;
+    if (action) {
+      // Keep keyboard navigation on the same control when the inspector
+      // refreshes, including while kill income changes affordability.
+      panel.querySelector<HTMLButtonElement>(`[data-act="${action}"]:enabled`)?.focus({ preventScroll: true });
+    }
     lastPanel = key;
   }
-  if (detail && $('kills').textContent !== String(detail.kills))
+  if (detail && !tool && $('kills').textContent !== String(detail.kills))
     $('kills').textContent = String(detail.kills);
   board.classList.toggle('placing', tool !== null);
   help();
 }
 function resize() {
   if (!view) return;
-  view?.resize(board.clientWidth, board.clientHeight);
-  if (board.clientWidth < 600 && board.clientHeight > board.clientWidth) {
-    view.zoom(1.45, board.clientWidth / 2, board.clientHeight / 2);
-  }
+  cancelGesture();
+  view.resize(board.clientWidth, board.clientHeight);
 }
 new ResizeObserver(resize).observe(board);
 function render(now: number) {
@@ -199,11 +225,12 @@ function render(now: number) {
   requestAnimationFrame(render);
 }
 function fail(message: string) {
-  busy = false;
+  busy = true;
+  worker?.terminate();
+  worker = undefined;
   showDialog('error', message);
 }
-worker.onerror = () => fail('The battle engine could not start. Reload the page to retry.');
-worker.onmessage = ({ data }: MessageEvent<Update>) => {
+function receive({ data }: MessageEvent<Update>) {
   if (data.type === 'reject') {
     notice(data.message);
     return;
@@ -223,6 +250,7 @@ worker.onmessage = ({ data }: MessageEvent<Update>) => {
     hover = selected = -1;
     route = undefined;
     tool = null;
+    facing = 0;
     lastPanel = lastHud = '';
     $('island').textContent = 'ISLAND ' + mapId();
     $('tools').scrollTop = 0;
@@ -233,10 +261,12 @@ worker.onmessage = ({ data }: MessageEvent<Update>) => {
   const previous = frame;
   frame = data.frame;
   motion.accept(previous, frame, performance.now());
-  if (frame.phase === 'paused' && !dialog.open) showDialog('menu');
+  if (frame.phase === 'paused' && clock === 'paused' && !dialog.open) showDialog('menu');
   else if (done() && previous.phase !== frame.phase) showDialog('end');
+  else if (dialog.open && frame.wave !== previous.wave && (currentScreen === 'menu' || currentScreen === 'new'))
+    showDialog(currentScreen);
   update();
-};
+}
 function select(cell = -1, id: Tool | null = null) {
   selected = cell;
   tool = id;
@@ -308,12 +338,12 @@ function command(action: string) {
   if (route) {
     if (action === 'earlier' || action === 'later') {
       route.wave = Math.max(0, Math.min(frame.waves - 1, route.wave + (action === 'earlier' ? -1 : 1)));
-      route.unit = undefined;
+      route.group = undefined;
     } else if (action === 'road-0' || action === 'road-1') {
       route.lane = action === 'road-0' ? 0 : 1;
-      route.unit = undefined;
-    } else if (action.startsWith('unit-') && Object.hasOwn(ENEMY, action.slice(5))) {
-      route.unit = action.slice(5) as EnemyKind;
+      route.group = undefined;
+    } else if (/^group-\d+$/.test(action)) {
+      route.group = Number(action.slice(6));
     }
     update();
   }
@@ -336,7 +366,10 @@ function command(action: string) {
   if (branch) return send({ type: 'specialise', cell: selected, branch: branch.id });
   switch (action) {
     case 'pause':
-      freeze();
+      if (clock === 'running') {
+        freeze();
+        showDialog('menu');
+      }
       break;
     case 'menu':
       freeze();
@@ -344,7 +377,7 @@ function command(action: string) {
       break;
     case 'new':
       if (
-        frame.phase === 'planning' &&
+        clock === 'planning' &&
         !frame.guns.length &&
         !frame.foundations.length &&
         Object.values(frame.relics).every((cell) => cell < 0)
@@ -356,6 +389,8 @@ function command(action: string) {
       }
       break;
     case 'launch':
+      if (clock !== 'planning') return;
+      clock = 'running';
       send({ type: 'start' });
       break;
     case 'one':
@@ -413,8 +448,12 @@ dialog.addEventListener('cancel', (e) => {
   back();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) freeze();
+  if (document.hidden) {
+    cancelGesture();
+    freeze();
+  }
 });
+window.addEventListener('blur', cancelGesture);
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !frame || busy) return;
   // The dialog gives focus to its first action. Native Space activates
@@ -433,13 +472,15 @@ window.addEventListener('keydown', (e) => {
     '+': 'plus',
     '=': 'plus',
     '-': 'minus',
-    ' ': frame.phase === 'planning' ? 'launch' : 'pause',
+    ' ': clock === 'planning' ? 'launch' : 'pause',
   };
   if (short[k]) {
     e.preventDefault();
     command(short[k]);
   }
   if (k.startsWith('arrow')) {
+    hover = -1;
+    help();
     view.pan(
       k === 'arrowleft' ? 60 : k === 'arrowright' ? -60 : 0,
       k === 'arrowup' ? 60 : k === 'arrowdown' ? -60 : 0,
@@ -450,16 +491,26 @@ window.addEventListener('keydown', (e) => {
 
 let drag: { id: number; x: number; y: number; moved: boolean } | undefined;
 const fingers = new Map<number, { x: number; y: number }>();
+function cancelGesture() {
+  drag = undefined;
+  hover = -1;
+  for (const id of fingers.keys()) {
+    if (board.hasPointerCapture(id)) board.releasePointerCapture(id);
+  }
+  fingers.clear();
+  board.classList.remove('moving');
+}
 function pointer(e: MouseEvent) {
   const rect = board.getBoundingClientRect();
   return { x: e.clientX - rect.left, y: e.clientY - rect.top };
 }
 board.oncontextmenu = (e) => {
   e.preventDefault();
+  cancelGesture();
   select();
 };
 board.onpointerdown = (e) => {
-  if (e.button !== 0 || busy || !view) return;
+  if (e.button !== 0 || busy || !view || dialog.open || done()) return;
   board.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, pointer(e));
   if (drag) {
@@ -477,7 +528,7 @@ board.onpointermove = (e) => {
     const other = Array.from(fingers.entries()).find(([id]) => id !== e.pointerId)![1];
     const span = Math.hypot(prev.x - other.x, prev.y - other.y);
     if (span > 1)
-      view.zoom(Math.hypot(x - other.x, y - other.y) / span, (x + other.x) / 2, (y + other.y) / 2);
+      view.zoom(Math.hypot(x - other.x, y - other.y) / span, (prev.x + other.x) / 2, (prev.y + other.y) / 2);
     view.pan((x - prev.x) / 2, (y - prev.y) / 2);
     return;
   }
@@ -505,7 +556,7 @@ board.onpointerup = (e) => {
   board.classList.remove('moving');
 };
 board.onlostpointercapture = (e) => {
-  fingers.delete(e.pointerId);
+  if (!fingers.delete(e.pointerId)) return;
   drag = undefined;
   for (const [id, point] of fingers) drag = { id, ...point, moved: true };
   if (!drag) board.classList.remove('moving');

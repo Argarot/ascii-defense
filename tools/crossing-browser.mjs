@@ -34,6 +34,40 @@ try {
   };
   const ready = () => page.waitForFunction(() => globalThis.__crossing?.frame?.phase === 'planning');
   await ready();
+  // Deliver both inputs in the same task. Otherwise the worker can post
+  // its first frame between clicks and mask a lost pause or resume.
+  const burst = (...actions) => page.evaluate((ids) => {
+    for (const action of ids) globalThis.document.querySelector('[data-act="' + action + '"]').click();
+  }, actions);
+  await burst('launch', 'menu');
+  await page.waitForFunction(() => globalThis.__crossing.frame.phase === 'paused');
+  assert.equal(await page.locator('#dialog[open]').count(), 1);
+  await click('resume');
+  await page.waitForFunction(() => globalThis.__crossing.frame.phase === 'running');
+  const tick = (await state()).tick;
+  await burst('menu', 'resume');
+  await page.waitForFunction((t) => globalThis.__crossing.frame.tick > t + 2, tick);
+  assert.equal(await page.locator('#dialog[open]').count(), 0);
+  await click('menu');
+  await click('retry');
+  await ready();
+  await page.evaluate(() => {
+    const { document } = globalThis;
+    document.querySelector('#launch').click();
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+  });
+  await page.waitForFunction(() => globalThis.__crossing.frame.phase === 'paused');
+  await click('retry');
+  await ready();
+  await click('forecast');
+  await page.locator('.pack').last().click();
+  assert.deepEqual(await page.locator('.pack[aria-pressed=true] span:first-child').allTextContents(), ['+11s']);
+  await page.locator('[data-act=later]').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => globalThis.document.activeElement.dataset.act), 'later');
+  await click('cancel');
   const { rough, road, cluster: [site, ember, clock, prism] } = await page.evaluate(() => {
     const m = globalThis.__crossing.island;
     const ready = m.cells.flatMap((kind, i) => kind === 'ready' ? [i] : []);
@@ -65,6 +99,12 @@ try {
   await click('gun');
   const [x, y] = await point(site);
   await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.evaluate(() => globalThis.dispatchEvent(new Event('blur')));
+  await page.mouse.up();
+  // A cancelled tap keeps the tool armed for an intentional placement.
+  assert.equal((await state()).guns.length, 0, 'A cancelled tap placed a tower');
+  assert.equal(await board.evaluate(el => el.classList.contains('placing')), true);
   await page.mouse.down();
   await page.mouse.move(x - 51, y + 32, { steps: 4 });
   await page.mouse.up();
@@ -123,10 +163,43 @@ try {
   await click('retry');
   await ready();
   assert.equal((await state()).tick, 0);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(200);
+  for (const [width, height] of [[320, 568], [568, 320], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    // A resize restores Fit. Check actual visibility before Playwright can
+    // scroll a clipped button into view or manually reset the camera.
+    await page.waitForFunction(() => {
+      const { document, __crossing: { island, center, pick } } = globalThis;
+      const board = document.querySelector('#board');
+      const rect = board.getBoundingClientRect();
+      for (const id of [...island.entries, island.core]) {
+        const { x, y } = center(id);
+        if (pick(x, y) !== id || document.elementFromPoint(rect.x + x, rect.y + y) !== board) return false;
+      }
+      return [...document.querySelectorAll('.map-dock button')].every((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+    });
+  }
   await click('fit');
-  await place('gun', site);
+  await click('gun');
+  // Move one finger while the other stays put. The point originally
+  // between them must follow the moving midpoint, even across a LOD switch.
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  const [tx, ty] = await point(site);
+  const left = { x: tx - 24, y: ty, id: 1 };
+  const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', left, { x: tx + 24, y: ty, id: 2 });
+  await touch('touchMove', left, { x: tx + 80, y: ty - 20, id: 2 });
+  await touch('touchEnd');
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await client.detach();
+  const [px, py] = await point(site);
+  assert(Math.abs(px - tx - 28) < 2 && Math.abs(py - ty + 10) < 2, 'Pinch shifted the selected ground');
+  assert.equal(await board.evaluate(el => el.classList.contains('placing')), true);
+  assert.equal((await state()).scrap, 180, 'A pinch placed a tower');
+  await select(site);
   await page.waitForFunction(id => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('plus');
   const before = await point(site);
@@ -220,6 +293,13 @@ try {
   await page.waitForFunction(() => globalThis.document.getElementById('island')?.textContent.startsWith('ISLAND C'));
   assert.equal((await island()).entries.length, 2);
   assert.match(await page.locator('#island').innerText(), /^ISLAND C\d{6}$/);
+  // A failed worker cannot answer a second request. New island must
+  // create a healthy worker rather than leaving the player in Surveying.
+  await page.route('**/src/crossing/worker.ts*', (route) => route.abort(), { times: 1 });
+  await page.reload();
+  await page.waitForSelector('dialog[data-screen=error][open]');
+  await click('shuffle');
+  await ready();
   assert.deepEqual(errors, []);
   console.log('The Crossing browser checks passed');
 } finally {

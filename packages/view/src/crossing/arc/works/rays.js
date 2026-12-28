@@ -90,8 +90,11 @@ function lance(fx, event, front) {
   const glyph = abs(dx) > 2 * abs(dy) ? '━' : abs(dy) > 2 * abs(dx) ? '┃' : dx * dy > 0 ? '╲' : '╱';
   const focus = branch === 'focus';
   const extent = (1 + 0.5 * fx.d) * (focus ? 0.51 : 0.68);
+  const start = fx.depth(...from);
+  const span = fx.depth(...end) - start;
   for (let i = 0; i <= length * front; i++) {
     const t = i / length;
+    const z = start + t * span;
     const a = x + t * dx,
       b = y + t * dy;
     const time = age - 0.052 * t;
@@ -100,7 +103,7 @@ function lance(fx, event, front) {
     const glow = (1 - release) * (0.93 + 0.46 * hump + 0.2 * clamp(1 - t * 6));
     if (time > 0.32) {
       if (time < 0.427 && fx.random(i + 13) < (0.427 - time) * 8)
-        fx.put(a, b, glyph, time < 0.363 ? emerald : cool);
+        fx.put(a, b, glyph, time < 0.363 ? emerald : cool, undefined, z);
       continue;
     }
     const radius = extent * glow;
@@ -126,11 +129,12 @@ function lance(fx, event, front) {
         glyph,
         release > 0.88 ? emerald : core ? hot : mint,
         release > 0.88 ? undefined : paper,
+        z,
       );
     }
     if (release < 0.6 && i % 4 === 0) {
       const r = i % 8 ? left - 1 : right + 1;
-      fx.put(horizontal ? a : r, horizontal ? r : b, glyph, hump > 0.5 ? mint : emerald);
+      fx.put(horizontal ? a : r, horizontal ? r : b, glyph, hump > 0.5 ? mint : emerald, undefined, z);
     }
   }
 }

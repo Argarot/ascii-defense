@@ -55,3 +55,17 @@ it('opens with a Missile, saves for its fork and repeats the same orders on retr
   expect(result.population).toBe(populationFor(0));
   expect(attempt()).toEqual(result);
 });
+
+// The older balance bands exercise the archived tile game. Record a small
+// characterisation of the live battle too. Use paired before/after runs
+// to review intentional changes to combat or the placement script.
+it('plays the live populations through identical purchases, including a close win', () => {
+  const map = arsenalMap(generateCellIsland(8));
+  const read = (kind: 'laser' | 'mortar', branch: 'focus' | 'wide') =>
+    (['convoy', 'swarm', 'raid'] as const).map(pop => {
+      const { phase, hp, wave } = playArsenal(map, kind, branch, true, true, pop);
+      return [phase, hp, wave];
+    });
+  expect(read('laser', 'focus')).toEqual([['won', 2, 8], ['won', 15, 8], ['won', 20, 8]]);
+  expect(read('mortar', 'wide')).toEqual([['lost', 0, 6], ['won', 20, 8], ['won', 18, 8]]);
+});
