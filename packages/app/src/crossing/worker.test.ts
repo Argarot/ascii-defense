@@ -67,6 +67,20 @@ describe('Crossing worker clock', () => {
     vi.advanceTimersByTime(1);
     expect(latest.tick).toBe(1);
   });
+
+  it.each([1, 2] as const)('settles a delayed timer before pausing at %dx', (speed) => {
+    command({ type: 'new', seed: 1 });
+    command({ type: 'speed', speed });
+    vi.spyOn(self, 'setTimeout').mockImplementationOnce((fn) => setTimeout(fn, 200));
+    command({ type: 'start' });
+    vi.advanceTimersByTime(127);
+    command({ type: 'pause' });
+    expect(latest.tick).toBe(Math.floor(127 * speed / 50));
+    vi.advanceTimersByTime(300);
+    command({ type: 'resume' });
+    vi.advanceTimersByTime(23);
+    expect(latest.tick).toBe(3 * speed);
+  });
 });
 
 it('slowing down or returning from pause cannot rewind the last rendered enemy step', () => {

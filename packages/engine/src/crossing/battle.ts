@@ -312,7 +312,7 @@ export class Battle {
     const lead = this.enemies[target];
     if (gun.facing === undefined) gun.angle = Math.atan2(lead.body.y - y, lead.body.x - x);
     // Carry fractional ticks between shots, but never bank idle time.
-    const previous = this.tick - tower.readyAt < 1 ? tower.readyAt : this.tick;
+    const previous = delta(this.tick - tower.readyAt, 1) < 0 ? tower.readyAt : this.tick;
     tower.readyAt = previous + TICK_HZ / gun.rate;
     if (gun.kind === 'mortar' || gun.kind === 'missile') {
       this.launchProjectile(gun, lead, gun.kind);

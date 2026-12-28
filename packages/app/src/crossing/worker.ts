@@ -40,7 +40,7 @@ function advance() {
   }
 }
 function schedule() {
-  timer = self.setTimeout(advance, Math.max(1, due - performance.now()));
+  timer = self.setTimeout(advance, Math.max(1, Math.ceil(due - performance.now())));
 }
 
 self.onmessage = ({ data: request }: MessageEvent<Request>) => {
@@ -55,15 +55,22 @@ self.onmessage = ({ data: request }: MessageEvent<Request>) => {
     }
     if (!battle) return;
     const now = performance.now();
-    if (request.type === 'speed') {
-      if (speed === request.speed) return;
-      // A speed change can beat a scheduled callback to the message loop.
-      // Settle elapsed ticks and keep the fraction left in game milliseconds.
-      if (timer !== undefined) {
-        stepDue(battle, now);
-        remaining = (due - now) * speed;
-        stop();
+    if (request.type === 'speed' && speed === request.speed) return;
+    // Pause and speed changes can beat a scheduled callback to the message loop.
+    // Settle elapsed ticks and keep the fraction left in game milliseconds.
+    if (timer !== undefined && (request.type === 'speed' || request.type === 'pause')) {
+      stepDue(battle, now);
+      remaining = (due - now) * speed;
+      stop();
+      if (request.type === 'pause') {
+        const current = battle.snapshot();
+        if (current.phase !== 'running') {
+          send({ type: 'tick', frame: current });
+          return;
+        }
       }
+    }
+    if (request.type === 'speed') {
       speed = request.speed;
     } else {
       const message = battle.command(request);
@@ -75,7 +82,6 @@ self.onmessage = ({ data: request }: MessageEvent<Request>) => {
     const frame = battle.snapshot();
     send({ type: 'tick', frame });
     if (frame.phase !== 'running') {
-      if (timer !== undefined && frame.phase === 'paused') remaining = Math.max(0, (due - now) * speed);
       stop();
     } else if (timer === undefined) {
       due = now + remaining / speed;

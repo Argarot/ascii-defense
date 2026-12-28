@@ -460,6 +460,19 @@ describe('Combat towers', () => {
     expect(volleys).toEqual([100, 113, 126, 139, 152, 164]);
   });
 
+  it('starts a fresh cooldown when a Tesla waited a whole tick for a target', () => {
+    const b = new Battle(generateCellIsland(9));
+    act(b, { type: 'start' });
+    advance(b, 140);
+    act(b, { type: 'build', kind: 'tesla', cell: 383 });
+    act(b, { type: 'relic', relic: 'haste', cell: 384 });
+    advance(b, 128);
+    const volleys: number[] = [];
+    for (let t = 269; t <= 283; t++)
+      if (advance(b, 1).shots.some(s => s.tick === t)) volleys.push(t);
+    expect(volleys).toEqual([270, 283]);
+  });
+
   it('uses arrival order for equally distant Tesla hops on the western approach', () => {
     const b = new Battle(generateCellIsland(0));
     act(b, { type: 'start' });
