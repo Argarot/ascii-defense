@@ -1,6 +1,7 @@
 /* global document,location,matchMedia,requestAnimationFrame,addEventListener,innerWidth,innerHeight,performance */
 import { TICK_HZ, ENEMY } from '@ascii-defense/engine';
-import { CrossingView, enemyPortrait, headingRows, glyphImage } from '@ascii-defense/view';
+import { StudyView } from '../../../packages/view/src/crossing/study/StudyView';
+import { enemyPortrait, headingRows, glyphImage } from '@ascii-defense/view';
 import { stance } from '../../../packages/view/src/crossing/traffic';
 import { first, last, sample, island, duration } from './film';
 import { inks, Typesetter, creatures, portrait } from './ink';
@@ -32,7 +33,7 @@ const startTurn = turn - 1.05,
 let time = startTurn,
   looping = false;
 const field = $('#field');
-const view = new CrossingView(field, island);
+const view = new StudyView(field, island);
 const page = new Typesetter();
 const logo = glyphImage(headingRows('ASCII Defence'), 0x8af0d6);
 $('#logo').innerHTML = `<img alt="ASCII Defence" src="${logo.url}">`;
@@ -85,7 +86,7 @@ function draw() {
   const tick = first + Math.min(time * TICK_HZ, last - first - 0.001);
   const f = sample(tick);
   const ms = (tick * 1000) / TICK_HZ;
-  view.render(f, ms, -1, -1, 0);
+  view.render(f, ms);
   $('#time').textContent = time.toFixed(1) + 's';
   $('#scrub').value = time;
 }

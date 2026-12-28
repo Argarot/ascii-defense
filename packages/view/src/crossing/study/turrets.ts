@@ -1,8 +1,8 @@
 import type { Gun } from '@ascii-defense/engine';
-import { mix } from './glyphs';
-import type { Site } from './landscape';
-import { gunner } from './machines';
-import { depth, ring, type World, type Paint, type Point } from './projection';
+import { mix } from '../glyphs';
+import type { Site } from '../landscape';
+import { gunner } from '../machines';
+import { depth, ring, type World, type Paint, type Point } from '../projection';
 
 const { sin, cos, exp } = Math;
 const deck: Paint = [0x213549, 0x233e51, 0x0d192a, 0x90a9b9, 0x446377];

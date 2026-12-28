@@ -1,7 +1,7 @@
 /* global document, addEventListener, requestAnimationFrame, performance */
 import { Battle, generateIsland, TileLibrary } from '@ascii-defense/engine';
 import tiles from '@ascii-defense/content/assets/tiles/library.json';
-import { CrossingView } from '../../packages/view/src/crossing/CrossingView';
+import { StudyView } from '../../packages/view/src/crossing/study/StudyView';
 import { Sheet, mix } from '../../packages/view/src/crossing/glyphs';
 import { letters } from '../../packages/view/src/crossing/lettering';
 const $ = (id) => document.getElementById(id);
@@ -38,13 +38,7 @@ for (let tick = 0; tick < 2400; tick++) {
   }
   if (tick >= waveStart) film.push(f);
 }
-// Take the composed characters before the normal camera scales them. Only this
-// private study instance paints into the comparison grid instead of a screen.
-const view = new CrossingView(document.createElement('canvas'), map),
-  world = view.land.world;
-view.present = () => {
-  /* render() copies the composed sheet below */
-};
+const view = new StudyView(document.createElement('canvas'), map);
 const { x, w } = view.bounds;
 const C = 396,
   R = 164,
@@ -155,7 +149,7 @@ function render() {
       const n = moves.get(e.id);
       return !n ? e : { ...e, x: e.x + (n.x - e.x) * t, y: e.y + (n.y - e.y) * t };
     });
-  view.render({ ...frame, enemies }, (time + waveStart) * 50, -1, -1, 0);
+  const world = view.compose({ ...frame, enemies }, (time + waveStart) * 50);
   for (let r = 0; r < R; r++) {
     const start = ((oy + r) * world.cols + ox) * 3;
     screen.words.set(world.words.subarray(start, start + C * 3), r * C * 3);

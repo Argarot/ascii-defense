@@ -15,7 +15,7 @@ import { brushes, effects, place } from '../../../packages/view/src/crossing/arc
 test('a rear purchase cannot erase the foreground crystal or pennant', () => {
   const island = generateCellIsland(1);
   const canvas = document.createElement('canvas');
-  const view = new CrossingView(canvas, island, true);
+  const view = new CrossingView(canvas, island);
   const width = 1200, height = 780;
   view.resize(width, height);
   function count(id, rgb) {

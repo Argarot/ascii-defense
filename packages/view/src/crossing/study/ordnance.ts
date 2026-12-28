@@ -1,6 +1,6 @@
 import type { Projectile, Shot } from '@ascii-defense/engine';
-import { mix } from './glyphs';
-import { ring, type World, type Point } from './projection';
+import { mix } from '../glyphs';
+import { ring, type World, type Point } from '../projection';
 
 const { min, max } = Math;
 const white = 0xf2ffff;

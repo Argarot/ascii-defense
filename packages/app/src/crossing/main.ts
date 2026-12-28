@@ -245,7 +245,7 @@ function receive({ data }: MessageEvent<Update>) {
     motion = new Motion();
     time = 0;
     view?.destroy();
-    view = new CrossingView(board, island, true);
+    view = new CrossingView(board, island);
     resize();
     hover = selected = -1;
     route = undefined;

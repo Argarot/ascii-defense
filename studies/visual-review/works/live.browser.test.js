@@ -10,7 +10,7 @@ const height = 580;
 
 function battlefield(island) {
   const canvas = document.createElement('canvas');
-  const view = new CrossingView(canvas, island, true);
+  const view = new CrossingView(canvas, island);
   view.resize(width, height);
 
   // Compare the same patch at the same time, independent of the device pixel ratio and palette.

@@ -4,11 +4,12 @@ import { drawForecast, incomingTypes } from './forecast';
 import { bearing, coverage } from './aim';
 import { atlas, mix, Sheet, strokes } from './glyphs';
 import { Landscape } from './landscape';
-import { portraitSheet, poses, stance, Traffic } from './traffic';
+import { portraitSheet, poses, stance } from './traffic';
+import { Traffic } from './study/Traffic';
 import { World } from './projection';
 import { gunner } from './machines';
-import { discharge, flight } from './ordnance';
-import { turret } from './turrets';
+import { discharge, flight } from './study/ordnance';
+import { turret } from './study/turrets';
 
 const island: Island = {
   seed: 44,

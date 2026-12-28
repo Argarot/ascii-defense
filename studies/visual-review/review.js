@@ -3,8 +3,9 @@ import { generateCellIsland } from '@ascii-defense/engine';
 import { World, ring } from '../../packages/view/src/crossing/projection';
 import { Sheet, GW, GH, mix } from '../../packages/view/src/crossing/glyphs';
 import { Landscape } from '../../packages/view/src/crossing/landscape';
-import { poses, Traffic } from '../../packages/view/src/crossing/traffic';
-import { turret } from '../../packages/view/src/crossing/turrets';
+import { poses } from '../../packages/view/src/crossing/traffic';
+import { Traffic } from '../../packages/view/src/crossing/study/Traffic';
+import { turret } from '../../packages/view/src/crossing/study/turrets';
 
 const $ = (q) => document.querySelector(q);
 const map = generateCellIsland(1);
