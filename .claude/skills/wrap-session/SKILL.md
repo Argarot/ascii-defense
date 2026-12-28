@@ -39,16 +39,13 @@ this one enforces 3–6 at the end. Where the two disagree, the agreement wins.
   `gh pr checks N | grep -q pending` is false, and the PR's head SHA equals
   the branch tip. "No fail line" is not "pass" (a pending line got through
   on 2026-09-06).
-- **This working tree is shared with the art agent.** `git add` by explicit
-  path only, and `git diff <file>` before adding any file it might touch —
-  PR 5 of session 28 shipped two of its uncommitted hunks. Never `stash`,
-  `checkout .` or `reset --hard`.
-- Live deployment sanity: load the site cache-busted (`?cb=<sha>`), confirm
-  the new bundle name, and exercise one shipped feature through the `__ad`
-  debug handle. **Motion claims carry the drawn-frame count from
-  `__ad.fx()` under a hand-driven `__ad.frame(now)` loop** — the hidden
-  pane fires no animation frames, so a probe that waits for them proves
-  nothing (motion v2 shipped with every effect dead, 2026-09-06).
+- Give concurrent editors separate worktrees and agree who integrates.
+  Inspect each diff and stage explicit paths. Preserve unrelated changes.
+- For live changes follow [the publishing checks](../../../AGENTS.md#publish-the-work).
+  Use the Pages playtest job for signed-out tablet checks and verify
+  the loaded bundle against the build. The lead investigates failures
+  and tests the changed feature. Motion claims need measurements of
+  visible frames. State which hardware or emulation produced them.
 
 ## 1b. Close the queue before the docs
 
@@ -97,7 +94,8 @@ At milestones and before a long pause, follow the
 [checkpoint rules](../../../AGENTS.md). Push incomplete work to its branch
 and record its status there. Only merge completed, verified work. Refresh
 [the handoff](../../../docs/HANDOFF.md) when the stopping point changes.
-Keep the summary to Daniil short. Link to details on the branch or PR.
+Keep the delivery summary short and link to the branch or PR. Give the
+daily retrospective its own space in the reply.
 
 Each file has ONE job. Update in this order so later files can reference
 earlier ones:

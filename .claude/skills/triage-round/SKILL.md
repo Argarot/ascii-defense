@@ -26,7 +26,7 @@ the request index is indexed by it.
 
 | bucket | the test | what happens |
 |---|---|---|
-| **defect** | it lies, breaks, or **contradicts a rule already written down** — PRD, ARCHITECTURE, a shipped gate, the repo's own claims | fixed this session without asking. He sees one line, not a list |
+| **defect** | it lies, breaks, or contradicts a documented rule or promise | The team owns reproduction and repair within approved work. During a review, record the finding and leave implementation for development. |
 | **call** | a major design choice or a question that needs Daniil's judgement | present individually with a recommendation (step 3) |
 | **scope** | new work; nothing about what exists is at fault | an issue with today's date. Not this session |
 
@@ -83,8 +83,8 @@ scope does not enter the ledger, it waits in the tracker.
 ## 3. Bring design choices to Daniil
 
 For each call explain the choice, your recommendation and the trade-off.
-Follow CONTRIBUTING §6 rule 2 for timing. Start work on independent defects
-while he considers the decision.
+Follow CONTRIBUTING §6 rule 2 for timing. Continue independent work
+within the current session's scope while he considers the decision.
 
 ## 4. Report the round the way he reads it
 
