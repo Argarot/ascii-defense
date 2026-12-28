@@ -15,6 +15,7 @@ export function createArc(base: Landscape): {
   land: Landscape;
   detail(): Landscape;
   prepare(current: Landscape, frame: Frame, grid: boolean, focus: number): void;
+  landmarks(current: Landscape, frame: Frame, ms: number): void;
   draw(
     view: Camera,
     frame: Frame,

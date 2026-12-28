@@ -94,36 +94,82 @@ export function ranges(land) {
   return groups.sort((a, b) => depth(a[0].x, a[0].y) - depth(b[0].x, b[0].y));
 }
 
-export function formations(land, style, ordered) {
+export function formations(land, style, ordered, trees) {
   const w = land.world;
   if (!land.banks)
     for (const p of ordered)
       if (p.terrain === 'rough') (sunken(p, land.kind) ? hollow : debris)(land, p, style);
 
-  // Tall summits may overhang a different site. Save only the obscured
-  // glyphs, so Grid can show what is actually underneath the rock.
+  // Shape each massif as a group, then paint peaks and trees back to
+  // front together. A rear summit must not bisect a nearer trunk.
   const before = w.words.slice();
-  for (const group of ranges(land)) massif(land, group, style);
+  const peaks = new Map();
+  for (const group of ranges(land)) massif(land, group, style, peaks);
+  for (const p of ordered) {
+    if (p.terrain === 'forest') trees(land, p, style);
+    else peaks.get(p)?.();
+  }
+  // Keep the original ground by site. An occupied pad needs its cutaway
+  // even after the placement grid closes, otherwise guns float on cliffs.
   land.obscured = [];
-  for (const p of ordered)
-    if (p.terrain === 'ready' || p.terrain === 'rough') {
-      for (const k of land.cells[p.id]) {
-        const n = k * 3;
-        if (before[n] !== w.words[n] || before[n + 1] !== w.words[n + 1] || before[n + 2] !== w.words[n + 2])
-          land.obscured.push(n, before[n], before[n + 1], before[n + 2]);
-      }
+  for (const p of ordered) {
+    if (p.terrain !== 'ready' && p.terrain !== 'rough') continue;
+    const cells = [];
+    for (const k of land.cells[p.id]) {
+      const n = k * 3;
+      if (before[n] !== w.words[n] || before[n + 1] !== w.words[n + 1] || before[n + 2] !== w.words[n + 2])
+        cells.push(n, before[n], before[n + 1], before[n + 2]);
     }
+    if (!cells.length) continue;
+    const covered = cells.length / 4;
+    const halo = covered >= 0.25 * land.cells[p.id].length ? overhang(land, p, before) : [];
+    land.obscured.push({ id: p.id, cells, halo });
+  }
 }
 
-export function reveal(land, grid, focus) {
+// Fade the adjoining rock or canopy when at least a quarter of the pad
+// is covered. A hard rectangular cut alone leaves a detached peak above
+// the weapon. Keep the cached ground and all road addresses unchanged.
+function overhang({ world: w, sites, density: d }, p, before) {
+  const halo = [];
+  const [x, y] = w.screen([p.x, p.y, p.z]);
+  for (let j = Math.floor(y - 29 * d); j <= y + 5 * d; j++) {
+    for (let i = Math.floor(x - 12 * d); i <= x + 12 * d; i++) {
+      const k = i + j * w.cols;
+      const site = sites[w.ground[k]];
+      if (site === p || site?.road || site?.terrain === 'core') continue;
+      const n = k * 3;
+      if (before[n] === w.words[n] && before[n + 1] === w.words[n + 1] && before[n + 2] === w.words[n + 2])
+        continue;
+      const dist = ((j - y) / ((j > y ? 6 : 29) * d)) ** 2 + ((i - x) / (12 * d)) ** 2;
+      const a = min(0.82, 1.04 - dist * 1.55);
+      if (a > 0) halo.push(n, before[n], before[n + 1], before[n + 2], a);
+    }
+  }
+  return halo;
+}
+
+export function reveal(land, grid, focus, frame) {
   const { obscured, world: w } = land;
-  if (!obscured || (!grid && focus < 0)) return;
-  for (let k = 0; k < obscured.length; k += 4) {
-    const i = obscured[k];
-    if (grid || focus === w.ground[i / 3]) {
-      w.words[i] = obscured[k + 1];
-      w.words[i + 1] = obscured[k + 2];
-      w.words[i + 2] = obscured[k + 3];
+  if (!obscured) return;
+  const occupied = frame && !grid
+    ? new Set([...frame.guns.map((g) => g.cell), ...Object.values(frame.relics), ...frame.foundations])
+    : null;
+  for (const { id, cells, halo } of obscured) {
+    if (!grid && focus !== id && !occupied?.has(id)) continue;
+    if (!grid) {
+      for (let k = 0; k < halo.length; k += 5) {
+        const i = halo[k], a = halo[k + 4];
+        if (a > 0.72) w.words[i] = halo[k + 1];
+        w.words[i + 1] = mix(w.words[i + 1], halo[k + 2], a);
+        w.words[i + 2] = mix(w.words[i + 2], halo[k + 3], a);
+      }
+    }
+    for (let k = 0; k < cells.length; k += 4) {
+      const i = cells[k];
+      w.words[i] = cells[k + 1];
+      w.words[i + 1] = cells[k + 2];
+      w.words[i + 2] = cells[k + 3];
     }
   }
 }

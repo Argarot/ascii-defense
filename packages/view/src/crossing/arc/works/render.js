@@ -16,9 +16,9 @@ export function brushes(world, d) {
     front = [],
     back = [];
   const screen = (p) => world.screen(p).map((x) => x * d);
-  const dot = (layer, x, y, ch, fg, bg) => layer.push({ x: floor(x), y: floor(y), ch, fg, bg });
-  const put = (x, y, ch, fg, bg) => dot(back, x, y, ch, fg, bg);
-  const dab = (layer) => (p, ch, fg, bg) => dot(layer, ...screen(p), ch, fg, bg);
+  const dot = (layer, x, y, ch, fg, bg, depth) => layer.push({ x: floor(x), y: floor(y), ch, fg, bg, depth });
+  const put = (x, y, ch, fg, bg, z) => dot(back, x, y, ch, fg, bg, z);
+  const dab = (layer) => (p, ch, fg, bg) => dot(layer, ...screen(p), ch, fg, bg, depth(...p));
   const line = (a, b, fg, bg, ch) => {
     const [x, y] = screen(a),
       [u, v] = screen(b),
@@ -26,10 +26,14 @@ export function brushes(world, d) {
       j = v - y;
     const steps = max(1, Math.ceil(max(abs(i), abs(j))));
     const letter = ch ?? (abs(i) > 2 * abs(j) ? '─' : abs(j) > 2 * abs(i) ? '│' : i * j < 0 ? '/' : '\\');
-    for (let k = 0; k <= steps; k++) put(x + (i * k) / steps, y + (j * k) / steps, letter, fg, bg);
+    const start = depth(...a);
+    const span = depth(...b) - start;
+    for (let k = 0; k <= steps; k++)
+      put(x + (i * k) / steps, y + (j * k) / steps, letter, fg, bg, start + (span * k) / steps);
   };
   return {
     d,
+    depth,
     point: dab(back),
     mark: dab(front),
     under: dab(under),
@@ -88,10 +92,17 @@ export function effects(fx, land, reel, style, tick) {
   }
 }
 
-export function place(out, m, x, y, d) {
+export function place(out, m, x, y, d, base = 0) {
   const u = round(x),
     v = round(y - (m.height * rise * d) / GH);
-  for (const c of m.cells) out.push({ ...c, x: c.x + u, y: c.y + v });
+  const origin = base + depth(0, 0, m.height);
+  for (const c of m.cells) {
+    const { ch, fg, bg } = c;
+    out.push({
+      x: c.x + u, y: c.y + v, ch, fg, bg,
+      depth: origin + (c.depth ?? 0), solid: bg !== undefined,
+    });
+  }
 }
 
 export function renderField(view, land, state) {
@@ -109,7 +120,7 @@ export function renderField(view, land, state) {
     const [x, y] = fx.screen([site.x, site.y, site.z]);
     shadow(fx, [round(x), round(y)], {});
     const image = artifact(k, time, d);
-    weapons.push({ x, y, image, order: depth(site.x, site.y) });
+    weapons.push({ x, y, image, order: depth(site.x, site.y, site.z) });
   }
   for (const gun of frame.guns) {
     const s = land.sites[gun.cell];
@@ -128,13 +139,14 @@ export function renderField(view, land, state) {
     pins(fx, s, gun, focus);
     shadow(fx, [round(x), round(y)], gun);
     const image = model(gun.kind, gun.branch, style, angle, kick, time, d);
-    weapons.push({ x, y, image, order: depth(s.x, s.y) });
+    weapons.push({ x, y, image, order: depth(s.x, s.y, s.z) });
   }
   if (live && !state.still) effects(fx, land, reel, style, tick);
   const cells = fx.ground;
-  for (const p of weapons.sort((a, b) => a.order - b.order)) place(cells, p.image, p.x, p.y, d);
+  if (state.shadows) for (const c of state.shadows) cells.push(c);
+  for (const p of weapons.sort((a, b) => a.order - b.order)) place(cells, p.image, p.x, p.y, d, p.order);
   for (const c of fx.back) cells.push(c);
-  printRelief(ctx, { cells, density: d }, left, top, scale);
+  printRelief(ctx, { cells, density: d, landmark: state.landmark }, left, top, scale);
   state.front = fx.front;
 }
 export function sparks(view, state) {

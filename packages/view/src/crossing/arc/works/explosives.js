@@ -12,6 +12,7 @@ const jet = [0x702332, 0xc83430, 0xff633a, 0xffb34a, 0xfff8d4];
 function puff(fx, pos, radius, height, seed, heat, fade, fire, smoke) {
   const { d, screen, put } = fx;
   const [u, v] = screen(pos);
+  const depth = fx.depth(...pos);
   const w = radius * d,
     h = height * d;
   if (w < 0.35 || h < 0.35 || fade >= 1) return;
@@ -54,6 +55,7 @@ function puff(fx, pos, radius, height, seed, heat, fade, fire, smoke) {
         ch,
         palette[level + 1],
         fade > grain * 0.63 + 0.26 || (rim && grain < 0.38) ? undefined : palette[level],
+        depth,
       );
     }
   }
@@ -110,7 +112,7 @@ function track(e, t, rocket) {
 
 // In flight keep the same relative calibre as the two rack sleeves.
 // The gimballed motor and folding fins lag the seeker around a turn.
-function guided(fx, e, t, x, y, a, b) {
+function guided(fx, e, t, x, y, a, b, depth) {
   const { d, put } = fx;
   const heavy = e.branch === 'warhead';
   const width = (heavy ? 0.256 : 0.135) * 0.84 * 0.911 * 8;
@@ -118,7 +120,7 @@ function guided(fx, e, t, x, y, a, b) {
   const tip = half * (1 - t);
   const rear = tip - 2 * half;
   const reach = 2 * half + 0.2;
-  const pixel = (u, v, ...ink) => put(x + (a * u - b * v) * d, y + (b * u + a * v) * d, ...ink);
+  const pixel = (u, v, ch, fg, bg) => put(x + (a * u - b * v) * d, y + (b * u + a * v) * d, ch, fg, bg, depth);
   const fins = clamp(t * 6);
   const thrust = (heavy ? 3.3 : 2.5) * clamp(t * 12) * (0.91 + 0.09 * cos(37 * t));
   for (let i = 0; i < thrust * d; i++) {
@@ -147,7 +149,7 @@ function guided(fx, e, t, x, y, a, b) {
       const band = along < rear + 0.46 || (heavy && abs(along - tip + half) < 0.15);
       const shade = across > 0.21;
       const body = nose ? jet[shade ? 0 : 1] : soot[shade ? 1 : 3];
-      put(i, j, axis, nose ? jet[3] : soot[4], band ? soot[0] : body);
+      put(i, j, axis, nose ? jet[3] : soot[4], band ? soot[0] : body, depth);
     }
   pixel(tip, 0, '*', jet[4]);
 }
@@ -155,6 +157,7 @@ function guided(fx, e, t, x, y, a, b) {
 function airborne(fx, e, t, rocket) {
   const { d, screen, point, put, random } = fx;
   const head = track(e, t, rocket);
+  const depth = fx.depth(...head);
   const [x, y] = screen(head);
   const [x0, y0] = screen(track(e, max(0, t - 0.018), rocket));
   const [x1, y1] = screen(track(e, min(1, t + 0.018), rocket));
@@ -162,7 +165,7 @@ function airborne(fx, e, t, rocket) {
   const a = (x1 - x0) / length,
     b = (y1 - y0) / length;
   const fire = rocket ? jet : powder;
-  const pixel = (u, v, ...ink) => put(x + (a * u - b * v) * d, y + (b * u + a * v) * d, ...ink);
+  const pixel = (u, v, ch, fg, bg) => put(x + (a * u - b * v) * d, y + (b * u + a * v) * d, ch, fg, bg, depth);
   // Dissipating exhaust. Small gaps reveal the action behind the trail.
   const n = rocket ? 16 : 6;
   for (let j = n; j > 0; j--) {
@@ -175,7 +178,7 @@ function airborne(fx, e, t, rocket) {
       puff(fx, p, 0.52 + j * 0.035, 0.38 + j * 0.024, j, 0, 0.27 + j * 0.043, jet, soot);
     else point(p, j > n / 2 ? '.' : ',', rocket ? soot[3] : dust[3]);
   }
-  if (rocket) guided(fx, e, t, x, y, a, b);
+  if (rocket) guided(fx, e, t, x, y, a, b, depth);
   else {
     // A dark iron ball with a brass cap and a burning fuse.
     for (let j = -d; j <= d; j++)
@@ -189,6 +192,7 @@ function airborne(fx, e, t, rocket) {
           r > 0.6 ? (i * j > 0 ? '\\' : '/') : cap ? 'O' : '.',
           cap ? fire[4] : soot[3],
           cap ? fire[2] : i + j < -0.33 * d ? soot[2] : soot[0],
+          depth,
         );
       }
     pixel(-1.13, 0, '*', fire[4], fire[1]);

@@ -126,32 +126,40 @@ export function relic(w: World, { x, y, z, id }: Site, key: Relic, t: number) {
   }
 }
 
-export function entry(w: World, { x, y, z }: Site, index: number, t: number) {
+export function entry(w: World, { x, y, z }: Site, index: number, t: number, density = 1) {
   const [a, b] = w.screen([x, y, z]);
   const i = floor(a),
     j = floor(b);
   const wave = Math.round(0.55 * sin(t * 0.005 + index));
   w.plate(x, y, z, 0.417, 0x853f2a, 0xffb45a);
   for (const d of [-1, 1]) {
-    w.put(i + 3 * d, j, d > 0 ? '<' : '>', gold, ink);
-    w.put(i + 4 * d, j, d > 0 ? '<' : '>', 0xef9652);
+    w.put(i + 3 * d * density, j, d > 0 ? '<' : '>', gold, ink);
+    w.put(i + 4 * d * density, j, d > 0 ? '<' : '>', 0xef9652);
   }
-  for (let h = 1; h <= 10; h++) w.put(i - 2, j - h, '\u2502', 0xffe4a1, 0x623318);
-  w.put(i - 2, j - 11, 'o', white, 0xa95d29);
-  for (let u = 0; u < 8; u++) {
-    const start = j - 10 + (u > 4 ? wave : 0);
-    const size = 6 - (u > 4 ? u - 4 : 0);
+  // Like the projected plate, keep the flag the same world size when
+  // the glyph pitch halves. The finer sheet also smooths the fork.
+  const top = j - 10 * density;
+  const pole = i - density - 1;
+  for (let h = top; h < j; h++) w.put(pole, h, '\u2502', 0xffe4a1, 0x623318);
+  w.put(pole, top - 1, 'o', white, 0xa95d29);
+  for (let u = 0; u < 8 * density; u++) {
+    const notch = Math.max(0, u - 4 * density);
+    const start = top + (notch ? wave * density : 0);
+    const size = 6 * density - notch;
     for (let k = 0; k < size; k++)
-      w.put(i + u - 1, start + k, k === 0 ? '\u2500' : ' ', 0xffdd7e, k === size - 1 ? 0xe65f2d : 0xff983a);
+      w.put(i + u - density, start + k, k === 0 ? '\u2500' : ' ', 0xffdd7e, k === size - 1 ? 0xe65f2d : 0xff983a);
   }
   // Use one glyph background per dot so the two flags can also be read
   // when the entire island is fitted into a small viewport.
   const letter = index === 0 ? [2, 5, 7, 5, 5] : [6, 5, 6, 5, 6];
-  for (const [r, bits] of letter.entries())
-    for (let x = 0; x < 3; x++) w.put(i + x, j - 10 + r, ' ', ink, bits & (4 >> x) ? 0x35190d : 0xffbc5d);
+  for (let r = 0; r < 5 * density; r++)
+    for (let col = 0; col < 3 * density; col++) {
+      const lit = letter[floor(r / density)] & (4 >> floor(col / density));
+      w.put(i + col, top + r, ' ', ink, lit ? 0x35190d : 0xffbc5d);
+    }
 }
 
-export function core(w: World, { x, y, z }: Site, health: number, ms: number) {
+export function core(w: World, { x, y, z }: Site, health: number, ms: number, density = 1) {
   const steelBlue: Paint = [0x446cab, 0x244c81, 0x132b50, 0xaee7ff, 0x547baf];
   const phase = ms * 0.003;
   const glow = mix(health < 0.3 ? 0xff6343 : 0x4cf1ff, white, 0.23 + 0.22 * sin(phase));
@@ -193,6 +201,7 @@ export function core(w: World, { x, y, z }: Site, health: number, ms: number) {
   w.token(tip, '+', glow);
   // The tower's luminous health segments extinguish as the Core falls.
   const [u, v] = w.screen([x, y + 0.4, z + 0.22]);
-  for (let i = 0; i < 5; i++)
-    w.put(floor(u) + i - 2, floor(v), '\u2500', i < min(5, health * 5) ? glow : 0x385782, ink);
+  const start = floor(u) - floor(2.5 * density);
+  for (let i = 0; i < 5 * density; i++)
+    w.put(start + i, floor(v), '\u2500', floor(i / density) < min(5, health * 5) ? glow : 0x385782, ink);
 }
