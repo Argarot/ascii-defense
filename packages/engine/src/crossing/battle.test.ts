@@ -2,18 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../sim/sim';
 import { SHIELD_REGEN_DELAY } from '../sim/traits';
 import { Battle, BRANCH_COST, GUN_COST, gunStats, MAX_HP, START_SCRAP, WAVE_INCOME } from './battle';
+import { generateCellIsland } from './cellIsland';
 import { inFootprint, TOWERS, towerStats } from './towers';
 import type { BattleAction, Branch, Island, Terrain, TowerKind } from './types';
 import { ENEMY, populationFor, WAVES, WAVE_TICKS } from './waves';
 
-// Unit fixture: equal-length paths force pairs to coincide exactly. The
-// three-cell dogleg on each approach lets us test corners and the merge.
+// Equal-length approaches force pairs to coincide exactly by default.
+// Move the south entry downstream to test ties on unequal paths.
 const width = 31;
 const at = (x: number, y: number) => y * width + x;
-function coincident(columns = width): Island {
+function coincident(columns = width, southEntry = 0): Island {
   const cells: Terrain[] = new Array(columns * 5).fill('ready');
   const straight = Array.from({ length: columns - 1 }, (_, i) => columns * 2 + i + 1);
   const routes = [1, 3].map((row) => [columns * row, columns * row + 1, ...straight]);
+  if (southEntry) routes[1] = [3 * columns + southEntry, ...straight.slice(southEntry - 1)];
   for (const cell of routes.flat()) cells[cell] = 'road';
   cells[3] = 'rough';
   cells[4] = 'rough';
@@ -122,6 +124,17 @@ describe('The Crossing', () => {
       expect(volley.enemies.slice(0, 4).map(e => e.hp)).toEqual(pierce ? [8, 12, 12, 16] : [8, 16, 16, 16]);
       expect(advance(b, 6).shots).toEqual([]);
     }
+  });
+
+  it('breaks a remaining-distance tie across unequal paths by arrival order', () => {
+    const b = new Battle(coincident(44, 13));
+    act(b, { type: 'start' });
+    advance(b, 195);
+    act(b, { type: 'build', cell: 3 * 44 + 17 });
+    const frame = advance(b, 1);
+    // A Scout catches a Guard that took the shorter arm, both 22.44 cells from home.
+    expect(frame.enemies[0].x).toEqual(frame.enemies[9].x);
+    expect(frame.shots[0].target).toBe(1);
   });
 
   it('resets recharge on shield-only hits and triples only shield damage with Shatter', () => {
@@ -432,6 +445,42 @@ describe('Combat towers', () => {
     expect(surge.enemies[0].hp).toBe(16 - TOWERS.tesla.damage);
   });
 
+  it('keeps the Overclock cadence when fractional cooldowns add up to a whole tick', () => {
+    const b = new Battle(coincident());
+    act(b, { type: 'start' });
+    advance(b, 99);
+    act(b, { type: 'build', kind: 'tesla', cell: at(2, 1) });
+    act(b, { type: 'relic', relic: 'haste', cell: at(1, 0) });
+    const volleys: number[] = [];
+    for (let t = 100; t <= 165; t++) {
+      const frame = advance(b, 1);
+      if (frame.shots.some(s => s.tick === t)) volleys.push(t);
+    }
+    // Five 12.8-tick intervals take exactly 64 ticks.
+    expect(volleys).toEqual([100, 113, 126, 139, 152, 164]);
+  });
+
+  it('uses arrival order for equally distant Tesla hops on the western approach', () => {
+    const b = new Battle(generateCellIsland(0));
+    act(b, { type: 'start' });
+    advance(b, 17);
+    act(b, { type: 'build', kind: 'tesla', cell: 162 });
+    // Scouts 2 and 6 are each 0.66 cells from Scout 4. Scout 2 starts
+    // outside acquisition range, but the first hop can still reach it.
+    const frame = advance(b, 1);
+    expect(frame.shots.map(s => s.target)).toEqual([4, 2, 6]);
+  });
+
+  it('includes a Pierce neighbour exactly one cell behind the lead after the merge', () => {
+    const b = new Battle(generateCellIsland(25));
+    act(b, { type: 'start' });
+    advance(b, 184);
+    act(b, { type: 'build', cell: 406 });
+    act(b, { type: 'specialise', branch: 'pierce', cell: 406 });
+    const frame = advance(b, 1);
+    expect(frame.shots.map(s => s.target)).toEqual([1, 3, 2]);
+  });
+
   it('doubles Tesla damage against shields', () => {
     const b = new Battle(coincident());
     act(b, { type: 'start' });
@@ -458,6 +507,17 @@ describe('Combat towers', () => {
     act(b, { type: 'rotate', cell, facing: 0 });
     expect(advance(b, 19).shots).toEqual([]);
     expect(advance(b, 1).shots).toHaveLength(5);
+  });
+
+  it('keeps exact beam and blast edges when translating the same formation', () => {
+    for (let cell = 0; cell < width; cell++) {
+      const origin = cell + 0.5;
+      const offset = (distance: number) => (origin + distance) - origin;
+      for (const [delta, included] of [[0, true], [0.002, false]] as const) {
+        expect(inFootprint('laser', 2, offset(0.3 + delta), 6, 0)).toBe(included);
+        expect(inFootprint('mortar', 3, offset(0.8 + delta), 3, 0, 0, 0.8)).toBe(included);
+      }
+    }
   });
 
   it('matches the road preview at the edges of the Sweep strip', () => {

@@ -87,6 +87,17 @@ describe('enemy movement and impacts', () => {
     expect(fresh.body.hp).toBe(12);
   });
 
+  it('breaks a half-regenerated Guard shield exactly and leaves no fraction of HP after lethal damage', () => {
+    const guard = spawn('guard', 1, road, width, 0);
+    impact(guard, 0, 48, 1);
+    for (let t = 1; t <= 90; t++) recover([guard], t);
+    // Fifty recovery ticks restore 24 shield, exactly one Shatter round.
+    expect(impact(guard, 91, 8, 3)).toBe('break');
+    expect(guard.body.shield).toBe(0);
+    expect(impact(guard, 92, 16, 1)).toBe('kill');
+    expect(guard.body.hp).toBe(0);
+  });
+
   it('gives a Courser a runway, breaks the sprint on contact and predicts its return through overlapping slows', () => {
     const runner = spawn('courser', 1, road, width, 50);
     walk([runner], 50, 90);
@@ -133,6 +144,18 @@ describe('enemy movement and impacts', () => {
     expect(drummer.body.pulse).toBe(false);
     walk(group, beat + 41, beat + 4 * TICK_HZ);
     expect(drummer.body.pulse).toBe(true);
+  });
+
+  it('includes allies exactly on the pulse edge anywhere along the road', () => {
+    for (let x = 1; x <= 25; x++) {
+      // At the beat the two centres will be x+.55 and x+3.05.
+      const drummer = spawn('drummer', 1, road, width, 0, x * UNITS + 25 - 45);
+      const guard = spawn('guard', 2, road, width, 0, x * UNITS + 1275 - 40);
+      const outside = spawn('guard', 3, road, width, 0, guard.progress + 1);
+      advanceEnemies([drummer, guard, outside], 4 * TICK_HZ, width);
+      expect(guard.body.boosted, 'offset ' + x).toBe(true);
+      expect(outside.body.boosted).toBe(false);
+    }
   });
 
   it('releases three fresh Scouts behind a destroyed Carrier on the same route, never ahead or outside', () => {

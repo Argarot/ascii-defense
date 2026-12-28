@@ -1,6 +1,7 @@
 import { SELL_REFUND, TICK_HZ } from '../sim/sim';
 import { pickTarget, type TargetCandidate } from '../sim/targeting';
 import { advanceEnemies, impact, offspring, predict, recover, routePoint, spawn, UNITS, type Enemy } from './foes';
+import { delta } from './precision';
 import { ENEMY, populationFor, WAVES, WAVE_TICKS } from './waves';
 import type { BattleAction, Facing, Frame, Gun, Island, Phase, Population, Projectile, Relic, Shot, Walker } from './types';
 import { DIRECTIONS, inFootprint, RELICS, TOWERS, towerStats } from './towers';
@@ -243,7 +244,7 @@ export class Battle {
         for (const enemy of this.enemies) {
           if (enemy.body.hp <= 0) continue;
           if (shot.kind === 'missile' && enemy.body.id === shot.target) this.hit(gun, enemy, damage);
-          else if (shot.radius && distanceSq(enemy.body, shot.x, shot.y) <= shot.radius ** 2)
+          else if (shot.radius && delta(distanceSq(enemy.body, shot.x, shot.y), shot.radius ** 2) <= 0)
             this.hit(gun, enemy, shot.kind === 'missile' ? damage / 2 : damage);
         }
       }
@@ -266,7 +267,8 @@ export class Battle {
       for (const e of this.enemies) {
         if (hops.has(e) || e.body.hp <= 0) continue;
         const d = distanceSq(e.body, previous.body.x, previous.body.y);
-        if (d < closest || (!best && d === closest)) {
+        const gap = delta(d, closest);
+        if (gap < 0 || (!best && gap === 0)) {
           best = e;
           closest = d;
         }
@@ -280,7 +282,7 @@ export class Battle {
   }
 
   private fire(tower: Tower): void {
-    if (tower.readyAt > this.tick) return;
+    if (delta(tower.readyAt, this.tick) > 0) return;
     const { gun } = tower;
     const x = gun.cell % this.island.width + 0.5;
     const y = Math.floor(gun.cell / this.island.width) + 0.5;
@@ -298,12 +300,13 @@ export class Battle {
       if (!inFootprint(gun.kind, point.x - x, point.y - y, gun.range, gun.minRange, gun.facing, gun.radius)) continue;
       candidates.push({
         slot, distSq: distanceSq(enemy.body, x, y), hp: enemy.body.hp + enemy.body.shield,
-        flowDist: enemy.route.length - 1 - enemy.progress / UNITS,
+        // Stay in integer units so equal distances on different arms tie.
+        flowDist: (enemy.route.length - 1) * UNITS - enemy.progress,
       });
     }
     // Warhead spends its one payload on the toughest body, breaking ties
     // by remaining path and finally stable arrival order.
-    if (gun.branch === 'warhead') candidates.sort((a, b) => b.hp - a.hp || a.flowDist - b.flowDist);
+    if (gun.branch === 'warhead') candidates.sort((a, b) => delta(b.hp, a.hp) || a.flowDist - b.flowDist);
     const target = gun.branch === 'warhead' ? candidates[0]?.slot ?? -1 : pickTarget(candidates, 'first');
     if (target < 0) return;
     const lead = this.enemies[target];
@@ -341,9 +344,9 @@ export class Battle {
     // Overlap alone never turns an ordinary single shot into a blast.
     const nearby = candidates.filter(({ slot }) => slot !== target);
     for (const c of nearby) c.distSq = distanceSq(this.enemies[c.slot].body, lead.body.x, lead.body.y);
-    nearby.sort((a, b) => a.distSq - b.distSq || a.slot - b.slot);
+    nearby.sort((a, b) => delta(a.distSq, b.distSq) || a.slot - b.slot);
     for (const c of nearby.slice(0, 2)) {
-      if (c.distSq <= 1) this.hit(gun, this.enemies[c.slot], gun.damage / 2);
+      if (delta(c.distSq, 1) <= 0) this.hit(gun, this.enemies[c.slot], gun.damage / 2);
     }
   }
 
