@@ -45,13 +45,14 @@ export function laneGroups(wave: Schedule, lane: number) {
   }
   return groups;
 }
-export type RoadPreview = { wave: number; lane?: 0 | 1; unit?: EnemyKind };
+export type RoadPreview = { wave: number; lane?: 0 | 1; group?: number };
 export function briefing(frame: Frame, preview: RoadPreview) {
-  const { wave: index, lane = 0, unit } = preview;
+  const { wave: index, lane = 0, group = 0 } = preview;
   const waves = WAVES[frame.population],
     wave = waves[index];
   const groups = laneGroups(wave, lane);
-  const current = groups.find((g) => g.kind === unit) ?? groups[0];
+  // A road can send the same kind of enemy in several separate packs.
+  const current = groups[group] ?? groups[0];
   const enemy = current && ENEMY[current.kind];
   return `<div class="report">
       <div class="browsing"><button data-act="earlier" aria-label="Earlier wave" ${index === 0 ? 'disabled' : ''}>&lt;</button>
@@ -60,7 +61,7 @@ export function briefing(frame: Frame, preview: RoadPreview) {
       <button data-act="cancel" aria-label="Back to build menu" class="close-btn">[x]</button></div>
       <div class="route-choice">${[0, 1].map((i) => `<button data-act="road-${i}" aria-pressed="${i === lane}">Road ${i ? 'B' : 'A'} / ${wave.arrivals.filter((g) => g.lane === i).length}</button>`).join('')}</div>
       <div class="manifest">
-      <div class="groups">${groups.map((g) => `<button class="pack" data-act="unit-${g.kind}" aria-pressed="${g.kind === current.kind}"><span>+${g.at / TICK_HZ}s</span>${portrait(g.kind)}<b>${ENEMY[g.kind].name}</b><span>x${g.count}</span></button>`).join('') || '<small>No arrivals on this road.</small>'}</div>
+      <div class="groups">${groups.map((g, i) => `<button class="pack" data-act="group-${i}" aria-pressed="${g === current}"><span>+${g.at / TICK_HZ}s</span>${portrait(g.kind)}<b>${ENEMY[g.kind].name}</b><span>x${g.count}</span></button>`).join('') || '<small>No arrivals on this road.</small>'}</div>
       <div class="notes"><b>${wave.title}</b>
       ${enemy ? `<div id="dossier" aria-live="polite"><strong>${enemy.name}</strong> · ${enemy.hp} HP${enemy.shield ? ' + ' + enemy.shield + ' shield' : ''}<p>${enemy.description}</p></div>` : ''}
       <small>${themes[frame.population].note}</small></div>

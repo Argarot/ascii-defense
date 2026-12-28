@@ -16,12 +16,16 @@ describe('Incoming enemies', () => {
           inspector.innerHTML = briefing(frame, { wave, lane });
           expect(inspector.querySelector('dialog')).toBeNull();
           expect(inspector.querySelectorAll('.pack')).toHaveLength(groups.length);
-          for (const g of groups) {
+          for (const [group, g] of groups.entries()) {
             const pack = units.filter((u) => u.groupAt === g.at && u.kind === g.kind);
             expect(pack).toHaveLength(g.count);
             expect(pack[0].at).toBe(g.at);
             allKinds.add(g.kind);
-            expect(briefing(frame, { wave, lane, unit: g.kind })).toContain(ENEMY[g.kind].description);
+            inspector.innerHTML = briefing(frame, { wave, lane, group });
+            expect(inspector.textContent).toContain(ENEMY[g.kind].description);
+            const active = inspector.querySelectorAll('.pack[aria-pressed=true]');
+            expect(active).toHaveLength(1);
+            expect(active[0]).toBe(inspector.querySelectorAll('.pack')[group]);
           }
         }
     }
