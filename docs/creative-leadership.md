@@ -251,8 +251,9 @@ decision. The lead owns filtering. If a new idea does not help resolve that
 decision, keep it provisional and return to the brief.
 
 Give a substantive, candid review in chat at the end of each working
-day. Keep the delivery record short and give the learning discussion
-room. Cover multiple material observations where the day supports them.
+day. Keep the delivery record short. Give specific feedback in short
+paragraphs and combine related lessons. Keep the review in chat, without
+PDFs or supplementary reading. Cover the material observations once.
 Avoid quotas, generic compliments and invented criticism. For each
 important lesson, connect a specific decision to its consequence,
 explain the principle and propose a better move or a practice to keep.

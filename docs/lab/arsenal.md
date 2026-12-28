@@ -119,3 +119,15 @@ other openings with links and basic Gunners reach 145 wins or more.
 Warhead has the opposite problem. A single heavy strike can be wasted
 on a scout. Test distinct waves and a later Warhead purchase before
 recommending a seventh weapon or a uniform difficulty change.
+
+## Stamp Press on paper
+
+The proposed Crimp branch exposes one vehicle to one direct hit per
+second. Take 12 evenly spaced vehicles with no queue. Each gun hits each
+vehicle once for 3 through plate or 12 through an opening. Four equal-cost
+guns deal 144. Swap one for a ready Press. At one arrival per second,
+12 openings give 216 gun damage. At four per second, three give 135.
+
+Spacing can reverse that trade. This calculation omits reloads, overkill,
+the Press's own stroke and its hold. Retest those in play before drawing
+conclusions about either purchase.

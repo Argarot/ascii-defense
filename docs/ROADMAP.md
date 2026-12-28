@@ -4,7 +4,7 @@
 
 ## Where the project is today
 
-**2026-12-27 · Phase V.** We have one browser game. The first milestone,
+**2026-12-28 · Phase V.** We have one browser game. The first milestone,
 *The Crossing*, established a playable five-wave battle. It demonstrated
 that the island, building, upgrades and pressure can feel good together.
 In the director's six-weapon playtest the battle stayed fun, tense and
@@ -25,7 +25,8 @@ Keep the [opening comparisons](lab/arsenal.md) as input for those sessions.
 **Review cadence.** Six recorded entries follow the last scheduled review.
 The [approved Arc artwork](design/visual-direction.md#playable-baseline) is now in
 the battle. ART.1 stays open for threat recognition, tablet performance
-and the interface. Start the scheduled design review on this build.
+and the interface. The [arsenal review](#what-earns-a-place-in-the-roster)
+sets design criteria. The playable roster and release scope are unchanged.
 The director still won with one of each tower
 beside relics and stopped tracking threats once Tesla and Missile Rack
 were up. Keep this question about tactics separate from legibility.
@@ -95,22 +96,21 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**Design review · Play the combined battle.** Use the [playable
-build](https://argarot.github.io/ascii-defense/?seed=1) before producing
-more art. The earlier playtest raised two different problems.
+**Design review.** Compare two enemy armies on the same island. Use
+[the live battle](https://argarot.github.io/ascii-defense/?seed=1)
+as evidence and the [candidate weapons](#what-earns-a-place-in-the-roster)
+as hypotheses. The same shopping list has worked against all three live
+populations. Changing the artwork alone cannot settle that problem.
 
-1. **Can I see the threat?** Follow a shielded unit through overlapping
-   fire in a player-built cluster at Fit. Check whether a player can
-   identify it, spot the break and see which weapon caused it. Record
-   tablet frame pacing. Use close zoom to diagnose missed cues.
-2. **Does it change my decision?** Compare a second population with
-   the same opening. If the player sees the danger and still buys the
-   same towers every time, send that evidence to encounter design.
-3. **Next art comparison.** If scale is the blocker, hold the Arc
-   weapons and relics fixed and compare larger vehicle-inspired enemies
-   on the same bend. Check adjacent bodies and shields before approving
-   a roster. Lettering and inspection follow. Keep turn costs, balance
-   and speed changes separate.
+1. Encounter design shows how spacing and cooperation change the first
+   worthwhile base purchase and the late investment. The reviewer tries
+   the same plan twice, including waiting to specialise. A forced favourite
+   should cost a useful position, time or Scrap.
+2. Check recognition separately. Follow a Guard through mixed fire at Fit.
+   Can the player identify the shield break and act on it? Keep the tablet
+   check and the larger enemy comparison open under ART.1.
+3. Bring one contrast to Daniil in chat. If he sees the threat but would
+   still buy the same defence, revisit the formation. No build is implied.
 
 ## Island
 
@@ -138,6 +138,7 @@ wave tests the population's main threat. A boss remains future work.
 | ENC.1 | COM.1 | Implemented. Show incoming groups on their roads. Entry, road and forecast inspection share an inline view of the schedule. | Without coaching, predict the threatened approach and choose a counter. Match groups to queued spawns, including overlaps. |
 | COM.2 | ENC.1 | Implemented for playtest. A fixed blast, aimed beam and broad hunting area reward different locations. Tesla interrupts groups or concentrates its damage. | Compare free rotation against purchasing another firing position. Try the same opening across all three populations. |
 | ENC.2 | COM.2 | Implemented for playtest. Introduce a behaviour and bring it back in a mixed formation. | Show two plausible responses, including a branch change on an existing family. Keep the geography stable for this comparison. |
+| COM.3 | ENC.2 | Check [base purchases](PRD.md#towers-specialisation-and-experience) at their intended cost and stage. | Demonstrate a useful unassisted action before a branch, a reason to keep it and a poor matchup. Revise or withhold any family whose first useful action costs a second purchase. |
 | ART.1 | ENC.2 | D117 brings Arc into play. Check road machines under mixed fire and measure tablet performance before the next model and lettering pass. | Follow one threat under overlapping fire at fit and close zoom. If the action disappears, remove visual competition first. Retain ground picking. |
 | TIME.1 | ENC.1 | Give the player slow, everyday and fast speed during a real purchase. Use the existing replay as a reference. | Record time to notice, select and afford the action. If input consumes the window, fix the controls. Compare identical simulated outcomes at every rate. |
 | ECO.1 | COM.1, ENC.2 | Cap numerical XP from time and kills. Make a newly purchased specialist helpful in a late wave. Show remaining growth, permanent forks and refund. | Compare a veteran, a late addition and a replacement bought from sale. Test kill concentration and parking. Delay extra tiers if one fork is still automatic. |
@@ -146,19 +147,32 @@ wave tests the population's main threat. A boss remains future work.
 
 ### What earns a place in the roster
 
-The six families below are playable. Their long-term roles are under review.
-Review one family at a time with its enemies, upgrade parts, sound cue,
-relic behaviour, range preview and sale. The earlier game's catalogue is
-a reference library. It supplies no automatic roster commitments.
+**Concepts for review.** The [six live families](PRD.md#towers-specialisation-and-experience)
+remain playable. The combat designer must defend each base purchase with
+the branch names hidden. These examples need playtests under COM.3.
 
-| Family | What could make it distinct | Failure to look for |
+| Candidate | Why buy the base and sometimes keep it? | Possible first choices |
 | --- | --- | --- |
-| Gunner | A cheap specialist chooses packed targets or shields and can carry with support. | The same fork dominates both situations. |
-| Frost | Delay one arm to separate arrivals, or extend exposure to existing guns. | Every opening needs a slow at the merge. |
-| Mortar | Commit a blast to the bend or junction where a pack will cross. | The fixed point seldom catches a group or the Missile does everything better. |
-| Tesla | Link shielded escorts or briefly slow a dispersed group. | Dense groups give the same answer as Pierce at every bend. |
-| Missile | Hunt across approaches while covering a wide blind spot with another weapon. | Long reach bypasses all terrain decisions. |
-| Laser | Reward alignment over multiple cells and a deliberately chosen firing lane. | One placement reliably covers every approach. |
+| Gunner | Cheap tracking fire switches immediately between spaced runners and interrupts shield recovery. | Rotary rewards sustained traffic. Stapler tethers a runner to a slower target. |
+| Cannon | Arrives charged, hits the first body hard, then fires lighter rounds between charges. Useful against a mixed column. | Siege waits for full charge and carries excess force through a kill. Ram pushes. Canister scatters fragments. |
+| Mortar | A delayed blast repeatedly covers the same crowded bend. Leaving it fixed keeps every shell there. | Walk the barrage along the road or lay mines during gaps. |
+| Pressure Pump | A short water jet damages the whole cone and knocks light enemies back at a bend, even on dry ground. | Burn, chill or pipe stored pressure to one neighbour. Water and vents could enhance a fitting. |
+| Crawler Depot | An armed patrol travels upstream around corners, concentrating its ammunition on one chosen road. | Split at the junction or board a heavy and fire at escorts. |
+| Stamp Press | A contact stroke crushes a lone runner and briefly holds a survivor. Others pass during reset. | Crimp exposes one direct hit through plate. Clamp holds the leader longer. |
+| Tesla | Arcs jump across nearby roads with no second tower. Wider spacing can favour the ordinary jump over a short loop. | Close a circuit for a second strike or form a stun wire with a partner. |
+| Laser | A fixed beam pierces every body on a long straight, even behind a screen. | Focus on one target, split sideways or guide one visibly paired weapon. |
+
+**Reserve.** A Missile Rack that waits for a boss or a Designator fails
+the base test. Require an independent job against a recurring threat
+without erasing the cost of poor placement. Keep ordinary explosions rare
+across the roster. Explosive bullets and death charges are possible finds.
+
+The [Crimp calculation](lab/arsenal.md#stamp-press-on-paper) shows why
+vehicle spacing matters. It leaves the base Press untested.
+
+**Second choice.** A Minelayer could later reserve its stockpile for a
+heavy or spread it across the road to catch runners. This illustrates
+how the second fork deepens the first. Individual branches remain proposals.
 
 **Before discovery.** Keep spend and relic access matched. Repeat one
 shopping list across all three populations, then permit different branches and site
@@ -328,7 +342,7 @@ further expansion if the six-entry limit arrives first.
 | ~~46~~ | Cell-based generation trial | [Implementation](https://github.com/Argarot/ascii-defense/pull/449), [lab](lab/cell-islands.md) | Default retained during review. |
 | ~~47~~ | Default cell islands and six tower families | [Playtest](design/build-one.md), [evidence](lab/arsenal.md) | D102–103. Revisit geography with biomes. Challenge dominant plans with a second formation. |
 | ~~48~~ | Three populations, directional weapons and on-road forecasts | [Encounter rules](PRD.md#enemies-and-encounter-design), [technical checks](design/crossing-plan.md#build-2--make-a-purchase-matter) | D105–109. Test whether the threat changes the plan. |
-| **Design review · threat recognition** | *(NEXT · ART.1)* | [Playable Arc, #467](https://github.com/Argarot/ascii-defense/pull/467) · [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Can a player identify the danger under fire, and does that knowledge change a purchase? |
+| **Design review · enemy armies and threat recognition** | *(NEXT · COM.3, ART.1)* | [Playable Arc, #467](https://github.com/Argarot/ascii-defense/pull/467) · [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Can a player identify the danger under fire, and does that knowledge change a purchase? |
 
 ## Active work
 
@@ -338,13 +352,14 @@ derive release progress from historical issues or the number of hypotheses.
 
 | Plan | Issue | Responsible for the next answer |
 | --- | --- | --- |
+| COM.3 | [#469](https://github.com/Argarot/ascii-defense/issues/469) | Combat design and independent review |
 | ART.1 | [#442](https://github.com/Argarot/ascii-defense/issues/442) | Art and interaction with director review |
 | TIME.1 | [#441](https://github.com/Argarot/ascii-defense/issues/441) | Encounter design and QA |
 
 <!-- generated:state -->
 *From GitHub via `node tools/plan-state.mjs`.*
 
-**Open** ART.1 · TIME.1
+**Open** COM.3 · ART.1 · TIME.1
 
 **Closed** none
 <!-- /generated:state -->
@@ -361,6 +376,9 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D120 | **Every base tower earns its price alone.** A player can keep the original attack for a reason. Test it before showing upgrades. This catches designs whose only appeal is a future combo. | COM.3 | Agreed criterion, playtest pending |
+| D119 | **Keep distinct delivery methods.** Affordable starters can carry alongside advanced machines. Two permanent choices can radically change a role within the same technology. Reserve surprising conversions for discoveries. | COM.3, ECO.1 | Direction agreed, individual families open |
+| D118 | **Change the plan across battles.** Forecast the army, leave later discoveries uncertain and reward exploiting enemy behaviour. Allow earned chains powerful enough to clear a wave. Players should also be able to strengthen an effect they already have. | ENC.2, REL.2–3 | Direction agreed, sourcing and research mechanism open |
 | D117 | **Use Arc in the playable game.** The director approved the combined weapon and relic revision. [PR #467](https://github.com/Argarot/ascii-defense/pull/467) brings the [art baseline](design/visual-direction.md#playable-baseline) to generated islands, with linked relics, close detail and shots driven by real battle snapshots. Retain the seven enemy roles. Revisit enemy mass and frame pacing in play. | ART.1 | Approved for the default game, review still open |
 | D116 | **Make value and function visible.** The director prefers Arc. Reserve the old heavy Gunner for a possible future weapon. Simplify both starters, match the homing projectile to its launcher and make the impact area readable. Give each scarce relic a large recognisable silhouette and distinctive movement with occasional local discharges. Review the [combined study](https://argarot.github.io/ascii-defense/visual-review/works/?view=lineup&bank=relics) before resizing enemies or adopting any of the art. | ART.1 | Combined revision approved in D117 |
 | D115 | **Keep weapons recognisable at island scale.** The director liked the mechanical direction but the barrels rivalled mountains. Reduce the hardware, especially the bores. Show facing, specialisation and tier in the silhouette. Review idle motion, tracking, firing, travel, impacts and quiet auras together. Use the [island 43 study](https://argarot.github.io/ascii-defense/visual-review/works/) with more low rubble than pits and gentler edge cliffs. Real turning limits would change which shots land. Leave them open. | ART.1 | Direction agreed, scale and animation under review |
