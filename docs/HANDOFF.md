@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D117 · ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D120 · COM.3 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Agreement](../AGENTS.md)
 
 The director approved the combined Arc revision in [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/).
@@ -26,20 +26,18 @@ playable baseline on `main`. Keep one game. The archive is on
 
 ## Next session
 
-Start with the scheduled **design review** on the combined build.
-Six entries follow the previous review. Keep the decision narrow.
-Use the [leadership agreement](creative-leadership.md#build-systems-that-scale)
-to check whether the next specialist can apply the art standard and
-identify an exception without a new briefing. Revisit that evidence at
-the [daily wrap](creative-leadership.md#end-of-day-retrospective).
+**Design review · enemy armies.** [D118–120](ROADMAP.md#decisions)
+close the arsenal discussion at the level of principles. No gameplay,
+art or balance changes shipped. The [roster](ROADMAP.md#what-earns-a-place-in-the-roster)
+is provisional. Two permanent choices are planned. The playable build
+still offers one. Keep reviews concise and in chat. No PDFs.
 
-At Fit, follow one shielded enemy through mixed fire beside a relic
-cluster. Can the player match the forecast portrait to the live Guard
-and see the shield break? Check a surviving Guard. A lethal hit can
-remove the shield and the Guard together. Then
-check whether it changed a purchase. Compare [Convoy](https://argarot.github.io/ascii-defense/?seed=1)
-with [Raid](https://argarot.github.io/ascii-defense/?seed=2) or
-[Swarm](https://argarot.github.io/ascii-defense/?seed=4). Wave one is shared.
+Follow [the next session](ROADMAP.md#the-next-session). Have a fresh
+reviewer apply [the base tower test](PRD.md#towers-specialisation-and-experience)
+to two contrasting armies without seeing any upgrades. Can they reject a
+tower that needs a partner without the director pointing it out?
+[COM.3](https://github.com/Argarot/ascii-defense/issues/469) tracks the
+playable check. Do not start implementation.
 
 The director's earlier playtest found one of each tower beside relics
 covered most situations. He stopped tracking threats after Tesla and

@@ -1,6 +1,6 @@
 # Discussion roadmap
 
-**2026-12-27 · Phase V, playable increments** · [Current handoff](../HANDOFF.md)
+**2026-12-28 · Phase V, playable increments** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
@@ -18,6 +18,11 @@ pushing attackers back, but the director found the towers interchangeable,
 the enemies hard to distinguish and the map mostly a question of efficiency.
 [Three populations and distinct firing zones](../PRD.md#enemies-and-encounter-design)
 give us a way to test those concerns. Whether they solve them is open.
+
+**Next review.** [Enemy armies](../ROADMAP.md#the-next-session) test the
+[base tower requirement](../PRD.md#towers-specialisation-and-experience)
+and whether a different army changes early and late spending. Keep the
+visual check below separate from that judgement.
 
 ## Visual review in sections
 

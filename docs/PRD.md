@@ -159,11 +159,17 @@ at launch, including after a sale. If a missile loses its target it explodes
 at the last tracked position. Slows refresh and the strongest active slow
 applies. Cold changes time in range for every other weapon.
 
-**Direction.** Scrap purchases change behaviour. Experience grows numbers.
-Each family needs a recognisable strength, persistent weakness, valuable
-partner and reason to choose differently against another formation. Preserve
-a familiar tower when the player adapts its use. Later forks should add
-a fresh decision instead of completing a predetermined sequence.
+**Direction.** Every base tower must earn its price on its own. At the
+stage it becomes affordable, name a recurring threat it can handle on a
+suitable site without specialisation, partner, relic, research or terrain
+bonus. Compare what gets through with an empty pad, the base tower and
+another use of the same Scrap. Give a reason to keep it unbranched and
+one matchup where you would skip it. A tower need not win a battle alone.
+
+Offer affordable starters and advanced machines. Two optional, permanent
+Scrap decisions change behaviour. The first selects a role and the second
+deepens it. Support is a valid destination if it follows from the machinery.
+Keep delivery methods distinct across families. Experience grows numbers.
 
 | Decision | Constraint | Test |
 | --- | --- | --- |
@@ -172,11 +178,10 @@ a fresh decision instead of completing a predetermined sequence.
 | Grow a veteran | Combine passive and kill XP with a cap. | Check kill concentration, low-damage support, passive parking and incentives to withhold fire. |
 | Pivot late | A new tower should reach its early levels faster later in the fight. Sale loses XP. | A late specialist can help now. A good early commitment retains value. Compare replacement cost to actual income. |
 
-**Direction.** Check these six families against contrasting formations
-before expanding the roster. Bastion's local support overlaps relics.
-A support tower would need its own tactical purpose. Refinery would need
-a resource economy. Upgrade depth and experience rules beyond the agreed
-direction remain open.
+**Acceptance.** Before reviewing branches, test the base action against
+contrasting formations. If its only useful case depends on an upgrade,
+change the base or hold the family back. The [candidate roster](ROADMAP.md#what-earns-a-place-in-the-roster)
+is separate from the live rules.
 
 ## Enemies and encounter design
 
@@ -214,8 +219,10 @@ of its damage. A Drummer adds 0.8 cells/s to other enemies within 2.5
 cells for two seconds. Further pulses refresh the boost. Chill applies
 to the resulting speed. See [movement and damage](../packages/engine/src/crossing/foes.ts).
 
-**Direction.** A population should give the whole battle a recognisable
-problem. Introduce a behaviour in isolation, mix it with a complementary
+**Direction.** Show the main threat before the first commitment. Encourage
+different primary weapons across battles. A knowledgeable player can force
+a favourite at a cost that matters through the last waves. Introduce a
+behaviour in isolation, mix it with a complementary
 threat, then bring it back with an escort at the finish. Expose the cue,
 consequence and at least two credible answers. A hard immunity to one
 effect can be exceptional. Avoid making one named weapon mandatory.
@@ -253,12 +260,21 @@ It cannot settle the design of duplicates, same-stat stacking or compounded
 bonuses. Earlier discussions favoured allowing extreme combinations when
 there is a real investment.
 
-**Direction.** Most synergy should come from understandable interactions.
+**Direction.** Early discoveries can change the main weapon. Visible effects
+can trigger one another, including through enemy behaviour. A chain can
+consume a whole formation if every step has a fresh cause. Let players
+invest in the strength of an existing effect, including control. Check
+whether apparently different chains still reward the same opening purchase.
 A smaller number of exceptional combinations can require known prerequisites.
 Show met and missing conditions. Qualifying makes an outcome possible.
 Offers remain uncertain. An early choice should open several attractive
 directions, with time to use a later offer. Missing the hoped-for effect
 must leave another way to finish. Keep the number of interruptions low.
+
+**Proposal.** A terrain-assisted lab could spend battle Scrap on improving
+poison or chill the defence already applies. A marsh alone grants no poison.
+Compare investing directly in an active effect. Enemy-derived traits,
+weapon links and effects on the road are candidate delivery methods.
 
 **Proposal.** First compare a fixed offer with enough remaining
 battle to act. Then vary the offer against the same threats. Try the desired
@@ -365,7 +381,7 @@ an equivalent restorable state. A seed alone cannot survive a generator change.
 | Capacitor | Parked. Automatic attacks leave little control over the death blast. A lethal breach is too punitive. | A boss encounter where the player can deliberately time or direct the explosion. |
 | Tilesmith, collectible terrain, barriers, editor | Parked. Cell generation can proceed independently. | Players want to author whole challenges. First test a full map under the same route validation. |
 | Prospecting, digging, crystals, sockets and imprints | Rough ground and foundations cover expansion. Other rules parked. | Demonstrate a new placement choice that cannot emerge from exposure, adjacency or cost. |
-| Miners, tiered ore, labs, aspects, shards and research | Parked. Scrap pays for the battle. | A meaningful sacrifice for future gain also engages a veteran. Compare one investment against spending directly on defence. |
+| Miners, ore, aspects, shards and permanent research | Parked. In-battle investment is a separate question. | A sacrifice for future runs improves this battle too. |
 | Doctrines, consumable loadouts, recipe order and rarity trees | Parked. Keep discovery and an occasional rescue as goals. | A missing decision survives the simpler relic tests. Show the added decision time and inventory burden. |
 | Heat, Variants, alternate Cores, daily and endless challenges | Parked. Define the standard finish first. | Repeated full battles reveal demand for a named challenge. Protect victory on any optional continuation. |
 | Territorial competition, mandatory escalation with research | Outside the current direction. | Reconsider only with a fresh strategic brief that protects experimentation. |
