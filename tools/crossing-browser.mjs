@@ -163,10 +163,43 @@ try {
   await click('retry');
   await ready();
   assert.equal((await state()).tick, 0);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(200);
+  for (const [width, height] of [[320, 568], [568, 320], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    // A resize restores Fit. Check actual visibility before Playwright can
+    // scroll a clipped button into view or manually reset the camera.
+    await page.waitForFunction(() => {
+      const { document, __crossing: { island, center, pick } } = globalThis;
+      const board = document.querySelector('#board');
+      const rect = board.getBoundingClientRect();
+      for (const id of [...island.entries, island.core]) {
+        const { x, y } = center(id);
+        if (pick(x, y) !== id || document.elementFromPoint(rect.x + x, rect.y + y) !== board) return false;
+      }
+      return [...document.querySelectorAll('.map-dock button')].every((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+    });
+  }
   await click('fit');
-  await place('gun', site);
+  await click('gun');
+  // Move one finger while the other stays put. The point originally
+  // between them must follow the moving midpoint, even across a LOD switch.
+  const client = await page.context().newCDPSession(page);
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  const [tx, ty] = await point(site);
+  const left = { x: tx - 24, y: ty, id: 1 };
+  const touch = (type, ...touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', left, { x: tx + 24, y: ty, id: 2 });
+  await touch('touchMove', left, { x: tx + 80, y: ty - 20, id: 2 });
+  await touch('touchEnd');
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await client.detach();
+  const [px, py] = await point(site);
+  assert(Math.abs(px - tx - 28) < 2 && Math.abs(py - ty + 10) < 2, 'Pinch shifted the selected ground');
+  assert.equal(await board.evaluate(el => el.classList.contains('placing')), true);
+  assert.equal((await state()).scrap, 180, 'A pinch placed a tower');
+  await select(site);
   await page.waitForFunction(id => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('plus');
   const before = await point(site);

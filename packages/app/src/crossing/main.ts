@@ -191,9 +191,6 @@ function resize() {
   if (!view) return;
   cancelGesture();
   view.resize(board.clientWidth, board.clientHeight);
-  if (board.clientWidth < 600 && board.clientHeight > board.clientWidth) {
-    view.zoom(1.45, board.clientWidth / 2, board.clientHeight / 2);
-  }
 }
 new ResizeObserver(resize).observe(board);
 function render(now: number) {
