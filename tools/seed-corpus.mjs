@@ -34,7 +34,7 @@ const FINAL = [15, 20, 25];
 const pct = (a, b) => (b === 0 ? '-' : `${((100 * a) / b).toFixed(1)}%`);
 const won = (death) => death === null; // the lab plays to the final wave and no further: no death wave = the run was won
 // The purse comes from the engine by way of the shard: a header that types a number is a header that lies (it said 100 for a day after D37 made it 200).
-console.log(`# the seed corpus - ${N} seeds per Threat, the app's own maps (7x5), the base world, no relics held, ${rows[0]?.scrap ?? '?'} Scrap\n`);
+console.log(`# the seed corpus - ${N} seeds per Threat, pre-redesign maps (7x5), the base world, no relics held, ${rows[0]?.scrap ?? '?'} Scrap\n`);
 console.log('A run is played to the Threat\'s final wave. Three plans from the one table of the lab (plans.ts), each tried only where the one before lost: the mixed line bought DEPTH FIRST and going on (`mixedDeep`); the same line with no Refinery (`mixedDeepNoVein`); nothing but Railbores, each finished before the next (`rails`). **Unwinnable** = none of the three holds it. **Trivial** = one plain Bolt by the entry, then nothing, holds it.\n');
 for (const t of [...new Set(rows.map((r) => r.threat))].sort()) {
   const mine = rows.filter((r) => r.threat === t).sort((a, b) => a.seed - b.seed);

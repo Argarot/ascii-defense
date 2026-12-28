@@ -12,13 +12,16 @@
 import { buildSync } from 'esbuild';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
-import { cpus } from 'node:os';
+import { availableParallelism } from 'node:os';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const spec = JSON.parse(readFileSync('packages/harness/balance/targets.json', 'utf8'));
 const SEEDS = Number(flag('seeds') ?? spec.seeds);
-const JOBS = Number(flag('jobs') ?? Math.max(1, cpus().length - 1));
+const jobs = Number(flag('jobs') ?? Math.max(1, availableParallelism() - 1));
+if (![SEEDS, jobs].every(n => Number.isSafeInteger(n) && n > 0))
+  throw new Error('Seed and worker counts must be positive integers');
+const JOBS = Math.min(SEEDS, jobs);
 const FINAL = { calm: 15, standard: 20, grim: 25 };
 
 mkdirSync('node_modules/.cache/lab', { recursive: true });
@@ -28,17 +31,21 @@ const plans = [...new Set(spec.bands.map((b) => b.run))].join(',');
 const shard = (k) => new Promise((resolve, reject) => {
   const child = spawn(process.execPath, ['node_modules/.cache/lab/balance-check.mjs', `--seeds=${SEEDS}`, `--plans=${plans}`, `--shard=${k}/${JOBS}`], { stdio: ['ignore', 'pipe', 'inherit'] });
   let out = '';
+  child.on('error', reject);
   child.stdout.on('data', (d) => { out += d; });
   child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(`shard ${k} exited ${code}`))));
 });
 const runs = (await Promise.all(Array.from({ length: JOBS }, (_, k) => shard(k)))).join('').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
 let red = 0;
-console.log(`balance check - ${SEEDS} seeds a row, the app's own maps and purse\n`);
+console.log(`balance check - ${SEEDS} seeds a row, pre-redesign maps and purse. Use crossing-arsenal.mjs for the live game.\n`);
 console.log('| | band | measured | what | |');
 console.log('|---|---|---|---|---|');
 for (const band of spec.bands) {
-  const mine = runs.filter((r) => r.run === band.run && r.death !== 'refused');
+  const mine = runs.filter((r) => r.run === band.run);
+  if (mine.length !== SEEDS || new Set(mine.map(r => r.seed)).size !== SEEDS ||
+      mine.some(r => r.death !== null && !Number.isInteger(r.death)))
+    throw new Error('Incomplete or invalid seed corpus for ' + band.run);
   const [threat] = band.run.split(':');
   if (band.metric === 'death') {
     // The thermometer: the mean death wave of a plan that stops buying, a survivor counted as one past its horizon.
