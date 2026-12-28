@@ -96,21 +96,20 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**Design review.** Compare two enemy armies on the same island. Use
-[the live battle](https://argarot.github.io/ascii-defense/?seed=1)
-as evidence and the [candidate weapons](#what-earns-a-place-in-the-roster)
-as hypotheses. The same shopping list has worked against all three live
-populations. Changing the artwork alone cannot settle that problem.
+**Design review.** The [army comparison](lab/armies.md) tested the
+[candidate weapons](#what-earns-a-place-in-the-roster) against the same
+islands. D118–120 remain the decision criteria. The proposals are in the
+lab only. The [live battle](https://argarot.github.io/ascii-defense/?seed=1)
+still supports several fixed winning plans.
 
-1. Encounter design shows how spacing and cooperation change the first
-   worthwhile base purchase and the late investment. The reviewer tries
-   the same plan twice, including waiting to specialise. A forced favourite
-   should cost a useful position, time or Scrap.
-2. Check recognition separately. Follow a Guard through mixed fire at Fit.
-   Can the player identify the shield break and act on it? Keep the tablet
-   check and the larger enemy comparison open under ART.1.
-3. Bring one contrast to Daniil in chat. If he sees the threat but would
-   still buy the same defence, revisit the formation. No build is implied.
+1. Present Convoy and Raid on one island. Would the forecast change where
+   the first Scrap goes? If it simply names the tower to buy, revise the
+   encounter. Check that the Swarm alternative also works without Laser.
+2. Decide whether to commission a playable comparison. Test keeping the
+   base, specialising now or buying a second position. Check whether a
+   poor opener can still recover without erasing the first commitment.
+3. Separately follow a Guard through mixed fire at Fit. Check shield
+   breaks, ground selection and tablet pacing before expanding ART.1.
 
 ## Island
 
