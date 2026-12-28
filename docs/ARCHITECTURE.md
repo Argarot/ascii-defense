@@ -32,8 +32,11 @@ changing speed settles ticks already due at the old rate and preserves
 the fractional tick remaining. A long suspension drops the backlog.
 
 The view draws the snapshots with fractional tick interpolation.
-[CrossingView](../packages/view/src/crossing/CrossingView.ts) projects
-ground, picks cells and crops raster uploads to the viewport. At twice
+[CrossingView](../packages/view/src/crossing/CrossingView.ts) draws Arc
+and crops raster uploads to the viewport. It shares [camera transforms
+and ground picking](../packages/view/src/crossing/camera.ts) with the
+[archived comparison view](../packages/view/src/crossing/study/StudyView.ts).
+Only historical studies import the original renderer. At twice
 Fit it builds the finer terrain sheet on demand. Model coordinates use
 the same projection at both densities. The [Arc module](../packages/view/src/crossing/arc/live.js)
 composes live towers, relics, road machines and effects. Its typed entry
