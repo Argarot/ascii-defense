@@ -46,8 +46,27 @@ try {
     }
     console.log('Visual review passed', width);
   }
-  // A camera shortcut must work before any Fit landscape is attached.
+  // Archived character comparisons replace the walker pass of StudyView.
+  // Switching style must repaint the same paused battle in each one.
   await page.setViewportSize({ width: 1180, height: 820 });
+  for (const [route, a, b] of [
+    ['roster/', 'live', 'cipher'],
+    ['characters/', 'live', 'shape'],
+    ['characters/?ink', 'compact', 'ink'],
+    ['characters/?volume', 'machine', 'shell'],
+  ]) {
+    const response = await page.goto(new URL(route, target).href, { timeout: 40000 });
+    assert.equal(response.status(), 200);
+    await page.locator('[data-tick]').first().tap();
+    const frame = async (mode) => {
+      await page.locator('[data-mode="' + mode + '"]').tap();
+      return page.locator('#field').evaluate((canvas) => canvas.toDataURL());
+    };
+    const first = await frame(a);
+    assert.notEqual(first, await frame(b), route + ' must change sprites');
+    assert.equal(first, await frame(a), route + ' must stay on the same tick');
+  }
+  // A camera shortcut must work before any Fit landscape is attached.
   for (const camera of ['grove', 'peaks', 'bend', 'shore']) {
     const link = new URL('./highlands/?look=terrace&camera=' + camera, target).href;
     const response = await page.goto(link, { timeout: 40000 });

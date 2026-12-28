@@ -1,6 +1,7 @@
-import { CrossingView } from '@ascii-defense/view';
+import { StudyView } from '../../../packages/view/src/crossing/study/StudyView';
 import { GW, GH, Sheet } from '../../../packages/view/src/crossing/glyphs';
-import { Traffic, poses } from '../../../packages/view/src/crossing/traffic';
+import { poses } from '../../../packages/view/src/crossing/traffic';
+import { Traffic } from '../../../packages/view/src/crossing/study/Traffic';
 import { drawUnit, tint } from './cast';
 import { island } from './reel';
 import { inkMode } from './ink';
@@ -17,7 +18,7 @@ function marks(world, p, ms, put) {
 }
 
 export function stage(canvas) {
-  const view = new CrossingView(canvas, island);
+  const view = new StudyView(canvas, island);
   let mode, letters, detail;
   const fire = view.traffic.draw.bind(view.traffic);
   view.traffic.draw = (world, map, bodies, shots, tips, ms, tick, ...rest) => {
@@ -96,7 +97,7 @@ export function stage(canvas) {
       detail = lod;
       mode = which;
       view.dirty = true;
-      view.render(frame, ms, -1, -1, 0);
+      view.render(frame, ms);
       if (mode === 'machine' || mode === 'shell')
         printRelief(view.ctx, letters, view.left, view.top, view.scale);
       if (inkMode(mode))

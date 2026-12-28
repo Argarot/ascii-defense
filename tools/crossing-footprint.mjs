@@ -16,7 +16,7 @@ const bundle = buildSync({
       export { default as tiles } from '@ascii-defense/content/assets/tiles/library.json';
       export { Landscape } from './packages/view/src/crossing/landscape';
       export { GW, GH } from './packages/view/src/crossing/glyphs';
-      export { islandBounds, fitIsland } from './packages/view/src/crossing/CrossingView';
+      export { islandBounds, fitIsland } from './packages/view/src/crossing/camera';
     `,
   },
   bundle: true, platform: 'node', format: 'esm', write: false,
