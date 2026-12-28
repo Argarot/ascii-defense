@@ -46,7 +46,9 @@ try {
     assert.deepEqual(clipped, []);
   };
   const pause = async () => {
-    await page.waitForSelector('nav button');
+    // Both banks stay mounted. On a relic deep link the first button
+    // in the DOM belongs to the hidden tower bank.
+    await page.locator('nav button[aria-pressed="true"]:visible').waitFor();
     if ((await text('#play')) === 'Pause') await hit('#play');
   };
   await pause();
