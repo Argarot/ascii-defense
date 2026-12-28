@@ -28,6 +28,10 @@ playable baseline on `main`. Keep one game. The archive is on
 
 Start with the scheduled **design review** on the combined build.
 Six entries follow the previous review. Keep the decision narrow.
+Use the [leadership agreement](creative-leadership.md#build-systems-that-scale)
+to check whether the next specialist can apply the art standard and
+identify an exception without a new briefing. Revisit that evidence at
+the [daily wrap](creative-leadership.md#end-of-day-retrospective).
 At Fit, follow one shielded enemy through mixed fire beside a relic
 cluster. Can the player recognise it and see the shield break? Then
 check whether it changed a purchase. Compare [Convoy](https://argarot.github.io/ascii-defense/?seed=1)

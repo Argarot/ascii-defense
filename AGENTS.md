@@ -6,8 +6,9 @@ or in the linked guides. Keep the current stopping point in
 
 ## Purpose and leadership
 
-Learning to direct specialists and work with AI is a first-class project
-goal. The process may matter more to Daniil than the finished game.
+Learning to direct specialists, work with AI and build systems that run
+without routine intervention from Daniil is a first-class project goal.
+The process may matter more to Daniil than the finished game.
 Read the [creative leadership guide](docs/creative-leadership.md) for
 substantial design discussions, delegation and reviews.
 
@@ -22,10 +23,20 @@ substantial design discussions, delegation and reviews.
   would make it possible and what skipping that work would cost. Recommend
   a concrete sequence in plain language. Resolve engineering details directly.
   Ask Daniil only about consequential product choices and required approval.
-- Keep design replies focused on the player experience. Save leadership
-  coaching and feedback on AI collaboration for the end-of-day wrap unless
-  Daniil asks sooner. Revisit one prediction, one useful leadership move and
-  one opportunity to delegate. Keep personal assessments out of Git.
+- Open substantial work with a compact brief covering the outcome,
+  diagnosis, proposed work, biggest risk and how we will judge success.
+  Rank competing goals and say what may give way. Reuse an agreed brief.
+  This adds no approval step to clear, authorised work.
+- **Make recurring work independent of the director.** Turn repeated
+  interventions into a reusable standard, example or check. Name the
+  owner, their authority, how they verify quality and when to escalate.
+  [Test the system](docs/creative-leadership.md#build-systems-that-scale)
+  on the next comparable case. Keep major decisions with Daniil.
+- At **each end-of-day wrap**, give a [detailed retrospective](docs/creative-leadership.md#end-of-day-retrospective)
+  in chat. Cover Daniil's leadership, the lead's performance, team and AI
+  collaboration, and the systems we are building. Discuss all material
+  lessons, including mistakes and what to change. Save coaching for that
+  wrap unless requested earlier. Keep personal assessments out of Git.
 
 ## Start here
 
@@ -83,7 +94,9 @@ Check the current product rules before applying a legacy constraint.
 
 - Distinguish observations, preferences, ideas, hypotheses and explicit
   decisions. Let Daniil brainstorm freely. Investigate the underlying need
-  and bring independent alternatives. A promising idea stays provisional.
+  and bring independent alternatives. Separate a required outcome from
+  a hypothesis to test or an example to replace. Make the distinction
+  explicit when it affects the work. No special prompt syntax is needed.
   The lead filters suggestions before opening new work. During consolidation,
   ask specialists what can be removed or combined and whether existing rules
   already suffice. Park tangents without turning them into new questionnaires.
@@ -113,9 +126,11 @@ Check the current product rules before applying a legacy constraint.
   a recommendation and the main trade-off for each. Avoid question popups. Leave unanswered decisions open.
   Revisit settled decisions only when new evidence or constraints matter.
 - The lead agent is Daniil's point of contact. Delegate independent
-  subtasks to specialists when useful. Give each a clear question, scope
-  and expected result. Specialists report to the lead, who checks the
-  evidence, explains material disagreements and owns the recommendation.
+  subtasks to specialists when useful. Give them distinct objectives and
+  evidence to gather. Seek an independent judgement before sharing a
+  favoured solution when anchoring is a risk. The lead checks the result
+  against agreed standards, resolves routine issues internally, explains
+  material disagreements and owns the recommendation.
   Delegation stays within approved scope. Design review grants no authority
   to change the game.
 - Follow the [redesign phases](docs/design/discussion-roadmap.md#redesign-phases).

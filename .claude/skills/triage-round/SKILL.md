@@ -34,9 +34,11 @@ Apply CONTRIBUTING §6 rules 1 and 7. Choose implementation details inside
 approved scope independently. Separate major design choices from measurable
 tuning.
 
-**Cite the rule.** A defect's issue or commit names the rule it violates
-(`PRD §7.1`, `session 17's gate`). If you cannot name one, you have
-misfiled it — it is a call.
+**Establish the expectation.** Cite the rule, player-facing promise or
+reproduction that shows what broke. If the expectation is unclear, the
+lead checks the evidence and owns measurable questions under rule 7.
+Classify new work as scope. Reserve calls for decisions that genuinely
+need Daniil's judgement. A missing citation alone never creates a call.
 
 **Split mixed items.** "Boss chests with sprites and a rarity ladder" is
 scope (the chests) *with a call inside it* (the ladder). File both, under the
@@ -124,8 +126,9 @@ these rules. It was worked as ten prose items; it sorts into three buckets:
 **Three defects he never needed to see. Six scope items, none of which had to
 happen that day. Two calls.**
 
-Those defaults describe the historical round. Under the current agreement,
-open calls need an explicit answer.
+Those classifications and defaults describe the historical round.
+Today the lead would investigate item 6 through measurement first.
+Open calls need an explicit answer.
 
 ## A recurring theme is a design signal
 
