@@ -26,7 +26,7 @@ the request index is indexed by it.
 
 | bucket | the test | what happens |
 |---|---|---|
-| **defect** | it lies, breaks, or **contradicts a rule already written down** — PRD, ARCHITECTURE, a shipped gate, the repo's own claims | fixed this session without asking. He sees one line, not a list |
+| **defect** | it lies, breaks, or contradicts a documented rule or promise | The team owns reproduction and repair within approved work. During a review, record the finding and leave implementation for development. |
 | **call** | a major design choice or a question that needs Daniil's judgement | present individually with a recommendation (step 3) |
 | **scope** | new work; nothing about what exists is at fault | an issue with today's date. Not this session |
 
@@ -34,9 +34,11 @@ Apply CONTRIBUTING §6 rules 1 and 7. Choose implementation details inside
 approved scope independently. Separate major design choices from measurable
 tuning.
 
-**Cite the rule.** A defect's issue or commit names the rule it violates
-(`PRD §7.1`, `session 17's gate`). If you cannot name one, you have
-misfiled it — it is a call.
+**Establish the expectation.** Cite the rule, player-facing promise or
+reproduction that shows what broke. If the expectation is unclear, the
+lead checks the evidence and owns measurable questions under rule 7.
+Classify new work as scope. Reserve calls for decisions that genuinely
+need Daniil's judgement. A missing citation alone never creates a call.
 
 **Split mixed items.** "Boss chests with sprites and a rarity ladder" is
 scope (the chests) *with a call inside it* (the ladder). File both, under the
@@ -81,8 +83,8 @@ scope does not enter the ledger, it waits in the tracker.
 ## 3. Bring design choices to Daniil
 
 For each call explain the choice, your recommendation and the trade-off.
-Follow CONTRIBUTING §6 rule 2 for timing. Start work on independent defects
-while he considers the decision.
+Follow CONTRIBUTING §6 rule 2 for timing. Continue independent work
+within the current session's scope while he considers the decision.
 
 ## 4. Report the round the way he reads it
 
@@ -124,8 +126,9 @@ these rules. It was worked as ten prose items; it sorts into three buckets:
 **Three defects he never needed to see. Six scope items, none of which had to
 happen that day. Two calls.**
 
-Those defaults describe the historical round. Under the current agreement,
-open calls need an explicit answer.
+Those classifications and defaults describe the historical round.
+Today the lead would investigate item 6 through measurement first.
+Open calls need an explicit answer.
 
 ## A recurring theme is a design signal
 

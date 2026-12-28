@@ -377,6 +377,12 @@ the job is to stop him being the queue.
 The `triage-round` skill executes rules 1–3 at a session's start; the
 `wrap-session` skill enforces 3–6 at the end.
 
+Use the [leadership guide](docs/creative-leadership.md) to brief specialists,
+turn repeated requests for direction into reusable checks and review the
+results. Keep delivery summaries concise. At the daily wrap, give the
+[full retrospective](docs/creative-leadership.md#end-of-day-retrospective)
+in chat, including what still depends on Daniil and why.
+
 ### 1. Every incoming item gets exactly one bucket
 
 A thought dump, a playtest round, a stranger's scorecard: each item is sorted

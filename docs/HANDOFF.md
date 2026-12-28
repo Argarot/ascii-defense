@@ -28,8 +28,15 @@ playable baseline on `main`. Keep one game. The archive is on
 
 Start with the scheduled **design review** on the combined build.
 Six entries follow the previous review. Keep the decision narrow.
+Use the [leadership agreement](creative-leadership.md#build-systems-that-scale)
+to check whether the next specialist can apply the art standard and
+identify an exception without a new briefing. Revisit that evidence at
+the [daily wrap](creative-leadership.md#end-of-day-retrospective).
+
 At Fit, follow one shielded enemy through mixed fire beside a relic
-cluster. Can the player recognise it and see the shield break? Then
+cluster. Can the player match the forecast portrait to the live Guard
+and see the shield break? Check a surviving Guard. A lethal hit can
+remove the shield and the Guard together. Then
 check whether it changed a purchase. Compare [Convoy](https://argarot.github.io/ascii-defense/?seed=1)
 with [Raid](https://argarot.github.io/ascii-defense/?seed=2) or
 [Swarm](https://argarot.github.io/ascii-defense/?seed=4). Wave one is shared.
@@ -38,8 +45,18 @@ The director's earlier playtest found one of each tower beside relics
 covered most situations. He stopped tracking threats after Tesla and
 Missile Rack. [Matched trials](lab/arsenal.md#three-populations-on-the-same-eight-islands)
 also found both Tesla branches and Cluster passed all repeated linked
-trials. If a recognised threat still changes nothing, take that finding
-to encounter design. Keep systematic balance work for its own session.
+trials on eight islands.
+
+The wider check on the same game revision (`c9c716d`) ran
+`node tools/crossing-arsenal.mjs 32 all` over seeds 0–31. The script
+tries 12 branches and three buying plans against each population on
+each map. Opening with Surge, Warhead or Cluster and then adding basic
+Gunners with the relics placed around the opener won 96 of 96 for
+each branch. Repeating Warhead with relics won 16 of 96. These scripts
+choose sites for the map but never adapt purchases to the population.
+They establish that reliable plans exist in this sample. Whether a
+person sees a reason to pivot remains open. Keep systematic balancing
+for its own session.
 
 Next visual comparison, subject to that review, is heavier vehicle-like
 enemies on the same crowded bend against fixed Arc hardware. Check

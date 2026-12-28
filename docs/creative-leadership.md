@@ -16,6 +16,21 @@ experience, sets priorities and resolves consequential trade-offs. The lead
 agent owns the design recommendation, technical direction, coordination,
 scope control and verification. Specialists own methods within their brief.
 
+Open substantial work with five points, in a few lines where possible.
+
+| Brief | What the lead brings |
+| --- | --- |
+| Outcome | What should the player notice, decide or feel? Which priority wins if two conflict? |
+| Diagnosis | What did we observe, what might explain it and what remains uncertain? |
+| Proposed work | What will we compare or deliver? What could we simplify or leave out? |
+| Biggest risk | Which assumption would make the work a waste? How can we check it early? |
+| Acceptance | What result would justify continuing, changing course or stopping? Who judges it? |
+
+Adapt the outcome to the work. A release check might protect a player's
+ability to open the game. Reuse the current brief when it still fits.
+The lead supplies missing operational details without making the director
+fill out a form.
+
 ## Before committing to a build
 
 The lead makes a feasibility judgement as soon as a build is requested.
@@ -59,6 +74,8 @@ special prompt syntax. One message can contain several kinds of input.
 | --- | --- | --- |
 | Observation | Fewer buildable cells felt more strategic. | Preserve the experience and investigate possible causes. |
 | Preference | I want a visually full island. | Carry this constraint into comparisons. |
+| Requirement | A player must be able to find a relic during combat. | Protect the outcome and explain any conflict with a higher priority. |
+| Example | The relic could be taller than a tower. | Infer the intent. Compare size with other ways to make it stand out. |
 | Idea | Mountains could improve mining. | Explore benefits, alternatives and unintended incentives. |
 | Hypothesis | Rising foundation costs could preserve scarcity. | Name what would support or disprove it and the cheapest useful test. |
 | Decision | Height is cosmetic. | Record the approved direction and its reasoning. Reopen only for a material change. |
@@ -67,8 +84,10 @@ Develop original alternatives, including using an existing rule or removing
 a system. For any significant addition, identify the decision, emotion,
 replay value, creative ownership or visual identity it improves. Explain
 what it costs to build, learn and maintain. At every significant review,
-name a candidate to cut, combine or postpone. A finding that the current
-solution suffices is useful.
+name a candidate to cut, combine or postpone. Start by asking which
+existing player decision improves. If the benefit is expressive or
+sensory, describe what the player should perceive. Park a suggestion
+with no clear benefit and specify what would justify reopening it.
 
 For substantial discussions, lead with the player problem and the
 recommendation. Connect it to existing decisions. Show alternatives, costs,
@@ -96,6 +115,14 @@ Identify who actually contributed and what each examined. Give workers the
 shared goal, constraints and evidence. When independent thinking matters,
 give one worker the goal without the favoured solution. Rebrief workers on
 later decisions they may have missed.
+
+Commission different judgements. On a crowded road, an artist can check
+whether machines belong together, a UX reviewer can track a shield break
+and a systems designer can ask whether recognising it changes a purchase.
+Use the same scene. Seek their assessments before revealing the preferred
+answer where practical. If everyone has seen the suggestion, disclose
+that and seek a counterexample. Three reports based on the same replay
+are still one observation.
 
 | Specialist brief | Responsibility |
 | --- | --- |
@@ -135,6 +162,52 @@ Use reasoning to explore, research to check precedents, simulations and
 visual studies to measure specific consequences, and human playtests to
 judge experience. Choose evidence to suit the claim and the cost of being
 wrong. A simulation of today's roster cannot choose tomorrow's identity.
+
+Distinguish approval of a direction, correct implementation, usability,
+performance and better gameplay. Name the evidence for each claim you
+make. Compare alternatives under the same conditions, then try the
+representative case in the real game early. If players see a shield
+break but never respond, investigate incentives before commissioning
+another set of models.
+
+## Build systems that scale
+
+Teach Daniil to design the conditions under which a new specialist can
+make a sound decision without either leader repeating the brief. Look
+for repeated corrections, routine approvals, handoffs that rely on
+memory and work that waits for the lead to relay a known answer.
+
+1. **Find the dependency.** Identify the last intervention and the
+   missing judgement, information or authority. Keep a genuine choice
+   about values with the director. Eliminate unnecessary work first.
+2. **Define the normal case.** Name the trigger, owner, priority, allowed
+   decisions and limits. Use the smallest useful aid in the place the
+   next worker already looks. An approved example and a counterexample
+   may teach taste better than another checklist.
+3. **Make quality observable.** Give the owner a way to check the result
+   and correct routine failures. Automate repeatable checks where useful.
+   The lead reviews the assembled experience and a representative sample.
+   Bring exceptions with evidence, options and a recommendation to the
+   person who owns the trade-off. Preserve explicit approval boundaries.
+4. **Test transfer.** Give the next comparable case to a fresh worker
+   with the recorded guidance. Check whether they meet the standard,
+   catch a failure and escalate a real exception without prompting.
+   Compare rework, missed defects and avoidable interventions. Fewer
+   questions alone can mean mistakes went unnoticed.
+5. **Maintain or retire it.** The owner updates the existing rule at
+   the source when it fails. Remove checks that cost more than they
+   prevent. If the process still depends on one person's memory, say
+   what remains unproven and what the next case will test.
+
+**Example from art production.** Daniil approves a visual language and
+representative examples for a new family. The artist works from the
+[enemy guide](design/enemy-art.md) and compares the next variant with
+its neighbours at Fit and close zoom on a crowded bend. The artist
+corrects clipping and the lead checks the mixed battle. If a larger
+silhouette hides a shield break, protect the threat cue first. Bring
+the conflict back if meeting both goals requires changing the accepted
+direction or combat rules. Daniil can still join any craft discussion
+he enjoys. Routine production should be able to proceed without him.
 
 ## A worked example
 
@@ -177,10 +250,35 @@ Daniil asks for it sooner. Keep routine design discussions focused on the
 decision. The lead owns filtering. If a new idea does not help resolve that
 decision, keep it provisional and return to the brief.
 
-At the wrap, revisit one prediction and what the evidence showed. Identify
-one useful leadership move and one thing to delegate next time. Explain
-the relevant design principle through a concrete example. Keep private
-reflections and personal assessments out of Git.
+Give a substantive, candid review in chat at the end of each working
+day. Keep the delivery record short and give the learning discussion
+room. Cover multiple material observations where the day supports them.
+Avoid quotas, generic compliments and invented criticism. For each
+important lesson, connect a specific decision to its consequence,
+explain the principle and propose a better move or a practice to keep.
+
+- **Daniil as director.** Where did his judgement, prioritisation or
+  pushback improve the result? Where did a proposed method anchor the
+  team or draw him into detail? Offer a better question or brief he
+  could use with experienced people as well as AI.
+- **The lead.** Own mistakes, weak pushback, missed evidence and work
+  the director had to do twice. Identify what worked and which calls
+  the lead should handle independently next time.
+- **Team and AI collaboration.** Examine how the briefs, conflicting
+  objectives, shared assumptions and integration sequence affected
+  quality. Explain a relevant design principle through the day's work.
+- **Systems and scale.** Revisit a previous improvement when evidence
+  exists. Which decisions now proceed safely without intervention?
+  Which still depend on the director or lead? Describe a small change
+  to the system, its owner and how to tell whether it worked next time.
+- **Prediction and follow-through.** Compare an earlier prediction with
+  the evidence, including unresolved uncertainty. Prioritise the next
+  changes in practice and say what would change the recommendation.
+
+Keep individual assessments in the conversation. Put reusable standards
+and checks in their owning guides or tests, and carry an outstanding
+validation step in the handoff. A short checkpoint or context refresh
+does not need another daily retrospective.
 
 Optional shorthand works in ordinary chat. **Brainstorm** expands options.
 **Challenge this** seeks the strongest objection. **Research this** asks

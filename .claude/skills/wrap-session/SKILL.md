@@ -39,16 +39,13 @@ this one enforces 3–6 at the end. Where the two disagree, the agreement wins.
   `gh pr checks N | grep -q pending` is false, and the PR's head SHA equals
   the branch tip. "No fail line" is not "pass" (a pending line got through
   on 2026-09-06).
-- **This working tree is shared with the art agent.** `git add` by explicit
-  path only, and `git diff <file>` before adding any file it might touch —
-  PR 5 of session 28 shipped two of its uncommitted hunks. Never `stash`,
-  `checkout .` or `reset --hard`.
-- Live deployment sanity: load the site cache-busted (`?cb=<sha>`), confirm
-  the new bundle name, and exercise one shipped feature through the `__ad`
-  debug handle. **Motion claims carry the drawn-frame count from
-  `__ad.fx()` under a hand-driven `__ad.frame(now)` loop** — the hidden
-  pane fires no animation frames, so a probe that waits for them proves
-  nothing (motion v2 shipped with every effect dead, 2026-09-06).
+- Give concurrent editors separate worktrees and agree who integrates.
+  Inspect each diff and stage explicit paths. Preserve unrelated changes.
+- For live changes follow [the publishing checks](../../../AGENTS.md#publish-the-work).
+  Use the Pages playtest job for signed-out tablet checks and verify
+  the loaded bundle against the build. The lead investigates failures
+  and tests the changed feature. Motion claims need measurements of
+  visible frames. State which hardware or emulation produced them.
 
 ## 1b. Close the queue before the docs
 
@@ -97,7 +94,8 @@ At milestones and before a long pause, follow the
 [checkpoint rules](../../../AGENTS.md). Push incomplete work to its branch
 and record its status there. Only merge completed, verified work. Refresh
 [the handoff](../../../docs/HANDOFF.md) when the stopping point changes.
-Keep the summary to Daniil short. Link to details on the branch or PR.
+Keep the delivery summary short and link to the branch or PR. Give the
+daily retrospective its own space in the reply.
 
 Each file has ONE job. Update in this order so later files can reference
 earlier ones:
@@ -220,35 +218,30 @@ earlier ones:
   4. **scope as a count and a query**, not a list;
   5. anything planned-but-NOT-BUILT marked explicitly (absence otherwise
      reads as a bug);
-  6. **the next session's plan** — see "The next-session plan" below. His
-     entire next input must be able to be the word "go".
+  6. **Detailed daily retrospective in chat.** Follow the
+     [leadership guide](../../../docs/creative-leadership.md#end-of-day-retrospective).
+     Keep the delivery summary short. Give all material lessons room,
+     including Daniil's direction, the lead's judgement, specialist
+     collaboration and which recurring work can now run independently.
+     Revisit prior predictions and explain how to test improvements.
+     Keep personal assessments out of Git.
+  7. **The next session's plan.** Make approved work easy to resume.
+     A generic "go" cannot settle a new decision.
 
 ## The next-session plan (Daniil, 2026-09-05 — stated twice, now a rule)
 
-Every shipped session ends with a PROPOSED PLAN for the next one, in the
-final reply AND as HANDOVER's "Next session, proposed" section. A pointer
-("next in the ledger is X") is not a plan and has failed twice. The plan
-names:
+Keep the NEXT row, [handoff](../../../docs/HANDOFF.md#next-session) and
+reply aligned. Use the [brief](../../../docs/creative-leadership.md#keep-the-right-decisions)
+to explain the outcome, diagnosis, proposed work, biggest risk and what
+would change the recommendation.
 
-- the theme, in a sentence, and why it is next (what it unblocks);
-- **the PR list**, each with its scope and its test/proof, sized to a full
-  working day — Daniil: "enough of these tiny things, I want to see
-  meaningful progress every time, not just minor cosmetic stuff". Six
-  small fixes are not a session; one theme with visible results is;
-- the gate, as his judgement on the live build;
-- decisions that need his judgement, each with a recommendation, a
-  trade-off and a linked `call` issue. State which work can proceed while
-  he considers the question.
-- the biggest risk and what it makes expensive later if built wrong — and
-  **ask him to rule on that risk specifically**, in one sentence: *"that risk
-  is real, do X instead"* or *"accepted"*. Agreed with him on 2026-08-17, used
-  once the day it was agreed, then written into every plan for three weeks
-  without ever being put to him. The risk paragraph is where the dev is least
-  certain and where his instincts have repeatedly been better; asking converts
-  a guess into a decision with an owner. A plan whose risk line nobody ruled on
-  is a plan that was skimmed.
-
-The ledger row and this section say the same thing; the reply repeats it.
+- For a build, describe the playable improvement, PR scopes and how the
+  team will check each one. For a review, name the decision, the evidence
+  and the experience Daniil should judge. A review grants no build approval.
+- Name the owner and response for the biggest risk. The lead handles
+  measurable risks within approved bounds. When the risk needs Daniil's
+  judgement, ask him directly at the end of the reply with a recommendation,
+  trade-off and linked `call` issue. State what can proceed independently.
 
 **Before writing the PR list**: if the plan cites a PRD section older than
 the last map-generator change, check that section's nouns against a
