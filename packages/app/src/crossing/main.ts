@@ -12,6 +12,7 @@ import { CrossingView } from '@ascii-defense/view';
 import {
   $,
   shell,
+  desc,
   inspector,
   refresh,
   hint,
@@ -324,6 +325,7 @@ function command(action: string) {
   if (action === 'resume') return resume();
   if (dialog.open && currentScreen === 'forge' && (action === 'forward' || action === 'previous')) {
     bench = (bench + (action === 'forward' ? 1 : -1) + weapons.length) % weapons.length;
+    dialog.querySelector('[data-blueprint=range] small')!.textContent = desc('range', weapons[bench]);
     $('blueprint').innerHTML = preview(linked, weapons[bench]);
     return;
   }

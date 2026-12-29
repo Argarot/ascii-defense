@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { glyphImage, headingRows } from '@ascii-defense/view';
-import { Battle, generateCellIsland, TOWERS, towerStats, type Relic } from '@ascii-defense/engine';
+import { Battle, BRANCH_COST, generateCellIsland, TOWERS, towerStats, type Relic } from '@ascii-defense/engine';
 import { hint, inspector, toolKeys, tools, weapons } from './hud';
 import { motifs, minis } from './motifs';
 import { preview, screen } from './menus';
@@ -44,6 +44,7 @@ describe('Crossing interface', () => {
     const def = TOWERS[kind];
     const panel = document.createElement('div');
     panel.innerHTML = inspector(frame, island, cell, null);
+    expect(panel.querySelector('.featured')?.textContent).toContain(def.summary);
     expect(panel.querySelector('[data-act=sell] .price')?.textContent).toBe(String(frame.guns[0].refund));
     expect(panel.querySelectorAll('.compass button')).toHaveLength(def.directional ? 4 : 0);
     expect(Array.from(panel.querySelectorAll('.upgrade'), (el) => el.getAttribute('data-act')))
@@ -52,6 +53,44 @@ describe('Crossing interface', () => {
       expect(panel.querySelector('[alt="Specialise once"]')).toBeNull();
       expect(panel.textContent).toContain(def.description);
     }
+  });
+
+  it('describes the installed specialisation without the base attack subtitle', () => {
+    const island = generateCellIsland(1);
+    const cell = island.cells.indexOf('ready');
+    const panel = document.createElement('div');
+    for (const kind of weapons) {
+      const def = TOWERS[kind];
+      for (const branch of def.branches) {
+        const battle = new Battle(island);
+        expect(battle.command({ type: 'build', cell, kind })).toBeNull();
+        // Missile needs the second wave's income to buy its branch.
+        if (battle.snapshot().scrap < BRANCH_COST) {
+          battle.command({ type: 'start' });
+          const ticks = battle.snapshot().nextIn;
+          for (let tick = 0; tick < ticks; tick++) battle.step();
+        }
+        expect(battle.command({ type: 'specialise', cell, branch: branch.id })).toBeNull();
+        panel.innerHTML = inspector(battle.snapshot(), island, cell, null);
+        const label = panel.querySelector('.featured')!.textContent;
+        expect(label).toContain(branch.name);
+        expect(label).not.toContain(def.summary);
+        expect(panel.textContent).toContain(branch.description);
+      }
+    }
+  });
+
+  it('labels the Mortar Prism link as blast radius in the inspector and tooltip', () => {
+    const island = generateCellIsland(1);
+    const cell = island.cells.findIndex((t, i) => t === 'ready' && island.cells[i + island.width] === 'ready');
+    const battle = new Battle(island);
+    expect(battle.command({ type: 'build', cell, kind: 'mortar' })).toBeNull();
+    expect(battle.command({ type: 'relic', cell: cell + island.width, relic: 'range' })).toBeNull();
+    const panel = document.createElement('div');
+    panel.innerHTML = inspector(battle.snapshot(), island, cell, null);
+    const benefit = panel.querySelector<HTMLSpanElement>('.benefits span')!;
+    expect(benefit.textContent).toContain('+25% blast radius');
+    expect(benefit.title).toContain('+25% blast radius');
   });
 
   it('reports the current Cannon hit on the board and in the inspector', () => {

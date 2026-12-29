@@ -60,8 +60,9 @@ export const button = (action: string, label: string, text: string, cls = '') =>
   `<button data-act="${action}" aria-label="${label}" title="${label}" class="${cls}">${text}</button>`;
 const back = () => button('cancel', 'Back to build menu (Esc)', '[x]', 'close-btn');
 const cap = (s: string, note = '') => `<h2>${lettering(s)}${note}</h2>`;
-export const desc = (r: Relic) => '+' + Math.round(RELIC_BONUS[r] * 100) + '% ' + effects[r];
-const tip = (r: Relic) => desc(r) + ' for adjacent towers';
+export const desc = (r: Relic, kind?: TowerKind) =>
+  '+' + Math.round(RELIC_BONUS[r] * 100) + '% ' + (kind === 'mortar' && r === 'range' ? 'blast radius' : effects[r]);
+const tip = (r: Relic, kind?: TowerKind) => desc(r, kind) + ' for adjacent towers';
 export function shell() {
   return `
   <header>
@@ -188,13 +189,13 @@ function gunInfo(gun: Gun, scrap: number) {
   const benefits = gun.relics
     .map(
       (r) =>
-        `<span title="${tip(r)}">${icon(r, true)} ${r === 'range' && gun.kind === 'mortar' ? '+25% blast' : desc(r)}</span>`,
+        `<span title="${tip(r, gun.kind)}">${icon(r, true)} ${desc(r, gun.kind)}</span>`,
     )
     .join('');
   const damage = gun.kind === 'cannon'
     ? fact('Next hit', gun.charged ? '<span class="charged">Charged ' + nextDamage(gun) + '</span>' : 'Normal ' + gun.damage)
     : fact('Damage', gun.damage);
-  return `<div class="featured">${icon(gun.kind)}<div><strong>${fork?.name ?? def.name}</strong><small>${def.summary}</small></div></div>
+  return `<div class="featured">${icon(gun.kind)}<div><strong>${fork?.name ?? def.name}</strong>${fork ? '' : '<small>' + def.summary + '</small>'}</div></div>
     <div class="stats">${damage}${fact('Rate', +gun.rate.toFixed(3) + ' / s')}${fact(gun.kind === 'mortar' ? 'Blast radius' : 'Range', gun.kind === 'mortar' ? Number(gun.radius?.toFixed(2)) : reach(gun))}${fact('Kills', '<span id="kills">' + gun.kills + '</span>')}</div>
     ${gun.facing !== undefined ? compass(gun.facing) : ''}
     <div class="benefits">${benefits || 'No linked relics'}</div>
