@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D120 · COM.3 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D121 · COM.3 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Agreement](../AGENTS.md)
 
 The director approved the combined Arc revision in [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/).
@@ -26,15 +26,17 @@ playable baseline on `main`. Keep one game. The archive is on
 
 ## Next session
 
-**Director review · army proposal.** [D118–120](ROADMAP.md#decisions)
+**Director review · exploiting enemy behaviour.** [D118–121](ROADMAP.md#decisions)
 stand. The [matched experiments](lab/armies.md) are headless only.
 The live game still has six weapon families and one paid branch choice.
 Earlier playtesting found one of each near relics covered almost everything.
 The live controls confirm several reliable fixed openings.
 
-Follow [the next session](ROADMAP.md#the-next-session). Bring the
-Convoy and Raid contrast in chat. Include the Press breakpoint and the
-alternative of buying another Gunner instead of specialising now.
+Follow [the next session](ROADMAP.md#the-next-session). Compare two
+Convoy finishes from one opening. Ask what a player would deliberately
+let the enemy do and when that becomes dangerous. Review earned
+discoveries as competing directions. Keep the current live rules until
+an explicit build decision. No opening relic draft is approved.
 The encounter reviewer challenged the Press before seeing branches.
 It earned a conditional role upstream in the model. Whether a player
 can see it remains open under [COM.3](https://github.com/Argarot/ascii-defense/issues/469).

@@ -31,6 +31,7 @@ the next battle is interesting.
 | Priority | What players should be able to do | Evidence of a miss |
 | --- | --- | --- |
 | Interpret the island | Explain why this bend, junction or rough site suits a particular defence. | Put the same guns in the same relative places without looking at routes. |
+| Exploit enemy behaviour | Predict how enemies will help one another and turn that action to the defence's advantage. | Recognising the formation only tells the player which counter to buy. |
 | Commit and adapt | Specialise early, then recover by investing elsewhere at a cost. | The first error decides the run, or selling and rebuilding is always free in practice. |
 | Create exceptional builds | Let an ordinary weapon outperform an expensive one through positioning and interactions. | The most expensive weapon always carries, or one exact recipe carries every island. |
 | Read pressure and relief | Identify a new threat and see where the response stopped it. | Only the health counter explains a crisis. |
@@ -227,6 +228,13 @@ threat, then bring it back with an escort at the finish. Expose the cue,
 consequence and at least two credible answers. A hard immunity to one
 effect can be exceptional. Avoid making one named weapon mandatory.
 
+**Direction.** Give players reasons to allow, prevent or redirect an
+enemy action. Make the cause and the opportunity visible in the fight.
+Compare two battles against the same army through their final waves.
+The same opening is fine if later investment, placement or specialisation
+can change how the defence wins. A universal late build, including one
+support branch that makes every discovery work, is a warning sign.
+
 **Acceptance.** Compare all three populations on the same island in the
 lab. Hold starting funds and relic access steady, record actual kill
 income and look for changes to purchase order, location, facing and
@@ -260,7 +268,13 @@ It cannot settle the design of duplicates, same-stat stacking or compounded
 bonuses. Earlier discussions favoured allowing extreme combinations when
 there is a real investment.
 
-**Direction.** Early discoveries can change the main weapon. Visible effects
+**Direction.** Earn discoveries during combat. Compare captured technology,
+exceptional weapon evolutions and placed relics as alternatives for one
+coherent system. The choice is open. Test ordinary combat without relying
+on discoveries. A small trial can test an interaction. Judging replay value
+requires enough variety to pursue, miss and adapt several combinations.
+
+Early discoveries can change the main weapon. Visible effects
 can trigger one another, including through enemy behaviour. A chain can
 consume a whole formation if every step has a fresh cause. Let players
 invest in the strength of an existing effect, including control. Check
