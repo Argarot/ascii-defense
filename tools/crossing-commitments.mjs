@@ -1,6 +1,8 @@
-/** First winning prefix of a fixed shopping list. One row per island, army
- * and free-link policy. No tuning hooks, random shop or simulated Forge.
+/** Compare first winning prefixes or replay precommitted shopping lists.
+ * No tuning hooks, random shop or simulated Forge. Holdout with no lists
+ * tests the army-dependent repeats. T/F buy Surge/Shards, t/f buy bases.
  * node tools/crossing-commitments.mjs [count] [start] > trials.ndjson
+ * node tools/crossing-commitments.mjs holdout [count] [start] [TFTF TTFF ...] > trials.ndjson
  * node tools/crossing-commitments.mjs report trials.ndjson
  */
 import { buildSync } from 'esbuild';
@@ -10,8 +12,10 @@ buildSync({
   stdin: {
     resolveDir: process.cwd(),
     contents: `
-      export { generateCellIsland, TOWERS, WAVES, START_SCRAP, WAVE_INCOME, BRANCH_COST } from '@ascii-defense/engine';
-      export { arsenalMap, playArsenal } from './packages/harness/src/lab/crossingSweepArsenal.ts';
+      export {
+        generateCellIsland, populationFor, TICK_HZ, TOWERS, WAVES, START_SCRAP, WAVE_INCOME, BRANCH_COST, MAX_HP,
+      } from '@ascii-defense/engine';
+      export { arsenalMap, playArsenal, playOrder } from './packages/harness/src/lab/crossingSweepArsenal.ts';
     `,
   },
   bundle: true,
@@ -19,8 +23,10 @@ buildSync({
   format: 'esm',
   outfile: 'node_modules/.cache/lab/crossing-commitments.mjs',
 });
-const { generateCellIsland, TOWERS, WAVES, START_SCRAP, WAVE_INCOME, BRANCH_COST, arsenalMap, playArsenal } =
-  await import('../node_modules/.cache/lab/crossing-commitments.mjs');
+const {
+  generateCellIsland, populationFor, TICK_HZ, TOWERS, WAVES, START_SCRAP, WAVE_INCOME, BRANCH_COST, MAX_HP,
+  arsenalMap, playArsenal, playOrder,
+} = await import('../node_modules/.cache/lab/crossing-commitments.mjs');
 
 const armies = Object.keys(WAVES);
 const available = Object.keys(TOWERS);
@@ -63,15 +69,67 @@ function trial(map, army, linked) {
   return { seed: map.island.seed, army, linked, battles, runs };
 }
 
-if (process.argv[2] !== 'report') {
-  const count = Number(process.argv[2] ?? 16),
-    start = Number(process.argv[3] ?? 2048);
+const items = {
+  T: { kind: 'tesla', branch: 'surge' },
+  F: { kind: 'frost', branch: 'shards' },
+  t: { kind: 'tesla', branch: null },
+  f: { kind: 'frost', branch: null },
+};
+
+// The two-list rule reads the army once. Explicit strings instead precommit
+// the entire list, including branches, before drawing an island or an army.
+function holdout(map, army, linked, plans) {
+  const seed = map.island.seed;
+  const natural = populationFor(seed) === army;
+  function run(plan, list, cap, repeat) {
+    const { frame: f, inputs, hpAt6 } = playOrder(map, list, linked, army, cap, repeat);
+    const spent = f.guns.reduce((s, g) => s + TOWERS[g.kind].cost + (g.branch ? BRANCH_COST : 0), 0);
+    const last = inputs.findLast(({ action }) => action.type === 'build' || action.type === 'specialise');
+    if (!last || spent > cap) throw Error('Invalid purchases on seed ' + seed);
+    const order = f.guns.map((g) => {
+      const code = Object.keys(items).find((k) => items[k].kind === g.kind && items[k].branch === g.branch);
+      if (!code) throw Error('Unexpected purchase on seed ' + seed);
+      return code;
+    }).join('');
+    console.log(JSON.stringify({
+      seed, army, natural, linked, plan, order, spent, win: f.phase === 'won', hp: f.hp, hpAt6,
+      cells: f.guns.map((g) => g.cell), relics: f.relics,
+      reserve: f.scrap, lastBuy: last.tick / TICK_HZ, end: f.tick / TICK_HZ, idle: (f.tick - last.tick) / TICK_HZ,
+    }));
+  }
+  if (plans.size) {
+    for (const [name, list] of plans) run(name, list, Infinity);
+  } else {
+    const item = army === 'convoy' ? items.T : items.F;
+    for (const cap of [620, Infinity]) {
+      run('repeat-' + cap, [], cap, item);
+      run('base-' + cap, [], cap, { ...item, branch: null });
+    }
+  }
+}
+
+const mode = process.argv[2];
+if (mode !== 'report') {
+  const fixed = mode === 'holdout';
+  const count = Number(fixed ? process.argv[3] ?? 128 : mode ?? 16);
+  const start = Number(fixed ? process.argv[4] ?? 853000 : process.argv[3] ?? 2048);
+  const plans = new Map();
+  if (fixed) {
+    for (const code of process.argv.slice(5)) {
+      if (!/^[TFtf]+$/.test(code) || plans.has(code)) throw Error('Expected distinct lists of T, F, t or f');
+      plans.set(code, Array.from(code, (c) => items[c]));
+    }
+  }
   if (!Number.isSafeInteger(count) || count <= 0 || !Number.isSafeInteger(start) || start < 0)
     throw Error('Expected count > 0 and start >= 0');
   for (let seed = start; seed < start + count; seed++) {
     const map = arsenalMap(generateCellIsland(seed));
-    for (const army of armies)
-      for (const linked of [false, true]) console.log(JSON.stringify(trial(map, army, linked)));
+    for (const army of armies) {
+      for (const linked of [false, true]) {
+        if (fixed) holdout(map, army, linked, plans);
+        else console.log(JSON.stringify(trial(map, army, linked)));
+      }
+    }
   }
 } else {
   const results = readFileSync(process.argv[3], 'utf8')
@@ -79,11 +137,45 @@ if (process.argv[2] !== 'report') {
     .split('\n')
     .map((line) => JSON.parse(line));
   console.log({ start: START_SCRAP, wave: WAVE_INCOME, branch: BRANCH_COST });
-  console.log(
-    'Battles',
-    results.reduce((n, r) => n + r.battles, 0),
-  );
-  report(results);
+  if (results[0].plan) reportHoldout(results);
+  else {
+    console.log('Battles', results.reduce((n, r) => n + r.battles, 0));
+    report(results);
+  }
+}
+
+function reportHoldout(rows) {
+  const plans = new Set(rows.map((r) => r.plan));
+  const seeds = new Set(rows.map((r) => r.seed));
+  const keys = new Set(rows.map((r) => [r.seed, r.army, r.linked, r.plan].join('/')));
+  if (keys.size !== rows.length || keys.size !== seeds.size * armies.length * 2 * plans.size ||
+    rows.some((r) => !r.plan || !armies.includes(r.army) || typeof r.linked !== 'boolean'))
+    throw Error('Expected both modes on each army, seed and plan exactly once');
+  console.log('Battles', rows.length, 'islands', seeds.size, 'wins by army in order', armies);
+  for (const plan of plans) {
+    for (const linked of [false, true]) {
+      const sample = rows.filter((r) => r.plan === plan && r.linked === linked);
+      const wins = sample.filter((r) => r.win);
+      // Conventional median, including the midpoint of an even sample.
+      const middle = (field) => {
+        const values = wins.map((r) => r[field]).sort((a, b) => a - b);
+        const mid = Math.floor(values.length / 2);
+        if (!values.length) return '-';
+        return values.length % 2 ? values[mid] : Number(((values[mid - 1] + values[mid]) / 2).toFixed(3));
+      };
+      console.log(plan, linked ? 'linked' : 'unlinked', {
+        wins: wins.length, cases: sample.length,
+        byArmy: armies.map((army) => wins.filter((r) => r.army === army).length),
+        naturalWins: wins.filter((r) => r.natural).length,
+        fullHealth: wins.filter((r) => r.hp === MAX_HP).length,
+        medianWin: {
+          spent: middle('spent'), reserve: middle('reserve'), lastBuy: middle('lastBuy'), idle: middle('idle'),
+        },
+        latestWinBuy: wins.length ? Math.max(...wins.map((r) => r.lastBuy)) : '-',
+        firstLosses: sample.filter((r) => !r.win).slice(0, 3).map((r) => [r.seed, r.army]),
+      });
+    }
+  }
 }
 
 function median(xs) {

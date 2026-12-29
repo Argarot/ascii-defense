@@ -1,5 +1,5 @@
 import {
-  BRANCH_COST, Battle, TICK_HZ, TOWERS, inFootprint, towerStats,
+  BRANCH_COST, Battle, TICK_HZ, TOWERS, WAVE_TICKS, inFootprint, towerStats,
   type BattleAction, type Branch, type Facing, type Island, type Population, type TowerKind,
 } from '@ascii-defense/engine';
 import { sweepLimit } from './crossingSweep';
@@ -66,11 +66,24 @@ export function arsenalMap(island: Island) {
  * opening weapon even if its specialisation has to wait for kill income. */
 export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind, branch: Branch | null,
   repeat: boolean, link: boolean, population?: Population, budget = Infinity) {
+  const opener = { kind, branch };
+  return playOrder(map, [opener], link, population, budget, repeat ? opener : { kind: 'gun', branch: null }).frame;
+}
+
+interface Purchase { kind: TowerKind; branch: Branch | null }
+
+/** Buy each weapon and its requested branch before advancing. Stop after the
+ * last item unless a repeat purchase was specified. Only income changes the
+ * timing. Keep the engine's accepted commands for measuring the last spend. */
+export function playOrder(map: ReturnType<typeof arsenalMap>, list: readonly Purchase[], link: boolean,
+  population?: Population, budget = Infinity, repeat?: Purchase) {
   const { island, sites, adjacent, fitsThree } = map;
   const battle = new Battle(island, population);
   const busy = new Set<number>();
   let prism = -1;
-  let pending: number | undefined;
+  let index = 0;
+  let pending: { cell: number; branch: Branch } | undefined;
+  let hpAt6: number | undefined;
   function order(action: BattleAction) {
     const error = battle.command(action);
     if (error) throw new Error(error + ' on seed ' + island.seed);
@@ -80,21 +93,23 @@ export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind,
   const limit = sweepLimit(battle.population);
   for (let tick = 0; tick <= limit; tick += interval) {
     const frame = battle.snapshot();
-    if (frame.phase === 'lost' || frame.phase === 'won') return frame;
+    if (frame.tick === 5 * WAVE_TICKS) hpAt6 = frame.hp;
+    if (frame.phase === 'lost' || frame.phase === 'won') return { frame, inputs: battle.inputs, hpAt6 };
     let cash = Math.min(frame.scrap, budget);
     while (cash > 0) {
-      if (pending !== undefined && branch !== null) {
+      if (pending) {
         if (cash < BRANCH_COST) break;
-        order({ type: 'specialise', branch, cell: pending });
+        order({ type: 'specialise', ...pending });
         cash -= BRANCH_COST;
         budget -= BRANCH_COST;
         pending = undefined;
       }
-      const first = !busy.size;
-      const specialise = first || repeat;
-      const weapon = specialise ? kind : 'gun';
+      const purchase = list[index] ?? repeat;
+      if (!purchase) break;
+      const first = index === 0;
+      const { kind: weapon, branch } = purchase;
       if (cash < TOWERS[weapon].cost) break;
-      const ranking = sites(weapon, specialise ? branch : null);
+      const ranking = sites(weapon, branch);
       const site = ranking.find(({ cell, prism: boosted }) => !busy.has(cell) &&
         (first ? link && fitsThree.has(cell) : prism >= 0 && adjacent(cell, prism)) === boosted);
       if (!site) break;
@@ -102,7 +117,8 @@ export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind,
       order({ type: 'build', kind: weapon, facing, cell });
       cash -= TOWERS[weapon].cost;
       budget -= TOWERS[weapon].cost;
-      if (specialise && branch !== null) pending = cell;
+      if (branch !== null) pending = { cell, branch };
+      index++;
       if (first && link) {
         // Reserve the least valuable adjacent firing positions first.
         const spare = ranking.filter(s => !s.prism && s.cell !== cell && adjacent(s.cell, cell));
