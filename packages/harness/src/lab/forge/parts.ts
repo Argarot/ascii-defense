@@ -65,6 +65,7 @@ export const loads = Object.keys(fillings) as Filling[];
 export const recipes = cases.flatMap(casing => loads.map(filling => ({ casing, filling })));
 
 export interface Source {
+  kind?: string;
   cell: number;
   x: number;
   y: number;
@@ -108,6 +109,7 @@ export interface Physics {
   bonus?: boolean;
   power?: number;
   noSpread?: boolean;
+  crossFamily?: boolean;
 }
 
 interface Timer {
@@ -122,6 +124,7 @@ export class Workshop {
   cascades = 0;
   longest = 0;
   private timers: Timer[] = [];
+  private previous = new Map<number, string>();
   constructor(readonly units: Unit[], readonly rules: Physics) {}
 
   defer(at: number, act: Timer['act']) { this.timers.push({ at, act }); }
@@ -138,7 +141,13 @@ export class Workshop {
   hit(s: Source, e: Unit, tick: number, damage: number, shield = 1, bore = false) {
     if (e.body.hp <= 0) return;
     const part = s.recipe;
-    if (!part || (s.spent && !this.rules.perContact) || !opens(part.casing, s, e, this.units, tick)) {
+    let sameFamily = false;
+    if (this.rules.crossFamily && s.kind) {
+      sameFamily = this.previous.get(e.body.id) === s.kind;
+      this.previous.set(e.body.id, s.kind);
+    }
+    if (!part || (s.spent && !this.rules.perContact) || (sameFamily && part.casing === 'handoff') ||
+      !opens(part.casing, s, e, this.units, tick)) {
       strike(e, this.units, tick, damage, s.cell, shield, bore);
       return;
     }

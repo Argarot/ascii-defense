@@ -44,6 +44,18 @@ describe('cartridges', () => {
     }
   });
 
+  it('can separate a handoff between copies from one between different families', () => {
+    for (const crossFamily of [false, true]) {
+      const unit = recruit('heavy', 'heavy', 1, route, 8, 0, 1);
+      const work = new Workshop([unit], { crossFamily });
+      const source: Source = { ...weapon(), recipe: { casing: 'handoff', filling: 'gas' }, kind: 'gun' };
+      work.hit(source, unit, 1, 10);
+      work.hit({ ...source, cell: 9 }, unit, 2, 10);
+      work.hit({ ...source, cell: 10, kind: 'mortar' }, unit, 3, 10);
+      expect(work.activations).toBe(crossFamily ? 1 : 2);
+    }
+  });
+
   it('exercises all fillings against a group without non-finite effects', () => {
     for (const recipe of recipes.filter(r => r.casing === 'contact')) {
       const units = [scout(1), recruit('heavy', 'bunker', 2, route, 8, 0, 1)];

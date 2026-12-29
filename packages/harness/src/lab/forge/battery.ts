@@ -118,7 +118,7 @@ export class Battery {
   private flight(workshop: Workshop, tick: number, lead: Unit, damage: number) {
     // Capture the assembly at launch. Each shot has its own casing.
     const { x, y, cell, salvo, recipe } = this;
-    const shot = { x, y, cell, salvo, recipe, spent: false };
+    const shot = { kind: this.kind, x, y, cell, salvo, recipe, spent: false };
     const shell = this.kind === 'mortar';
     const radius = shell ? this.spec.radius! : this.branch === 'warhead' ? 0 : this.branch === 'cluster' ? 1.75 : 1;
     const axis = DIRECTIONS[this.site.facing];
