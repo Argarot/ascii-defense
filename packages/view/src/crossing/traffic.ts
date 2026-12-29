@@ -209,8 +209,9 @@ export function portraitSheet(kind: EnemyKind, scale: 1 | 2 = 1) {
   if (scale === 2) {
     // Reuse the battlefield model at native glyph resolution. Centre it
     // in exactly twice the compact footprint so the HUD stays put.
-    const hull = modelPortrait(portraitBody(kind));
+    const hull = modelPortrait(portraitBody(kind), true);
     const tile = new Sheet(18, 12);
+    if (hull.cols > tile.cols || hull.rows > tile.rows) throw Error('Forecast hull exceeds its stamp');
     const left = Math.floor((tile.cols - hull.cols) / 2);
     const top = Math.floor((tile.rows - hull.rows) / 2);
     const stride = hull.cols * 3;

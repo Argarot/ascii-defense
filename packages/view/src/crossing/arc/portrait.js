@@ -3,9 +3,11 @@ import { relief } from './characters/relief';
 
 // Close forecast pennants have enough space to show the very same hardware
 // as the moving column. Measure the whole hull including the shield halo.
-export function modelPortrait(body) {
+export function modelPortrait(body, dense = false) {
   const pose = { i: 40, j: 40, u: 40.5, v: 40.5, body: { ...body, distance: 0 } };
-  const { cells } = relief([pose], 0, false, 'machine', []);
+  // The forecast HUD fits a three-glyph projection without cropping the
+  // shield or drummer. Board pennants keep their original compact model.
+  const { cells } = relief([pose], 0, dense, 'machine', [], dense ? 3 : 2);
   const parts = [...cells.values()];
   const xs = parts.map(p => p.x);
   const ys = parts.map(p => p.y);

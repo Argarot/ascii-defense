@@ -11,8 +11,7 @@ const camera = new World(1, 1);
 const [u0, v0] = camera.screen([0, 0, 0.048]);
 // Fit, detail and close views always use a 2×2 actor grid per terrain glyph.
 export const actorDensity = (detail) => detail === 2 ? 6 : detail ? 4 : 2;
-export function relief(poses, ms, detail, mode, shadows) {
-  const density = actorDensity(detail);
+export function relief(poses, ms, detail, mode, shadows, density = actorDensity(detail)) {
   const cells = new Map();
   const w = Object.create(camera);
   w.cols = w.rows = 16384;
