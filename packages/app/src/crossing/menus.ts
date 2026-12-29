@@ -1,4 +1,11 @@
-import { towerStats, TOWERS, type TowerKind, type Frame, type Relic } from '@ascii-defense/engine';
+import {
+  CANNON_MULTIPLIER,
+  towerStats,
+  TOWERS,
+  type TowerKind,
+  type Frame,
+  type Relic,
+} from '@ascii-defense/engine';
 import { button, desc, relicNames, relics } from './hud';
 import { lettering, icon } from './icons';
 
@@ -39,13 +46,15 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
         'Field manual',
         `
     <div class="manual">
-      <p>${icon('flag')}<span>Defend the blue Core for ${frame.waves} waves. Tap a road to trace it and inspect arriving groups. Times are relative to wave start.</span></p>
-      <p>${icon('gun', true)}<span>Build on green ground. Foundations open rough ground. Tap a tower to sell or specialise it once.</span></p>
-      <p>${icon('mortar', true)}<span>Aim Mortar or Laser along a grid axis before buying. Rotate freely from the tower panel. Missile cannot lock inside the orange ring.</span></p>
+      <p>${icon('flag')}<span>Defend the blue Core for ${frame.waves} waves. Tap a road to see groups and arrival times from wave start.</span></p>
+      <p>${icon('gun', true)}<span>Build on green. Foundations open rough ground. Tap a tower to sell or pick one permanent upgrade if offered.</span></p>
+      <p>${icon('mortar', true)}<span>Aim Mortar, Laser or Pressure Pump before buying. Rotate freely. Missile cannot lock inside the orange ring.</span></p>
+      <p>${icon('cannon', true)}<span><b>8 Cannon.</b> ${TOWERS.cannon.description}</span></p>
+      <p>${icon('pump', true)}<span><b>9 Pressure Pump.</b> ${TOWERS.pump.description}</span></p>
       <p>${icon('range', true)}<span>Place a relic beside your towers. Diagonals count. Move freely in combat. Prism expands the Mortar blast.</span></p>
       <p>${icon('foe')}<span>Waves follow automatically. Pause stops building. Drag to pan and pinch or scroll to zoom.</span></p>
     </div>
-    <p class="shortcuts">Space launch / pause \u00b7 F fit \u00b7 Esc back<br>1 Gunner / 2 Foundation / 3-7 towers / R rotate \u00b7 Q / W / E relics</p>` +
+    <p class="shortcuts">Space launch / pause \u00b7 F fit \u00b7 R rotate \u00b7 Esc back<br>1 Gunner / 2 Foundation / 3-9 towers \u00b7 Q / W / E relics</p>` +
           back(),
       )
     );
@@ -91,6 +100,9 @@ export function preview(linked: ReadonlySet<Relic>, kind: TowerKind = 'gun') {
   const gun = towerStats(kind, 4, 3, positions);
   const stat = (label: string, before: number, after: number) =>
     `<div class="stat"><span>${label}</span><span>${before} -&gt; <b class="${before === after ? '' : 'boost'}">${after}</b></span></div>`;
+  const charged = kind === 'cannon'
+    ? stat('Charged hit', base.damage * CANNON_MULTIPLIER, gun.damage * CANNON_MULTIPLIER)
+    : '';
   return `<div class="wiring" aria-hidden="true">${relics
     .map(
       (r) =>
@@ -99,6 +111,6 @@ export function preview(linked: ReadonlySet<Relic>, kind: TowerKind = 'gun') {
     .join('')}</div>
     <div class="bench">
       <div>${icon(kind)}<b>${TOWERS[kind].name}</b><small>${linked.size} linked</small></div>
-      <div>${stat('Damage', base.damage, gun.damage)}${stat('Shots / s', base.rate, gun.rate)}${kind === 'mortar' ? stat('Blast radius', base.radius!, gun.radius!) : stat('Max range', base.range, gun.range)}</div>
+      <div>${stat('Damage', base.damage, gun.damage)}${charged}${stat('Shots / s', base.rate, gun.rate)}${kind === 'mortar' ? stat('Blast radius', base.radius!, gun.radius!) : stat('Max range', base.range, gun.range)}</div>
     </div><p class="tower-note">${TOWERS[kind].description}</p>`;
 }

@@ -3,6 +3,7 @@ import {
   type TowerKind,
   type Facing,
   BRANCH_COST,
+  CANNON_MULTIPLIER,
   RELIC_BONUS,
   TICK_HZ,
   towerStats,
@@ -30,6 +31,8 @@ export const toolKeys = {
   '5': 'tesla',
   '6': 'missile',
   '7': 'laser',
+  '8': 'cannon',
+  '9': 'pump',
   q: 'haste',
   w: 'power',
   e: 'range',
@@ -118,7 +121,7 @@ export function inspector(
     const key = Object.keys(toolKeys)[tools.indexOf(id)].toUpperCase();
     return `<button class="tile ${id} ${active ? 'chosen' : ''} ${frame.scrap < cost ? 'poor' : ''}" data-act="${id}" aria-label="${nameOf(id)}" title="${help} (${key})" aria-pressed="${active}">
       <span class="badge">${icon(id)}</span>
-      <span class="tile-text"><b>${nameOf(id)}</b><small>${effect}</small></span>
+      <span class="tile-text"><b>${id === 'pump' ? 'Pump' : nameOf(id)}</b><small>${effect}</small></span>
       ${cost ? money(cost) : deployed ? '<em>Move</em>' : '<kbd>' + key + '</kbd>'}</button>`;
   }
   function section(title: string, body: string) {
@@ -131,7 +134,9 @@ export function inspector(
     const shape =
       tool === 'mortar'
         ? 'Impact 3 cells ahead. Blast radius ' + Number(stats.radius?.toFixed(2)) + '.'
-        : 'Pierces along a fixed line for ' + stats.range + ' cells.';
+        : tool === 'pump'
+          ? 'Hits the whole cone up to ' + stats.range + ' cells ahead. Pushes light enemies back.'
+          : 'Pierces along a fixed line for ' + stats.range + ' cells.';
     return section(
       'Aim',
       `<div class="featured">${icon(tool)}<strong>${def.name} / ${coordinate(island, selected)}</strong></div>
@@ -167,6 +172,8 @@ export function inspector(
     }</div>`;
 }
 
+const nextDamage = (gun: Gun) => gun.damage * (gun.charged ? CANNON_MULTIPLIER : 1);
+
 function gunInfo(gun: Gun, scrap: number) {
   const def = TOWERS[gun.kind];
   const fork = def.branches.find((b) => b.id === gun.branch);
@@ -184,13 +191,16 @@ function gunInfo(gun: Gun, scrap: number) {
         `<span title="${tip(r)}">${icon(r, true)} ${r === 'range' && gun.kind === 'mortar' ? '+25% blast' : desc(r)}</span>`,
     )
     .join('');
+  const damage = gun.kind === 'cannon'
+    ? fact('Next hit', gun.charged ? '<span class="charged">Charged ' + nextDamage(gun) + '</span>' : 'Normal ' + gun.damage)
+    : fact('Damage', gun.damage);
   return `<div class="featured">${icon(gun.kind)}<div><strong>${fork?.name ?? def.name}</strong><small>${def.summary}</small></div></div>
-    <div class="stats">${fact('Damage', gun.damage)}${fact('Rate', +gun.rate.toFixed(3) + ' / s')}${fact(gun.kind === 'mortar' ? 'Blast radius' : 'Range', gun.kind === 'mortar' ? Number(gun.radius?.toFixed(2)) : reach(gun))}${fact('Kills', '<span id="kills">' + gun.kills + '</span>')}</div>
+    <div class="stats">${damage}${fact('Rate', +gun.rate.toFixed(3) + ' / s')}${fact(gun.kind === 'mortar' ? 'Blast radius' : 'Range', gun.kind === 'mortar' ? Number(gun.radius?.toFixed(2)) : reach(gun))}${fact('Kills', '<span id="kills">' + gun.kills + '</span>')}</div>
     ${gun.facing !== undefined ? compass(gun.facing) : ''}
     <div class="benefits">${benefits || 'No linked relics'}</div>
     ${
-      fork
-        ? '<p>' + fork.description + '</p>'
+      fork || !def.branches.length
+        ? '<p>' + (fork ?? def).description + '</p>'
         : cap('Specialise once') + def.branches.map((b) => upgrade(b.id, b.name, b.description)).join('')
     }
     ${button('sell', 'Sell ' + def.name, 'Sell ' + def.name + ' ' + money(gun.refund), 'secondary')}`;
@@ -245,7 +255,7 @@ export function hint(frame: Frame, island: Island, hover: number, selected: numb
   }
   if (gun)
     return (
-      coords + TOWERS[gun.kind].name + ' \u00b7 ' + gun.damage + ' damage \u00b7 ' + gun.kills + ' kills'
+      coords + TOWERS[gun.kind].name + ' \u00b7 ' + nextDamage(gun) + ' damage \u00b7 ' + gun.kills + ' kills'
     );
   if (r) return coords + relicNames[r] + ' \u00b7 ' + desc(r);
   if (cell < 0)
