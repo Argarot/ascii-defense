@@ -75,7 +75,23 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
       { id: 'sweep', name: 'Sweep', description: 'Widen the beam to cover one extra cell on each side.' },
     ],
   },
+  cannon: {
+    directional: false,
+    name: 'Cannon', cost: 105, range: 4, minRange: 0, damage: 30, rate: 1,
+    summary: 'Charged shot',
+    description: 'Opens with a double hit. Recharges after a gap in fire.',
+    branches: [],
+  },
+  pump: {
+    directional: true,
+    name: 'Pressure Pump', cost: 80, range: 3, minRange: 0, damage: 10, rate: 1,
+    summary: 'Pushback cone',
+    description: 'A jet pushes light enemies back half a cell. Heavies and Carriers hold ground.',
+    branches: [],
+  },
 };
+
+export const PUMP_SPREAD = 0.6; // half-width per cell along the jet
 
 export const DIRECTIONS = [
   { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 },
