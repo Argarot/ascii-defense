@@ -31,15 +31,18 @@ the next battle is interesting.
 | Priority | What players should be able to do | Evidence of a miss |
 | --- | --- | --- |
 | Interpret the island | Explain why this bend, junction or rough site suits a particular defence. | Put the same guns in the same relative places without looking at routes. |
+| Exploit enemy behaviour | Predict how enemies will help one another and turn that action to the defence's advantage. | Recognising the formation only tells the player which counter to buy. |
 | Commit and adapt | Specialise early, then recover by investing elsewhere at a cost. | The first error decides the run, or selling and rebuilding is always free in practice. |
 | Create exceptional builds | Let an ordinary weapon outperform an expensive one through positioning and interactions. | The most expensive weapon always carries, or one exact recipe carries every island. |
 | Read pressure and relief | Identify a new threat and see where the response stopped it. | Only the health counter explains a crisis. |
 | Want another attempt | Know a different decision worth testing after a loss or win. | Retry solely for currency, a better starting roll or a required drop. |
 
-**Direction.** Preserve the pleasure of occasionally assembling something
-absurdly strong. Judge how often an identical solution is available, how
-much it asks the player to sacrifice and how it fails. A rare spectacular
-victory alone is a poor reason to weaken a combination.
+**Direction.** Reward commitment within a battle. Filling the island with
+copies of a weapon the player worked to evolve can be a spectacular payoff.
+Judge variety across battles by how the defence wins. If the same evolution,
+placement and tactics solve successive runs, different damage colours or
+tower counts do little for replay value. A familiar family can still offer
+a different game when its new behaviour changes where or why it works.
 
 ## The whole player journey
 
@@ -227,6 +230,13 @@ threat, then bring it back with an escort at the finish. Expose the cue,
 consequence and at least two credible answers. A hard immunity to one
 effect can be exceptional. Avoid making one named weapon mandatory.
 
+**Direction.** Give players reasons to allow, prevent or redirect an
+enemy action. Make the cause and the opportunity visible in the fight.
+Compare two battles against the same army through their final waves.
+The same opening is fine if later investment, placement or specialisation
+can change how the defence wins. A universal late build, including one
+support branch that makes every discovery work, is a warning sign.
+
 **Acceptance.** Compare all three populations on the same island in the
 lab. Hold starting funds and relic access steady, record actual kill
 income and look for changes to purchase order, location, facing and
@@ -260,11 +270,25 @@ It cannot settle the design of duplicates, same-stat stacking or compounded
 bonuses. Earlier discussions favoured allowing extreme combinations when
 there is a real investment.
 
-**Direction.** Early discoveries can change the main weapon. Visible effects
+**Direction.** Earn discoveries during combat. A tower family remembers
+each invention for the rest of this battle. The player chooses which
+individual towers to equip, including later purchases. Reusing a design
+does not require inventing it again. A new battle starts without it.
+How discoveries arrive, how the player assembles them, installation costs
+and the role of placed relics remain open. The three starting relics
+demonstrate the artwork and links. Future battles should make players
+earn their discoveries.
+
+Keep ordinary combat viable without a particular discovery. A small trial
+can test whether a player understands a change and acts on it. Judging
+replay value requires enough variety to pursue, miss and adapt several
+combinations.
+
+Early discoveries can change the main weapon. Visible effects
 can trigger one another, including through enemy behaviour. A chain can
 consume a whole formation if every step has a fresh cause. Let players
 invest in the strength of an existing effect, including control. Check
-whether apparently different chains still reward the same opening purchase.
+whether different chains still lead to the same tactics in the final waves.
 A smaller number of exceptional combinations can require known prerequisites.
 Show met and missing conditions. Qualifying makes an outcome possible.
 Offers remain uncertain. An early choice should open several attractive
@@ -276,11 +300,12 @@ poison or chill the defence already applies. A marsh alone grants no poison.
 Compare investing directly in an active effect. Enemy-derived traits,
 weapon links and effects on the road are candidate delivery methods.
 
-**Proposal.** First compare a fixed offer with enough remaining
-battle to act. Then vary the offer against the same threats. Try the desired
-combination, a useful alternative and a run that never sees it. Watch for
-a visibly different build after the decision. If every player takes the
-largest number, revisit the interactions before expanding the pool.
+**Trial on paper.** Keep the base weapon's attack pattern recognisable.
+Try fitting parts to visible stages of a shot and previewing what happens.
+Compare the same parts used in different ways against the same threats.
+Then vary the salvage, including a run missing a favourite part. Check
+what the player chooses to build next and whether the plans still differ
+at the finish. Avoid requiring a recipe manual or a visit for every drop.
 
 **Active ability direction.** Let an ordinary defence operate on its own.
 An occasional active intervention can turn a breach. Explore the placed
@@ -384,7 +409,7 @@ an equivalent restorable state. A seed alone cannot survive a generator change.
 | Miners, ore, aspects, shards and permanent research | Parked. In-battle investment is a separate question. | A sacrifice for future runs improves this battle too. |
 | Doctrines, consumable loadouts, recipe order and rarity trees | Parked. Keep discovery and an occasional rescue as goals. | A missing decision survives the simpler relic tests. Show the added decision time and inventory burden. |
 | Heat, Variants, alternate Cores, daily and endless challenges | Parked. Define the standard finish first. | Repeated full battles reveal demand for a named challenge. Protect victory on any optional continuation. |
-| Territorial competition, mandatory escalation with research | Outside the current direction. | Reconsider only with a fresh strategic brief that protects experimentation. |
+| Territorial competition, research arms race | Parked. Upgrading enemies in response to research could reward avoiding research. | Reconsider only with a fresh strategic brief that protects experimentation. |
 | Commercial model and additional platforms | No release commitment. | Review after the audience, distribution and benefits are clear. Protect fair play. |
 
 ## Product acceptance

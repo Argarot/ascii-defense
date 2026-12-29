@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D120 · COM.3 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D123 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Agreement](../AGENTS.md)
 
 The director approved the combined Arc revision in [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/).
@@ -26,19 +26,25 @@ playable baseline on `main`. Keep one game. The archive is on
 
 ## Next session
 
-**Director review · army proposal.** [D118–120](ROADMAP.md#decisions)
-stand. The [matched experiments](lab/armies.md) are headless only.
-The live game still has six weapon families and one paid branch choice.
-Earlier playtesting found one of each near relics covered almost everything.
-The live controls confirm several reliable fixed openings.
+**Director review · family inventions.** [D122–123](ROADMAP.md#decisions)
+settle the scope. Reward building many copies of a hard-earned weapon.
+Watch for the same solution repeatedly winning different battles. The
+family keeps an invention until battle end. Fit each tower individually.
+The [pacing study](lab/forge-pacing.md) measured opportunities to fire
+and estimated workload. It could not measure replay value.
 
-Follow [the next session](ROADMAP.md#the-next-session). Bring the
-Convoy and Raid contrast in chat. Include the Press breakpoint and the
-alternative of buying another Gunner instead of specialising now.
+Follow [the next session](ROADMAP.md#the-next-session). The proposal is
+to modify a visible part of a shot. Compare Gas on an arc with Arc on a
+gas cloud. Consider a cutaway of the ammunition or learning from a failed
+hit as alternatives. No recipe, loot source, pricing, build or release
+is approved. The live Forge remains a preview. The starting relics were
+for visual review. Keep them out of combat controls unless testing them.
+
+The [matched army experiments](lab/armies.md) are headless only.
 The encounter reviewer challenged the Press before seeing branches.
 It earned a conditional role upstream in the model. Whether a player
 can see it remains open under [COM.3](https://github.com/Argarot/ascii-defense/issues/469).
-No roster, shield, economy or release decision follows from those trials.
+No roster, shield or economy decision follows from those trials.
 Keep reviews concise and in chat. No PDFs.
 
 Next visual comparison, subject to that review, is heavier vehicle-like
