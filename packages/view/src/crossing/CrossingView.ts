@@ -1,5 +1,5 @@
 import {
-  towerStats,
+  towerStats, TOWERS,
   type Facing,
   type Frame,
   type Island,
@@ -110,7 +110,7 @@ export class CrossingView extends GlyphCamera {
       frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);
     let guide: { site: Site; facing: Facing } | undefined;
     const model =
-      preview > 0 && anchor && (previewKind === 'mortar' || previewKind === 'laser')
+      preview > 0 && anchor && previewKind && TOWERS[previewKind].directional
         ? {
             ...towerStats(previewKind, anchor.id, map.width, frame.relics),
             kind: previewKind,
@@ -124,7 +124,7 @@ export class CrossingView extends GlyphCamera {
         : undefined;
     if (preview > 0 && anchor) {
       coverage(this.land, anchor, previewKind ?? 'gun', preview, minRange, facing, radius ?? model?.radius);
-      if (previewKind === 'mortar' || previewKind === 'laser') guide = { site: anchor, facing };
+      if (previewKind && TOWERS[previewKind].directional) guide = { site: anchor, facing };
     } else if (preview === 0 && inspection) {
       const p = sites[inspection.cell];
       coverage(

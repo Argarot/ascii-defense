@@ -1,4 +1,4 @@
-import { inFootprint, type Facing, type TowerKind } from '@ascii-defense/engine';
+import { inFootprint, TOWERS, type Facing, type TowerKind } from '@ascii-defense/engine';
 import type { Landscape, Site } from './landscape';
 import { letters } from './lettering';
 import { ring, type Point, type World } from './projection';
@@ -24,7 +24,7 @@ export function coverage(
   radius?: number,
 ) {
   const w = land.world;
-  const directed = kind === 'laser' || kind === 'mortar';
+  const directed = TOWERS[kind].directional;
   for (const site of land.sites) {
     if (site.terrain === 'void') continue;
     const dx = site.x - p.x,

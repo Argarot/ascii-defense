@@ -152,7 +152,7 @@ export class Battle {
     const kind = action.kind === undefined ? 'gun' : action.kind;
     if (typeof kind !== 'string' || !Object.hasOwn(TOWERS, kind)) return 'Unknown tower';
     if (action.facing !== undefined && !validFacing(action.facing)) return 'Invalid direction';
-    const facing = kind === 'mortar' || kind === 'laser' ? action.facing ?? 0 : undefined;
+    const facing = TOWERS[kind].directional ? action.facing ?? 0 : undefined;
     const cost = TOWERS[kind].cost;
     if (this.scrap < cost) return 'Not enough Scrap';
     this.scrap -= cost;

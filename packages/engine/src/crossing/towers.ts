@@ -3,6 +3,7 @@ import type { Branch, Facing, Relic, TowerKind } from './types';
 
 interface TowerDef {
   name: string;
+  directional: boolean;
   cost: number;
   range: number;
   minRange: number;
@@ -15,6 +16,7 @@ interface TowerDef {
 
 export const TOWERS: Record<TowerKind, TowerDef> = {
   gun: {
+    directional: false,
     name: 'Gunner', cost: 60, range: 4, minRange: 0, damage: 8, rate: 2,
     summary: 'Single target',
     description: 'Rapid shots at the enemy closest to the Core. Good for catching leaks.',
@@ -24,6 +26,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   frost: {
+    directional: false,
     name: 'Frost', cost: 75, range: 3, minRange: 0, damage: 4, rate: 1,
     summary: 'Slowing pulse',
     description: 'Chill all targets in range for 0.7s. They move 40% slower. Slows refresh.',
@@ -33,6 +36,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   mortar: {
+    directional: true,
     name: 'Mortar', cost: 80, range: 3, minRange: 0, damage: 16, rate: 0.625,
     summary: 'Fixed blast',
     description: 'Aim 3 cells ahead. Fires if an enemy will be inside the blast in 0.7s.',
@@ -42,6 +46,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   tesla: {
+    directional: false,
     name: 'Tesla', cost: 115, range: 3.5, minRange: 0, damage: 14, rate: 1.25,
     summary: 'Chain lightning',
     description: 'Double shield damage. Arc to 3 targets, keeping 70% damage per jump.',
@@ -51,6 +56,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   missile: {
+    directional: false,
     name: 'Missile', cost: 160, range: 8, minRange: 3.5, damage: 32, rate: 0.5,
     summary: 'Homing splash',
     description: 'Track one target. Nearby enemies take half damage. Blind inside 3.5 cells.',
@@ -60,6 +66,7 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     ],
   },
   laser: {
+    directional: true,
     name: 'Laser', cost: 140, range: 6, minRange: 0, damage: 12, rate: 1,
     summary: 'Piercing beam',
     description: 'Rotate along a road. Pierce every enemy in a straight line.',

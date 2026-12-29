@@ -33,7 +33,7 @@ for (const population of mode === 'all' ? populations : [mode === 'seeded' ? und
   console.log('| Tower | Branch | Repeat with relics | Add Gunners | Add Gunners with relics |');
   console.log('| --- | --- | ---: | ---: | ---: |');
   for (const [kind, def] of Object.entries(TOWERS)) {
-    for (const branch of def.branches) {
+    for (const branch of [{ id: null, name: 'Base' }, ...def.branches]) {
       const wins = plans.map(([repeat, link]) =>
         islands.filter(map => playArsenal(map, kind, branch.id, repeat, link, population).phase === 'won').length);
       console.log('| ' + [def.name, branch.name, ...wins].join(' | ') + ' |');
