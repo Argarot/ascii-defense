@@ -80,12 +80,7 @@ won 462. Moving both one wave later won 354. Charging 20 per fit at the
 original gate won 392. Earlier access also changes spending. This test
 cannot isolate discovery timing from upgrades.
 
-**Challenge.** The repeated-order search alone used Missile before the
-impact-position fix. Treat both the shortlist and its numbers below as
-provisional until rerunning `repeat 256` with the correction. The sweep,
-paired deals and single-copy check never use Missile.
-
-Try every repeating triple in the eight live families
+**Challenge.** Try every repeating triple in the eight live families
 without discoveries, plus Deep Chill versions from kill 10. Rank the
 681 plans on eight maps from 375500, check the top 16 on 48 from 375600
 and replay two finalists on the 256 test maps. Frost, Cannon, Missile
@@ -93,6 +88,10 @@ with Deep Chill won 371/512 Convoys, 488 Swarms and 490 Raids. The other
 armies use the same timing and flank without changing escorts. The
 experimental Pendulum cycle above still beats the late response against
 Convoy. Challenge that machine before adding more parts.
+
+Only the repeated-order search used Missile. Rerunning `repeat 256`
+with the impact-position fix at `8e395f7` reproduced both finalists
+and every reported score.
 
 Run from the repository root with Node 22+. The [script](../../tools/crossing-encounter.mjs)
 uses the [experimental Forge](../../packages/harness/src/lab/forge/trial.ts)
