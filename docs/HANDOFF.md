@@ -45,6 +45,10 @@ WebKit touch checks in both orientations. Check the current run when resuming.
 settle the scope. Reward building many copies of a hard-earned weapon.
 Watch for the same solution repeatedly winning different battles. The
 family keeps an invention until battle end. Fit each tower individually.
+Start with [the blind build](lab/brute.md), [spending and branches](lab/commitments.md)
+and [the joint study](lab/forge-joint.md). The latter compares an offline
+pool of 32 weapons, 35 enemy variants and two sets of 24 parts. These are
+test cases. No recipe, roster change or balance adjustment has approval.
 Compare against [both repeated builds](lab/forge-pacing.md#eight-weapon-controls).
 The travel trigger in those notes only measured possible activations.
 The [pacing study](lab/forge-pacing.md) measured opportunities to fire
