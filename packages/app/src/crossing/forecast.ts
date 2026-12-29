@@ -21,7 +21,8 @@ type Schedule = (typeof WAVES)[Population][number];
 const number = (n: number) => String(n).padStart(2, '0');
 function portrait(kind: EnemyKind) {
   const { url, width, height } = enemyPortrait(kind);
-  return `<img class="portrait" alt="" width="${width}" height="${height}" src="${url}">`;
+  const detailed = enemyPortrait(kind, 2);
+  return `<img class="portrait" alt="" width="${width}" height="${height}" src="${url}" srcset="${detailed.url} 2x">`;
 }
 
 export function overview(frame: Frame) {

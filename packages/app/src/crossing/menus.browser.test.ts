@@ -3,9 +3,26 @@ import { glyphImage, headingRows } from '@ascii-defense/view';
 import { Battle, BRANCH_COST, generateCellIsland, TOWERS, towerStats, type Relic } from '@ascii-defense/engine';
 import { hint, inspector, toolKeys, tools, weapons } from './hud';
 import { motifs, minis } from './motifs';
+import { icon } from './icons';
 import { preview, screen } from './menus';
 
 describe('Crossing interface', () => {
+  it('supplies a denser glyph drawing of every stamp without resizing its control', async () => {
+    const marker = document.createElement('div');
+    for (const name of Object.keys(motifs) as (keyof typeof motifs)[]) {
+      for (const compact of [true, false]) {
+        marker.innerHTML = icon(name, compact);
+        const base = marker.querySelector('img')!;
+        expect(base.srcset, name).toMatch(/ 2x$/);
+        const dense = new Image();
+        dense.src = base.srcset.slice(0, -3);
+        await dense.decode();
+        expect(dense.naturalWidth, name).toBe(base.width * 2);
+        expect(dense.naturalHeight, name).toBe(base.height * 2);
+      }
+    }
+  });
+
   it('can render every motif and heading at native glyph size', () => {
     for (const rows of [...Object.values(motifs), ...Object.values(minis), headingRows('ASCII Defence')]) {
       const { width, height } = glyphImage(rows, 0x73efd0);

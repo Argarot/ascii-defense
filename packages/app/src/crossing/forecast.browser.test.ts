@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Battle, generateCellIsland, WAVES, ENEMY } from '@ascii-defense/engine';
+import { enemyPortrait } from '@ascii-defense/view';
 import { briefing, laneGroups } from './forecast';
 
 describe('Incoming enemies', () => {
@@ -26,6 +27,9 @@ describe('Incoming enemies', () => {
             const active = inspector.querySelectorAll('.pack[aria-pressed=true]');
             expect(active).toHaveLength(1);
             expect(active[0]).toBe(inspector.querySelectorAll('.pack')[group]);
+            const portrait = active[0].querySelector('img')!;
+            expect(portrait.src).toBe(enemyPortrait(g.kind).url);
+            expect(portrait.srcset).toBe(enemyPortrait(g.kind, 2).url + ' 2x');
           }
         }
     }
