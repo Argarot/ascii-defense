@@ -18,18 +18,19 @@ The first wave is shared. Tap either road to see the differences from wave two.
 
 1. Follow the roads from the orange flags to the blue Core. Build towers
    on green cells. A foundation opens a rough brown cell for construction.
-   Aim a Mortar or Laser before buying. Select its base to rotate for free.
+   Aim a Mortar, Laser or Pressure Pump before buying. Select its base to rotate for free.
 2. Place a relic beside one or more towers to increase their damage,
    range or firing speed. You can move it for free during combat.
-3. Launch the first wave. Tap a tower's base to buy one of two
-   permanent specialisations. Later waves start automatically.
+3. Launch the first wave. Try Cannon against spaced attackers or aim a
+   Pressure Pump into a busy bend. The original six towers each offer two
+   permanent specialisations. Tap the base to inspect or upgrade.
 
 Drag to pan, scroll or pinch to zoom, and press **F** to fit the island.
 **Space** launches or pauses. Pick **Retry same island** to try another
 strategy. Reloading ends the run. This playtest has no saved progression.
 
 Open **Menu → Forge** to test combinations of the three relics on
-Gunner, Frost, Mortar, Tesla, Missile or Laser. Link or unlink them to see how damage, fire rate and range change.
+any of the eight towers. Link or unlink them to see how damage, fire rate and range change.
 The preview costs nothing and leaves the island untouched. **Menu → Field
 manual** shows the controls. See the [playable release plan](docs/ROADMAP.md#playable-release-plan)
 for upcoming work.

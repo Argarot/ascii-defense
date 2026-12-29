@@ -23,13 +23,20 @@ population.
 The [weapon catalogue](../packages/engine/src/crossing/towers.ts) feeds
 the engine, placement hints, inspector and Forge. The worker validates
 specialisations and owns flight time, impact, chill and kill attribution.
-Mortar and Laser use four cardinal bearings. The shared `inFootprint`
+Mortar, Laser and Pressure Pump use four cardinal bearings. The shared `inFootprint`
 function checks cell centres for previews and continuous positions for
 combat. Mortar uses the predicted position at impact. Rotation preserves
 the firing clock and launched payloads. [Combat comparisons](../packages/engine/src/crossing/precision.ts)
 treat differences below 1e-9 as ties at exact boundaries. Pausing or
 changing speed settles ticks already due at the old rate and preserves
 the fractional tick remaining. A long suspension drops the backlog.
+
+Follow [tower delivery](design/add-tower.md) when adding a family. The
+build tray, Forge, lab and browser purchase checks use the same registry.
+An empty branch list is valid. A Cannon's readiness belongs to the gun
+snapshot. Each shot retains its charge state at launch. A Pump volley
+animates one jet even when several enemies are hit. Its displacement
+cooldown belongs to each victim so neighbouring Pumps share the limit.
 
 The view draws the snapshots with fractional tick interpolation.
 [CrossingView](../packages/view/src/crossing/CrossingView.ts) draws Arc

@@ -13,7 +13,7 @@ often felt interchangeable and the island mostly changed how efficiently
 the same plan worked. The encounter update
 tests whether different threats and firing zones change the plan itself.
 Each generated island now draws one of three eight-wave populations.
-Six weapon families, twelve specialisations, three starting relics and
+Eight weapon families, twelve specialisations, three starting relics and
 one difficulty remain available.
 
 **Priority.** Build playable content and mechanics in integrated increments.
@@ -22,16 +22,16 @@ the encounter is playable. Give new content provisional values. Reserve
 deliberate balancing for dedicated sessions with representative encounters.
 Keep the [opening comparisons](lab/arsenal.md) as input for those sessions.
 
-**Review cadence.** Six recorded entries follow the last scheduled review.
-The [approved Arc artwork](design/visual-direction.md#playable-baseline) is now in
-the battle. ART.1 stays open for threat recognition, tablet performance
-and the interface. The [arsenal review](#what-earns-a-place-in-the-roster)
-sets design criteria. The playable roster and release scope are unchanged.
-The director still won with one of each tower
-beside relics and stopped tracking threats once Tesla and Missile Rack
-were up. Keep this question about tactics separate from legibility.
+**Combat design review · D118–125.** The director could win with one of
+each tower beside relics and stopped tracking threats after Tesla and
+Missile went up. The [army trials](lab/armies.md) tested the roster in
+isolation. They leave the player's incentive to change builds unproven.
+Reward committing to one weapon within a battle. Watch for repeatedly
+winning different battles the same way. Preserve paid choices until we
+can compare them with inventions. [Cannon and Pump](#combat) add two
+delivery methods. Threat recognition and pacing remain open.
 
-**Last design review: 2026-09-19, after done row 38.**
+**Last design review: 2026-12-29, after done row 48.**
 
 The creative brief and single-battle review closed Phases I and II.
 The engineering review covered only the first playable work. Review the
@@ -61,7 +61,7 @@ player availability, revision cost and release scope.
 | Sequence | Likely sessions from this point | Prerequisite | What the player gains | Decision before proceeding |
 | --- | ---: | --- | --- | --- |
 | [Island](#island) | Adopted | Cell generator selected | Wider coast and ground access at fit | Revisit exposure alongside terrain and biome interactions |
-| [Combat](#combat) | 6–11 | Three populations and six weapon families available | Visual review in sections, threat recognition, speed controls, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
+| [Combat](#combat) | 6–11 | Three populations and eight weapon families available | Visual review in sections, threat recognition, speed controls, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
 | [Discovery](#discovery) | 3–6 | Distinct answers to a known threat | Earned discoveries, visible combinations, one intervention and a more useful Forge | Does a run diverge when a hoped-for offer is missing? |
 | [Full battle and alpha](#full-battle-and-alpha) | 7–12 | Integrated battle review and production approval | Longer encounters, varied populations, complete navigation, teaching, feedback and a reason to retry | Which content and duration merit shipping? |
 | [Continuity](#continuity) | 4–9 if included | Evidence that individual battles hold up | A meaningful next battle, safe persistence and possibly a cycle | What survives, what expires, and is this required at release? |
@@ -96,11 +96,12 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**Design review · family inventions and the arsenal.** D122–124 define
-who keeps an invention, how to judge variety and the breadth of the first
-playable change. The [army comparison](lab/armies.md) and
-[pacing checks](lab/forge-pacing.md) leave the assembly method open.
-The [live battle](https://argarot.github.io/ascii-defense/?seed=1) is unchanged.
+**Forge · earned family inventions.** D122–125 define who keeps an
+invention, how to judge variety and the breadth of the first playable
+change. Review a physical assembly with a preview of the attack across
+[all eight families](PRD.md#towers-specialisation-and-experience). Show
+where the parts came from and the choice to fit a second copy.
+The [pacing checks](lab/forge-pacing.md) inform the workload.
 
 1. Review the expanded arsenal, upgrade roles and component pool together.
    Check each proposed family without upgrades and each part against
@@ -143,6 +144,7 @@ wave tests the population's main threat. A boss remains future work.
 | COM.2 | ENC.1 | Implemented for playtest. A fixed blast, aimed beam and broad hunting area reward different locations. Tesla interrupts groups or concentrates its damage. | Compare free rotation against purchasing another firing position. Try the same opening across all three populations. |
 | ENC.2 | COM.2 | Implemented for playtest. Introduce a behaviour and bring it back in a mixed formation. | Show two plausible responses, including a branch change on an existing family. Keep the geography stable for this comparison. |
 | COM.3 | ENC.2 | Check [base purchases](PRD.md#towers-specialisation-and-experience) at their intended cost and stage. | Demonstrate a useful unassisted action before a branch, a reason to keep it and a poor matchup. Revise or withhold any family whose first useful action costs a second purchase. |
+| COM.4 | COM.3 criteria | Add Cannon and Pressure Pump through [the tower workflow](design/add-tower.md). Keep all twelve paid branches. [#477](https://github.com/Argarot/ascii-defense/issues/477) | Does the Cannon want gaps in traffic? Compare pushing across an existing firing zone with Frost at the same bend. |
 | ART.1 | ENC.2 | D117 brings Arc into play. Check road machines under mixed fire and measure tablet performance before the next model and lettering pass. | Follow one threat under overlapping fire at fit and close zoom. If the action disappears, remove visual competition first. Retain ground picking. |
 | TIME.1 | ENC.1 | Give the player slow, everyday and fast speed during a real purchase. Use the existing replay as a reference. | Record time to notice, select and afford the action. If input consumes the window, fix the controls. Compare identical simulated outcomes at every rate. |
 | ECO.1 | COM.1, ENC.2 | Cap numerical XP from time and kills. Make a newly purchased specialist helpful in a late wave. Show remaining growth, permanent forks and refund. | Compare a veteran, a late addition and a replacement bought from sale. Test kill concentration and parking. Delay extra tiers if one fork is still automatic. |
@@ -151,9 +153,10 @@ wave tests the population's main threat. A boss remains future work.
 
 ### What earns a place in the roster
 
-**Concepts for review.** The [six live families](PRD.md#towers-specialisation-and-experience)
-remain playable. The combat designer must defend each base purchase with
-the branch names hidden. These examples need playtests under COM.3.
+**Concepts for review.** The [eight live families](PRD.md#towers-specialisation-and-experience)
+include the base Cannon and Pump. Frost stays for a direct playtest.
+The proposed branches in this table remain hypotheses. Evaluate each
+unassisted purchase under COM.3 with the branch names hidden.
 
 | Candidate | Why buy the base and sometimes keep it? | Possible first choices |
 | --- | --- | --- |
@@ -349,7 +352,9 @@ further expansion if the six-entry limit arrives first.
 | ~~46~~ | Cell-based generation trial | [Implementation](https://github.com/Argarot/ascii-defense/pull/449), [lab](lab/cell-islands.md) | Default retained during review. |
 | ~~47~~ | Default cell islands and six tower families | [Playtest](design/build-one.md), [evidence](lab/arsenal.md) | D102–103. Revisit geography with biomes. Challenge dominant plans with a second formation. |
 | ~~48~~ | Three populations, directional weapons and on-road forecasts | [Encounter rules](PRD.md#enemies-and-encounter-design), [technical checks](design/crossing-plan.md#build-2--make-a-purchase-matter) | D105–109. Test whether the threat changes the plan. |
-| **Design review · family inventions in combat** | *(NEXT · COM.3, REL.1, ART.1)* | [Pacing](lab/forge-pacing.md) · [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Can a player anticipate what a modified weapon will do and choose a site for its next copy? |
+| Combat design review | D118–124. Commit within a battle, change the solution between battles. | [Army trials](lab/armies.md) · [Pacing](lab/forge-pacing.md) | The cost of fitting an invention and the role of branches need a joint test. |
+| ~~49~~ | Cannon and Pressure Pump, tower delivery workflow | [Issue #477](https://github.com/Argarot/ascii-defense/issues/477) · [Workflow](design/add-tower.md) | D125. Compare charge and displacement with existing roles. |
+| **Forge · earned family inventions** | *(NEXT · REL.1, COM.3)* | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
 
 ## Active work
 
@@ -383,6 +388,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D125 | **Build Cannon and Pressure Pump first, then return to the Forge.** Reuse the reserved heavy Gunner art on Cannon, keep existing upgrades and let a specialist team own delivery from the agreed function through Pages. | COM.4, ART.1, REL.1 | Approved for playtest. Both start as base weapons. The team retained Frost for comparison. Replacement, new branches and balance remain open. |
 | D124 | **Design the Forge and the larger arsenal together.** The first playable pool must support several builds across families. The three-part, two-tower version is rejected. Protect distinct tower and upgrade roles. Reassess whether separate paid specialisations still earn their place. | COM.3, ECO.1, REL.1–3 | Scope constraints agreed. Ordered assembly preferred. Lineup, branch changes, structural parts and build scope open. |
 | D123 | **Invent once per battle, fit per tower.** A family retains the technology it develops until the battle ends. Existing and future towers can use it individually. Keep the decision to equip a copy separate from the creative work. | REL.1–3 | Agreed direction. Acquisition, assembly, costs and implementation open. |
 | D122 | **Reward commitment within a battle.** Mass producing one evolved tower can be the payoff. Compare late tactics across runs, including consecutive encounters with the same army. A reliably repeatable solution that plays the same way is the failure. | COM.3, ENC.2, REL.3 | Agreed criterion. [Firing counts](lab/forge-pacing.md) cannot establish convergence. |

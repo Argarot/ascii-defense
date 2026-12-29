@@ -99,7 +99,7 @@ exposure and formation before reducing legal space.
 
 **Live.** Start with 180 Scrap and 20 Core HP. At launch choose between
 three basic guns and a smaller specialised defence. A Gunner costs 60,
-and a permanent specialisation on any tower costs 40. The first foundation costs 20 and each subsequent one 10 more.
+and a permanent specialisation costs 40 where offered. The first foundation costs 20 and each subsequent one 10 more.
 A sale refunds 70% of the tower and its purchased branch, rounded to the nearest Scrap. The foundation
 is outside that refund. Opening examples use actual costs.
 
@@ -108,6 +108,7 @@ is outside that refund. Opening examples use actual costs.
 | Three ready Gunners | 0 | Cover multiple stretches, wait for kill income before committing a fork. |
 | Frost, Gunner and one fork | 5 | Give one gun more time to fire or invest in breaking shields. |
 | Mortar, Gunner and a foundation | 20 | Open a site three cells from a bend and let the Gunner catch survivors. |
+| Cannon and Frost | 0 | Catch the lead attacker with a charged shot and slow the pack. |
 
 Kills award Scrap. Each wave after the first pays 20 when launched.
 Rejected actions charge nothing. At zero Core HP the fight ends. Survive
@@ -132,7 +133,9 @@ hypothesis until the reference speed and meaningful decisions are measured.
 
 ## Towers, specialisation and experience
 
-**Live.** Buy one permanent branch or keep the base weapon. Selling permits
+**Live.** The first six families each offer one permanent choice between
+two branches. Cannon and Pressure Pump are base weapons for this playtest.
+Keep any weapon unmodified if preferred. Selling permits
 a new choice at that site. When an attack needs a primary target, it
 normally picks the eligible enemy closest to the Core by remaining road
 distance. Warhead prioritises remaining HP plus shield. Rates below are
@@ -148,13 +151,25 @@ supply the inspector, build costs and Forge.
 | Tesla | 115 | 3.5 | 14 × 1.25 | Double shield damage. Three targets, two-cell jumps, 70% damage retained per jump. | Relay reaches five targets with three-cell jumps and slows 40% for 0.3 s. Surge doubles the first hit and jumps once for half that hit. |
 | Missile | 160 | 3.5–8 | 32 × 0.5 | Track for 0.45 s. Splash deals half damage within one cell. | Warhead hunts the toughest target, doubles the direct hit and loses splash. Cluster extends splash to 1.75. |
 | Laser | 140 | 6 | 12 × 1 | Pierce every enemy within 0.3 cells of a fixed line | Focus triples the hit nearest the Core in the beam. Sweep reaches one cell either side of the line. |
+| Cannon | 105 | 4 | 30 × 1 | Arrives charged. A shot after at least 1.5 game seconds without firing deals 60 damage. | Base only |
+| Pressure Pump | 80 | 3 ahead | 10 × 1 | Hit the entire cone. Push surviving light bodies back half a cell along their own route. | Base only |
 
-Mortar and Laser face one of four grid directions. Preview the covered
+Mortar, Laser and Pressure Pump face one of four grid directions. Preview the covered
 road cells before confirming the purchase. Rotate with the compass or
 R before building or during play, for free. Rotation preserves the firing
 timer and shells already in flight. The Mortar fires only when it expects
 an enemy inside its blast at impact. A later slow or speed boost can
 change who gets hit.
+
+Cannon can fire ordinary rounds while recharging. Each shot restarts
+the charge timer. Ember boosts both hits. Overclock shortens the firing
+interval while leaving the gap needed to recharge unchanged.
+
+The Pump widens by 0.6 cells on either side per cell forward. Prism
+extends the whole cone. Heavy and Carrier take damage but resist the
+push. Allow at most one push per enemy per game second across all Pumps.
+A pushed enemy can be hit again immediately. Frost remains available
+to compare slowing a group with sending it back through a firing zone.
 
 The inner ring marks a minimum targeting distance. An explosion may still
 hit enemies inside it. Shells and missiles keep their damage and payload
@@ -169,7 +184,7 @@ bonus. Compare what gets through with an empty pad, the base tower and
 another use of the same Scrap. Give a reason to keep it unbranched and
 one matchup where you would skip it. A tower need not win a battle alone.
 
-Offer affordable starters and advanced machines. Expand beyond the six
+Offer affordable starters and advanced machines. Expand beyond the eight
 current families when a new way to deliver an attack earns its place.
 Support is a valid destination if it follows from the machinery. Keep
 delivery methods distinct across families. Experience grows numbers.
