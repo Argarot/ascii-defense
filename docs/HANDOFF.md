@@ -1,19 +1,21 @@
 # ASCII Defence · Handoff
 
-**Phase V · D124 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D125 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Agreement](../AGENTS.md)
 
-The director approved the combined Arc revision in [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/).
-[PR #467](https://github.com/Argarot/ascii-defense/pull/467) makes it the
-playable baseline on `main`. Keep one game. The archive is on
-`pre-redesign`. Check the PR head, merge tree and Pages run when resuming.
+[COM.4](https://github.com/Argarot/ascii-defense/issues/477) adds Cannon
+and Pressure Pump in the ordinary battle on `main`. Both are base weapons
+with the existing three links. Keep all twelve existing branches. Compare
+Pump's short aimed push with Frost's radial slow before retiring either.
+Use the [tower workflow](design/add-tower.md) for future additions.
+The archive stays on `pre-redesign`. Check the Pages run when resuming.
 
 - [Art rules](design/visual-direction.md#playable-baseline) cover the
-  six families, visible specialisations, three animated relics,
-  links, effects and generated Meadow terrain. Keep the earlier heavy
-  Gunner in reserve. [Technical notes](ARCHITECTURE.md) distinguish
+  eight families, visible specialisations, three animated relics,
+  links, effects and generated Meadow terrain. Cannon now uses the parked
+  heavy Gunner. [Technical notes](ARCHITECTURE.md) distinguish
   the recording from [live fire](../packages/view/src/crossing/arc/live-fire.js).
-  Animation follows real shots. There is no turn cost or balance change.
+  Animation follows real shots. There is no turn cost.
 - [Controls](design/build-one.md) include the placement grid, forecasts
   and close detail. The game still has seven enemy roles. Hinge opens at
   bends. Further Hinge design and Capacitor remain parked.
@@ -26,10 +28,12 @@ playable baseline on `main`. Keep one game. The archive is on
 
 ## Next session
 
-**Director review · family inventions.** [D122–124](ROADMAP.md#decisions)
+**Forge · earned family inventions.** [D122–125](ROADMAP.md#decisions)
 settle the scope. Reward building many copies of a hard-earned weapon.
 Watch for the same solution repeatedly winning different battles. The
 family keeps an invention until battle end. Fit each tower individually.
+A [linked Cannon plan](lab/arsenal.md#three-populations-on-the-same-eight-islands)
+won 24 of 24 scripted battles. Include it as a control without inventions.
 The [pacing study](lab/forge-pacing.md) measured opportunities to fire
 and estimated workload. It could not measure replay value.
 
@@ -39,8 +43,8 @@ not build the tiny Forge or copy Tesla jumps into a generic component.
 Review a broad set against both live and proposed weapons, and test
 whether paid upgrades still add a separate choice. See the
 [matched branch comparison](lab/forge-pacing.md#does-the-branch-change-the-outcome).
-Extra slots and conditions are ideas to validate. No particular roster,
-recipe, acquisition rule, implementation or release is approved. The live
+Extra slots and conditions are ideas to validate. The component pool,
+recipe, acquisition rule, implementation and release remain open. The live
 Forge is a preview and starting relics were for visual review.
 
 The [matched army experiments](lab/armies.md) are headless only.

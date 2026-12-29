@@ -2,6 +2,7 @@
 import { expect, test } from 'vitest';
 import { Battle, generateCellIsland, TICK_HZ, TOWERS } from '@ascii-defense/engine';
 import { loadout, island as junction } from '../characters/reel';
+import { kinds } from './models';
 import { liveFire } from '../../../packages/view/src/crossing/arc/live-fire';
 import { CrossingView } from '../../../packages/view/src/crossing/CrossingView';
 
@@ -182,7 +183,7 @@ test('Arc follows all six weapons without future frames, including skipped updat
         view.render(frame, (frame.tick * 1000) / TICK_HZ, -1, -1, 0);
     }
     expect(shots).toBeGreaterThan(0);
-    expect([...observed].sort()).toEqual(Object.keys(TOWERS).sort());
+    expect([...observed].sort()).toEqual([...kinds].sort());
     const reset = new Battle(junction).snapshot();
     expect(fire.sample(reset).events).toEqual([]);
     view.render(reset, 0, -1, -1, 0);

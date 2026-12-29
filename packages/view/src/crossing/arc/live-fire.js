@@ -1,4 +1,4 @@
-import { TICK_HZ as HZ } from '@ascii-defense/engine';
+import { CANNON_RECHARGE_SECONDS, TICK_HZ as HZ } from '@ascii-defense/engine';
 import { stance } from '../traffic';
 import { sweep } from './works/models';
 
@@ -26,10 +26,12 @@ function follow(record, step, to) {
 function poseAt(gun, mount, tick, seconds = tick / HZ) {
   let angle = gun.angle;
   let shot = mount?.shot ?? -Infinity;
-  const tracking = gun.kind === 'gun' || gun.kind === 'missile';
+  const tracking = gun.kind === 'gun' || gun.kind === 'missile' || gun.kind === 'cannon';
   // Motion interpolates the road during the tick before the shot. Only
-  // these two mounts slew. Player-facing changes always apply instantly.
+  // tracking mounts slew. Player-facing changes always apply instantly.
+  let ready = gun.charged;
   if (tick < shot) {
+    ready = mount.chargedShot;
     if (tracking) {
       const t = max(0, 1 + tick - shot);
       const delta = angle - mount.before;
@@ -40,8 +42,15 @@ function poseAt(gun, mount, tick, seconds = tick / HZ) {
     const quiet = min(1, max(0, ((tick - shot) / HZ - 0.45) * 2));
     angle += quiet * sweep(gun.kind, seconds);
   }
-  const span = gun.kind === 'gun' ? 0.19 : 0.36;
-  return { angle, kick: max(0, 1 - (tick - shot) / (HZ * span)) ** 2 };
+  const span = gun.kind === 'gun' ? 0.19 : mount?.chargedShot ? 0.51 : 0.36;
+  const pose = { angle, kick: max(0, 1 - (tick - shot) / (HZ * span)) ** 2 };
+  // Only the simulation may light the final lamp. Fill three intermediate
+  // notches on the actual shot clock, also when worker samples are skipped.
+  if (gun.kind === 'cannon') {
+    const elapsed = Number.isFinite(shot) ? (tick - shot) / HZ : 0;
+    pose.charge = ready ? 1 : min(3, floor(4 * elapsed / CANNON_RECHARGE_SECONDS)) / 4;
+  }
+  return pose;
 }
 
 // One instance per island. Never hold a recording or a simulation object.
@@ -96,7 +105,8 @@ export function liveFire(island) {
       // A manual rotation can arrive with a retained shot. Recover its
       // original direction from the fixed destination, even after sale.
       const aim = atan2((s.endY ?? s.y) - y, (s.endX ?? s.x) - x);
-      const turned = (kind === 'laser' || kind === 'mortar') && source && cos(aim - source.angle) < 0.99;
+      const turned = (kind === 'laser' || kind === 'mortar' || kind === 'pump') &&
+        source && cos(aim - source.angle) < 0.99;
       const angle = !current || turned ? aim : source.angle;
       // The zero-splash projectile is still identifiable as a Warhead
       // even if the rack was sold before the first visible flight frame.
@@ -106,7 +116,7 @@ export function liveFire(island) {
         else if (branch === 'warhead') branch = null;
       }
       const event = {
-        id, kind, cell, tick: fired, branch,
+        id, kind, cell, tick: fired, branch, charged: s.charged,
         angle, axis: [cos(angle), sin(angle), 0], flight: duration / HZ,
         hits: [], positions: new Array(duration + 1), radius: s.radius ?? source?.range ?? 0,
       };
@@ -114,6 +124,7 @@ export function liveFire(island) {
         mount.previous = mount.shot;
         mount.before = old?.since === mount.since ? poseAt(old, old, fired - 1).angle : angle;
         mount.shot = fired;
+        mount.chargedShot = s.charged;
       }
       const record = { event, step: -1, impact: fired + duration };
       active.set(id, record);
@@ -154,7 +165,7 @@ export function liveFire(island) {
       const points = new Map(hits.map((s) => [s.target, target(s)]));
       for (const h of hits)
         event.hits.push({ to: points.get(h.target), start: points.get(h.from), hit: h.hit });
-      event.positions[0] = first.kind === 'laser'
+      event.positions[0] = first.kind === 'laser' || first.kind === 'pump'
         ? [first.endX, first.endY, 0.19]
         : points.get(first.target);
     }

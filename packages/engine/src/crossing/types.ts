@@ -19,11 +19,12 @@ export type EnemyKind = 'scout' | 'guard' | 'heavy' | 'carrier' | 'courser' | 'h
 /** Quarter turns clockwise from world east, in radians facing * PI / 2. */
 export type Facing = 0 | 1 | 2 | 3;
 export type Relic = 'haste' | 'power' | 'range';
-export type TowerKind = 'gun' | 'frost' | 'mortar' | 'tesla' | 'missile' | 'laser';
+export type TowerKind = 'gun' | 'frost' | 'mortar' | 'tesla' | 'missile' | 'laser' | 'cannon' | 'pump';
 export type Branch = 'pierce' | 'shatter' | 'deep' | 'shards' | 'siege' | 'wide'
   | 'relay' | 'surge' | 'warhead' | 'cluster' | 'focus' | 'sweep';
 export type Phase = 'planning' | 'running' | 'paused' | 'won' | 'lost';
 export interface Gun {
+  charged?: boolean; /** Cannon has a heavy round ready */
   kind: TowerKind;
   facing?: Facing;
   radius?: number; /** Mortar splash radius or Laser half-width in cells */
@@ -70,11 +71,12 @@ export interface Projectile {
   radius: number;
 }
 export interface Shot {
+  charged?: boolean; /** Cannon fired its heavy round */
   kind: TowerKind;
   from?: number; /** previous Tesla victim */
-  endX?: number; /** full beam end on the first laser hit */
+  endX?: number; /** End of beam or centre of jet front at discharge */
   endY?: number;
-  radius?: number; /** frost field on the first pulse hit */
+  radius?: number; /** Frost field or Pump reach on the first contact */
   id: number;
   tick: number;
   cell: number;

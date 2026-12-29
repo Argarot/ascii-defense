@@ -1,6 +1,7 @@
 /* global document */
 import { expect, test } from 'vitest';
-import { Battle, generateCellIsland, TICK_HZ, TOWERS } from '@ascii-defense/engine';
+import { Battle, generateCellIsland, TICK_HZ } from '@ascii-defense/engine';
+import { kinds } from './models';
 import { island as junction } from '../characters/reel';
 import { replay } from './replay';
 import { CrossingView } from '../../../packages/view/src/crossing/CrossingView';
@@ -124,10 +125,10 @@ test('open strokes keep black ink, even next to a solid black glyph', () => {
   expect(coverage(1)).toBe(GW * GH);
 });
 
-test('each weapon assigns world depth to flight and impact glyphs', () => {
+test('each Gunworks weapon assigns world depth to flight and impact glyphs', () => {
   const land = new Landscape(junction);
   const reel = replay({}, true);
-  for (const kind of Object.keys(TOWERS)) {
+  for (const kind of kinds) {
     const e = reel.events.find((event) => event.kind === kind && event.tick >= reel.first);
     const fx = brushes(land.world, 2);
     for (const age of [0.07, e.flight + 0.085])

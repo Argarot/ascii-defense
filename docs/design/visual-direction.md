@@ -93,12 +93,14 @@ do not require screens in the redesign. The menu hierarchy remains open.
 **D117 · Approved.** The [playable battle](https://argarot.github.io/ascii-defense/?seed=1)
 uses the revised Arc direction from [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/).
 Use the study for controlled comparisons and the actual game to judge
-how the parts work together. Keep Foundry and the earlier heavy Gunner
-as references.
+how the parts work together. Foundry remains a reference. D125 assigns
+the earlier heavy Gunner to Cannon. Keep the starter's simpler silhouette.
 
 - **Read the investment.** Short, exposed mechanisms for Gunner and
   Mortar leave room for the heavy homing rack to feel expensive.
-  Mortar and Laser show their chosen axis while idle. Tracking mounts
+  Cannon scans with a visible charge cue and heavier recoil on the opening shot.
+  The Pump's fixed nozzle and expanding jet must agree with its triangular guide.
+  Pump, Mortar and Laser show their chosen axis while idle. Tracking mounts
   scan. Tesla and Frost have no privileged direction. A specialisation
   changes the working assembly as well as the base.
 - **Find the relic without the inspector.** Preserve the floating

@@ -20,7 +20,7 @@ export function rankSites(island: Island, kind: TowerKind, branch: Branch | null
   const { width } = island;
   const road = island.routes.flatMap(route => route.slice(0, -1));
   const sites: Site[] = [];
-  const directional = kind === 'laser' || kind === 'mortar';
+  const directional = TOWERS[kind].directional;
   for (const prism of [false, true]) {
     // One adjacent Prism gives the same geometry at any candidate site.
     const { range, minRange, radius } = towerStats(kind, 0, width, { power: -1, haste: -1, range: prism ? 1 : -1 }, branch);
@@ -64,7 +64,7 @@ export function arsenalMap(island: Island) {
 
 /** Keep the scripted shopping list identical across populations. Buy the
  * opening weapon even if its specialisation has to wait for kill income. */
-export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind, branch: Branch,
+export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind, branch: Branch | null,
   repeat: boolean, link: boolean, population?: Population) {
   const { island, sites, adjacent, fitsThree } = map;
   const battle = new Battle(island, population);
@@ -83,7 +83,7 @@ export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind,
     if (frame.phase === 'lost' || frame.phase === 'won') return frame;
     let cash = frame.scrap;
     while (cash > 0) {
-      if (pending !== undefined) {
+      if (pending !== undefined && branch !== null) {
         if (cash < BRANCH_COST) break;
         order({ type: 'specialise', branch, cell: pending });
         cash -= BRANCH_COST;
@@ -100,7 +100,7 @@ export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind,
       const { cell, facing } = site;
       order({ type: 'build', kind: weapon, facing, cell });
       cash -= TOWERS[weapon].cost;
-      if (specialise) pending = cell;
+      if (specialise && branch !== null) pending = cell;
       if (first && link) {
         // Reserve the least valuable adjacent firing positions first.
         const spare = ranking.filter(s => !s.prism && s.cell !== cell && adjacent(s.cell, cell));

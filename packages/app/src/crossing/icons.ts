@@ -13,6 +13,8 @@ const tint: Record<Stamp, number> = {
   tesla: 0xc79cff,
   missile: 0xff7976,
   laser: 0x6effb6,
+  cannon: 0xffb847,
+  pump: 0x55bfff,
   base: 0xe6b375,
   haste: 0x67f6ca,
   power: 0xff8652,
@@ -29,7 +31,7 @@ export function icon(name: Stamp, compact = false) {
   const key = name + (compact ? '-small' : '');
   if (!cache.has(key)) {
     const rows = (compact ? minis : motifs)[name];
-    const high = ['scrap', 'base', 'forge', 'flag', 'power'].includes(name) ? 0xffe2a0 : 0xddfaff;
+    const high = ['scrap', 'base', 'forge', 'flag', 'power', 'cannon'].includes(name) ? 0xffe2a0 : 0xddfaff;
     const { url, width, height } = glyphImage(rows, tint[name], high);
     cache.set(
       key,

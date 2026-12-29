@@ -1,24 +1,26 @@
 import { foundry } from './metal';
-import { gun, mortar } from './ballistics';
+import { cannon, gun, mortar } from './ballistics';
+import { pump } from './water';
 import { laser, missile } from './launch';
 import { frost, tesla } from './radial';
 import { TOWERS } from '@ascii-defense/engine';
 
-const weapons = { gun, mortar, laser, tesla, frost, missile };
+const weapons = { gun, mortar, laser, tesla, frost, missile, cannon, pump };
 export const kinds = Object.keys(weapons);
 const cache = new Map();
 export const size = 0.735;
 // Idle sweep only applies to tracking mounts at rest. No offset on a
-// firing tick, no drift from the chosen facing on Mortar or Laser.
+// firing tick, no drift from the chosen facing on fixed mounts.
 export function sweep(kind, seconds) {
   const a = seconds * Math.PI / 7;
   if (kind === 'gun') return 0.73 * Math.sin(4 * a);
+  if (kind === 'cannon') return 0.42 * Math.sin(2 * a);
   if (kind === 'missile') return 0.52 * Math.sin(2 * a);
   return 0;
 }
 
 // Stagger idle parts independently of aim and recoil.
-const periods = { gun: 3, mortar: 1.5, laser: 3, tesla: 2, frost: 3, missile: 6 };
+const periods = { gun: 3, mortar: 1.5, laser: 3, tesla: 2, frost: 3, missile: 6, cannon: 3, pump: 2 };
 function carriage({ box, tube, mark, rod }, branch, style, high, detail) {
   const rail = style === 'forge' ? 'trim' : 'silver';
   const ring = (z, h, r, m, end = r) => tube([0, 0, z], [0, 0, z + h], r, m, end, 8);
@@ -39,12 +41,12 @@ function carriage({ box, tube, mark, rod }, branch, style, high, detail) {
   if (branch)
     for (const s of [-1, 1]) rod([0.04 * s, 0.408, -0.162], [0.11 * s, 0.408, -0.162], 0.03, 'amber');
 }
-export function model(kind, branch, style, angle, kick, time, density) {
+export function model(kind, branch, style, angle, kick, time, density, charge = 0) {
   const radial = kind === 'tesla' || kind === 'frost';
   const bearing = radial ? 0 : Math.round((angle * 128) / Math.PI);
   const t = Math.floor(time * 12 + kinds.indexOf(kind) / 6) % (periods[kind] * 12);
   const recoil = Math.round(kick * 12);
-  const key = [kind, branch, style, bearing, recoil, t, density].join('/');
+  const key = [kind, branch, style, bearing, recoil, t, density, charge].join('/');
   if (cache.has(key)) return cache.get(key);
   const scale = kind === 'missile' ? 0.84 : size;
   const machine = foundry(kind, style, density, 0, scale);
@@ -53,7 +55,7 @@ export function model(kind, branch, style, angle, kick, time, density) {
   carriage(machine, branch, style, height, detail);
   machine.rotate((bearing * Math.PI) / 128);
   const tip = machine
-    .orient(weapons[kind]({ ...machine, style, detail, kick: recoil / 12, time: t / 12, branch }))
+    .orient(weapons[kind]({ ...machine, style, detail, kick: recoil / 12, time: t / 12, branch, charge }))
     .map((v) => v * scale);
   const value = { tip, height: height * scale, cells: machine.finish() };
   if (cache.size >= 120) cache.delete(cache.keys().next().value);

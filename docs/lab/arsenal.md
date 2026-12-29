@@ -1,4 +1,4 @@
-# Default island and six weapons
+# Default island and weapon comparisons
 
 The director found the cell trial usable but too round, asked for more
 terrain on screen and approved adoption. This increment draws each coast
@@ -30,19 +30,21 @@ exhausting the retry limit. These checks cannot establish good balance.
 ## Three populations on the same eight islands
 
 Run `node tools/crossing-arsenal.mjs 8 all`. Each combination of island
-(seeds 0–7), population and branch gets three scripted buying policies.
-That is 864 battles. The game itself always chooses the population by
+(seeds 0–7), population and weapon configuration gets three scripted
+buying policies. D125 includes eight unbranched weapons and all twelve
+branches, for 1,440 battles. The game itself chooses the population by
 seed. Only the lab overrides it to isolate the effect of the formation.
 
 The [script](../../packages/harness/src/lab/crossingSweepArsenal.ts)
 checks purchases every two seconds. It buys the base weapon before saving
-for its branch. It ranks open sites by road centres, counting the shared
+for an optional branch. It ranks sites by road centres, counting the shared
 approach once per route. It checks all four bearings and accounts for
 branch width and Prism. One policy repeats that weapon and branch and
 places three relics around the first purchase if possible. Two others
 follow the opener with ordinary Gunners, with or without relics.
 
 Selected wins out of eight for the repeat policy with relics follow.
+The D125 sweep reproduced the earlier results on the six branches below.
 
 | Branch | Convoy | Swarm | Raid |
 | --- | ---: | ---: | ---: |
@@ -52,10 +54,17 @@ Selected wins out of eight for the repeat policy with relics follow.
 | Tesla · Relay | 8 | 8 | 8 |
 | Tesla · Surge | 8 | 8 | 8 |
 | Missile · Cluster | 8 | 8 | 8 |
+| Cannon · Base | 8 | 8 | 8 |
+| Pressure Pump · Base | 0 | 8 | 8 |
 
 The same formations expose a weakness in some repetitive builds but
-leave three obvious candidates for a universal strategy. This is evidence
-of risk, not a player win rate. Kill income also differs. Clearing
+leave several plausible universal strategies. Starting with Cannon and
+buying only Gunners thereafter without links won two of eight Convoys.
+The repeat result tests the entire plan, including free links, favourable
+positions and reinvested income. It cannot establish that Cannon alone
+trivialises combat. Keep this control when testing the Forge.
+
+Kill income also differs. Clearing
 everything, including every Scout released by a Carrier, pays 920 Scrap
 in Convoy, 1,500 in Swarm and 1,222 in Raid before wave stipends. A
 future balance pass should isolate income from enemy behaviour and compare

@@ -27,12 +27,17 @@ subsequent wave if you have no build or inspection active.
   Missile tracks targets outside its orange exclusion ring. See [costs and upgrades](../PRD.md#towers-specialisation-and-experience).
   Rough brown ground needs a **Foundation** first. The first costs 20,
   then each additional foundation costs 10 more. They survive a sale.
-- Mortar and Laser show a preview before purchase. The compass follows
+- Cannon arrives charged. A shot deals double damage after a gap of
+  1.5 game seconds. Try a site that only sees the survivors of a first defence.
+- Mortar, Laser and Pressure Pump show a preview before purchase. The compass follows
   the tilted grid. Choose a direction and confirm the build. Mortar
   anticipates arrivals in a blast centred three cells ahead. Laser fires
-  along a fixed strip. Rotate either for free with its compass or **R**.
+  along a fixed strip. Pump hits the full triangle, pushing lighter enemies
+  back along their road. Heavy and Carrier hold their ground. Rotate
+  any of the three for free with the compass or **R**.
   A shell in flight lands at the old target even if you turn the tower.
-- Click a tower's base for range, stats, specialisation or sale. Spend 40
+- Click a tower's base for range, stats, specialisation or sale. Cannon
+  and Pump have no paid branches in this build. On the others spend 40
   to specialise. For example, a Gunner can choose **Pierce** to hit up to two nearby enemies at half damage, or
   **Shatter** for triple damage against shields. Each choice is permanent
   on its tower. Selling refunds 70% of the investment.
@@ -45,7 +50,8 @@ subsequent wave if you have no build or inspection active.
   purchases. Choose 1× or 2×. Losing the last point of Core health ends
   the battle. Clear the last attackers to win.
 - Drag to pan, scroll or pinch to zoom, and press **F** to fit the map.
-  **1/2** select Gunner or Foundation. **3–7** select the other weapons in palette order. **Q/W/E** select the three relics.
+  **1/2** select Gunner or Foundation. **3–7** select Frost through Laser.
+  Use **8** for Cannon and **9** for Pressure Pump. **Q/W/E** select the three relics.
   **Esc** cancels placement. **Space** launches, pauses or resumes.
   Open the menu for a retry or a new map. Reloading ends the run.
   Append `?seed=1` to the game URL to reproduce island 1 on this build.

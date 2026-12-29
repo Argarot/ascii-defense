@@ -1,10 +1,12 @@
 import { SELL_REFUND, TICK_HZ } from '../sim/sim';
 import { pickTarget, type TargetCandidate } from '../sim/targeting';
-import { advanceEnemies, impact, offspring, predict, recover, routePoint, spawn, UNITS, type Enemy } from './foes';
+import { advanceEnemies, impact, offspring, predict, pushBack, recover, routePoint, spawn, UNITS, type Enemy } from './foes';
 import { delta } from './precision';
 import { ENEMY, populationFor, WAVES, WAVE_TICKS } from './waves';
 import type { BattleAction, Facing, Frame, Gun, Island, Phase, Population, Projectile, Relic, Shot, Walker } from './types';
-import { DIRECTIONS, inFootprint, RELICS, TOWERS, towerStats } from './towers';
+import {
+  CANNON_MULTIPLIER, CANNON_RECHARGE_SECONDS, DIRECTIONS, inFootprint, RELICS, TOWERS, towerStats,
+} from './towers';
 
 export { RELIC_BONUS } from './towers';
 export const MAX_HP = 20;
@@ -31,6 +33,7 @@ interface Flight {
 interface Tower {
   gun: Gun;
   readyAt: number;
+  chargeAt?: number;
 }
 
 function validFacing(value: number): value is Facing {
@@ -111,7 +114,7 @@ export class Battle {
     const tower = this.towers.get(cell);
     const terrain = this.island.cells[cell];
     if (action.type === 'rotate') {
-      if (!tower || tower.gun.facing === undefined) return 'Select a Mortar or Laser';
+      if (!tower || tower.gun.facing === undefined) return 'Select a directional tower';
       if (!validFacing(action.facing)) return 'Invalid direction';
       tower.gun.facing = action.facing;
       tower.gun.angle = action.facing * Math.PI / 2;
@@ -152,7 +155,7 @@ export class Battle {
     const kind = action.kind === undefined ? 'gun' : action.kind;
     if (typeof kind !== 'string' || !Object.hasOwn(TOWERS, kind)) return 'Unknown tower';
     if (action.facing !== undefined && !validFacing(action.facing)) return 'Invalid direction';
-    const facing = kind === 'mortar' || kind === 'laser' ? action.facing ?? 0 : undefined;
+    const facing = TOWERS[kind].directional ? action.facing ?? 0 : undefined;
     const cost = TOWERS[kind].cost;
     if (this.scrap < cost) return 'Not enough Scrap';
     this.scrap -= cost;
@@ -209,6 +212,9 @@ export class Battle {
       hit,
     };
     this.shots.push(shot);
+    // Capture contact before a jet moves the target. Subsequent weapons
+    // see its new position and any resulting change to Hinge armour.
+    if (gun.kind === 'pump') pushBack(enemy, this.tick, this.island.width);
     return shot;
   }
 
@@ -281,6 +287,10 @@ export class Battle {
     }
   }
 
+  private charged(tower: Tower): boolean {
+    return this.tick >= (tower.chargeAt ?? 0);
+  }
+
   private fire(tower: Tower): void {
     if (delta(tower.readyAt, this.tick) > 0) return;
     const { gun } = tower;
@@ -319,6 +329,13 @@ export class Battle {
       return;
     }
     if (gun.kind === 'tesla') return this.arc(gun, lead);
+    if (gun.kind === 'cannon') {
+      const charged = this.charged(tower);
+      this.hit(gun, lead, gun.damage * (charged ? CANNON_MULTIPLIER : 1)).charged = charged;
+      // A fixed gap since the shot keeps relic moves independent of charge.
+      tower.chargeAt = this.tick + CANNON_RECHARGE_SECONDS * TICK_HZ;
+      return;
+    }
     if (gun.kind === 'frost') {
       for (const { slot } of candidates) {
         const victim = this.enemies[slot];
@@ -327,11 +344,12 @@ export class Battle {
       }
       return;
     }
-    if (gun.kind === 'laser') {
+    if (gun.kind === 'laser' || gun.kind === 'pump') {
       const { dx, dy } = DIRECTIONS[gun.facing!];
-      const beam = this.hit(gun, lead, gun.damage * (gun.branch === 'focus' ? 3 : 1));
-      beam.endX = x + gun.range * dx;
-      beam.endY = y + gun.range * dy;
+      const first = this.hit(gun, lead, gun.damage * (gun.branch === 'focus' ? 3 : 1));
+      first.endX = x + gun.range * dx;
+      first.endY = y + gun.range * dy;
+      if (gun.kind === 'pump') first.radius = gun.range;
       for (const { slot } of candidates) {
         if (slot !== target) this.hit(gun, this.enemies[slot], gun.damage);
       }
@@ -388,7 +406,10 @@ export class Battle {
       nextIn: next && this.wave > 0 ? WAVE_TICKS - (this.tick - this.launchedAt) : 0,
       hp: this.hp, maxHp: MAX_HP, scrap: this.scrap, kills: this.kills, remaining: this.enemies.length + queued,
       foundations: [...this.foundations], foundationCost: this.foundationCost, relics: { ...this.relics },
-      guns: [...this.towers.values()].map(({ gun }) => ({ ...gun, relics: [...gun.relics] })),
+      guns: [...this.towers.values()].map(tower => ({
+        ...tower.gun, relics: [...tower.gun.relics],
+        ...(tower.gun.kind === 'cannon' ? { charged: this.charged(tower) } : {}),
+      })),
       enemies: this.enemies.map(({ body }) => ({ ...body })),
       projectiles: this.flights.map(({ shot }) => ({ ...shot })),
       shots: this.shots.map((shot) => ({ ...shot })),

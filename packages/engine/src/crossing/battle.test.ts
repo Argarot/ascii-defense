@@ -256,7 +256,7 @@ describe('Combat towers', () => {
     const cell = at(9, 3);
     for (const kind of Object.keys(TOWERS) as TowerKind[]) {
       const { cost, branches } = TOWERS[kind];
-      for (const { id: branch } of branches) {
+      for (const branch of [null, ...branches.map(b => b.id)]) {
         const b = kind === 'missile' ? secondWave() : new Battle(coincident());
         const funds = b.snapshot().scrap;
         const before = b.inputs.length;
@@ -266,7 +266,7 @@ describe('Combat towers', () => {
         expect(b.command({ type: 'specialise', cell, branch: wrong })).toBeTruthy();
         expect(b.inputs).toHaveLength(before + 1);
         expect(b.snapshot().scrap).toBe(funds - cost);
-        act(b, { type: 'specialise', cell, branch });
+        if (branch) act(b, { type: 'specialise', cell, branch });
         act(b, { type: 'relic', cell: at(8, 4), relic: 'haste' });
         act(b, { type: 'relic', cell: at(9, 4), relic: 'power' });
         act(b, { type: 'relic', cell: at(10, 4), relic: 'range' });
@@ -274,10 +274,40 @@ describe('Combat towers', () => {
         const preview = towerStats(kind, cell, width, frame.relics, branch);
         expect(preview.relics).toHaveLength(3);
         expect(frame.guns[0]).toMatchObject({ ...preview, kind, branch });
-        const paid = cost + BRANCH_COST;
+        const paid = cost + (branch ? BRANCH_COST : 0);
         expect(frame.scrap).toBe(funds - paid);
         act(b, { type: 'sell', cell });
         expect(b.snapshot().scrap).toBe(funds - paid + Math.round(paid * 0.7));
+      }
+    }
+  });
+
+  it('keeps both new weapons branchless and calculates all eight link combinations on the base', () => {
+    const cell = at(9, 3);
+    for (const kind of ['cannon', 'pump'] as const) {
+      expect(TOWERS[kind].branches).toEqual([]);
+      const b = new Battle(coincident());
+      act(b, { type: 'build', cell, kind });
+      const before = b.snapshot();
+      for (const { id: branch } of Object.values(TOWERS).flatMap(t => t.branches))
+        expect(b.command({ type: 'specialise', cell, branch })).toBe('Unknown specialisation');
+      expect(b.command({ type: 'rotate', cell, facing: 4 as 0 })).toBeTruthy();
+      if (kind === 'cannon') expect(b.command({ type: 'rotate', cell, facing: 1 })).toBeTruthy();
+      expect(b.snapshot()).toEqual(before);
+      expect(b.inputs).toHaveLength(1);
+      for (let mask = 0; mask < 8; mask++) {
+        if (mask & 1) act(b, { type: 'relic', relic: 'power', cell: at(8, 4) });
+        if (mask & 2) act(b, { type: 'relic', relic: 'range', cell: at(9, 4) });
+        if (mask & 4) act(b, { type: 'relic', relic: 'haste', cell: at(10, 4) });
+        const frame = b.snapshot();
+        const preview = towerStats(kind, cell, width, frame.relics);
+        expect(preview).toMatchObject({
+          damage: (kind === 'cannon' ? 30 : 10) * (mask & 1 ? 1.5 : 1),
+          range: (kind === 'cannon' ? 4 : 3) * (mask & 2 ? 1.25 : 1),
+          rate: mask & 4 ? 1.25 : 1,
+        });
+        expect(frame.guns[0]).toMatchObject({ ...preview, branch: null });
+        for (const relic of preview.relics) act(b, { type: 'relic', relic, cell: -1 });
       }
     }
   });
@@ -547,5 +577,164 @@ describe('Combat towers', () => {
       expect(inFootprint('laser', -x, -y, 6, 0, facing, 1)).toBe(false);
       expect(inFootprint('laser', 7 * x, 7 * y, 6, 0, facing, 1)).toBe(false);
     }
+  });
+});
+
+describe('Cannon and Pressure Pump', () => {
+  it('applies armour once to a charged shot and keeps ordinary rounds through Overclock changes', () => {
+    // A long road keeps the Core intact until the first Heavy enters.
+    const b = new Battle(coincident(250), 'convoy');
+    act(b, { type: 'start' });
+    advance(b, 3 * WAVE_TICKS);
+    act(b, { type: 'build', cell: 0, kind: 'cannon' });
+    expect(b.snapshot().guns[0].charged).toBe(true);
+    const opening = advance(b, 1);
+    const heavy = (frame: typeof opening) => frame.enemies.find(e => e.kind === 'heavy')!;
+    expect(opening.shots).toHaveLength(1);
+    expect(opening.shots[0]).toMatchObject({ target: heavy(opening).id, charged: true });
+    expect(heavy(opening).hp).toBe(320 - (60 - 4));
+    act(b, { type: 'relic', cell: 1, relic: 'haste' });
+    expect(advance(b, 19).shots).toEqual([]);
+    const next = advance(b, 1);
+    expect(next.shots[0].charged).toBe(false);
+    expect(heavy(next).hp).toBe(264 - (30 - 4));
+    act(b, { type: 'relic', cell: -1, relic: 'haste' });
+    act(b, { type: 'relic', cell: 1, relic: 'power' });
+    const faster = advance(b, 16);
+    expect(faster.shots[0].charged).toBe(false);
+    expect(heavy(faster).hp).toBe(238 - (45 - 4));
+  });
+
+  it('replays both towers, a turn, a failed purchase and moving links from accepted commands alone', () => {
+    const island = coincident();
+    const b = new Battle(island);
+    const cell = at(4, 4);
+    act(b, { type: 'build', cell: 0, kind: 'cannon' });
+    expect(b.command({ type: 'build', cell, kind: 'pump' })).toBe('Not enough Scrap');
+    act(b, { type: 'start' });
+    advance(b, 41);
+    act(b, { type: 'build', cell, kind: 'pump' });
+    act(b, { type: 'rotate', cell, facing: 3 });
+    act(b, { type: 'relic', relic: 'power', cell: at(5, 4) });
+    const first = advance(b, 1);
+    expect(first.shots.map(s => s.kind)).toEqual(['cannon', 'pump']);
+    expect(first.enemies.find(e => e.id === first.shots[1].target)?.hp).toBe(1);
+    act(b, { type: 'relic', relic: 'power', cell: 1 });
+    const last = advance(b, 100);
+    const retry = new Battle(island);
+    let cursor = 0;
+    for (let tick = 0; tick < last.tick; tick++) {
+      while (b.inputs[cursor]?.tick === tick) act(retry, b.inputs[cursor++].action);
+      retry.step();
+      if (tick + 1 === first.tick) expect(retry.snapshot()).toEqual(first);
+    }
+    expect(retry.snapshot()).toEqual(last);
+  });
+
+  it('recharges exactly 30 running ticks after the last shot and spends that charge once', () => {
+    const b = new Battle(coincident());
+    act(b, { type: 'build', cell: 0, kind: 'cannon' });
+    act(b, { type: 'start' });
+    expect(advance(b, 1).shots).toMatchObject([{ target: 1, charged: true }]);
+    expect(advance(b, 40).shots).toMatchObject([{ charged: false, tick: 41 }]);
+    expect(advance(b, 29).guns[0].charged).toBe(false);
+    act(b, { type: 'pause' });
+    expect(advance(b, 30).guns[0].charged).toBe(false);
+    act(b, { type: 'resume' });
+    expect(advance(b, 1).guns[0].charged).toBe(true);
+    act(b, { type: 'relic', cell: 1, relic: 'power' });
+    const guard = advance(b, 9);
+    expect(guard.shots).toMatchObject([{ tick: 80, target: 7, charged: true, hit: 'kill' }]);
+    expect(guard.guns[0]).toMatchObject({ charged: false, damage: 45, kills: 4 });
+    expect(guard.scrap).toBe(START_SCRAP - 105 + 3 * ENEMY.scout.bounty + ENEMY.guard.bounty);
+  });
+
+  it('includes both sloping sides and the flat front of the jet in every direction', () => {
+    for (const facing of [0, 1, 2, 3] as const) {
+      const x = [1, 0, -1, 0][facing], y = [0, 1, 0, -1][facing];
+      const inside = (along: number, across: number) =>
+        inFootprint('pump', along * x + across * y, along * y - across * x, 3, 0, facing);
+      expect(inside(0, 0)).toBe(true);
+      expect(inside(-0.002, 0)).toBe(false);
+      expect(inside(3.002, 0)).toBe(false);
+      for (const sign of [1, -1]) {
+        expect(inside(3, sign * 1.8)).toBe(true);
+        expect(inside(2, sign * 1.2)).toBe(true);
+        expect(inside(2, sign * 1.202)).toBe(false);
+      }
+    }
+  });
+
+  it('fires one fixed jet through the pack and keeps its original bearing, range and contact points', () => {
+    const b = new Battle(coincident());
+    const cell = at(4, 4);
+    act(b, { type: 'build', kind: 'pump', cell, facing: 1 });
+    act(b, { type: 'relic', relic: 'range', cell: at(5, 4) });
+    act(b, { type: 'start' });
+    expect(advance(b, 50).shots).toEqual([]);
+    act(b, { type: 'rotate', cell, facing: 3 });
+    const volley = advance(b, 1);
+    expect(volley.shots.map(s => s.target)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(volley.shots[0]).toMatchObject({ endX: 4.5, endY: 0.75, radius: 3.75 });
+    expect(volley.shots.slice(1).some(s => s.endX !== undefined || s.radius !== undefined)).toBe(false);
+    for (const [i, shot] of volley.shots.entries()) {
+      expect(volley.enemies[i]).toMatchObject({ hp: 6, y: shot.y });
+      expect(volley.enemies[i].x).toBeCloseTo(shot.x - 0.5);
+    }
+    act(b, { type: 'rotate', cell, facing: 0 });
+    act(b, { type: 'relic', relic: 'range', cell: -1 });
+    expect(b.snapshot().shots).toEqual(volley.shots);
+    act(b, { type: 'rotate', cell, facing: 3 });
+    expect(advance(b, 19).shots).toEqual([]);
+    const next = advance(b, 1);
+    expect(next.shots.map(s => s.target)).toEqual([5, 6]);
+    expect(next.guns[0].kills).toBe(2);
+    act(b, { type: 'sell', cell });
+    expect(b.snapshot().shots).toEqual(next.shots);
+  });
+
+  it('clamps the push at the entry while keeping the actual contact point', () => {
+    const b = new Battle(coincident());
+    act(b, { type: 'build', cell: 0, kind: 'pump', facing: 1 });
+    act(b, { type: 'start' });
+    const start = advance(b, 1);
+    expect(start.shots[0].x).toBe(0.61);
+    expect(start.enemies[0]).toMatchObject({ x: 0.5, hp: 6 });
+  });
+
+  it('rechecks Hinge plates before a second jet in the same tick', () => {
+    const b = new Battle(coincident(80), 'convoy');
+    act(b, { type: 'start' });
+    advance(b, WAVE_TICKS + 11);
+    act(b, { type: 'build', cell: 1, kind: 'pump', facing: 1 });
+    act(b, { type: 'build', cell: 2 * 80, kind: 'pump', facing: 3 });
+    const hinge = advance(b, 1);
+    expect(hinge.shots).toHaveLength(2);
+    // At progress 0.84 the Hinge is open. At 0.34 the second jet meets armour.
+    expect(hinge.enemies.find(e => e.kind === 'hinge')).toMatchObject({ open: false, hp: 72 - 10 - 4 });
+  });
+
+  it('damages Heavies and Carriers without moving either', () => {
+    const b = new Battle(coincident(250), 'convoy');
+    act(b, { type: 'start' });
+    advance(b, 3 * WAVE_TICKS);
+    act(b, { type: 'build', cell: 0, kind: 'pump', facing: 1 });
+    expect(advance(b, 1).enemies.find(e => e.kind === 'heavy')).toMatchObject({ hp: 314, x: 0.56 });
+    const swarm = secondWave();
+    act(swarm, { type: 'build', cell: 0, kind: 'pump', facing: 1 });
+    expect(advance(swarm, 1).enemies[0]).toMatchObject({ kind: 'carrier', hp: 70, x: 0.58 });
+  });
+
+  it('shares push immunity across Pumps for exactly one second without blocking shield hits', () => {
+    const b = new Battle(coincident());
+    act(b, { type: 'start' });
+    advance(b, 117);
+    act(b, { type: 'build', cell: at(2, 0), kind: 'pump', facing: 1 });
+    act(b, { type: 'build', cell: at(2, 4), kind: 'pump', facing: 3 });
+    act(b, { type: 'relic', cell: at(1, 0), relic: 'haste' });
+    const guard = (ticks: number) => advance(b, ticks).enemies.find(e => e.id === 7)!;
+    expect(guard(1)).toMatchObject({ x: 2.04, shield: 28 });
+    expect(guard(16)).toMatchObject({ x: 3.32, shield: 18 });
+    expect(guard(4)).toMatchObject({ x: 3.14, shield: 8 });
   });
 });

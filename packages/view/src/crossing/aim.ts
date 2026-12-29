@@ -1,4 +1,4 @@
-import { inFootprint, type Facing, type TowerKind } from '@ascii-defense/engine';
+import { inFootprint, PUMP_SPREAD, TOWERS, type Facing, type TowerKind } from '@ascii-defense/engine';
 import type { Landscape, Site } from './landscape';
 import { letters } from './lettering';
 import { ring, type Point, type World } from './projection';
@@ -24,7 +24,7 @@ export function coverage(
   radius?: number,
 ) {
   const w = land.world;
-  const directed = kind === 'laser' || kind === 'mortar';
+  const directed = TOWERS[kind].directional;
   for (const site of land.sites) {
     if (site.terrain === 'void') continue;
     const dx = site.x - p.x,
@@ -36,7 +36,7 @@ export function coverage(
   }
 
   const z = 0.078;
-  if (!directed || radius === undefined) {
+  if (!directed || (radius === undefined && kind !== 'pump')) {
     w.trace(ring(p.x, p.y, z, range, 80), kind === 'frost' ? 0x8beeff : 0xa8fbe5);
     if (minimum) w.trace(ring(p.x, p.y, z, minimum, 40), 0xff8059);
     return;
@@ -50,10 +50,13 @@ export function coverage(
   ];
   const end = point(range);
   w.line(point(0.35), end, gold, '\u2022');
-  if (kind === 'laser') {
+  if (kind === 'pump') {
+    const spread = range * PUMP_SPREAD;
+    w.trace([point(0), point(range, -spread), point(range, spread)], chalk);
+  } else if (kind === 'laser' && radius !== undefined) {
     w.trace([point(0, radius), point(range, radius), point(range, -radius), point(0, -radius)], chalk);
     w.token(end, '+', gold, 0x103331);
-  } else {
+  } else if (radius !== undefined) {
     w.trace(ring(...end, radius, 48), chalk);
     w.line(point(range, -0.32), point(range, 0.32), gold);
     w.line(point(range - 0.32), point(range + 0.32), gold);

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { inFootprint, towerStats } from '@ascii-defense/engine';
 import type { EnemyKind, Gun, Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
 import { drawForecast, incomingTypes } from './forecast';
 import { bearing, coverage } from './aim';
@@ -393,6 +394,28 @@ describe('Directional construction and inspection', () => {
     }
     expect(badges.size).toBe(4);
     expect(w.ground).toEqual(owner);
+  });
+
+  it('draws the full Pump triangle on each bearing, including the Prism extension', () => {
+    const land = new Landscape(island);
+    const p = land.sites[12];
+    const trace = vi.spyOn(land.world, 'trace');
+    for (const rangeRelic of [-1, 13]) {
+      const { range } = towerStats('pump', 12, island.width, { range: rangeRelic, power: -1, haste: -1 });
+      for (const facing of [0, 1, 2, 3] as const) {
+        land.world.begin();
+        coverage(land, p, 'pump', range, 0, facing);
+        const [vertices] = trace.mock.lastCall!;
+        expect(vertices).toHaveLength(3);
+        const [, left, right] = vertices;
+        expect(Math.hypot(left[0] - right[0], left[1] - right[1])).toBeCloseTo(range * 1.2);
+        for (const [x, y] of [left, right]) {
+          const dx = x - p.x, dy = y - p.y;
+          expect(inFootprint('pump', dx, dy, range, 0, facing)).toBe(true);
+          expect(inFootprint('pump', dx, dy, range - 0.01, 0, facing)).toBe(false);
+        }
+      }
+    }
   });
 
   it('centres a Mortar circle three cells away and changes width without shifting aim', () => {

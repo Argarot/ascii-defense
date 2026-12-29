@@ -128,80 +128,51 @@ export function gun(p) {
   return bore(0.733, 0.058);
 }
 
-// Reserved heavy model from the first review. The roster uses gun().
-// A squat tracking gun on a broad rotary race. Leave air below the
-// barrel. Short exposed feeds join the side drums to the receiver.
-export function reserveGun(p) {
-  const { box, tube, rod, mark, kick, branch, detail, time } = p;
-  const pierce = branch === 'pierce',
-    shatter = branch === 'shatter',
-    forge = p.style === 'forge';
-  const pitch = 0.035;
-  const { at, sleeve, bore } = slide(p, 0, 0.515, pitch, 0.116 * kick);
+// The original heavy Gunner's rotary race, armoured cheeks and top
+// slide now carry the Cannon. The breech travels back into the casing
+// as the compensator rams collapse, leaving the trunnions planted.
+export function cannon(p) {
+  const { box, tube, rod, mark, kick, detail, time, charge } = p;
+  const cycle = Math.sin((time * Math.PI * 2) / 3);
+  const pitch = 0.035 + 0.074 * cycle * (1 - kick);
+  const { at, sleeve, bore } = slide(p, 0, 0.515, pitch, 0.224 * kick);
+  const ready = charge === 1;
+  const lamp = ready ? (cycle > 0.72 ? 'hot' : 'energy') : 'dark';
+
   tube([0, 0, 0], [0, 0, 0.16], 0.351, 'dark', 0.29, 8);
   tube([0, 0, 0.135], [0, 0, 0.208], 0.296, 'trim', 0.274, 8);
   box([-0.058, 0, 0.355], [0.56, 0.451, 0.318], 'steel');
   box([-0.046, 0, 0.523], [0.642, 0.375, 0.281], 'body');
   box([-0.27, 0, 0.648], [0.274, 0.358, 0.114], 'dark', 0.24);
   box([-0.104, 0, 0.678], [0.352, 0.21, 0.094], 'trim');
-  // Sight and reciprocating top slide.
-  box([0.07 - 0.11 * kick, 0, 0.702], [0.28, 0.111, 0.094], 'steel');
-  const lit = Math.sin((time * Math.PI * 2) / 3) > 0.59;
-  box([0.175 - 0.11 * kick, 0, 0.733], [0.083, 0.109, 0.065], lit ? 'hot' : forge ? 'amber' : 'energy');
+  const slideX = 0.07 - 0.2 * kick;
+  box([slideX, 0, 0.724], [0.28, 0.154, 0.094], 'steel');
+  box([slideX + 0.07, 0, 0.784], [0.128, 0.146, 0.065], lamp);
   for (const sign of sides) {
     const y = sign * 0.222;
     box([0.11, y, 0.482], [0.246, 0.098, 0.36], 'body', 0.25);
-    if (forge) {
-      tube([-0.155, y, 0.438], [-0.155, 0.407 * sign, 0.438], 0.186, 'dark', 0.186, 8);
-      tube([-0.155, 0.36 * sign, 0.438], [-0.155, 0.41 * sign, 0.438], 0.196, 'trim', 0.175, 8);
-      tube([-0.155, 0.41 * sign, 0.438], [-0.155, 0.439 * sign, 0.438], 0.125, 'body', 0.116, 8);
-      if (detail) mark([-0.155, 0.447 * sign, 0.438], 'o', 'silver');
-    } else {
-      box([-0.143, 0.302 * sign, 0.461], [0.404, 0.178, 0.342], 'body', -0.26);
-      box([-0.19, 0.395 * sign, 0.462], [0.216, 0.035, 0.072], 'energy', -0.26);
-      if (detail) box([-0.18, 0.323 * sign, 0.627], [0.196, 0.14, 0.046], 'ceramic', -0.26);
+    box([-0.143, 0.302 * sign, 0.461], [0.404, 0.178, 0.342], 'body', -0.26);
+    box([-0.19, 0.395 * sign, 0.462], [0.216, 0.035, 0.072], lamp, -0.26);
+    box([-0.167, 0.302 * sign, 0.65], [0.337, 0.158, 0.059], 'dark', -0.26);
+    for (let i = 0; i < 4; i++) {
+      const metal = i < charge * 4 ? (ready ? 'energy' : 'amber') : 'steel';
+      box([-0.28 + i * 0.078, 0.302 * sign, 0.721 - i * 0.021], [0.059, 0.128, 0.044], metal, -0.26);
     }
+    const pin = at(0.721, 0.132 * sign, -0.022);
+    rod([0.12, y, 0.445], pin, 0.047, 'silver');
+    rod([0.12, y, 0.445], [0.377, 0.175 * sign, 0.476], 0.069, 'dark');
     if (detail) {
-      for (let n = 0; n < 4; n++) {
-        const y0 = (0.174 + 0.047 * n) * sign;
-        rod(
-          [-0.229, y0, 0.666 - 0.009 * n],
-          [-0.084, y0, 0.666 - 0.009 * n],
-          0.02,
-          forge ? 'copper' : 'steel',
-        );
-      }
       mark([0.128, 0.277 * sign, 0.495], '+', 'silver');
+      mark([-0.29, 0.4 * sign, 0.545], 'o', 'ceramic');
+      rod(at(0.725, 0.13 * sign), at(0.762, 0.13 * sign), 0.059, 'trim');
     }
   }
-  sleeve(0.203, 0.401, 0.146, 'dark', 0.127);
-  sleeve(0.319, 0.407, 0.15, 'trim');
-  if (pierce) {
-    // A drawn-out, braced penetrator with a second band at the muzzle.
-    sleeve(0.39, 1.035, 0.082, 'steel');
-    for (const sign of sides) box(at(0.61, 0.091 * sign), [0.521, 0.063, 0.105], 'body', pitch);
-    sleeve(0.644, 0.71, 0.134, 'trim');
-    sleeve(0.846, 0.93, 0.116, 'dark');
-    sleeve(0.964, 1.049, 0.112, 'silver');
-    if (detail) rod(at(0.391, 0, 0.101), at(0.82, 0, 0.101), 0.027, 'silver');
-    return bore(1.049, 0.078);
-  }
-  if (shatter) {
-    // A single central bore with two charged breaker jaws. On recoil
-    // the paired arms splay and expose the insulated inner chamber.
-    sleeve(0.39, 0.723, 0.156, 'energy');
-    sleeve(0.648, 0.765, 0.187, 'dark');
-    for (const sign of sides) {
-      const y = sign * (0.183 + kick * 0.068);
-      box(at(0.622, y), [0.486, 0.128, 0.242], 'body', pitch, sign * 0.14);
-      box(at(0.838, y + sign * 0.03), [0.142, 0.153, 0.31], 'trim', 0.19);
-      if (detail) box(at(0.626, y, 0.13), [0.235, 0.055, 0.032], 'energy', pitch);
-    }
-    return bore(0.765, 0.124);
-  }
-  sleeve(0.407, 0.804, 0.091, 'steel');
-  sleeve(0.709, 0.841, 0.117, 'dark');
-  sleeve(0.794, 0.864, 0.128, 'trim');
-  if (detail) for (let k = 0; k < 3; k++) sleeve(0.42 + k * 0.079, 0.455 + k * 0.079, 0.108, 'body');
-  return bore(0.864, 0.093);
+  sleeve(0.203, 0.447, 0.171, 'dark');
+  sleeve(0.378, 0.464, 0.19, 'trim');
+  sleeve(0.462, 0.89, 0.138, 'steel');
+  if (detail) for (let k = 0; k < 3; k++) sleeve(0.48 + k * 0.079, 0.518 + k * 0.079, 0.161, 'body');
+  sleeve(0.735, 0.867, 0.193, 'dark');
+  sleeve(0.845, 0.938, 0.204, lamp);
+  sleeve(0.933, 1.017, 0.209, 'trim', 0.19);
+  return bore(1.017, 0.161);
 }

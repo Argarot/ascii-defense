@@ -162,6 +162,7 @@ function update() {
         frame.scrap >= frame.foundationCost,
         frame.foundationCost,
         detail?.branch,
+        detail?.charged,
         detail?.facing,
         facing,
         detail?.kind,

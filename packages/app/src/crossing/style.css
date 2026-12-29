@@ -166,7 +166,8 @@ nav,
 #hp {
   color: var(--red);
 }
-#cash {
+#cash,
+.charged {
   color: var(--gold);
 }
 #wave,
@@ -363,7 +364,7 @@ small {
   gap: 6px;
   padding: 5px 6px;
   margin: 0;
-  min-height: clamp(54px, 8vh, 76px);
+  min-height: clamp(50px, 7vh, 76px);
 }
 .arsenal .badge {
   width: 36px;
@@ -585,6 +586,10 @@ dialog h1 {
 }
 .manual p {
   gap: 16px;
+  margin-block: 10px;
+}
+dialog[data-screen='manual'] {
+  width: min(592px, 94vw);
 }
 .manual img {
   margin: auto;
@@ -746,7 +751,7 @@ dialog[data-screen='forge'] {
     gap: 4px;
   }
   .arsenal {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
     flex: 2;
     margin: 0;
@@ -953,6 +958,12 @@ dialog[data-screen='forge'] {
   dialog {
     padding: 14px;
   }
+  .manual p {
+    font-size: 13px;
+    line-height: 1.4;
+    gap: 10px;
+    margin-block: 8px;
+  }
   .activities button {
     font-size: 13px;
     gap: 4px;
@@ -1111,9 +1122,26 @@ dialog[data-screen='forge'] {
     height: auto;
   }
 }
-@media (max-height: 875px) {
+@media (max-height: 950px) {
   .guidance {
     display: none;
+  }
+}
+/* Reserve a fourth weapon row without shrinking tablet touch targets. */
+@media (orientation: landscape) and (max-height: 880px) {
+  .tile,
+  .arsenal .tile {
+    min-height: max(48px, 7vh);
+    padding-block: 0;
+  }
+  .tile small {
+    margin-top: 0;
+  }
+  #tools section + section {
+    margin-top: 10px;
+  }
+  h2 {
+    margin-bottom: 6px;
   }
 }
 @media (max-height: 740px) {
@@ -1355,6 +1383,12 @@ dialog[data-screen='forge'] {
   }
   #tools .rotatable .featured {
     grid-column: 1/-1;
+  }
+  #tools section.aiming {
+    grid-template-columns: 2fr 1fr;
+  }
+  #tools .detail :is(.stat, .benefits, p) {
+    line-height: 15px;
   }
   #tools .rotatable .benefits img {
     display: none;
