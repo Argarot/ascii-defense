@@ -65,7 +65,7 @@ export function arsenalMap(island: Island) {
 /** Keep the scripted shopping list identical across populations. Buy the
  * opening weapon even if its specialisation has to wait for kill income. */
 export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind, branch: Branch | null,
-  repeat: boolean, link: boolean, population?: Population) {
+  repeat: boolean, link: boolean, population?: Population, budget = Infinity) {
   const { island, sites, adjacent, fitsThree } = map;
   const battle = new Battle(island, population);
   const busy = new Set<number>();
@@ -81,12 +81,13 @@ export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind,
   for (let tick = 0; tick <= limit; tick += interval) {
     const frame = battle.snapshot();
     if (frame.phase === 'lost' || frame.phase === 'won') return frame;
-    let cash = frame.scrap;
+    let cash = Math.min(frame.scrap, budget);
     while (cash > 0) {
       if (pending !== undefined && branch !== null) {
         if (cash < BRANCH_COST) break;
         order({ type: 'specialise', branch, cell: pending });
         cash -= BRANCH_COST;
+        budget -= BRANCH_COST;
         pending = undefined;
       }
       const first = !busy.size;
@@ -100,6 +101,7 @@ export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind,
       const { cell, facing } = site;
       order({ type: 'build', kind: weapon, facing, cell });
       cash -= TOWERS[weapon].cost;
+      budget -= TOWERS[weapon].cost;
       if (specialise && branch !== null) pending = cell;
       if (first && link) {
         // Reserve the least valuable adjacent firing positions first.
