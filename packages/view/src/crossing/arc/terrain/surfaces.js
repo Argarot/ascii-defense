@@ -104,6 +104,17 @@ function path(w, i, j, s, style, r) {
     );
   } else {
     const wheel = abs(verge - 0.205) < 0.052;
+    if (w.density >= 3) {
+      // Keep the middle quiet enough to follow small units. Twin interrupted
+      // tread marks sit in the existing ruts, with a bevel on the outer lip.
+      const ridge = abs(verge - 0.272) < 0.014;
+      const lug = wheel && (along * 9 + 0.37 * sin(5 * x + y) + (left ? 0.5 : 0)) % 1 < 0.42;
+      const flint = verge > 0.28 && r > 0.77;
+      const ch = lug ? (left ? '/' : '\\') : ridge ? '⎻' : flint ? 'o' : r < 0.08 ? '·' : ' ';
+      const tone = mix(trail, rut, wheel ? 0.56 : 0.24 + 0.09 * cos(x * 4 + y * 2));
+      w.put(i, j, ch, lug ? 0x82513a : flint ? 0xf0cf92 : 0xdcb77a, tone);
+      return true;
+    }
     w.put(
       i,
       j,
@@ -131,6 +142,14 @@ export function finish(land, style, i, j, sample, slope) {
     const foam = bank < 0.57 || mass < 0.51;
     const shoal = bank < 0.71 || mass < 0.63;
     if (!shoal && r > 0.9) land.ripples.push([i, j, i * 0.4 + j]);
+    if (w.density >= 3) {
+      const reflection = sin(45 * y + 15 * x + 1.6 * sin(5 * x + 8 * y));
+      const glint = reflection > 0.79 && r > 0.33;
+      const pool = mix(0x115186, 0x208fac, 0.51 + 0.24 * stripes + 0.12 * reflection);
+      const mark = foam ? (r > 0.6 ? 'o' : '~') : glint ? '⎼' : r < 0.065 ? '·' : ' ';
+      w.put(i, j, mark, foam ? 0xcff7da : 0x65caca, foam ? 0x44b8ad : shoal ? 0x1c989f : pool);
+      return;
+    }
     w.put(
       i,
       j,

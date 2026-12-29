@@ -106,7 +106,9 @@ function stone(land, style, i, j, { s, wall, size }, r) {
           : r < 0.14
             ? ','
             : ' ';
-  w.put(i, j, g, rim ? lid : joint ? 0x182034 : mix(bg, lid, 0.26), rim ? mix(rock, 0x20323d, 0.52) : bg);
+  const fissure = d >= 3 && !rim && !joint && Math.abs(band + 0.48) < 0.15;
+  w.put(i, j, fissure ? '⎼' : g, rim ? lid : joint ? 0x182034 : mix(bg, lid, fissure ? 0.46 : 0.26),
+    rim ? mix(rock, 0x20323d, 0.52) : bg);
 }
 
 function material(land, style, i, j, sample, slope) {
@@ -158,7 +160,12 @@ function material(land, style, i, j, sample, slope) {
     }
   } else if (grassland || s.tree > 0.11) {
     mark = vein > 0.71 ? (r > 0.4 ? '╵' : ',') : r < 0.05 ? '.' : ' ';
-    if (d === 2 && vein > 1.3 && r > 0.67) mark = 'v';
+    if (d >= 2 && vein > 1.3 && r > 0.67) mark = 'v';
+    if (d >= 3 && weather > 1 && r < 0.16) {
+      const blossom = vein > 1 && r < 0.038;
+      mark = blossom ? '*' : vein > 0 ? '╵' : ',';
+      ink = blossom ? 0xeee39f : mix(tone, lid, 0.53);
+    }
   } else if (r < 0.079) mark = ',';
   w.put(i, j, mark, ink, bg);
 }

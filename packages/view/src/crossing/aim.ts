@@ -68,6 +68,18 @@ export function coverage(
  * when the endpoint is out at sea or off the visible screen. */
 export function bearing(w: World, p: Site, facing: Facing) {
   const [u, v] = w.screen([p.x, p.y, p.z]);
+  if (w.density >= 3) {
+    const face = [
+      ['┏━━━╸', '┃    ', '┣━━╸ ', '┃    ', '┗━━━╸'],
+      ['╭━━━╸', '┃    ', '┗━━━┓', '    ┃', '╺━━━╯'],
+      ['┃   ┃', '┃   ┃', '┃ ╻ ┃', '┃ ┃ ┃', '┗━┻━┛'],
+      ['┏╮  ┃', '┃╰╮ ┃', '┃ ┃ ┃', '┃ ╰╮┃', '┃  ╰┛'],
+    ][facing];
+    for (const [y, row] of face.entries())
+      for (let x = 0; x < row.length; x++)
+        w.put(Math.floor(u) - 2 + x, Math.floor(v) + 1 + y, row[x], gold, 0x142035);
+    return;
+  }
   const glyph = letters['ESWN'[facing]];
   for (let i = 0; i < 9; i++) {
     w.put(Math.floor(u) - 1 + (i % 3), Math.floor(v) + Math.floor(i / 3), glyph[i], gold, 0x142035);

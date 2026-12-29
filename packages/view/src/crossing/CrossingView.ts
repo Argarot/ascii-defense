@@ -11,6 +11,7 @@ import { bearing, coverage, wash } from './aim';
 import { isReducedMotion } from '../motion';
 import { createArc } from './arc/live.js';
 import { GlyphCamera, islandBounds } from './camera';
+import { DetailSheets } from './detail';
 import { GW, GH, Sheet } from './glyphs';
 import { Landscape, type Site } from './landscape';
 import { ring } from './projection';
@@ -25,8 +26,9 @@ const keys: Relic[] = ['haste', 'power', 'range'];
 export class CrossingView extends GlyphCamera {
   private readonly arc: ReturnType<typeof createArc>;
   private crop?: Sheet;
+  private readonly sheets: DetailSheets;
   constructor(canvas: HTMLCanvasElement, island: Island) {
-    const arc = createArc(new Landscape(island));
+    const arc = createArc(new Landscape(island, false));
     const { land } = arc;
     const bounds = islandBounds(land);
     const peaks = land.sites.filter((p) => p.terrain === 'mountain');
@@ -36,6 +38,12 @@ export class CrossingView extends GlyphCamera {
     bounds.y = top;
     super(canvas, land, bounds);
     this.arc = arc;
+    this.sheets = new DetailSheets(land, (level) => arc.detail(level));
+  }
+
+  override destroy() {
+    this.sheets.release();
+    super.destroy();
   }
   private outline(p: Site, ink: number, size: number) {
     const edges = ring(p.x, p.y, p.z + 0.012, size);
@@ -78,9 +86,11 @@ export class CrossingView extends GlyphCamera {
     routePreview?: RoutePreview,
     building = preview !== 0,
   ) {
-    const detail = this.scale >= 2 * this.fit;
-    this.density = detail ? 2 : 1;
-    this.land = detail ? this.arc.detail() : this.arc.land;
+    const zoom = this.scale / this.fit;
+    const choice = this.sheets.at(zoom >= 3.25 ? 3 : zoom >= 2 ? 2 : 1);
+    this.density = choice.density;
+    this.land = choice.land;
+    const detail = this.density === 3 ? 2 : this.density === 2;
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
       ms = still ? 0 : timeMs;

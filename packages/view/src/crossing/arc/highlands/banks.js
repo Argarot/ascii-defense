@@ -163,6 +163,8 @@ export function scatter(land, style, shape) {
         else if (brick && edge) g = '|';
         else if (cut) g = '_';
         else if (edge || abs(a - apex) < 0.18) g = stroke;
+        else if (d >= 3 && j === top + 1 && lit) g = '⎺';
+        else if (d >= 3 && slope * a > 0.07) g = '╱';
         else if (roll(seed + j + i) < 0.22) g = ',';
         w.put(
           i,

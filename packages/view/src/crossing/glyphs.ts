@@ -133,7 +133,7 @@ export class Sheet {
 
     this.ground = new Int32Array(cols * rows).fill(-1);
   }
-  cache(terrain = this.words.slice()) {
+  cache(terrain: Uint32Array = this.words.slice()) {
     this.terrain = terrain;
   }
   begin() {

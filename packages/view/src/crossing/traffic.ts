@@ -187,9 +187,8 @@ export function eye(w: Sheet, body: Walker, i: number, j: number, flash?: number
 }
 
 /** The forecast and archived comparisons use this same compact portrait. */
-export function portraitSheet(kind: EnemyKind) {
-  const sheet = new Sheet(9, 6);
-  const body: Walker = {
+export function portraitBody(kind: EnemyKind): Walker {
+  return {
     id: 1,
     kind,
     x: 0,
@@ -203,6 +202,11 @@ export function portraitSheet(kind: EnemyKind) {
     sprinting: kind === 'courser',
     windup: kind === 'drummer' ? 0.6 : 0,
   };
+}
+
+export function portraitSheet(kind: EnemyKind) {
+  const sheet = new Sheet(9, 6);
+  const body = portraitBody(kind);
   walk(sheet, { body, i: 4, j: 3, u: 4.5, v: 3.5, p: [0, 0, 0] }, 0);
   eye(sheet, body, 4, 3);
   return sheet;
