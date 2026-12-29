@@ -1,5 +1,10 @@
 # Can the same shopping list win again?
 
+[Browse all weapons, enemies and parts](forge-roster.md) ·
+[Blind six-tower defence](commitments.md#can-one-shopping-list-ignore-every-army) ·
+[Favourite weapons](favourites.md) · [Salvage timing](salvage.md) ·
+[Late pressure](late-pressure.md)
+
 Experimental combat lab for D122–125. The player still has the ordinary
 eight towers and three starting relics. None of the extra units, recipes,
 prices or drop rules below are approved game content.

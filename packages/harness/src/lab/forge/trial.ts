@@ -25,15 +25,18 @@ export interface Drop {
 }
 
 export interface Plan extends Order {
-  salvage?: Drop[];
+  // Check either threshold at the next regular buying opportunity.
+  salvage?: (Drop | { at: number; choices: Recipe[] })[];
   // Called once per earned offer, without knowledge of later drops or combat.
   choose?: (choices: Recipe[], learned: Invention[]) => { make: Invention; next?: Order } | undefined;
 }
 
+type Fork = { family: Weapon; branch: Branch; kills: number };
+
 export interface Rules extends Physics {
   fit?: number;
   // Pay the ordinary branch fee as soon as the kill threshold and budget allow.
-  specialise?: { family: Weapon; branch: Branch; kills: number };
+  specialise?: Fork | Fork[];
   single?: boolean;
   // Follow the same production orders with the effect disabled.
   inert?: boolean;
@@ -75,10 +78,11 @@ export function forgeTrial(map: Board, scenario: Encounter, plan: Plan, rules: R
   const fits: number[] = [];
   let order: Order = plan;
   const nextId = () => ++id;
+  const forks = rules.specialise ? [rules.specialise].flat() : [];
 
   function build() {
     const drop = plan.salvage?.[offers];
-    if (drop && kills >= drop.kills) {
+    if (drop && ('at' in drop ? tick >= drop.at : kills >= drop.kills)) {
       offers++;
       const action = plan.choose?.(drop.choices, learned);
       if (action) {
@@ -93,8 +97,8 @@ export function forgeTrial(map: Board, scenario: Encounter, plan: Plan, rules: R
       }
     }
     for (;;) {
-      const fork = rules.specialise;
-      if (fork && kills >= fork.kills) {
+      for (const fork of forks) {
+        if (kills < fork.kills) continue;
         for (const gun of guns) if (gun.kind === fork.family && gun.upgraded < 0) {
           if (scrap < BRANCH_COST) return;
           gun.specialise(fork.branch, tick);

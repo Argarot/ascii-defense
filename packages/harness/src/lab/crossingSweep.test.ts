@@ -1,7 +1,33 @@
 import { expect, it } from 'vitest';
 import { BRANCH_COST, TOWERS, WAVES, WAVE_TICKS, generateCellIsland, inFootprint, populationFor, towerStats } from '@ascii-defense/engine';
 import { crossingSweep, sweepLimit } from './crossingSweep';
-import { arsenalMap, playArsenal } from './crossingSweepArsenal';
+import { arsenalMap, playArsenal, playOrder } from './crossingSweepArsenal';
+
+it('buys a fixed list on the same sites even as each army changes the income timing', () => {
+  const map = arsenalMap(generateCellIsland(853000));
+  const surge = { kind: 'tesla', branch: 'surge' } as const;
+  const shards = { kind: 'frost', branch: 'shards' } as const;
+  const list = [surge, shards, surge, shards];
+  for (const link of [false, true]) {
+    const sites = new Set<string>();
+    for (const army of ['convoy', 'swarm', 'raid'] as const) {
+      const { frame, inputs } = playOrder(map, list, link, army);
+      expect(frame.guns.map(({ kind, branch }) => ({ kind, branch }))).toEqual(list);
+      sites.add(frame.guns.map(gun => gun.cell).join());
+      const buys = inputs.filter(({ action }) => action.type === 'build' || action.type === 'specialise');
+      expect(buys.map(({ action }) => action.type)).toEqual(list.flatMap(() => ['build', 'specialise']));
+      expect(buys.at(-1)!.tick).toBeGreaterThan(0);
+      expect(buys.at(-1)!.tick).toBeLessThan(frame.tick);
+      expect(inputs.filter(({ action }) => action.type === 'relic')).toHaveLength(link ? 3 : 0);
+    }
+    expect(sites.size).toBe(1);
+  }
+  // The next item is affordable only as a base weapon at this ceiling.
+  const capped = TOWERS.tesla.cost + BRANCH_COST + TOWERS.frost.cost;
+  const { frame, inputs } = playOrder(map, list, true, 'raid', capped);
+  expect(frame.guns.map(({ kind, branch }) => ({ kind, branch }))).toEqual([surge, { kind: 'frost', branch: null }]);
+  expect(inputs.at(-1)?.action).toMatchObject({ type: 'build', kind: 'frost' });
+});
 
 it('keeps the spending cap across income and stops between a build and its upgrade', () => {
   const map = arsenalMap(generateCellIsland(1));

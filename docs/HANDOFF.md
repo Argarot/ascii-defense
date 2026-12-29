@@ -53,10 +53,19 @@ WebKit touch checks in both orientations. Check the current run when resuming.
 settle the scope. Reward building many copies of a hard-earned weapon.
 Watch for the same solution repeatedly winning different battles. The
 family keeps an invention until battle end. Fit each tower individually.
-Start with [the blind build](lab/brute.md), [spending and branches](lab/commitments.md)
-and [the joint study](lab/forge-joint.md). The latter compares an offline
-pool of 32 weapons, 35 enemy variants and two sets of 24 parts. These are
-test cases. No recipe, roster change or balance adjustment has approval.
+Start with [the six-tower order and screenshot](lab/commitments.md#can-one-shopping-list-ignore-every-army).
+Three alternating pairs won even without reading the army or choosing a
+discovery. We played [927000](https://argarot.github.io/ascii-defense/?seed=927000)
+to victory in the browser without links. [Ordinary weapons alone](lab/brute.md)
+also performed well. The [joint study](lab/forge-joint.md) and
+[candidate catalogue](lab/forge-roster.md) are offline. No recipe,
+roster change or balance adjustment has approval.
+
+The next review should use [two approaches to the same late Convoy](lab/late-pressure.md)
+and [two offers on the same island](lab/favourites.md). Placement had a
+clearer effect on survival than changing families. Use [scheduled recovery](lab/salvage.md)
+to hold timing constant while comparing the inventions. Reopen the three
+starting links as a source of power before adding a fourth system.
 Compare against [both repeated builds](lab/forge-pacing.md#eight-weapon-controls).
 The travel trigger in those notes only measured possible activations.
 The [pacing study](lab/forge-pacing.md) measured opportunities to fire

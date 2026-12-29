@@ -99,6 +99,33 @@ describe('matched runs', () => {
     }
   });
 
+  it('matches a six-purchase stop with two distinct forks in the live engine', () => {
+    const map = board(927000);
+    const result = forgeTrial(map, encounter('convoy', 927000, false),
+      { opening: ['tesla', 'frost', 'tesla', 'frost', 'tesla', 'frost'], repeat: [] },
+      { specialise: [
+        { family: 'tesla', branch: 'surge', kills: 0 },
+        { family: 'frost', branch: 'shards', kills: 0 },
+      ] });
+    expect(result.sites).toHaveLength(6);
+    const live = new Battle(map.island, 'convoy');
+    for (let tick = 0; tick < result.tick; tick++) {
+      for (const [i, cell] of result.sites.entries()) {
+        const kind = result.kinds[i] as TowerKind;
+        if (result.times[i] === tick) expect(live.command({ type: 'build', kind, cell })).toBeNull();
+        if (result.upgrades[i] === tick) {
+          const branch = kind === 'tesla' ? 'surge' : 'shards';
+          expect(live.command({ type: 'specialise', branch, cell })).toBeNull();
+        }
+      }
+      if (!tick) expect(live.command({ type: 'start' })).toBeNull();
+      live.step();
+    }
+    const { hp, tick, kills, scrap, guns } = live.snapshot();
+    expect(guns.every(g => g.branch)).toBe(true);
+    expect(result).toMatchObject({ hp, tick, kills, scrap });
+  });
+
   it('replays the blind shopping list exactly in the live engine', () => {
     const map = board(3), army = 'convoy';
     const result = forgeTrial(map, encounter(army, 0, false), { repeat: ['tesla', 'cannon', 'frost'] });
