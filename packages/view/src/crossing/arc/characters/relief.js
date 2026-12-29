@@ -9,8 +9,10 @@ import { machine, shadow } from './machine';
 // contact, keeping the traffic pass's tie breaks on the common sheet.
 const camera = new World(1, 1);
 const [u0, v0] = camera.screen([0, 0, 0.048]);
+// Fit, detail and close views always use a 2×2 actor grid per terrain glyph.
+export const actorDensity = (detail) => detail === 2 ? 6 : detail ? 4 : 2;
 export function relief(poses, ms, detail, mode, shadows) {
-  const density = detail ? 4 : 2;
+  const density = actorDensity(detail);
   const cells = new Map();
   const w = Object.create(camera);
   w.cols = w.rows = 16384;
@@ -24,19 +26,19 @@ export function relief(poses, ms, detail, mode, shadows) {
     const prev = cells.get(at);
     cells.set(at, { x, y, ch, fg, bg: bg ?? prev?.bg, owner });
   };
-  // An eye or other identifying mark can occupy two rows and columns.
-  // Each quadrant belongs to the sheet, with ordinary depth/occlusion.
-  w.mark = (p, ch, fg, back) => {
+  // Keep key eyes and status badges the same physical size on the
+  // finer sheet. Each piece has ordinary depth and occlusion.
+  w.mark = (p, ch, fg, back, span = 2) => {
     const [u, v] = w.screen(p);
     const i = Math.floor(u) - 1,
       j = Math.floor(v) - 1;
-    for (let b = 0; b < 2; b++)
-      for (let a = 0; a < 2; a++) {
+    for (let b = 0; b < span; b++)
+      for (let a = 0; a < span; a++) {
         const x = i + a,
           y = j + b,
           k = x + y * w.cols;
         const bg = back ?? cells.get(k)?.bg;
-        cells.set(k, { x, y, ch, fg, bg, owner, a, b });
+        cells.set(k, { x, y, ch, fg, bg, owner, a, b, span });
       }
   };
   const bodies = poses.map((p) => p.body);
@@ -104,7 +106,7 @@ const side = 16,
 const patchKey = (i, j) => i + 65536 * j;
 const local = (x, y) => (x & (side - 1)) + (y & (side - 1)) * side;
 
-// Each landscape glyph spans four actor glyphs at both detail levels.
+// Each landscape glyph spans four actor glyphs at every detail level.
 // Only a handful of patches intersect a landmark. Preload their depths
 // once instead of looking up the landscape for every moving part.
 export function landmarkMask() {
@@ -130,7 +132,8 @@ function batch(ctx, count) {
   let b = batches.get(ctx);
   if (!b || b.capacity < count) {
     const capacity = 2 ** Math.ceil(Math.log2(count)),
-      columns = Math.min(8, capacity);
+      // Keep large sheets within the texture height limit on tablets.
+      columns = Math.min(capacity, Math.max(8, 2 ** Math.ceil(Math.log2(capacity) / 2)));
     const canvas = document.createElement('canvas');
     canvas.width = columns * W;
     canvas.height = (capacity / columns) * H;
@@ -203,7 +206,8 @@ export function printRelief(ctx, { density, cells, landmark }, left, top, scale)
       }
       for (let y = 0; y < GH; y++, at += canvas.width) {
         for (let x = 0; x < GW; x++) {
-          const index = c.a === undefined ? y * GW + x : ((y + c.b * GH) >> 1) * GW + ((x + c.a * GW) >> 1);
+          const index = c.a === undefined ? y * GW + x :
+            Math.floor((y + c.b * GH) / c.span) * GW + Math.floor((x + c.a * GW) / c.span);
           if (data[index]) pixels[at + x] = data[index];
         }
       }

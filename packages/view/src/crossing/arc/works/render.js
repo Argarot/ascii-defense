@@ -59,27 +59,32 @@ function shadow(fx, s, gun) {
   for (let j = -3 * d; j <= 3 * d; j++)
     for (let i = -6 * d; i <= 6 * d; i++) {
       const r = (i / (4.6 * d)) ** 2 + (j / (2.45 * d)) ** 2;
+      if (d > 4 && r > 0.8 && (i + j) % 2) continue;
       if (r < 1)
         fx.ground.push({
           x: s[0] + i + round(d * 0.5),
           y: s[1] + j + round(d * 0.5),
-          ch: r > 0.76 ? '·' : '/',
-          fg: 0x101e28,
-          bg: r < 0.72 ? 0x152531 : undefined,
+          ch: r > 0.76 ? '·' : d > 4 && j > 0 ? '╱' : '/',
+          fg: d > 4 && r > 0.6 ? 0x19242e : 0x101e28,
+          bg: r < 0.72 ? d > 4 && r < 0.54 ? 0x0d1725 : 0x152531 : undefined,
         });
     }
   if (gun.facing !== undefined) {
     const { angle } = gun;
+    // The heading follows the same projection as the barrel. Fixed
+    // coefficients made the markers drift away from the firing axis.
+    const [u, v] = fx.screen([0, 0, 0]);
     for (const sign of [-1, 1])
       for (let k = 0; k <= 3 * d; k++) {
         const a = 0.59 - (k * 0.036) / d,
           b = (sign * k * 0.047) / d;
         const x = cos(angle) * a - sin(angle) * b,
           y = sin(angle) * a + cos(angle) * b;
+        const [i, j] = fx.screen([x, y, 0]);
         fx.ground.push({
-          x: s[0] + floor((x * 10.3 - y * 4.17) * d),
-          y: s[1] + floor((x * 2.7 + y * 6.66) * d),
-          ch: '·',
+          x: s[0] + floor(i - u),
+          y: s[1] + floor(j - v),
+          ch: d > 4 ? k ? '─' : '◆' : '·',
           fg: 0xffecb1,
           bg: 0xb28c4e,
         });
@@ -99,7 +104,8 @@ export function place(out, m, x, y, d, base = 0) {
   const u = round(x),
     v = round(y - (m.height * rise * d) / GH);
   const origin = base + depth(0, 0, m.height);
-  for (const c of m.cells) {
+  m.stencil?.place(out, u, v, origin);
+  for (const c of m.sparks ?? m.cells) {
     const { ch, fg, bg } = c;
     out.push({
       x: c.x + u, y: c.y + v, ch, fg, bg,
@@ -111,6 +117,11 @@ export function place(out, m, x, y, d, base = 0) {
 export function renderField(view, land, state) {
   const { frame, reel, style, turn, live, density: d } = state;
   const { left, top, scale, ctx } = view;
+  const outside = (x, y) =>
+    (x / d + 16) * GW * scale + left < 0 ||
+    (x / d - 16) * GW * scale + left > view.width ||
+    (y / d + 12) * GH * scale + top < 0 ||
+    (y / d - 18) * GH * scale + top > view.height;
   const tick = frame.tick,
     time = state.seconds ?? tick / HZ;
   const fx = brushes(state.world, d);
@@ -121,6 +132,7 @@ export function renderField(view, land, state) {
     const site = land.sites[frame.relics[k]];
     if (!site) continue;
     const [x, y] = fx.screen([site.x, site.y, site.z]);
+    if (outside(x, y)) continue;
     shadow(fx, [round(x), round(y)], {});
     const image = artifact(k, time, d);
     weapons.push({ x, y, image, order: depth(site.x, site.y, site.z) });
@@ -129,13 +141,7 @@ export function renderField(view, land, state) {
     const s = land.sites[gun.cell];
     if (gun.kind === 'frost') frostAura(fx, [s.x, s.y, s.z], gun.range, time, gun.branch);
     const [x, y] = fx.screen([s.x, s.y, s.z]);
-    if (
-      (x / d + 16) * GW * scale + left < 0 ||
-      (x / d - 16) * GW * scale + left > view.width ||
-      (y / d + 12) * GH * scale + top < 0 ||
-      (y / d - 18) * GH * scale + top > view.height
-    )
-      continue;
+    if (outside(x, y)) continue;
     const { angle, kick, charge = gun.charged ? 1 : 0 } = live
       ? state.aim(gun, tick, turn)
       : { angle: gun.facing === undefined ? sweep(gun.kind, time) : gun.angle, kick: 0 };

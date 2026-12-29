@@ -8,7 +8,7 @@ const across = -0.38;
 
 // A suspended transformer. The lower windings feed a hollow top load,
 // with a moving contact that drives through the gap on discharge.
-export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail }) {
+export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail, close }) {
   const forge = style === 'forge';
   const relay = branch === 'relay';
   const surge = branch === 'surge';
@@ -46,6 +46,21 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
       rod(radial(0.9, r - 0.025, z + 0.055), radial(1.6, r - 0.025, z + 0.16), 0.023, 'trim');
     }
     mark(radial(1.29, r + 0.015, z + 0.068), '=', sin(time * PI - i) > 0.45 ? 'hot' : 'energy');
+    if (close) {
+      // Spiral taps alternate copper and ceramic. The travelling edge
+      // climbs to the distributor and lights the contacts on discharge.
+      for (let k = 0; k < 12; k++) {
+        const a = k * turn / 12 + i * 0.46;
+        const active = live || sin(time * PI - a - i) > 0.84;
+        mark(radial(a, r + 0.006, z + 0.049), active ? '✧' : '/', active ? 'hot' : 'copper');
+      }
+      tube(axis(z + 0.082), axis(z + 0.107), r * 0.86, 'dark', r * 0.74);
+      const active = live || Math.floor(time * count / 2) === i;
+      tube(axis(z - 0.017), axis(z + 0.012), r + 0.023, active ? 'energy' : 'copper');
+      // Spring clips stand clear of the winding on either side.
+      for (const a of [across, across + PI])
+        box(radial(a, r + 0.03, z + 0.043), [0.061, 0.094, 0.102], 'ceramic', 0.17, a);
+    }
   }
   tube(axis(load - 0.18), axis(load - 0.065), 0.13, insulator, 0.096);
   if (surge) {
@@ -60,6 +75,11 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
       rod(shoe, radial(a, 0.102, load + 0.33), 0.047, 'dark');
       box(shoe, [0.102, 0.123, 0.133], 'trim', 0, a);
       if (detail) mark(radial(a, 0.366, load + 0.136), 'o', 'hot');
+      if (close) {
+        rod(shoe, radial(a, 0.191, load - 0.094), 0.028, 'copper');
+        mark(radial(a, 0.224, load + 0.273), '+', 'ceramic');
+        mark(radial(a, 0.346, load + 0.194), 'o', 'bore');
+      }
     }
     return axis(load + 0.35);
   }
@@ -79,9 +99,16 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
     const a = (i * turn) / n;
     const shell = forge ? 'trim' : 'silver';
     rod(radial(a, radius, load), radial(a + turn / n, radius, load), 0.073, shell);
+    if (close) {
+      mark(radial(a, radius + 0.042, load + 0.057), i % 4 === 0 ? '+' : '|', 'dark');
+    }
   }
   const pin = load + 0.13 + kick * 0.13;
   tube(axis(load - 0.08), axis(pin), 0.095, live ? 'hot' : 'energy', 0.055);
+  if (close) {
+    tube(axis(pin - 0.088), axis(pin - 0.049), 0.092, 'dark', 0.081);
+    mark(axis(pin + 0.012), live ? '*' : 'o', 'hot');
+  }
   if (relay) {
     // Five charging contacts reach out beyond the coil together.
     for (let i = 0; i < 5; i++) {
@@ -91,6 +118,10 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
       rod(radial(a, 0.2, load), end, 0.041, 'body');
       tube(end, radial(a, r, load + 0.22), 0.096, live ? 'hot' : 'energy', 0.073, 6);
       if (detail) tube(radial(a, r, load + 0.085), radial(a, r, load + 0.132), 0.108, 'trim');
+      if (close) {
+        rod(radial(a, 0.217, load - 0.072), end, 0.026, 'copper');
+        mark(radial(a, r, load + 0.229), live ? '*' : '+', live ? 'hot' : 'dark');
+      }
     }
   }
   return axis(pin);
@@ -99,7 +130,7 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail 
 // The refrigeration plant runs continuously, including between hits.
 // Alternating prism faces repeat every third turn. The outer jaws
 // counter-rotate on a separate bearing while the coolant tanks stay put.
-export function frost({ tube, rod, box, panel, mark, branch, style, time, detail }) {
+export function frost({ tube, rod, box, panel, mark, branch, style, time, detail, close }) {
   const deep = branch === 'deep';
   const shards = branch === 'shards';
   const forge = style === 'forge';
@@ -113,6 +144,17 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
   const waist = (deep ? 0.755 : 0.67) + lift;
   const tip = axis((deep ? 1.28 : shards ? 0.99 : 1.105) + lift);
   const heel = axis(0.37 + lift);
+  if (close) {
+    // A pair of chips follows the crystal, lifted out of the rotating
+    // chuck. Keep both inside the existing reach of the jaws.
+    for (const s of [-1, 1]) {
+      const a = s * PI / 2 + phase;
+      const chip = (h) => radial(a, width + 0.092, waist + h + 0.102 * s);
+      tube(chip(-0.082), chip(0), 0, 'body', 0.047, 4);
+      tube(chip(0), chip(0.113), 0.047, 'energy', 0, 4);
+      mark(chip(0.086), '✧', 'hot');
+    }
+  }
   // Alternate light through the cut faces. The far facet reflects
   // below the waist on the opposite side, like a prism.
   const edge = 0.16 + phase / 3;
@@ -120,6 +162,16 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
   for (let i = 0; i < 6; i++) {
     panel([facet(i), facet(i + 1), tip], i % 2 ? 'energy' : 'body');
     panel([facet(i + 1), facet(i), heel], i % 2 ? 'body' : 'energy');
+    if (close) {
+      // Split the cut at the waist. Reflected strokes slide up the
+      // far facet as the crystal turns, leaving the outline clean.
+      const a = edge + i * turn / 6 + PI / 6;
+      const up = tip[2] - waist;
+      const crown = radial(a, width * 0.736, waist + 0.223 * up);
+      panel([facet(i), facet(i + 1), crown], i % 2 ? 'hot' : 'steel');
+      const f = 0.395 + 0.103 * sin(phase + a * 3);
+      mark(radial(a, width * 0.881 * (1 - f), waist + f * up), i % 2 ? '✧' : '/', 'hot');
+    }
     if (i % 2 === 0) continue;
     rod(facet(i), tip, 0.019, 'hot');
     if (detail) {
@@ -158,6 +210,15 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
       rod(radial(a - 0.13, r + 0.073, 0.313), radial(a + 0.13, r + 0.073, 0.313), 0.038, 'trim');
       mark(radial(a, r + 0.114, 0.313), 'o', 'dark');
     }
+    if (close) {
+      const anchor = radial(a, 0.366, 0.132);
+      rod(anchor, radial(a, 0.45, 0.289), 0.021, 'copper');
+      mark(anchor, '+', 'hot');
+      if (shards) {
+        rod(radial(a, 0.419, 0.427), radial(a, 0.51, 0.657), 0.014, 'copper');
+        mark(radial(a, 0.531, 0.747), '✧', 'hot');
+      }
+    }
   }
   if (deep) {
     // Opposed flasks and their insulated return pipes flank the long core.
@@ -174,6 +235,12 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
         const [x, y] = port(0);
         rod([x + 0.05, y + 0.118, 0.374], [x + 0.05, y + 0.118, 0.66], 0.023, 'energy');
         tube(port(0.365), port(0.408), 0.134, 'trim');
+        if (close) {
+          for (let i = 0; i < 4; i++)
+            mark([x - 0.018, y + 0.134, 0.421 + i * 0.067], '-', 'trim');
+          tube(port(0.623), port(0.66), 0.135, 'dark');
+          mark([x + 0.052, y + 0.144, 0.536 + lift], 'o', 'hot');
+        }
       }
     }
   }

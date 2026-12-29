@@ -5,7 +5,7 @@ const { PI, cos, sin, min, max, abs } = Math;
 // A banded accumulator and a smaller working cylinder feed the same
 // manifold. The plunging crosshead drops the needle and opens both
 // lips of the fan. Nozzle and mount stay on the chosen compass bearing.
-export function pump({ box, tube, rod, mark, panel, detail, kick, time }) {
+export function pump({ box, tube, rod, mark, panel, detail, close, kick, time }) {
   const cycle = 0.5 + 0.5 * cos(time * PI);
   const pressure = (0.71 + 0.29 * cycle) * (1 - kick);
   const tank = (a, b, r, metal, top = r) =>
@@ -40,6 +40,35 @@ export function pump({ box, tube, rod, mark, panel, detail, kick, time }) {
     box([-0.435, -0.116, 0.521], [0.053, 0.122, 0.386], 'dark');
     box([-0.467, -0.116, 0.365 + 0.15 * pressure], [0.025, 0.064, 0.05 + 0.3 * pressure], 'energy');
     mark([-0.2, -0.116, 1.05], 'o', 'copper');
+  }
+  if (close) {
+    // The large dial gets a calibrated arc and a redline. Copper
+    // return pipe on the tank and guides either side of the plunger.
+    for (let i = 0; i <= 6; i++) {
+      const a = PI * (1.21 + i * 0.25);
+      mark([-0.2 + 0.14 * cos(a), -0.116 + 0.14 * sin(a), 1.012], i === 6 ? '!' : '·', i === 6 ? 'amber' : 'silver');
+    }
+    const valve = [-0.194, -0.373, 0.729];
+    rod(valve, [-0.194, -0.373, 0.348], 0.032, 'copper');
+    rod(valve, [-0.194, -0.304, 0.834], 0.032, 'copper');
+    for (const s of [-1, 1]) {
+      const x = -0.115 + s * 0.127;
+      rod([x, 0.313, 0.482], [x, 0.313, head], 0.023, 'silver');
+      mark([x, 0.313, head + 0.08], '+', 'dark');
+      rod([-0.182, -0.116 + s * 0.243, 0.39], [-0.182, -0.116 + s * 0.243, 0.676], 0.024, 'dark');
+      rod([0.174, s * 0.182, 0.612], [0.421, s * 0.138, 0.573], 0.032, 'copper');
+      rod([0.421, s * 0.138, 0.573], [0.717, s * 0.255, 0.557 + kick * 0.05], 0.025, 'copper');
+      rod([-0.105, 0.25 + s * 0.089, head + 0.059],
+        [-0.105, 0.25 + s * 0.134, head + 0.059], 0.063, 'dark');
+    }
+    tank(0.922, 0.948, 0.193, 'copper');
+    box([-0.1, 0.411, 0.324], [0.083, 0.039, 0.17], 'dark');
+    box([-0.1, 0.433, 0.246 + pressure * 0.078], [0.053, 0.022, pressure * 0.159 + 0.007], 'energy');
+    for (let i = -3; i <= 3; i++) {
+      const y = 0.093 * i;
+      mark([0.765, y, 0.599 + kick * 0.043], i % 3 === 0 ? '+' : '·', 'dark');
+      mark([0.828, y, 0.477], '|', 'trim');
+    }
   }
 
   tube([0, 0, 0.477], [0.49, 0, 0.477], 0.223, 'body', 0.12);
