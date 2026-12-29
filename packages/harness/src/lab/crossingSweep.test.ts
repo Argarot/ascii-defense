@@ -1,7 +1,22 @@
 import { expect, it } from 'vitest';
-import { WAVES, WAVE_TICKS, generateCellIsland, inFootprint, populationFor, towerStats } from '@ascii-defense/engine';
+import { BRANCH_COST, TOWERS, WAVES, WAVE_TICKS, generateCellIsland, inFootprint, populationFor, towerStats } from '@ascii-defense/engine';
 import { crossingSweep, sweepLimit } from './crossingSweep';
 import { arsenalMap, playArsenal } from './crossingSweepArsenal';
+
+it('keeps the spending cap across income and stops between a build and its upgrade', () => {
+  const map = arsenalMap(generateCellIsland(1));
+  const price = TOWERS.gun.cost;
+  for (const links of [false, true]) {
+    const run = (limit: number) => playArsenal(map, 'gun', 'pierce', true, links, 'convoy', limit).guns;
+    expect(run(price - 1)).toHaveLength(0);
+    const base = run(price + BRANCH_COST - 1);
+    expect(base).toHaveLength(1);
+    expect(base[0].branch).toBeFalsy();
+    const bought = run(price + BRANCH_COST);
+    expect(bought).toHaveLength(1);
+    expect(bought[0].branch).toBe('pierce');
+  }
+});
 
 it('counts each island once per plan and gives every population time for its last wave', () => {
   for (const population of ['convoy', 'swarm', 'raid'] as const) {

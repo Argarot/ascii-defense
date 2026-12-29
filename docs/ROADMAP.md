@@ -33,9 +33,12 @@ each tower beside relics and stopped tracking threats after Tesla and
 Missile went up. The [army trials](lab/armies.md) tested the roster in
 isolation. They leave the player's incentive to change builds unproven.
 Reward committing to one weapon within a battle. Watch for repeatedly
-winning different battles the same way. Preserve paid choices until we
-can compare them with inventions. [Cannon and Pump](#combat) add two
-delivery methods. Threat recognition and pacing remain open.
+winning different battles the same way. [Cannon and Pump](#combat) add two
+delivery methods. A [fixed purchase order](lab/brute.md) won 1,014 of
+1,024 natural battles without interacting with the Forge or relics.
+The [spending study](lab/commitments.md) shows that paid branches can
+still change the cost of winning. Revisit the generosity of the three
+starting links and the reason to act late before adding more systems.
 
 **Last design review: 2026-12-29, after done row 48.**
 
@@ -107,7 +110,11 @@ invention, how to judge variety and the breadth of the first playable
 change. Review a physical assembly with a preview of the attack across
 [all eight families](PRD.md#towers-specialisation-and-experience). Show
 where the parts came from and the choice to fit a second copy.
-The [pacing checks](lab/forge-pacing.md) inform the workload.
+The [pacing checks](lab/forge-pacing.md) inform the workload. The
+[joint study](lab/forge-joint.md) tests inventions against the same
+shopping list on familiar and experimental armies. Preserve a player’s
+freedom to mass-produce a successful invention. Challenge the incentive
+to keep repeating it across battles.
 
 1. Review the expanded arsenal, upgrade roles and component pool together.
    Check each proposed family without upgrades and each part against
@@ -117,8 +124,11 @@ The [pacing checks](lab/forge-pacing.md) inform the workload.
    engineering plan for a build decision.
 2. For replay value, compare two Convoy battles on one island. Hold
    the opening fixed, vary the discoveries and follow both defences to
-   the finish. Include a missing favourite and the [repeated Cannon and
-   Tesla controls](lab/forge-pacing.md#eight-weapon-controls). Track what
+   the finish. Include a missing favourite, the [repeated Cannon and
+   Tesla controls](lab/forge-pacing.md#eight-weapon-controls), the
+   Tesla → Cannon → Frost loop and the strongest blind pair found in
+   the expanded pool. Swap the two winning families between offers and
+   check whether the reason to switch was visible in advance. Track what
    changes in spending, placement and the final defence. A win alone has
    little power to distinguish plans here. Repeat with Raid and Swarm.
 3. Separately follow a Guard through mixed fire at Fit. Check shield
