@@ -4,7 +4,7 @@
 
 ## Where the project is today
 
-**2026-12-28 · Phase V.** We have one browser game. The first milestone,
+**2026-12-29 · Phase V.** We have one browser game. The first milestone,
 *The Crossing*, established a playable five-wave battle. It demonstrated
 that the island, building, upgrades and pressure can feel good together.
 In the director's six-weapon playtest the battle stayed fun, tense and
@@ -96,19 +96,21 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**Design review.** The [army comparison](lab/armies.md) tested the
-[candidate weapons](#what-earns-a-place-in-the-roster) against the same
-islands. D118–121 guide the next comparison. The proposals are in the
-lab only. The [live battle](https://argarot.github.io/ascii-defense/?seed=1)
-still supports several fixed winning plans.
+**Design review · family inventions.** D122–123 define who keeps an
+invention and how to judge variety. The [army comparison](lab/armies.md)
+and [pacing checks](lab/forge-pacing.md) leave the assembly method open.
+The [live battle](https://argarot.github.io/ascii-defense/?seed=1) is unchanged.
 
-1. Keep the Convoy island and opening purchases fixed. Find an enemy
-   behaviour worth provoking in one formation and preventing in another.
-   Challenge both finishes with the same purchases and no discoveries.
-   Keep Raid and Swarm as controls for a universal strategy.
-2. Decide whether to commission a playable comparison. Test keeping the
-   base, specialising now or buying a second position. Check whether a
-   poor opener can still recover without erasing the first commitment.
+1. Decide whether to commission a first playable change in the existing
+   battle. Proposed test with one family and two earned parts: can the
+   player predict two different attacks from the same kit, exploit an
+   enemy behaviour and choose a different site for the next copy?
+   Stop and revise if the only visible difference is extra damage.
+2. For replay value, return to two Convoy battles on one island. Hold
+   the opening fixed, vary the discoveries and follow both defences to
+   the finish. Include a missing favourite, a fixed shopping list and a
+   run without discoveries. Check Raid and Swarm separately. New content
+   earns its place when the decisions change.
 3. Separately follow a Guard through mixed fire at Fit. Check shield
    breaks, ground selection and tablet pacing before expanding ART.1.
 
@@ -201,13 +203,13 @@ playable, schedule separate reviews.
 **Build 3 direction.** A player who understands the possibilities can
 pursue a combination and still have a reason to improvise. Test the
 smallest set of choices that can change the build. Preserve strong starts
-and occasional absurd outcomes. Compare captured technology, exceptional
-weapon evolutions and physical relics on the same encounter. Recommend
-one direction and explain what to cut. The rows below are provisional.
+and occasional absurd outcomes. A family retains inventions during a battle
+and players equip towers individually. Compare ways of earning and combining
+effects before expanding the roster. The rows below are provisional.
 
 | ID | Depends on | Playable checkpoint | What could invalidate it |
 | --- | --- | --- | --- |
-| REL.1 | Combat review and selection of a discovery system | Earn a change through play. Show its consequences in the battle and the Forge. | A starting gift bypasses acquisition. A tiny fixed pool cannot establish replay depth or guide wider balance. |
+| REL.1 | Combat review and approval of the first interaction | Earn an invention, preview its effect and fit it to a tower. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. A tiny fixed pool cannot establish replay depth or guide wider balance. |
 | REL.2 | REL.1 | Change how towers interact. Prototype one exceptional combination with visible eligibility and a natural interaction that works without a recipe. | The player needs the manual to explain every hit, or a missed combination ruins the run. Prefer simpler composition. |
 | REL.3 | REL.2 | Vary offers while preserving the same map and schedule. Compare a desired offer, a plausible alternative and a miss. | Unlock dilution, forced rerolls or waiting for a required item. Review opportunity timing and pool size. |
 | ACT.1 | REL.1, stable combat | Try one ability in the chosen system. Compare a local save with a rescue away from the stronghold. Show charge, valid targets and why anything is unavailable. | Repositioning before every cast or firing on cooldown wins automatically. Revisit ownership and targeting before adding abilities. |
@@ -344,7 +346,7 @@ further expansion if the six-entry limit arrives first.
 | ~~46~~ | Cell-based generation trial | [Implementation](https://github.com/Argarot/ascii-defense/pull/449), [lab](lab/cell-islands.md) | Default retained during review. |
 | ~~47~~ | Default cell islands and six tower families | [Playtest](design/build-one.md), [evidence](lab/arsenal.md) | D102–103. Revisit geography with biomes. Challenge dominant plans with a second formation. |
 | ~~48~~ | Three populations, directional weapons and on-road forecasts | [Encounter rules](PRD.md#enemies-and-encounter-design), [technical checks](design/crossing-plan.md#build-2--make-a-purchase-matter) | D105–109. Test whether the threat changes the plan. |
-| **Design review · enemy armies and threat recognition** | *(NEXT · COM.3, ART.1)* | [Playable Arc, #467](https://github.com/Argarot/ascii-defense/pull/467) · [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Can a player identify the danger under fire, and does that knowledge change a purchase? |
+| **Design review · family inventions in combat** | *(NEXT · COM.3, REL.1, ART.1)* | [Pacing](lab/forge-pacing.md) · [Readability](https://github.com/Argarot/ascii-defense/issues/442) | Can a player anticipate what a modified weapon will do and choose a site for its next copy? |
 
 ## Active work
 
@@ -378,7 +380,9 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
-| D121 | **Exploit enemy behaviour.** Players should be able to turn the enemy's own actions against it. Repeated openings are fine if consequential decisions diverge through the finish. Compare alternatives for one earned discovery system because stacking several would add complexity without establishing what each contributes. | COM.3, ENC.2, REL.1–3 | Pillar agreed. Concept review only. No delivery mechanism or build approved. |
+| D123 | **Invent once per battle, fit per tower.** A family retains the technology it develops until the battle ends. Existing and future towers can use it individually. Keep the decision to equip a copy separate from the creative work. | REL.1–3 | Agreed direction. Acquisition, assembly, costs and implementation open. |
+| D122 | **Reward commitment within a battle.** Mass producing one evolved tower can be the payoff. Compare late tactics across runs, including consecutive encounters with the same army. A reliably repeatable solution that plays the same way is the failure. | COM.3, ENC.2, REL.3 | Agreed criterion. [Firing counts](lab/forge-pacing.md) cannot establish convergence. |
+| D121 | **Exploit enemy behaviour.** Players should be able to turn the enemy's own actions against it. Repeated openings are fine if consequential decisions diverge through the finish. Compare alternatives for one earned discovery system because stacking several would add complexity without establishing what each contributes. | COM.3, ENC.2, REL.1–3 | Pillar agreed. See D122–123 for the later direction. |
 | D120 | **Every base tower earns its price alone.** A player can keep the original attack for a reason. Test it before showing upgrades. This catches designs whose only appeal is a future combo. | COM.3 | Agreed criterion, playtest pending |
 | D119 | **Keep distinct delivery methods.** Affordable starters can carry alongside advanced machines. Two permanent choices can radically change a role within the same technology. Reserve surprising conversions for discoveries. | COM.3, ECO.1 | Direction agreed, individual families open |
 | D118 | **Change the plan across battles.** Forecast the army, leave later discoveries uncertain and reward exploiting enemy behaviour. Allow earned chains powerful enough to clear a wave. Players should also be able to strengthen an effect they already have. | ENC.2, REL.2–3 | Direction agreed, sourcing and research mechanism open |
