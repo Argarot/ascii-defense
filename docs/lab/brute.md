@@ -1,29 +1,65 @@
-# Can a player ignore every new system?
+# Can one fixed shopping list beat every army?
 
-This diagnostic plays the live Crossing via `Battle` at 20 Hz. The orders
-depend only on a fixed list, visible roads, vacant ready cells and cash.
-No relics, branches, foundations, rotation, selling, army check or Forge.
-Directional controls pick their facing once, on purchase. All checks
-start on tick zero, then repeat every two game seconds unless stated.
+**Tesla → Cannon → Frost (TCF)** won 1,014 of 1,024 fresh natural
+matchups on game revision `6d37d5c`. Check funds every two game seconds
+from tick zero. Place each tower where it covers the most road centres
+on the worse-covered route. Break ties by total coverage, then board
+order. Count the shared road for each route and exclude the Core.
+This uses ready land and no relics, branches, foundations, sales,
+rotation, forecasts or Forge. Only cash controls purchase timing.
+Directional challengers pick their initial facing by total coverage.
 
-## Development screen
+## Playable seeds
 
-- `node tools/crossing-brute.mjs starter 32` and
-  `node tools/crossing-brute.mjs exploit 32` explored simple openers
-  and three placement rules. A Tesla, Cannon, Frost loop on balanced
-  sites won 96/96. On seeds 32–255 it lost five Convoys and one Swarm.
-- `node tools/crossing-brute.mjs pairs 32` tried all 64 ordered loops,
-  including single-family spam. For each tower choose the most road
-  centres in range, counting the shared run twice and excluding the Core.
-  Cannon then Frost led at 93/96. Tesla spam won 91/96.
-- `node tools/crossing-brute.mjs triples 8 24` tries all 512 ordered
-  three-buy loops on seeds 24–31. Balanced sites maximise the smaller
-  road count across the two approaches, then the sum. Ties use board
-  order. For directional controls, choose facing by total coverage first.
-  Seven loops went 24/24. All seven included Cannon, six included Pump.
-  That selection is specific to this small sample.
-- `node tools/crossing-brute.mjs fours hard` concentrates on four purchases
-  starting with Tesla or Cannon and drawing the rest from Tesla, Cannon,
-  Frost and Gunner. Each loop tries balanced sites and the same rule with
-  continuous path lengths. The 16 deliberately difficult maps come from
-  development misses. No claims about typical odds use this set.
+The app accepts up to six digits. Reproduce the fresh set with
+`node tools/crossing-brute.mjs replication 1024 837000`.
+Each island faces every army. **All** counts maps won against all three.
+**Natural** keeps only the army generated for that seed. These overlap.
+
+| TCF variant | Convoy | Swarm | Raid | All | Natural | Wins / 3,072 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Regular | 1,001 | 1,018 | 1,024 | 998 | 1,014 | 3,043 |
+| Exact path length in range | 1,000 | 1,015 | 1,024 | 994 | 1,009 | 3,039 |
+| Stop after ten purchases | 999 | 1,016 | 1,024 | 994 | 1,014 | 3,039 |
+| Nearest junction, every 10s, stop at eight | 966 | 884 | 1,024 | 856 | 958 | 2,874 |
+
+Regular TCF averaged 14.8 towers, 1,460.3 Scrap spent, 1,202.8 from
+kills and 17.8/20 HP across wins and losses. In 3,030 of 3,043 wins
+the Core took **no damage from wave six onwards**. Stopping at ten
+cost four wins and left 49.2 game seconds on average without further
+input on wins. Keep this script as a control. Test whether a late wave
+rewards a change of plan before adding raw power through the Forge.
+
+**Counterexample.** On `?seed=837125` (Convoy), regular TCF holds full
+HP through wave four, drops to 4 in wave five and loses in wave seven.
+The same site rule and cadence using only Cannon finishes at full HP.
+Run `node tools/crossing-brute.mjs trace-subsets 1 837125 convoy`.
+Trace columns show HP at wave changes and the end, then
+`tick/family@cell=kills` at 20 Hz.
+
+## Search and falsification
+
+Run `node tools/crossing-brute.mjs` with each argument list below.
+These checks plus replication total 66,464 battles, excluding spot replays.
+The [policies](../../packages/harness/src/lab/brute/plans.ts) share the
+[real battle runner](../../packages/harness/src/lab/brute/policy.ts).
+All counts are scripted outcomes. They cannot measure how a player
+will read the map or whether the strategy is enjoyable.
+
+| Arguments | Finding |
+| --- | --- |
+| `starter 32`, `exploit 32`, `target 224 32` | TCF went 96/96, then lost five Convoys and one Swarm on seeds 32–255. |
+| `pairs 32` | Across 64 ordered loops ranked by total coverage, Cannon then Frost led with 93/96. Tesla spam won 91/96. |
+| `triples 8 24` | Seven of 512 ordered loops swept this small sample. All seven included Cannon, six included Pump. |
+| `fours hard` | No four-buy list swept 16 development problem maps. Tested 128 loops starting with Tesla or Cannon, using both centre counts and continuous lengths in range. The best five all lost Convoy and Swarm on seed 176. |
+
+The following **headless-only** diagnostics use seeds outside the
+six-digit range. They exercise the same generator and engine.
+
+| Arguments | Finding |
+| --- | --- |
+| `finalists 256 1000000` | All twelve qualifiers and controls won at least 702/768. Ten swept Raid. Tesla spam alone took 237/256 natural matchups. TCF won 757/768, with 510 perfect defences. |
+| `subsets 128 1000000` | Removing Cannon from TCF cut Convoy wins from 126 to 53. Removing Frost cut Swarm from 126 to 101. Removing Tesla cut Convoy from 126 to 110. Each change also shifts cost and timing. |
+| `sensitivity 128 1000000` | Even always taking the second-best available site won 372/384. Buying only at wave starts won 368/384. |
+| `finalists scarce 2000000` | Of 4,096 islands, take the 64 with the fewest sites in Tesla range of a junction on a shared road of ≤7 steps. TCF beat all three armies on 55/64. Tesla alone managed 20/64. |
+| `triples 1 1000016 convoy` | Every finalist lost here. Eight other triples cleared it, led by Gunner → Tesla → Cannon at 12 HP. |

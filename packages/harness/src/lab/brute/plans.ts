@@ -30,14 +30,48 @@ const exploit: Plans = {
 
 const balanced = { ...exploit.TCF, rank: 'balanced' } as const;
 
-function sensitivity(): Plans {
+// Seven three-buy lists survived the narrow screen. Include the strongest
+// base spam and pair as controls. Keep placement explicit across comparisons.
+function finalists(): Plans {
+  const policies: Plans = {
+    TCF: balanced, Tesla: solo('tesla'), CF: { repeat: ['cannon', 'frost'] },
+    TCF_path: { ...balanced, rank: 'dwell' },
+    TTFC_path: { ...exploit.TTFC, rank: 'dwell' },
+    TTCF: { repeat: ['tesla', 'tesla', 'cannon', 'frost'], rank: 'balanced' },
+  };
+  const triples = cycles(true);
+  for (const name of [
+    'cannon+frost+pump', 'cannon+pump+frost', 'pump+cannon+frost',
+    'tesla+cannon+pump', 'cannon+gun+pump', 'tesla+pump+cannon',
+  ]) policies[name] = triples[name];
+  return policies;
+}
+
+function subsets(): Plans {
   const policies: Plans = { TCF: balanced };
+  for (let mask = 1; mask < 7; mask++) {
+    const repeat = balanced.repeat.filter((_, i) => mask & 1 << i);
+    policies[repeat.join('+')] = { repeat, rank: 'balanced' };
+  }
+  return policies;
+}
+
+function sensitivity(): Plans {
+  const policies: Plans = {
+    TCF: balanced,
+    casual: { ...balanced, seconds: 10, rank: 'merge', stop: 8 },
+  };
   for (const rank of ['coverage', 'merge', 'runnerUp', 'dwell'] as const) {
     policies[rank] = { ...balanced, rank };
   }
   for (const seconds of [1, 10, 30]) policies[seconds + 's'] = { ...balanced, seconds };
   for (const stop of [6, 8, 10, 12]) policies['stop-' + stop] = { ...balanced, stop };
   return policies;
+}
+
+function replication(): Plans {
+  const { TCF, dwell, casual, 'stop-10': ten } = sensitivity();
+  return { TCF, dwell, ten, casual };
 }
 
 function ranks(list: Plans): Plans {
@@ -82,7 +116,10 @@ function fours(): Plans {
 export function plans(mode: string): Plans {
   switch (mode) {
     case 'target': return { TCF: balanced };
+    case 'finalists': return finalists();
+    case 'subsets': return subsets();
     case 'sensitivity': return sensitivity();
+    case 'replication': return replication();
     case 'pairs': return cycles(false);
     case 'triples': return cycles(true);
     case 'fours': return fours();

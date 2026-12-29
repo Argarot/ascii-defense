@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { TOWERS, generateCellIsland, type Island, type Population } from '@ascii-defense/engine';
 import { arsenalMap, playArsenal } from '../crossingSweepArsenal';
 import { board, play, type Policy } from './policy';
+import { plans } from './plans';
 
 it('separates a tangent on the common road from real exposure on one arm', () => {
   const routes = [[36, 37, 38, 39, 40, 41, 42, 43, 44], [4, 13, 22, 31, 40, 41, 42, 43, 44]];
@@ -21,6 +22,20 @@ it('replays the independent base spam controls against the actual Battle', () =>
   for (const kind of ['tesla', 'cannon', 'laser'] as const) {
     const result = play(map, { repeat: [kind] }, 'convoy');
     expect(result.frame).toEqual(playArsenal(arsenalMap(island), kind, null, true, false, 'convoy'));
+  }
+});
+
+it('runs each ordered list once per screen and tests a worse available site at every purchase', () => {
+  const number = Object.keys(TOWERS).length;
+  expect(Object.keys(plans('pairs'))).toHaveLength(number ** 2);
+  expect(Object.keys(plans('triples'))).toHaveLength(number ** 3);
+  const map = board(generateCellIsland(8));
+  const { frame } = play(map, plans('sensitivity').runnerUp, 'raid');
+  const occupied = new Set<number>();
+  for (const gun of frame.guns) {
+    const sites = map.sites(gun.kind, 'balanced').filter(s => !occupied.has(s.cell));
+    expect(gun.cell).toBe(sites[1].cell);
+    occupied.add(gun.cell);
   }
 });
 

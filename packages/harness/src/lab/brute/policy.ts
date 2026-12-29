@@ -1,9 +1,11 @@
 import {
-  Battle, START_SCRAP, TICK_HZ, TOWERS, WAVE_INCOME, WAVE_TICKS, inFootprint,
+  Battle, START_SCRAP, TICK_HZ, TOWERS, WAVES, WAVE_INCOME, WAVE_TICKS, inFootprint,
   type BattleAction, type Island, type Population, type TowerKind,
 } from '@ascii-defense/engine';
 import { sweepLimit } from '../crossingSweep';
 import { arsenalMap } from '../crossingSweepArsenal';
+
+const limit = Math.max(...(Object.keys(WAVES) as Population[]).map(sweepLimit));
 
 export type Ranking = 'coverage' | 'balanced' | 'merge' | 'runnerUp' | 'dwell';
 
@@ -39,8 +41,9 @@ export function board(island: Island): Board {
     let total = 0;
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1], b = path[i];
-      const along = dx(a, b) ? dx : dy;
-      const across = along === dx ? dy : dx;
+      const horizontal = dx(a, b) !== 0;
+      const along = horizontal ? dx : dy;
+      const across = horizontal ? dy : dx;
       const half = Math.sqrt(Math.max(0, range ** 2 - across(a, cell) ** 2));
       const nearest = Math.min(Math.abs(along(a, cell)), Math.abs(along(b, cell)));
       total += Math.max(0, Math.min(1, half - nearest));
@@ -99,7 +102,6 @@ export function play(map: Board, policy: Policy, population?: Population) {
   const used = new Set<number>();
   let spent = 0;
   const hp: number[] = [];
-  const limit = sweepLimit(battle.population);
   for (let t = 0; t <= limit; t += interval) {
     const frame = battle.snapshot();
     if (frame.wave > hp.length + 1) hp.push(frame.hp);
@@ -112,7 +114,7 @@ export function play(map: Board, policy: Policy, population?: Population) {
       const n = used.size;
       const kind = opening[n] ?? repeat[(n - opening.length) % repeat.length];
       if (cash < TOWERS[kind].cost) break;
-      const ranked = map.sites(kind, rank);
+      const ranked = map.sites(kind, rank === 'runnerUp' ? 'balanced' : rank);
       const first = ranked.findIndex(site => !used.has(site.cell));
       if (first < 0) break;
       const fallback = rank === 'runnerUp' && ranked.find((site, i) => i > first && !used.has(site.cell));
