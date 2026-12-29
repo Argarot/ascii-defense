@@ -962,6 +962,7 @@ dialog[data-screen='forge'] {
     font-size: 13px;
     line-height: 1.4;
     gap: 10px;
+    margin-block: 8px;
   }
   .activities button {
     font-size: 13px;
@@ -1382,6 +1383,12 @@ dialog[data-screen='forge'] {
   }
   #tools .rotatable .featured {
     grid-column: 1/-1;
+  }
+  #tools section.aiming {
+    grid-template-columns: 2fr 1fr;
+  }
+  #tools .detail :is(.stat, .benefits, p) {
+    line-height: 15px;
   }
   #tools .rotatable .benefits img {
     display: none;
