@@ -34,7 +34,9 @@ export class Landscape {
   private ripples: [number, number, number][] = [];
   private falls: [number, number, number, number][] = [];
   private spray: [number, number][] = [];
-  constructor(readonly map: Island) {
+  // Live Arc only needs the sites. The older field painter is still
+  // available to the comparison studies that display its original sheet.
+  constructor(readonly map: Island, paint = true) {
     const { width, height, seed } = map;
     const w = (this.world = new World(width, height));
     const active = new Set(map.routes.flat());
@@ -58,6 +60,8 @@ export class Landscape {
       const z = road || terrain === 'core' ? 0 : terrain === 'water' ? -0.04 : Math.round(light * 4) * 0.034;
       return { x, y, z, id, terrain, salt, light, road, active: active.has(id), entry: map.entries.includes(id) };
     });
+    this.cells = this.sites.map(() => []);
+    if (!paint) return;
     const ordered = this.sites
       .filter((p) => p.terrain !== 'void')
       .sort((a, b) => depth(a.x, a.y) - depth(b.x, b.y));
@@ -65,7 +69,7 @@ export class Landscape {
     for (const p of ordered) this.field(p);
     // Edge ownership is fixed now. Save the list for highlights and protect
     // roads from scenery, wherever the generator happened to put a peak.
-    this.cells = this.sites.map(() => []);
+
     const under = w.words.slice();
     for (let k = 0; k < w.ground.length; k++) {
       const id = w.ground[k];

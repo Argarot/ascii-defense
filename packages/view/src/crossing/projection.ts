@@ -29,20 +29,23 @@ export function ring(x: number, y: number, z: number, r: number, n = 4, angle = 
 export class World extends Sheet {
   private left: number;
   private top: number;
-  constructor(width: number, height: number) {
+  constructor(width: number, height: number, readonly density = 1) {
     // The world extends beyond the island. Leave enough sea for a full
     // five-cell range ring even at the furthest point of a headland.
     const shoreX = Math.ceil(5 * xScale),
       shoreY = Math.ceil(5 * yScale);
     super(
-      Math.ceil((xScale * (width * ca + height * sa) + 2 * shoreX) / GW),
-      Math.ceil((yScale * depth(width, height) + 2 * shoreY) / GH),
+      Math.ceil((xScale * (width * ca + height * sa) + 2 * shoreX) / GW) * density,
+      Math.ceil((yScale * depth(width, height) + 2 * shoreY) / GH) * density,
     );
     this.left = (shoreX + xScale * height * sa) / GW;
     this.top = shoreY / GH;
   }
   screen([x, y, z]: Point): [number, number] {
-    return [this.left + ((x * ca - y * sa) * xScale) / GW, this.top + (depth(x, y) * yScale - z * rise) / GH];
+    return [
+      (this.left + ((x * ca - y * sa) * xScale) / GW) * this.density,
+      (this.top + (depth(x, y) * yScale - z * rise) / GH) * this.density,
+    ];
   }
   token(p: Point, ch: string, fg: number, bg?: number) {
     const [u, v] = this.screen(p);

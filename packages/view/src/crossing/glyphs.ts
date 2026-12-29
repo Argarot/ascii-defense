@@ -123,18 +123,18 @@ function rgba(rgb: number) {
 export class Sheet {
   readonly words: Uint32Array;
   readonly ground: Int32Array;
-  private readonly previous: Uint32Array;
+  private previous?: Uint32Array;
   private terrain!: Uint32Array;
   constructor(
     readonly cols: number,
     readonly rows: number,
   ) {
     this.words = new Uint32Array(cols * rows * 3);
-    this.previous = new Uint32Array(this.words.length);
+
     this.ground = new Int32Array(cols * rows).fill(-1);
   }
-  cache() {
-    this.terrain = this.words.slice();
+  cache(terrain = this.words.slice()) {
+    this.terrain = terrain;
   }
   begin() {
     this.words.set(this.terrain);
@@ -157,7 +157,9 @@ export class Sheet {
    * resolution image, independent of the display's zoom and scroll. */
   raster(pixels: Uint32Array) {
     const w = this.words,
-      p = this.previous,
+      // A full terrain sheet is only sampled through its crop. Allocate
+      // the comparison buffer on the sheets that actually rasterize.
+      p = (this.previous ??= new Uint32Array(w.length).fill(0xffffffff)),
       stride = this.cols * GW;
     let dirty = false;
     for (let n = 0; n < w.length; n += 3) {

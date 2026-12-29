@@ -1,4 +1,4 @@
-import { Sheet, mix } from '../../glyphs';
+import { mix } from '../../glyphs';
 import { depth, World } from '../../projection';
 import { surface } from '../terrain/ground';
 import { grove } from '../terrain/flora';
@@ -197,14 +197,7 @@ export function hills(
   profile = {},
 ) {
   const { map } = base;
-  const world = new World(map.width, map.height);
-  if (density === 2) {
-    Object.assign(world, new Sheet(world.cols * 2, world.rows * 2));
-    world.screen = (p) => {
-      const [x, y] = base.world.screen(p);
-      return [x * 2, y * 2];
-    };
-  }
+  const world = new World(map.width, map.height, density);
   const grouped = Object.hasOwn(treatments, kind);
   const coast = grouped && raised ? coastDistances(base) : null;
   const land = Object.assign(Object.create(Object.getPrototypeOf(base)), {
@@ -233,7 +226,7 @@ export function hills(
   }
   const bare = world.words.slice();
   if (retainBare) land.simple = bare;
-  const trees = density === 2 ? canopy : grove;
+  const trees = density >= 2 ? canopy : grove;
   for (const p of ordered) {
     if (!grouped && p.terrain === 'forest') trees(land, p, style);
     if (!grouped && p.terrain === 'mountain') peak(land, p, style);
