@@ -162,6 +162,10 @@ export class Sheet {
     const k = (j * this.cols + i) * 3 + 2;
     this.words[k] = mix(this.words[k], hue, amount);
   }
+  /** Call when a new backing bitmap replaces the old raster. */
+  invalidate() {
+    this.previous?.fill(0xffffffff);
+  }
   /** The only pixel writes in the renderer. Works on a single native
    * resolution image, independent of the display's zoom and scroll. */
   raster(pixels: Uint32Array) {

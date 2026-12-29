@@ -90,7 +90,7 @@ function select(key) {
   if (!cache.has(id)) cache.set(id, addLayers(landscape(cache.get('current'), key, raised)));
   view.land = cache.get(id);
   // All landscapes share one raster buffer. Invalidate on every switch.
-  view.land.world.previous.fill(0xffffffff);
+  view.land.world.invalidate();
   update();
 }
 function aim(lens) {
