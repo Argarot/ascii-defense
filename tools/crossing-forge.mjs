@@ -1,6 +1,7 @@
 // Run from the repository root. Simulation code stays headless.
 import { buildSync } from 'esbuild';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { catalogue } from './crossing-forge-catalogue.mjs';
 import { experiments } from './crossing-forge-study.mjs';
 import { attacks } from './crossing-forge-attack.mjs';
 
@@ -139,6 +140,10 @@ const study = experiments({ stockFamilies: Object.keys(TOWERS), branches, maps, 
 const attack = attacks({ families, maps, armies, TOWERS, encounter, forgeTrial, record, pressure, salvage });
 const commands = {
   roster, pilot, mirror, screen, ...study, ...attack,
+  catalogue() {
+    const screen = JSON.parse(readFileSync('node_modules/.cache/lab/forge-screen.json', 'utf8'));
+    catalogue({weapons, soldiers, casings, fillings, TOWERS, screen});
+  },
   all() {
     screen();
     study.overview();
