@@ -40,9 +40,15 @@ try {
   const burst = (...actions) => page.evaluate((ids) => {
     for (const action of ids) globalThis.document.querySelector('[data-act="' + action + '"]').click();
   }, actions);
-  await burst('launch', 'menu');
+  await burst('launch', 'menu', 'manual');
   await page.waitForFunction(() => globalThis.__crossing.frame.phase === 'paused');
   assert.equal(await page.locator('#dialog[open]').count(), 1);
+  const pausedWave = await state();
+  assert.equal(
+    await page.locator('.kicker span').textContent(),
+    'Wave ' + pausedWave.wave + ' / ' + pausedWave.waves,
+  );
+  await click('back');
   await click('resume');
   await page.waitForFunction(() => globalThis.__crossing.frame.phase === 'running');
   const tick = (await state()).tick;
@@ -262,14 +268,18 @@ try {
       await page.waitForFunction(()=>globalThis.__crossing.frame.guns[0].facing===2);
       assert.equal((await state()).scrap,180-cost);
     }
-    if (branch && cost+40>180) {
-      await click('two');
-      await click('launch');
-      await page.waitForFunction(()=>globalThis.__crossing.frame.scrap>=40,null,{timeout:25000});
-    }
     assert.equal(await page.locator('.upgrade').count(), branches.length);
     if (branch) {
-      await click(branch);
+      if (cost + 40 > 180) {
+        // Begin a press before kill income makes this branch affordable.
+        // Replacing the inspector during the press loses its pointer-up.
+        await click('two');
+        await click('launch');
+        await page.locator('[data-act="' + branch + '"]').hover();
+        await page.mouse.down();
+        await page.waitForFunction(() => globalThis.__crossing.frame.scrap >= 40, null, { timeout: 25000 });
+        await page.mouse.up();
+      } else await click(branch);
       await page.waitForFunction(b => globalThis.__crossing.frame.guns[0].branch === b, branch);
     }
     const refund = (await state()).guns[0].refund;
