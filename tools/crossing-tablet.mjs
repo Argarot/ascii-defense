@@ -177,6 +177,19 @@ try {
     await tap('resume');
     await dialog.waitFor({ state: 'hidden' });
     assert.deepEqual(await counters(), before, 'The Forge changed battle state');
+    if (width === 1180 || width === 820) {
+      // Wait for each real sheet in the production bundle. A magnified
+      // fallback can look convincing while a worker or one model fails.
+      const detail = (n) => page.locator('#board[data-detail="' + n + '"]').waitFor({ timeout: 30000 });
+      await detail(1);
+      for (let i = 0; i < 4; i++) await tap('plus');
+      await detail(2);
+      for (let i = 0; i < 3; i++) await tap('plus');
+      await detail(3);
+      await tap('fit');
+      await detail(1);
+      assert.deepEqual(await counters(), before, 'Zoom changed the battle');
+    }
     await purchase();
     await tap('launch');
     await page.locator('[data-act=pause]:enabled').waitFor();

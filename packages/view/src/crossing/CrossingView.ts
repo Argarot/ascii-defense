@@ -39,6 +39,7 @@ export class CrossingView extends GlyphCamera {
     bounds.y = top;
     super(canvas, land, bounds);
     this.arc = arc;
+    canvas.dataset.detail = '1';
     this.sheets = new DetailSheets(land, (level) => arc.detail(level));
   }
 
@@ -95,6 +96,7 @@ export class CrossingView extends GlyphCamera {
   ) {
     const zoom = this.scale / this.fit;
     const choice = this.sheets.at(zoom >= 3.25 ? 3 : zoom >= 2 ? 2 : 1);
+    if (this.density !== choice.density) this.ctx.canvas.dataset.detail = String(choice.density);
     this.density = choice.density;
     this.land = choice.land;
     const detail = this.density === 3 ? 2 : this.density === 2;

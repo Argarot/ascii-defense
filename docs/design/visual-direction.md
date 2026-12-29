@@ -54,10 +54,17 @@ the live game. Measure the same fight at Fit and close range.
   A click always selects the ground cell under the pointer. Select a tower
   by its base, even when its barrel extends over a neighbouring cell.
 - Use panning for now. Revisit a strategic overhead view after playtesting.
-- **Close-up detail.** At twice Fit, double the terrain and actor
-  glyph densities. The finer strokes reveal mechanisms and joints.
-  Keep footprint, pointing direction, selection, range and occupancy
-  unchanged through the transition.
+- **Close-up detail.** Use terrain densities 1 / 2 / 3 and actor
+  densities 2 / 4 / 6 on the same projection. Cross over at 2× and
+  3.25× Fit. The first step reveals moving mechanisms and joints. At
+  the closest view, use the extra space for fittings, hull articulation,
+  visible tread marks, facets, bark and stone seams. Check the weapon's
+  direction and live hit position again with the same pose at all three
+  levels. Keep the body, selection, range and occupancy unchanged.
+- **Scale the cues too.** Share the close forecast's models with live
+  enemies. Leave room around the pennants. Keep the build markers,
+  Foundation, bearing and Core health legible. The HUD has independent
+  sizing so that panning and zooming never move a touch target.
 - [Island shape and dimensions](terrain-and-progression.md#the-island)
   belong to generation. With the same seed and run inputs, changing monitors or
   resizing the window should leave the terrain, sites and routes

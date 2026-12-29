@@ -43,9 +43,15 @@ The view draws the snapshots with fractional tick interpolation.
 and crops raster uploads to the viewport. It shares [camera transforms
 and ground picking](../packages/view/src/crossing/camera.ts) with the
 [archived comparison view](../packages/view/src/crossing/study/StudyView.ts).
-Only historical studies import the original renderer. At twice
-Fit it builds the finer terrain sheet on demand. Model coordinates use
-the same projection at both densities. The [Arc module](../packages/view/src/crossing/arc/live.js)
+Historical studies retain their original renderer. The live view requests
+the two denser sheets at 2× and 3.25× Fit. A [terrain worker](../packages/view/src/crossing/arc/highlands/terrain.worker.js)
+paints an immutable island, then transfers glyphs and picking IDs. Keep
+the nearest prepared lower density visible during loading. Camera changes
+choose the active sheet every frame. Discard the worker on restart. A
+blocked worker falls back to the same painter on the main thread.
+[Terrain shading](../packages/view/src/crossing/arc/terrain/ground.js)
+holds seven columns for its finite differences. Only the viewport needs
+to restore cached ink before each frame. The [Arc module](../packages/view/src/crossing/arc/live.js)
 composes live towers, relics, road machines and effects. Its typed entry
 accepts snapshots and preview data. Only the study imports its replay.
 Terrain owns picking. Weapon faces, relics and projectiles carry camera
@@ -53,7 +59,10 @@ depth through compositing. The Core and entry flags use upright masks at
 their bases. Traffic shadows lie under machinery. Enemy bodies and hit
 indicators have deliberate foreground priority so threats stay readable.
 The [overlap checks](../studies/visual-review/works/depth.browser.test.js)
-exercise both terrain densities.
+exercise all three terrain densities. The [zoom tests](../studies/visual-review/works/zoom.browser.test.js)
+also verify off-thread loading, pan and reset, fresh cutaways and exact
+compositing of packed versus expanded poses. A frozen frame repaints
+on camera, tool, snapshot or selection changes.
 The game [tracks shots](../packages/view/src/crossing/arc/live-fire.js)
 by launch ID and retains their original muzzle through recoil, rotation
 and sale. Live interpolation can ease a known turn over one tick. Longer

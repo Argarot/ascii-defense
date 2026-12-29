@@ -79,9 +79,10 @@ height during inspection so looking at a Gunner preserves the camera.
 - Look for Ember's amber jaws, Prism's violet lens and Overclock's
   turquoise wheel. Trace a link to the coloured marks on a tower base
   and select the tower for totals. Select structures at the ground.
-- Zoom past twice the fitted size to see finer ground and moving parts.
-  Return to Fit to check the whole route. Snow shows Frost's reach.
-  The slow still applies on hits.
+- At twice the fitted size, the terrain and moving parts gain finer
+  detail. Zoom past 3.25× Fit for the closest view. While it loads you
+  can keep panning, selecting sites or fighting. Select Fit to check the
+  whole route. Snow shows Frost's reach. The slow still applies on hits.
 
 ## First playtest
 
