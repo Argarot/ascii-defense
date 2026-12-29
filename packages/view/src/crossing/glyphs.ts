@@ -136,8 +136,17 @@ export class Sheet {
   cache(terrain: Uint32Array = this.words.slice()) {
     this.terrain = terrain;
   }
-  begin() {
-    this.words.set(this.terrain);
+  begin(clip?: { x: number; y: number; cols: number; rows: number }) {
+    if (!clip) {
+      this.words.set(this.terrain);
+      return;
+    }
+    // Offscreen ink is never presented. Restore it from the immutable
+    // terrain when a pan or zoom first brings it into the crop.
+    for (let j = clip.y; j < clip.y + clip.rows; j++) {
+      const start = (j * this.cols + clip.x) * 3;
+      this.words.set(this.terrain.subarray(start, start + clip.cols * 3), start);
+    }
   }
   put(i: number, j: number, letter: string, fg: number, bg?: number) {
     if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) return;

@@ -100,11 +100,12 @@ export function effects(fx, land, reel, style, tick) {
   }
 }
 
-export function place(out, m, x, y, d, base = 0) {
+export function place(out, m, x, y, d, base = 0, packed = false) {
   const u = round(x),
     v = round(y - (m.height * rise * d) / GH);
   const origin = base + depth(0, 0, m.height);
-  m.stencil?.place(out, u, v, origin);
+  if (packed && m.stencil) out.push({ x: u, y: v, depth: origin, stencil: m.stencil });
+  else m.stencil?.place(out, u, v, origin);
   for (const c of m.sparks ?? m.cells) {
     const { ch, fg, bg } = c;
     out.push({
@@ -153,7 +154,7 @@ export function renderField(view, land, state) {
   if (live && !state.still) effects(fx, land, reel, style, tick);
   const cells = fx.ground;
   if (state.shadows) for (const c of state.shadows) cells.push(c);
-  for (const p of weapons.sort((a, b) => a.order - b.order)) place(cells, p.image, p.x, p.y, d, p.order);
+  for (const p of weapons.sort((a, b) => a.order - b.order)) place(cells, p.image, p.x, p.y, d, p.order, true);
   for (const c of fx.back) cells.push(c);
   printRelief(ctx, { cells, density: d, landmark: state.landmark }, left, top, scale);
   state.front = fx.front;

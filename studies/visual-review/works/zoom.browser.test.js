@@ -7,6 +7,10 @@ import { Landscape } from '../../../packages/view/src/crossing/landscape';
 import { createArc } from '../../../packages/view/src/crossing/arc/live';
 import { portraitBody } from '../../../packages/view/src/crossing/traffic';
 import { modelPortrait } from '../../../packages/view/src/crossing/arc/portrait';
+import { landmarkMask, printRelief } from '../../../packages/view/src/crossing/arc/characters/relief';
+import { artifact } from '../../../packages/view/src/crossing/arc/works/relics';
+import { model } from '../../../packages/view/src/crossing/arc/works/models';
+import { place } from '../../../packages/view/src/crossing/arc/works/render';
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 30));
 
@@ -59,10 +63,41 @@ test('the closest detail loads off-thread, tracks the same sites and can be revi
     expect(view.land).toBe(close);
     expect(view.pick(base.x, base.y)).toBe(cell);
     expect(battle.snapshot()).toEqual(frame);
+    battle.command({ type: 'start' });
+    battle.command({ type: 'pause' });
+    const paused = battle.snapshot();
+    const redraw = (selection) => view.render(paused, 500, -1, selection, 0);
+    let paints = 0;
+    const original = view.arc.draw;
+    view.arc.draw = (...args) => { paints++; original(...args); };
+    redraw(cell);
+    redraw(cell);
+    expect(paints).toBe(1);
+    redraw(-1);
+    view.pan(-9, 0);
+    redraw(-1);
+    expect(paints).toBe(3);
   } finally {
     view.destroy();
   }
 }, 30000);
+
+test('packed strokes exactly preserve the unpacked depth and colour pass', () => {
+  const images = [artifact('power', 0.2, 6), model('missile', 'cluster', 'arc', 0.35, 0, 0.13, 6)];
+  const mask = landmarkMask();
+  mask.cover(33, 30, Infinity);
+  const draw = (packed) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    const cells = [];
+    for (const [n, m] of images.entries()) place(cells, m, 61 + n * 15, 96, 6, n / 4, packed);
+    printRelief(ctx, { cells, density: 6, landmark: mask.patches }, 0, 0, 6);
+    return canvas.toDataURL();
+  };
+  expect(draw(true)).toEqual(draw(false));
+});
 
 test('a failed loader falls back to the same authored terrain at most once per tier', () => {
   const arc = createArc(new Landscape(generateCellIsland(1), false));

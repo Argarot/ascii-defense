@@ -78,19 +78,19 @@ export function relief(poses, ms, detail, mode, shadows) {
 const glyphs = new Map(),
   sheet = new Sheet(1, 1),
   tile = new Uint32Array(GW * GH);
-function glyph({ ch, fg, bg }) {
-  const key = ch.charCodeAt(0) * 0x1000000 + fg;
+function glyph(code, fg, bg) {
+  const key = code * 0x1000000 + fg;
   let papers = glyphs.get(key);
   if (!papers) glyphs.set(key, (papers = new Map()));
   const cached = papers.get(bg);
   if (cached) return cached;
-  sheet.put(0, 0, ch, fg, bg ?? 0);
+  sheet.put(0, 0, String.fromCharCode(code), fg, bg ?? 0);
   // raster only writes changed letters. Reuse its backing tile even when
   // the next stamp switches between transparent and solid black paper.
   sheet.raster(tile);
   const stamp = tile.slice();
   if (bg === undefined) {
-    const mask = atlas[ch.charCodeAt(0)];
+    const mask = atlas[code];
     for (let k = 0; k < stamp.length; k++) if (!(mask & (1 << (stamp.length - k - 1)))) stamp[k] = 0;
   }
   papers.set(bg, stamp);
@@ -154,8 +154,12 @@ export function printRelief(ctx, { density, cells, landmark }, left, top, scale)
     bottom = ctx.canvas.height / d;
   const step = scale / density;
   const patches = new Map();
-  for (const c of cells.values()) {
-    const i = Math.floor(c.x / side), j = Math.floor(c.y / side);
+  // Most close-up glyphs belong to packed weapons. Route their indices
+  // to each patch in draw order, keeping the pose immutable and avoiding
+  // a temporary JS object per stroke. Effects and actors remain sparse.
+  const stamps = [];
+  function patchAt(u, v) {
+    const i = Math.floor(u / side), j = Math.floor(v / side);
     const x = i * W, y = j * H;
     if (
       left + (x + W) * step < 0 ||
@@ -163,14 +167,30 @@ export function printRelief(ctx, { density, cells, landmark }, left, top, scale)
       left + x * step > right ||
       top + y * step > bottom
     )
-      continue;
+      return;
     const key = patchKey(i, j);
     let patch = patches.get(key);
     if (!patch) {
       patch = { x, y, marks: [], mask: landmark?.get(key) };
       patches.set(key, patch);
     }
-    patch.marks.push(c);
+    return patch;
+  }
+  for (const c of cells.values()) {
+    if (!c.stencil) {
+      patchAt(c.x, c.y)?.marks.push(c);
+      continue;
+    }
+    const { ink, length } = c.stencil;
+    // The atlas cannot contain 65,536 strokes in a single tower pose.
+    if (length > 65536) throw Error('Oversized glyph stencil');
+    const start = stamps.length * 65536;
+    stamps.push(c);
+    for (let n = 0; n < length; n++) {
+      const pos = ink[n * 4];
+      const x = c.x + (pos >> 16), y = c.y + ((pos << 16) >> 16);
+      patchAt(x, y)?.marks.push(start + n);
+    }
   }
   if (!patches.size) return;
   const { canvas, paint, columns, image, pixels, rows } = batch(ctx, patches.size);
@@ -185,17 +205,38 @@ export function printRelief(ctx, { density, cells, landmark }, left, top, scale)
     if (patch.mask) depth.set(patch.mask);
     else depth?.fill(-Infinity);
     for (const c of patch.marks) {
-      if (depth) {
-        const z = c.depth ?? -Infinity;
-        const k = local(c.x, c.y);
-        if (z < depth[k]) continue;
-        if (c.solid) depth[k] = z;
+      let x, y, data, opaque;
+      if (typeof c === 'number') {
+        const item = stamps[c >>> 16], n = c & 65535;
+        const { ink, z } = item.stencil;
+        const at = n * 4, pos = ink[at];
+        x = item.x + (pos >> 16);
+        y = item.y + ((pos << 16) >> 16);
+        const paper = ink[at + 3];
+        if (depth) {
+          const level = item.depth + z[n];
+          const k = local(x, y);
+          if (level < depth[k]) continue;
+          if (paper) depth[k] = level;
+        }
+        data = glyph(ink[at + 1], ink[at + 2], paper ? paper - 1 : undefined);
+        opaque = !!paper;
+      } else {
+        x = c.x;
+        y = c.y;
+        if (depth) {
+          const level = c.depth ?? -Infinity;
+          const k = local(x, y);
+          if (level < depth[k]) continue;
+          if (c.solid) depth[k] = level;
+        }
+        data = glyph(c.ch.charCodeAt(0), c.fg, c.bg);
+        opaque = c.bg !== undefined && c.a === undefined;
       }
-      const data = glyph(c);
-      let at = patch.u + c.x * GW - patch.x + (patch.v + c.y * GH - patch.y) * canvas.width;
+      let at = patch.u + x * GW - patch.x + (patch.v + y * GH - patch.y) * canvas.width;
       // Almost all machinery is opaque. Copy the four-bit face directly
       // and reserve the per-pixel path for open strokes and running lights.
-      if (c.bg !== undefined && c.a === undefined) {
+      if (opaque) {
         for (let b = 0; b < data.length; b += GW, at += canvas.width) {
           pixels[at] = data[b];
           pixels[at + 1] = data[b + 1];
