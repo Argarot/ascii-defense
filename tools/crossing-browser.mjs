@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { TOWERS } from './crossing-registry.mjs';
 const server = await createServer({
   root: 'packages/app',
   server: { host: '127.0.0.1', port: 0 },
@@ -238,13 +239,11 @@ try {
     assert.equal(await page.locator('dialog[open]').count(),0);
     await click('cancel');
   }
-  for (const [kind, branch, cost] of [
-    ['gun','pierce',60], ['frost','deep',75], ['mortar','siege',80],
-    ['tesla','relay',115], ['missile','cluster',160], ['laser','focus',140],
-  ]) {
+  for (const [kind, { cost, directional: fixed, branches }] of Object.entries(TOWERS)) {
+    const branch = branches[0]?.id;
     await select(site);
     await click(kind);
-    const fixed = ['mortar','laser'].includes(kind);
+    // Check the real worker and the same inspector players use.
     if(fixed) {
       await page.waitForSelector('.aiming');
       await click('aim-1');
@@ -263,17 +262,21 @@ try {
       await page.waitForFunction(()=>globalThis.__crossing.frame.guns[0].facing===2);
       assert.equal((await state()).scrap,180-cost);
     }
-    if (cost+40>180) {
+    if (branch && cost+40>180) {
       await click('two');
       await click('launch');
       await page.waitForFunction(()=>globalThis.__crossing.frame.scrap>=40,null,{timeout:25000});
     }
-    await click(branch);
-    await page.waitForFunction(b => globalThis.__crossing.frame.guns[0].branch === b, branch);
+    assert.equal(await page.locator('.upgrade').count(), branches.length);
+    if (branch) {
+      await click(branch);
+      await page.waitForFunction(b => globalThis.__crossing.frame.guns[0].branch === b, branch);
+    }
     const refund = (await state()).guns[0].refund;
     await click('sell');
     await page.waitForFunction(() => globalThis.__crossing.frame.guns.length === 0);
-    if(cost+40<=180)assert.equal((await state()).scrap, 180 - cost - 40 + refund);
+    const spend = cost + (branch ? 40 : 0);
+    if(spend<=180)assert.equal((await state()).scrap, 180 - spend + refund);
     else assert((await state()).scrap>=refund);
     await click('menu');
     await click('retry');

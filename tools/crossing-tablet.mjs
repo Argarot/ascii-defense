@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit, devices } from 'playwright';
 import { preview } from 'vite';
+import { TOWERS } from './crossing-registry.mjs';
 
 const url = process.argv[2];
 const server = url
@@ -60,6 +61,31 @@ try {
         await cash.filter({ hasText: /^60$/ }).waitFor();
         await tap('sell');
         await cash.filter({ hasText: /^144$/ }).waitFor();
+        let balance = 144;
+        for (const kind of ['cannon', 'pump']) {
+          const def = TOWERS[kind];
+          await tap(kind);
+          await page.touchscreen.tap(x, y);
+          if (def.directional) {
+            await confirm.waitFor();
+            await checkLayout('#tools button');
+            await page.locator('.compass button[aria-pressed=false]').first().tap();
+            await confirm.tap();
+          }
+          balance -= def.cost;
+          await cash.filter({ hasText: new RegExp('^' + balance + '$') }).waitFor();
+          await page.touchscreen.tap(x, y);
+          await page.locator('[data-act=sell]').waitFor();
+          await checkLayout('#tools button');
+          assert.equal(await page.locator('.upgrade').count(), def.branches.length);
+          if (def.directional) {
+            await page.locator('.compass button[aria-pressed=false]').first().tap();
+            assert.equal(await cash.innerText(), String(balance));
+          }
+          await tap('sell');
+          balance += Math.round(0.7 * def.cost);
+          await cash.filter({ hasText: new RegExp('^' + balance + '$') }).waitFor();
+        }
         return;
       }
     }
@@ -103,7 +129,7 @@ try {
     assert((await page.locator('#tools .stamp[data-glyph]:visible').count()) > 0);
     if (width > height) assert(await page.locator('.wordmark[data-glyph]').isVisible());
     await checkLayout('header, #board, #app button');
-    assert.equal(await page.locator('.arsenal button').count(), 6);
+    assert.deepEqual(await page.locator('.arsenal button').evaluateAll(els => els.map(el => el.dataset.act)), Object.keys(TOWERS));
     assert.equal(await page.locator('#tools').evaluate(el=>el.scrollHeight-el.clientHeight), 0);
     await tap('forecast');
     await checkLayout('#tools button');
@@ -131,10 +157,16 @@ try {
     }
     assert.match(await blueprint.innerText(), /3 linked/);
     assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2.5', '5']);
-    await tap('forward');
-    assert.match(await blueprint.innerText(), /frost/i);
-    assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['6', '1.25', '3.75']);
-    await tap('previous');
+    for (const [kind, def] of Object.entries(TOWERS).slice(1)) {
+      await tap('forward');
+      assert((await blueprint.innerText()).toLowerCase().includes(def.name.toLowerCase()));
+      const stats = await blueprint.locator('.stat b').allTextContents();
+      if (kind === 'frost') assert.deepEqual(stats, ['6', '1.25', '3.75']);
+      if (kind === 'cannon') assert.deepEqual(stats, ['45', '90', '1.25', '5']);
+      if (kind === 'pump') assert.deepEqual(stats, ['15', '1.25', '3.75']);
+      await checkLayout('#dialog, #dialog button');
+    }
+    await tap('forward'); // wrap back to Gunner
     await choices.first().tap();
     assert.match(await blueprint.innerText(), /2 linked/);
     assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2', '5']);
