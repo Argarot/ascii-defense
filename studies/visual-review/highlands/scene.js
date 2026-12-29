@@ -57,7 +57,7 @@ export function renderer(player, base, overlay) {
         pixels = new Uint32Array(bitmap.data.buffer);
       }
       stamp = null;
-      w.previous.fill(0xffffffff);
+      w.invalidate();
       // Isolate animated glints so close-up replay doesn't upload the
       // entire double-resolution island on every frame.
       animated = Object.create(land);

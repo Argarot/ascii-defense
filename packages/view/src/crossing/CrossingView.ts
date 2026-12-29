@@ -11,6 +11,7 @@ import { bearing, coverage, wash } from './aim';
 import { isReducedMotion } from '../motion';
 import { createArc } from './arc/live.js';
 import { GlyphCamera, islandBounds } from './camera';
+import { DetailSheets } from './detail';
 import { GW, GH, Sheet } from './glyphs';
 import { Landscape, type Site } from './landscape';
 import { ring } from './projection';
@@ -25,8 +26,10 @@ const keys: Relic[] = ['haste', 'power', 'range'];
 export class CrossingView extends GlyphCamera {
   private readonly arc: ReturnType<typeof createArc>;
   private crop?: Sheet;
+  private readonly sheets: DetailSheets;
+  private lastStill?: readonly unknown[];
   constructor(canvas: HTMLCanvasElement, island: Island) {
-    const arc = createArc(new Landscape(island));
+    const arc = createArc(new Landscape(island, false));
     const { land } = arc;
     const bounds = islandBounds(land);
     const peaks = land.sites.filter((p) => p.terrain === 'mountain');
@@ -36,12 +39,19 @@ export class CrossingView extends GlyphCamera {
     bounds.y = top;
     super(canvas, land, bounds);
     this.arc = arc;
+    canvas.dataset.detail = '1';
+    this.sheets = new DetailSheets(land, (level) => arc.detail(level));
+  }
+
+  override destroy() {
+    this.sheets.release();
+    super.destroy();
   }
   private outline(p: Site, ink: number, size: number) {
     const edges = ring(p.x, p.y, p.z + 0.012, size);
     for (let k = 0; k < 4; k++) this.land.world.edge(edges[k], edges[(k + 1) % 4], ink);
   }
-  private presentTerrain() {
+  private viewport() {
     const { world } = this.land;
     const scale = this.scale / this.density;
     const { left, top } = this;
@@ -53,6 +63,12 @@ export class CrossingView extends GlyphCamera {
     const rows = min(world.rows, span(this.height / (GH * scale)));
     const x = clamp(floor(-left / (GW * scale)), 0, world.cols - cols);
     const y = clamp(floor(-top / (GH * scale)), 0, world.rows - rows);
+    return { x, y, cols, rows };
+  }
+  private presentTerrain({ x, y, cols, rows }: ReturnType<CrossingView['viewport']>) {
+    const { world } = this.land;
+    const scale = this.scale / this.density;
+    const { left, top } = this;
     if (!this.crop || this.crop.cols !== cols || this.crop.rows !== rows)
       this.crop = new Sheet(cols, rows);
     for (let j = 0; j < rows; j++) {
@@ -78,15 +94,30 @@ export class CrossingView extends GlyphCamera {
     routePreview?: RoutePreview,
     building = preview !== 0,
   ) {
-    const detail = this.scale >= 2 * this.fit;
-    this.density = detail ? 2 : 1;
-    this.land = detail ? this.arc.detail() : this.arc.land;
+    const zoom = this.scale / this.fit;
+    const choice = this.sheets.at(zoom >= 3.25 ? 3 : zoom >= 2 ? 2 : 1);
+    if (this.density !== choice.density) this.ctx.canvas.dataset.detail = String(choice.density);
+    this.density = choice.density;
+    this.land = choice.land;
+    const detail = this.density === 3 ? 2 : this.density === 2;
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
       ms = still ? 0 : timeMs;
+    // Worker snapshots are immutable. A paused game, result or reduced-
+    // motion planning screen can keep its pixels until the camera, tool,
+    // selection, forecast, or the prepared zoom level actually changes.
+    if (frame.phase === 'paused' || frame.phase === 'won' || frame.phase === 'lost' ||
+        (still && frame.phase === 'planning')) {
+      const inputs = [frame, this.land, still, hover, selected, preview, carried, previewKind,
+        minRange, facing, radius, routePreview?.wave, routePreview?.lane, building];
+      const previous = this.lastStill;
+      if (!this.dirty && previous && inputs.every((x, i) => x === previous[i])) return;
+      this.lastStill = inputs;
+    } else this.lastStill = undefined;
     const anchor = sites[hover] ?? sites[selected];
     const placed = keys.filter((k) => frame.relics[k] >= 0);
-    w.begin();
+    const viewport = this.viewport();
+    w.begin(viewport);
     this.arc.prepare(this.land, frame, building, anchor?.id ?? -1);
     this.land.animate(ms);
     if (routePreview) {
@@ -171,7 +202,7 @@ export class CrossingView extends GlyphCamera {
     }
     if (sites[hover] && hover !== selected) this.outline(sites[hover], 0xc3fff7, 0.47);
     if (guide) bearing(w, guide.site, guide.facing);
-    this.presentTerrain();
+    this.presentTerrain(viewport);
     const { ctx, width, height, left, top, scale } = this;
     this.arc.draw(
       { ctx, width, height, left, top, scale },

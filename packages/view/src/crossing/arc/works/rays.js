@@ -22,6 +22,15 @@ function strike(fx, hit, t, axis, seed, beam, primary) {
   const count = result === 'break' || result === 'kill' ? 7 : primary ? 5 : 3;
   if (t < 0.068)
     fx.mark(offset(to, axis, -0.035, 0, 0.14), '✧', white, blocked ? 0x348dc2 : beam ? jade : amber);
+  if (fx.d === 6 && t < 0.115 && (primary || result === 'break')) {
+    const p = offset(to, axis, -0.035, 0, 0.14);
+    const span = 0.098 * (1 - t / 0.115);
+    for (const side of [-1, 1]) {
+      const tip = offset(p, axis, span * side, span * 0.58, span * 1.52);
+      fx.line(p, tip, white, blocked ? 0x2b9bdb : beam ? jade : amber);
+      fx.point(tip, '+', tint);
+    }
+  }
   for (let k = 0; k < count; k++) {
     const n = seed + 9 * k;
     const life = t / (0.132 + fx.random(n) * 0.136);
@@ -36,6 +45,13 @@ function strike(fx, hit, t, axis, seed, beam, primary) {
       0.12 + (0.35 + 0.52 * fx.random(n + 3)) * life - 0.53 * life * life,
     );
     const colour = life < 0.2 ? white : life < 0.66 ? tint : beam ? jade : rust;
+    if (fx.d === 6 && primary && life > 0.18 && life < 0.59) {
+      // Short cooling tails on the ejected metal. Keep them behind
+      // the struck body, only the tips may pass over the silhouette.
+      const line = fx.lerp(offset(to, axis, 0, 0, 0.14), p, max(0, 1 - 0.112 / life));
+      fx.line(line, p, tint);
+      if (blocked && k % 2 === 0) fx.point(p, '◇', white, shield);
+    }
     const ch = life > 0.66 ? '·' : k % 2 ? '/' : '\\';
     if (life > 0.32 && k % 2 === 0) fx.mark(p, ch, colour);
     else fx.point(p, ch, colour, life < 0.32 ? tint : undefined);
@@ -55,6 +71,13 @@ function round(fx, event) {
     }
     fx.point(from, '*', white, amber);
   }
+  if (fx.d === 6 && age < 0.21) {
+    // Spent brass kicks out on the feed side and falls by the breech.
+    const u = age / 0.21;
+    const breech = branch === 'pierce' ? 0.661 : branch === 'shatter' ? 0.441 : 0.472;
+    const p = offset(from, axis, -breech - u * 0.14, 0.077 + 0.291 * u, u * (0.42 - 0.83 * u));
+    fx.point(p, u < 0.3 ? '/' : u < 0.6 ? '=' : '\\', straw, rust);
+  }
   if (t < 1) {
     // A short physical round. The hot brass base and white tip travel
     // together, leaving clear air behind them even at a long range.
@@ -62,6 +85,15 @@ function round(fx, event) {
     const head = fx.lerp(from, end, t);
     const heel = fx.lerp(from, end, max(0, t - span));
     const neck = fx.lerp(heel, head, 0.54);
+    if (fx.d === 6) {
+      for (const side of [-1, 1]) {
+        const h = side * 0.027;
+        const jacket = offset(neck, axis, 0, 0, h);
+        fx.line(offset(heel, axis, 0, 0, h), jacket, amber, rust);
+        fx.line(jacket, head, straw, amber);
+      }
+      fx.point(heel, '✧', white, amber);
+    }
     fx.line(heel, neck, straw, amber);
     fx.line(neck, head, white, straw);
     fx.point(head, '◆', white, straw);
@@ -107,6 +139,20 @@ function cannon(fx, event) {
     const heel = lerp(from, end, max(0, t - 0.25 * force));
     const tail = lerp(from, end, max(0, t - 0.54 * force));
     line(tail, heel, amber, rust);
+    if (fx.d === 6) {
+      const tip = lerp(heel, head, 0.84);
+      const w = 0.044 * force;
+      // A banded iron jacket beneath the tracer, with a bright
+      // collar behind the heavier charged penetrator.
+      for (const s of [-1, 1]) {
+        line(offset(heel, axis, 0, 0, s * w), offset(tip, axis, 0, 0, s * w), straw, rust);
+        if (charged) {
+          const chip = offset(heel, axis, 0, s * 0.078, s * w);
+          line(chip, offset(heel, axis, -t * 0.127, s * (0.068 + t * 0.155), s * w), amber);
+          point(chip, '•', white, rust);
+        }
+      }
+    }
     for (const sign of [-1, 1]) {
       const outer = offset(head, axis, 0, 0, sign * 0.084 * force);
       line(heel, outer, straw, amber);
@@ -189,6 +235,16 @@ function lance(fx, event, front) {
       const r = i % 8 ? left - 1 : right + 1;
       fx.put(horizontal ? a : r, horizontal ? r : b, glyph, hump > 0.5 ? mint : emerald, undefined, z);
     }
+    if (fx.d === 6 && release < 0.4) {
+      // A strand winds along the emitter axis and collapses into the
+      // moving front. Leave clear gaps in the green corona between turns.
+      const wave = sin(t * (focus ? 44 : 28) - age * 26);
+      const bright = abs(wave) > 0.74;
+      if (bright) {
+        const r = row + wave * (radius + (focus ? 1.5 : 2.38));
+        fx.put(horizontal ? a : r, horizontal ? r : b, glyph, mint, hump > 0.12 ? jade : undefined, z);
+      }
+    }
   }
 }
 
@@ -242,6 +298,11 @@ function beam(fx, event) {
       // optical axis. Never tilt the long lens to meet an offset target.
       const p = fx.lerp(from, end, pos);
       const top = offset(hit.to, axis, 0, 0, 0.14);
+      if (fx.d === 6 && contact < 0.092) {
+        const fork = fx.lerp(p, top, 0.42 + contact * 5.2);
+        for (const side of [-1, 1])
+          fx.line(fork, offset(top, axis, 0.072, side * 0.084, 0.042), emerald);
+      }
       fx.line(fx.lerp(p, top, contact / 0.125), top, contact < 0.058 ? mint : jade);
     }
     strike(fx, hit, contact, axis, id * 37 + i, true, i === 0);

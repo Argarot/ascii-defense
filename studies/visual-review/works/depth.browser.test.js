@@ -1,4 +1,4 @@
-/* global document */
+/* global document, setTimeout */
 import { expect, test } from 'vitest';
 import { Battle, generateCellIsland, TICK_HZ } from '@ascii-defense/engine';
 import { kinds } from './models';
@@ -13,7 +13,7 @@ import { brushes, effects, place } from '../../../packages/view/src/crossing/arc
 
 // Seed 1 has affordable pads immediately behind both the Core and gate A.
 // The tower overlaps the silhouette on screen even on the finer sheet.
-test('a rear purchase cannot erase the foreground crystal or pennant', () => {
+test('a rear purchase cannot erase the foreground crystal or pennant', async () => {
   const island = generateCellIsland(1);
   const canvas = document.createElement('canvas');
   const view = new CrossingView(canvas, island);
@@ -33,7 +33,7 @@ test('a rear purchase cannot erase the foreground crystal or pennant', () => {
   }
   try {
     const flagArea = [];
-    for (const zoom of [1.7, 3]) {
+    for (const [level, zoom] of [1.7, 3, 3.8].entries()) {
       for (const [id, ink] of [[island.core, 0x139fd9], [island.entries[0], 0xff983a]]) {
         const battle = new Battle(island);
         const cell = id - island.width;
@@ -44,6 +44,9 @@ test('a rear purchase cannot erase the foreground crystal or pennant', () => {
         view.pan(width / 2 - now.x, height / 2 - now.y);
         expect(battle.command({ type: 'foundation', cell })).toBeNull();
         view.render(battle.snapshot(), 500, -1, -1, 0);
+        while (view.sheets.worker) await new Promise((done) => setTimeout(done, 30));
+        view.render(battle.snapshot(), 500, -1, -1, 0);
+        expect(view.density).toBe(level + 1);
         const before = count(id, ink);
         expect(before).toBeGreaterThan(0);
         if (id === island.entries[0]) flagArea.push(before);
@@ -56,15 +59,16 @@ test('a rear purchase cannot erase the foreground crystal or pennant', () => {
     }
     // Doubling sheet density must not halve the pennant's world size.
     expect(flagArea[1]).toBeGreaterThan(2 * flagArea[0]);
+    expect(flagArea[2]).toBeGreaterThan(flagArea[1]);
   } finally {
     view.destroy();
   }
 }, 30000);
 
-test('occupied pads retain the revealed ground until vacated at both densities', () => {
+test('occupied pads retain the revealed ground until vacated at all densities', () => {
   const island = generateCellIsland(1);
   const arc = createArc(new Landscape(island));
-  for (const land of [arc.land, arc.detail()]) {
+  for (const land of [arc.land, arc.detail(), arc.detail(3)]) {
     const battle = new Battle(island);
     const cell = 470; // ready, overhung by the largest mountain
     function pad(focus = -1) {

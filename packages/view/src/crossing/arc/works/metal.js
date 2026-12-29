@@ -2,6 +2,8 @@
 // selects a face, then neighbouring faces give each letter its edge and ink.
 import { World } from '../../projection';
 import { mix } from '../../glyphs';
+import { Stencil, Stamp } from './stamp';
+const strokes = new Stencil();
 const { floor, round, max, min, cos, sin, abs, PI, hypot } = Math;
 const view = new World(2, 2);
 const [x0, y0] = view.screen([0, 0, 0]),
@@ -84,8 +86,10 @@ export function foundry(kind, style, density, angle, size) {
     Y = (kind === 'missile' ? 18 : 16) * density;
   const pitch = density * size;
   const Z = new Float32Array(W * W).fill(-100),
-    facet = new Array(W * W),
+    faceAt = new Uint16Array(W * W),
+    faces = [undefined],
     marks = [];
+  let start = W * W, end = 0;
   let co = 1,
     si = 0,
     num = 0;
@@ -118,6 +122,8 @@ export function foundry(kind, style, density, angle, size) {
       maxX = min(W - 2, floor(max(x, b[0], c[0])));
     const minY = max(1, floor(min(y, b[1], c[1]))),
       maxY = min(W - 2, floor(max(y, b[1], c[1])));
+    start = min(start, minY * W + minX);
+    end = max(end, maxY * W + maxX);
     for (let j = minY; j <= maxY; j++)
       for (let i = minX; i <= maxX; i++) {
         const a = ((i + 0.5 - x) * s - (j + 0.5 - y) * r) / det;
@@ -128,11 +134,11 @@ export function foundry(kind, style, density, angle, size) {
           dep = z + a * (b[2] - z) + t * (c[2] - z);
         if (dep > Z[k] - 0.00001) {
           Z[k] = dep;
-          facet[k] = f;
+          faceAt[k] = f;
         }
       }
   }
-  function face(points, material) {
+  function face(points, material, p) {
     const [a, b, c] = points;
     let [nx, ny, nz] = orient(unit(cross(diff(b, a), diff(c, a))));
     if (nx * dy + ny * ry + nz * axis < 0) {
@@ -155,20 +161,21 @@ export function foundry(kind, style, density, angle, size) {
       dark: shade(base, max(0, ink - 5)),
       diag: nx * dx + ny * rx > 0 ? '\\' : '/',
     };
-    const p = points.map(project);
-    for (let i = 1; i < points.length - 1; i++) triangle(p[0], p[i], p[i + 1], f);
+    const index = faces.push(f) - 1;
+    for (let i = 1; i < points.length - 1; i++) triangle(p[0], p[i], p[i + 1], index);
   }
   function panel(points, m) {
     num++;
-    face(points, m);
+    face(points, m, points.map(project));
   }
   function bridge(a, b, m) {
     num++;
-    face(a, m);
-    face(b, m);
+    const lo = a.map(project), hi = b.map(project);
+    face(a, m, lo);
+    face(b, m, hi);
     for (let i = 0; i < a.length; i++) {
       const j = (i + 1) % a.length;
-      face([a[i], a[j], b[j], b[i]], m);
+      face([a[i], a[j], b[j], b[i]], m, [lo[i], lo[j], hi[j], hi[i]]);
     }
   }
   function tube(a, b, r, m, t = r, n = 10) {
@@ -204,32 +211,34 @@ export function foundry(kind, style, density, angle, size) {
     const [u, v, z] = project(p);
     marks.push({ k: floor(u) + floor(v) * W, z, ch, fg: palette[material] });
   }
-  function finish() {
-    const cells = [];
+  function finish(height = 0, tip) {
     // Convert local face depth back to the same world units as the
     // mounting point. A long barrel can pass in front of another base.
     const units = (10 * size) / hypot(dy, ry);
-    for (let k = W; k < facet.length - W; k++) {
-      const f = facet[k];
+    for (let k = start; k <= end; k++) {
+      const f = faces[faceAt[k]];
       if (!f) continue;
       const x = (k % W) - X,
         y = floor(k / W) - Y;
-      const l = facet[k - 1],
-        r = facet[k + 1],
-        t = facet[k - W],
-        b = facet[k + W];
+      const l = faces[faceAt[k - 1]],
+        r = faces[faceAt[k + 1]],
+        t = faces[faceAt[k - W]],
+        b = faces[faceAt[k + W]];
       const rim = !l || !r || !t || !b;
-      const join = (n) => facet[k + n]?.id !== f.id && Z[k] > Z[k + n] + 0.014;
-      const bevel = join(-1) || join(-W);
-      const edge = join(1) || join(W);
+      const left = l?.id !== f.id && Z[k] > Z[k - 1] + 0.014;
+      const right = r?.id !== f.id && Z[k] > Z[k + 1] + 0.014;
+      const up = t?.id !== f.id && Z[k] > Z[k - W] + 0.014;
+      const down = b?.id !== f.id && Z[k] > Z[k + W] + 0.014;
+      const bevel = left || up;
+      const edge = right || down;
       const seam = t !== f && t?.level < f.level - 2;
       let ch = ' ',
         fg = f.shine,
         bg = f.bg;
       if (f.glow) ch = (x + 2 * y) % 5 === 0 ? '+' : '.';
       else if (bevel || edge || seam) {
-        if ((join(-1) || join(1)) && (join(-W) || join(W))) ch = join(-1) === join(-W) ? '/' : '\\';
-        else ch = join(-1) || join(1) ? '|' : join(-W) || seam ? '⎺' : '_';
+        if ((left || right) && (up || down)) ch = left === up ? '/' : '\\';
+        else ch = left || right ? '|' : up || seam ? '⎺' : '_';
         if (edge && !bevel) fg = f.dark;
         if (rim && f.level < 10) bg = shade(f.bg, 7);
       } else if (!b || !r || (l !== f && r !== f) || (f.level < 7 && (x + y) % 3 === 0)) {
@@ -240,15 +249,15 @@ export function foundry(kind, style, density, angle, size) {
         fg = shade(bg, 9);
       }
       const depth = Z[k] * units;
-      if (!l) cells.push({ x: x - 1, y, ch: '|', fg: 0x101526, depth });
-      if (!r) cells.push({ x: x + 1, y, ch: '|', fg: 0x101526, depth });
-      if (!b) cells.push({ x, y: y + 1, ch: '⎺', fg: 0x101526, depth });
-      cells.push({ x, y, ch, fg, bg, depth });
+      if (!l) strokes.add(x - 1, y, '|', 0x101526, undefined, depth);
+      if (!r) strokes.add(x + 1, y, '|', 0x101526, undefined, depth);
+      if (!b) strokes.add(x, y + 1, '⎺', 0x101526, undefined, depth);
+      strokes.add(x, y, ch, fg, bg, depth);
     }
     for (const { k, z, ch, fg } of marks)
       if (z + 0.055 > Z[k])
-        cells.push({ x: (k % W) - X, y: floor(k / W) - Y, ch, fg, bg: facet[k]?.bg, depth: max(z, Z[k]) * units });
-    return cells;
+        strokes.add((k % W) - X, floor(k / W) - Y, ch, fg, faces[faceAt[k]]?.bg, max(z, Z[k]) * units);
+    return new Stamp(strokes.seal(), height, tip);
   }
   return { rotate, orient, finish, tube, box, panel, mark, rod: (a, b, r, m) => tube(a, b, r, m, r, 6) };
 }

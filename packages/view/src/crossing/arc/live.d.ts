@@ -13,7 +13,7 @@ type Camera = {
 /** Only the view sees the drawing modules. No clocks or commands flow back. */
 export function createArc(base: Landscape): {
   land: Landscape;
-  detail(): Landscape;
+  detail(density?: 2 | 3): Landscape;
   prepare(current: Landscape, frame: Frame, grid: boolean, focus: number): void;
   landmarks(current: Landscape, frame: Frame, ms: number): void;
   draw(
@@ -21,7 +21,7 @@ export function createArc(base: Landscape): {
     frame: Frame,
     ms: number,
     still: boolean,
-    detail: boolean,
+    detail: boolean | 2,
     focus: number | Relic,
     ghost?: Gun,
     move?: { key: Relic; cell: number },

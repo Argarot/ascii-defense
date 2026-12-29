@@ -123,21 +123,30 @@ function rgba(rgb: number) {
 export class Sheet {
   readonly words: Uint32Array;
   readonly ground: Int32Array;
-  private readonly previous: Uint32Array;
+  private previous?: Uint32Array;
   private terrain!: Uint32Array;
   constructor(
     readonly cols: number,
     readonly rows: number,
   ) {
     this.words = new Uint32Array(cols * rows * 3);
-    this.previous = new Uint32Array(this.words.length);
+
     this.ground = new Int32Array(cols * rows).fill(-1);
   }
-  cache() {
-    this.terrain = this.words.slice();
+  cache(terrain: Uint32Array = this.words.slice()) {
+    this.terrain = terrain;
   }
-  begin() {
-    this.words.set(this.terrain);
+  begin(clip?: { x: number; y: number; cols: number; rows: number }) {
+    if (!clip) {
+      this.words.set(this.terrain);
+      return;
+    }
+    // Offscreen ink is never presented. Restore it from the immutable
+    // terrain when a pan or zoom first brings it into the crop.
+    for (let j = clip.y; j < clip.y + clip.rows; j++) {
+      const start = (j * this.cols + clip.x) * 3;
+      this.words.set(this.terrain.subarray(start, start + clip.cols * 3), start);
+    }
   }
   put(i: number, j: number, letter: string, fg: number, bg?: number) {
     if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) return;
@@ -153,11 +162,17 @@ export class Sheet {
     const k = (j * this.cols + i) * 3 + 2;
     this.words[k] = mix(this.words[k], hue, amount);
   }
+  /** Call when a new backing bitmap replaces the old raster. */
+  invalidate() {
+    this.previous?.fill(0xffffffff);
+  }
   /** The only pixel writes in the renderer. Works on a single native
    * resolution image, independent of the display's zoom and scroll. */
   raster(pixels: Uint32Array) {
     const w = this.words,
-      p = this.previous,
+      // A full terrain sheet is only sampled through its crop. Allocate
+      // the comparison buffer on the sheets that actually rasterize.
+      p = (this.previous ??= new Uint32Array(w.length).fill(0xffffffff)),
       stride = this.cols * GW;
     let dirty = false;
     for (let n = 0; n < w.length; n += 3) {

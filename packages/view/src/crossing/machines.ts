@@ -17,6 +17,17 @@ export const relicInk: Record<Relic, number> = { haste: 0x52ffe8, power: 0xffad4
 export function foundation(w: World, { x, y, z }: Site) {
   w.plate(x, y, z, 0.46, 0x173342, gold);
   w.plate(x, y, z, 0.35, 0x335567, 0x7796a4);
+  if (w.density >= 3) {
+    // Inset expansion joints, cross-braces and four pairs of brass anchors.
+    for (const side of [-1, 1]) {
+      w.line([x - 0.31, y + side * 0.18, z], [x + 0.31, y + side * 0.18, z], 0x142d3c);
+      w.line([x + side * 0.19, y - 0.31, z], [x + side * 0.19, y + 0.31, z], 0x70969e);
+      for (const end of [-1, 1]) {
+        w.token([x + side * 0.27, y + end * 0.36, z], '=', gold);
+        w.token([x + side * 0.36, y + end * 0.27, z], '=', gold);
+      }
+    }
+  }
   w.token([x, y, z], '+', white);
   for (const dx of [-0.36, 0.36]) for (const dy of [-0.36, 0.36]) w.token([x + dx, y + dy, z], 'o', 0xffdb8a);
 }
@@ -132,6 +143,17 @@ export function entry(w: World, { x, y, z }: Site, index: number, t: number, den
     j = floor(b);
   const wave = Math.round(0.55 * sin(t * 0.005 + index));
   w.plate(x, y, z, 0.417, 0x853f2a, 0xffb45a);
+  if (density >= 3) {
+    // A bolted loading bay with a raised collar on the flagstaff.
+    w.plate(x, y, z, 0.378, 0x693827, 0xc6793f);
+    for (let row = -3; row <= 3; row++) {
+      const b = y + row * 0.1;
+      w.line([x - 0.34, b, z], [x + 0.34, b, z], 0x8e5733);
+      for (const dx of [-0.334, 0.334]) w.token([x + dx, b, z], 'o', gold, 0x482821);
+    }
+    w.prism(x - 0.09, y + 0.04, z, 0.1, 0.115, iron, 8);
+    w.token([x - 0.09, y + 0.04, z + 0.11], 'O', gold, ink);
+  }
   for (const d of [-1, 1]) {
     w.put(i + 3 * d * density, j, d > 0 ? '<' : '>', gold, ink);
     w.put(i + 4 * d * density, j, d > 0 ? '<' : '>', 0xef9652);
@@ -142,15 +164,37 @@ export function entry(w: World, { x, y, z }: Site, index: number, t: number, den
   const pole = i - density - 1;
   for (let h = top; h < j; h++) w.put(pole, h, '\u2502', 0xffe4a1, 0x623318);
   w.put(pole, top - 1, 'o', white, 0xa95d29);
+  if (density >= 3) {
+    w.put(pole, top - 2, '◆', gold, 0x743524);
+    for (let r = top; r < j; r++) {
+      w.put(pole - 1, r, r % 4 ? '│' : '=', 0xc07b41, 0x542d1b);
+      if (r === top + 1 || r === top + 15 || r === j - 3) w.put(pole, r, 'O', gold, ink);
+    }
+  }
   for (let u = 0; u < 8 * density; u++) {
     const notch = Math.max(0, u - 4 * density);
-    const start = top + (notch ? wave * density : 0);
+    const start = top + (density >= 3
+      ? Math.round(1.8 * sin(t * 0.004 + index - 0.37 * u) * (u / 24))
+      : notch ? wave * density : 0);
     const size = 6 * density - notch;
-    for (let k = 0; k < size; k++)
-      w.put(i + u - density, start + k, k === 0 ? '\u2500' : ' ', 0xffdd7e, k === size - 1 ? 0xe65f2d : 0xff983a);
+    for (let k = 0; k < size; k++) {
+      const fold = density >= 3 && u > 11 && sin(0.41 * u - 0.09 * k - t * 0.004 + index);
+      const bg = fold && fold > 0.15 ? 0xf5822f : 0xff983a;
+      const ch = k === 0 ? '─' : fold && fold > 0.91 ? '/' : density >= 3 && k === size - 2 ? '╍' : ' ';
+      w.put(i + u - density, start + k, ch, 0xffdd7e, k === size - 1 ? 0xe65f2d : bg);
+    }
   }
   // Use one glyph background per dot so the two flags can also be read
   // when the entire island is fitted into a small viewport.
+  if (density >= 3) {
+    const banner = index === 0
+      ? ['   ┏━┓   ', '  ╱┃ ┃╲  ', ' ╱ ┃ ┃ ╲ ', '┏━━┛ ┗━━┓', '┃  ┏━┓  ┃', '┃  ┃ ┃  ┃', '┗━━┛ ┗━━┛']
+      : ['┏━━━━━━╮ ', '┃  ┏━┓ ┃ ', '┃  ┗━┛ ╰╮', '┃   ━╸  ┃', '┃  ┏━┓  ┃', '┃  ┗━┛ ╭╯', '┗━━━━━━╯ '];
+    for (const [r, row] of banner.entries())
+      for (const [col, ch] of [...row].entries())
+        w.put(i + col, top + 4 + r, ch, 0x492516, 0xffb950);
+    return;
+  }
   const letter = index === 0 ? [2, 5, 7, 5, 5] : [6, 5, 6, 5, 6];
   for (let r = 0; r < 5 * density; r++)
     for (let col = 0; col < 3 * density; col++) {
@@ -165,8 +209,28 @@ export function core(w: World, { x, y, z }: Site, health: number, ms: number, de
   const glow = mix(health < 0.3 ? 0xff6343 : 0x4cf1ff, white, 0.23 + 0.22 * sin(phase));
   w.prism(x, y, z, 0.47, 0.186, iron, 4, 0, 0.43);
   w.prism(x, y, z + 0.18, 0.436, 0.34, steelBlue, 8, 0, 0.4);
+  if (density >= 3) {
+    // Cut the radiator fins off below the rim before painting the lid.
+    for (let n = 0; n < 28; n++) {
+      const a = n * Math.PI / 14;
+      const u = x + 0.427 * cos(a), v = y + 0.427 * sin(a);
+      if (depth(u - x, v - y) <= 0) continue;
+      w.line([u, v, z + 0.24], [u, v, z + 0.44], n % 4 ? 0x142c51 : 0x66dbff, '┃');
+      w.token([u, v, z + 0.47], n % 4 ? '·' : 'o', n % 4 ? 0x90bddd : gold, ink);
+    }
+  }
   w.prism(x, y, z + 0.51, 0.438, 0.1, gunmetal, 8);
   w.plate(x, y, z + 0.62, 0.345, 0x102f50, glow, 8);
+  if (density >= 3) {
+    w.plate(x, y, z + 0.63, 0.216, 0x0a2034, 0x22538c, 12);
+    w.trace(ring(x, y, z + 0.635, 0.145, 12), glow);
+    w.trace(ring(x, y, z + 0.62, 0.263, 12), 0x3174aa);
+    for (let k = 0; k < 16; k++) {
+      const angle = (k * Math.PI) / 8 + 0.16 * sin(phase);
+      w.token([x + 0.302 * cos(angle), y + 0.302 * sin(angle), z + 0.627],
+        k % 4 ? '·' : '◆', k % 4 ? 0x6cb9ec : glow);
+    }
+  }
   for (let k = 0; k < 6; k++) {
     const a = (k * Math.PI) / 3;
     const u = x + 0.39 * cos(a),
@@ -180,6 +244,15 @@ export function core(w: World, { x, y, z }: Site, health: number, ms: number, de
     const u = x + 0.32,
       v = y + dy;
     w.prism(u, v, z + 0.17, 0.12, 0.59, steelBlue, 4, 0, 0.09);
+    if (density >= 3) {
+      for (const dz of [0.22, 0.61]) {
+        w.prism(u, v, z + dz, 0.126, 0.052, iron);
+        w.token([u, v + 0.129, z + dz + 0.022], 'o', gold, ink);
+      }
+      w.line([u, v + 0.12, z + 0.29], [u, v + 0.12, z + 0.58], glow, '┃');
+      w.prism(u, v, z + 0.73, 0.115, 0.064, gunmetal, 4, 0, 0.08);
+      w.plate(u, v, z + 0.8, 0.066, 0x0b3964, glow, 6);
+    }
     w.token([u, v, z + 0.806], '+', glow, 0x1c72bb);
   }
   // The spinning crystal has a lit upper half and a shaded lower half.
@@ -193,6 +266,13 @@ export function core(w: World, { x, y, z }: Site, health: number, ms: number, de
     if (depth(a[0] - x + b[0] - x, a[1] - y + b[1] - y) < 0) continue;
     w.poly([a, b, base], 0x0865a4);
     w.poly([a, b, tip], i % 2 ? 0x139fd9 : 0x45daff);
+    if (density >= 3) {
+      // Inner refracted edge on each front-facing facet of the crystal.
+      const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, h];
+      w.line(mid, tip, 0x9aefff);
+      w.line(mid, base, 0x117dc4);
+      w.token(mid, '◇', glow);
+    }
     w.line(a, base, 0x51bef3);
     w.line(b, tip, glow);
   }
@@ -203,5 +283,6 @@ export function core(w: World, { x, y, z }: Site, health: number, ms: number, de
   const [u, v] = w.screen([x, y + 0.4, z + 0.22]);
   const start = floor(u) - floor(2.5 * density);
   for (let i = 0; i < 5 * density; i++)
-    w.put(start + i, floor(v), '\u2500', floor(i / density) < min(5, health * 5) ? glow : 0x385782, ink);
+    w.put(start + i, floor(v), density === 3 ? (i % 3 === 2 ? '│' : '━') : '─',
+      floor(i / density) < min(5, health * 5) ? glow : 0x385782, ink);
 }

@@ -28,7 +28,10 @@ function puff(fx, pos, radius, height, seed, heat, fade, fire, smoke) {
       const flame = heat > 0 && r < heat + y * 0.23 + (grain - 0.5) * 0.21;
       const palette = flame ? fire : smoke;
       const tone = flame ? 0.96 - 0.79 * r + y * 0.12 : 0.52 - 0.34 * y - 0.23 * x - 0.23 * r;
-      const level = min(3, max(0, floor(4 * tone + grain - 0.38)));
+      // At close range group the billow into larger areas of light,
+      // keeping the individual strokes on the curling boundary.
+      const grainShift = d === 6 && r < 0.72 ? (grain - 0.5) * 0.4 + 0.12 : grain - 0.38;
+      const level = min(3, max(0, floor(4 * tone + grainShift)));
       const rim = r > 0.72;
       const ch = rim
         ? abs(x) > 0.42
@@ -130,6 +133,12 @@ function guided(fx, e, t, x, y, a, b, depth) {
       pixel(rear - i / d, -0.4, '.', jet[3], jet[1]);
       pixel(rear - i / d, 0.4, '.', jet[3], jet[1]);
     }
+    if (d === 6 && i < thrust * d * 0.82) {
+      const spread = (heavy ? 0.622 : 0.312) * (1 - i / (thrust * d));
+      const curl = sin(t * 4 + i / 3) * 0.072;
+      for (const s of [-1, 1])
+        pixel(rear - i / d, (spread + curl) * s, i % 2 ? '+' : '.', jet[3], lit ? jet[2] : undefined);
+    }
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i <= d; i++) {
@@ -149,8 +158,27 @@ function guided(fx, e, t, x, y, a, b, depth) {
       const band = along < rear + 0.46 || (heavy && abs(along - tip + half) < 0.15);
       const shade = across > 0.21;
       const body = nose ? jet[shade ? 0 : 1] : soot[shade ? 1 : 3];
+      if (d === 6 && !nose && !band) {
+        // The copper registration band matches the rounds in the rack.
+        const seam = abs(along - tip + half * 1.109);
+        if (seam < 0.112) {
+          put(i, j, '=', powder[3], powder[shade ? 0 : 1], depth);
+          continue;
+        }
+        if (abs(across + 0.34) < 0.107 && along < tip - half * 1.2) {
+          put(i, j, axis, soot[4], soot[2], depth);
+          continue;
+        }
+      }
       put(i, j, axis, nose ? jet[3] : soot[4], band ? soot[0] : body, depth);
     }
+  if (d === 6) {
+    for (const s of [-1, 1]) {
+      pixel(rear + 0.25, width * 0.5 * s, 'o', soot[4], soot[1]);
+      pixel(rear + 0.25, (0.64 * width + fins) * s, '✧', jet[4], jet[1]);
+      pixel(tip - 0.36, 0.114 * s, '/', jet[4], jet[2]);
+    }
+  }
   pixel(tip, 0, '*', jet[4]);
 }
 
@@ -195,9 +223,24 @@ function airborne(fx, e, t, rocket) {
           depth,
         );
       }
+    if (d === 6) {
+      for (let i = -d; i <= d; i++)
+        pixel(0.143, i * 0.868 / d, i % 3 === 0 ? '+' : '|', fire[3], fire[0]);
+      for (let i = 0; i < 4; i++) {
+        const a = t * 13.2 + i * Math.PI / 2;
+        pixel(-0.331 + 0.332 * cos(a), 0.493 * sin(a), 'o', soot[4], soot[1]);
+      }
+      pixel(-1.353, 0.125 * sin(31 * t), '✧', fire[4]);
+      pixel(-1.537, -0.186 * cos(19 * t), '·', fire[2]);
+    }
     pixel(-1.13, 0, '*', fire[4], fire[1]);
   }
   fx.under([head[0], head[1], 0.025], '_', soot[0]);
+  if (d === 6) {
+    const length = rocket ? 0.078 : 0.042;
+    for (const s of [-1, 1])
+      fx.under([head[0] + e.axis[0] * s * length, head[1] + e.axis[1] * s * length, 0.026], '─', soot[1]);
+  }
 }
 
 // Fast chips give the first hint of the footprint. Broad dust curls then
@@ -221,6 +264,16 @@ function rollingDust(fx, e, dt) {
     const size = scale * (0.53 + 0.61 * travel);
     const high = 4 * life * (1 - life);
     const foot = [x + distance * dx, y + distance * dy, z + 0.07 * high];
+    if (fx.d === 6) {
+      const lip = 0.058 * scale * travel;
+      for (const side of [-1, 1]) {
+        // Short, broken skid marks gather at the foot of the rolling
+        // debris, always inside the radius of the actual impact.
+        const u = distance * 0.976;
+        const mark = [x + u * dx - side * lip * dy, y + u * dy + side * lip * dx, z + 0.018];
+        under(mark, side > 0 ? '~' : '_', life < 0.5 ? dust[3] : dust[2], life < 0.37 ? dust[1] : undefined);
+      }
+    }
     puff(fx, foot, size, size * (0.29 + 0.27 * high), seed, 0.28 - 1.8 * life, life, powder, dust);
     for (let n = 0; n < 4; n++) {
       const offset = 0.16 * (n - 1.5) * scale * travel;
@@ -253,6 +306,11 @@ function detonate(fx, e, dt, rocket) {
     const pos = [x + cos(angle) * out, y + sin(angle) * out, z + height];
     const c = k < 0.4 ? fire[4] : k < 0.65 ? fire[2] : smoke[1];
     point(pos, k > 0.62 ? ',' : i % 2 ? '/' : '\\', c);
+    if (fx.d === 6 && k > 0.26 && k < 0.76 && i % 4 === 1) {
+      const casing = [pos[0], pos[1], pos[2] + 0.037];
+      point(casing, k > 0.58 ? 'x' : '+', fire[2], smoke[1]);
+      point([pos[0], pos[1], z + 0.019], '·', smoke[0]);
+    }
     if (i % 3 === 0 && k < 0.43) {
       const tail = [x + cos(angle) * out * 0.57, y + sin(angle) * out * 0.57, z + height * 0.71];
       fx.line(tail, pos, k < 0.31 ? fire[3] : fire[1]);
@@ -261,6 +319,18 @@ function detonate(fx, e, dt, rocket) {
   // Low secondary lobes are the mortar's broad pressure front. A
   // missile breaks upwards in a narrower, hotter column of exhaust.
   const swell = 1 - (1 - clamp(t * 4)) ** 3;
+  if (fx.d === 6 && radius > 0 && rocket && t > 0.042 && t < 0.635) {
+    // Splashing payloads throw a few lateral curls of hot fragments.
+    // The concentrated, zero-radius Warhead never gets this footprint.
+    const travel = 1 - (1 - clamp(1.76 * t)) ** 2;
+    for (let i = 0; i < 7; i++) {
+      const a = seed + i * 0.897 + random(seed + i) * 0.26;
+      const distance = travel * radius * (0.72 + 0.246 * random(seed + i * 3));
+      const at = (u) => [x + u * cos(a), y + u * sin(a), z + 0.038];
+      fx.line(at(0.88 * distance), at(distance), t > 0.32 ? soot[2] : jet[2]);
+      point(at(distance), '~', t > 0.32 ? soot[3] : jet[4]);
+    }
+  }
   const spread = radius * (rocket ? 0.218 : 0.29) * swell;
   for (let i = 0; i < 4; i++) {
     const a = seed + i * 1.57 + random(seed + i * 9) * 0.31;

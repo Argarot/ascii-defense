@@ -156,10 +156,15 @@ export function surface(land, style, paint = finish, shape) {
     [bx, by] = w.screen([0, 1, 0]);
   const det = (ax - ox) * (by - oy) - (bx - ox) * (ay - oy);
   const at = field(land, style);
-  const visible = new Array(w.ground.length);
-  for (let i = 0; i < w.cols; i++) {
+  // A lighting derivative only needs three columns either side. Keep a
+  // seven-column window instead of retaining a terrain sample object for
+  // every glyph of a close-up map until the end of the pass.
+  const columns = Array.from({ length: 7 }, () => new Array(w.rows));
+  const step = d === 1 ? 0.2 : d === 2 ? 1 / 3 : 0.5;
+  function scan(i, column) {
+    column.fill(undefined);
     let back;
-    for (let row = oy - 4 * d; row < w.rows - oy + 5 * d; row += d === 2 ? 1 / 3 : 0.2) {
+    for (let row = oy - 4 * d; row < w.rows - oy + 5 * d; row += step) {
       const x = ((i + 0.5 - ox) * (by - oy) - (row - oy) * (bx - ox)) / det;
       const y = ((row - oy) * (ax - ox) - (i + 0.5 - ox) * (ay - oy)) / det;
       const s = at(x, y);
@@ -169,26 +174,30 @@ export function surface(land, style, paint = finish, shape) {
       if (back) {
         const start = back.j + 1;
         for (let r = start; r < j; r++)
-          visible[i + r * w.cols] = { s: back.s, wall: r - start + 1, size: j - start, shore: !s };
+          column[r] = { s: back.s, wall: r - start + 1, size: j - start, shore: !s };
       }
-      if (s) visible[i + j * w.cols] = { s };
+      if (s) column[j] = { s };
       back = s ? { s, j } : undefined;
     }
   }
-  // Shade the final visible surface just once. Derivatives follow the
-  // contour, so each material sees the same light source.
-  for (let k = 0; k < visible.length; k++) {
-    const sample = visible[k];
-    if (!sample) continue;
-    const { s, wall } = sample;
-    const i = k % w.cols,
-      j = floor(k / w.cols);
-    const slope =
-      (visible[k + 3]?.s.z ?? s.z) -
-      (visible[k - 3]?.s.z ?? s.z) +
-      0.68 * ((visible[k + w.cols]?.s.z ?? s.z) - (visible[k - w.cols]?.s.z ?? s.z));
-    w.ground[k] = wall ? -1 : s.p.id;
-    paint(land, style, i, j, sample, slope * d);
+  for (let x = 0; x < w.cols + 3; x++) {
+    if (x < w.cols) scan(x, columns[x % 7]);
+    const i = x - 3;
+    if (i < 0) continue;
+    const column = columns[i % 7];
+    const left = i < 3 ? undefined : columns[(i - 3) % 7];
+    const right = x < w.cols ? columns[x % 7] : undefined;
+    for (let j = 0; j < w.rows; j++) {
+      const sample = column[j];
+      if (!sample) continue;
+      const { s, wall } = sample;
+      const slope =
+        (right?.[j]?.s.z ?? s.z) -
+        (left?.[j]?.s.z ?? s.z) +
+        0.68 * ((column[j + 1]?.s.z ?? s.z) - (column[j - 1]?.s.z ?? s.z));
+      w.ground[i + j * w.cols] = wall ? -1 : s.p.id;
+      paint(land, style, i, j, sample, slope * d);
+    }
   }
 }
 

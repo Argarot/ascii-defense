@@ -7,7 +7,9 @@
 **2026-12-29 · Phase V.** The director made the eight-weapon battle
 in [PR #478](https://github.com/Argarot/ascii-defense/pull/478) the default
 for now. The [ordinary Pages link](https://argarot.github.io/ascii-defense/)
-starts a fresh island. Game revision `7f4fb91` is the comparison point.
+starts a fresh island. Use game revision `7f4fb91` as the combat comparison
+point. [Close detail](design/visual-direction.md#camera-and-map-size) now adds a
+third level to the battlefield while preserving the same map and combat.
 The Forge previews the three starting links. Earning parts, assembly
 and fitting remain under review.
 
@@ -359,6 +361,7 @@ further expansion if the six-entry limit arrives first.
 | ~~48~~ | Three populations, directional weapons and on-road forecasts | [Encounter rules](PRD.md#enemies-and-encounter-design), [technical checks](design/crossing-plan.md#build-2--make-a-purchase-matter) | D105–109. Test whether the threat changes the plan. |
 | Combat design review | D118–124. Commit within a battle, change the solution between battles. | [Army trials](lab/armies.md) · [Pacing](lab/forge-pacing.md) | The cost of fitting an invention and the role of branches need a joint test. |
 | ~~49~~ | Cannon and Pressure Pump, tower delivery workflow | [PR #478](https://github.com/Argarot/ascii-defense/pull/478) · [Workflow](design/add-tower.md) | D125. Compare charge and displacement with existing roles. |
+| ~~50~~ | Third battlefield detail level | [Zoom and controls](design/build-one.md#reading-the-arc-battlefield) · [Zoom checks](../studies/visual-review/works/zoom.browser.test.js) | D127. Check a live bend with several weapons firing and confirm sustained tablet frame pacing. |
 | **Forge · earned family inventions** | *(NEXT · REL.1, COM.3)* | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
 
 ## Active work
@@ -393,6 +396,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D127 | **Use one more level of detail across the playable artwork.** Keep ground ownership, roles, silhouettes and simulation unchanged. | ART.1 | Requested. The team chose 3.25× Fit for the highest battlefield density. Readability and device performance remain open. |
 | D126 | **Keep the eight-weapon build as the default game for now.** Open the normal Pages root on a fresh island. Use explicit seeds for comparisons. | COM.4 | Approved. No change to combat values, Frost, specialisations or Forge rules. |
 | D125 | **Build Cannon and Pressure Pump first, then return to the Forge.** Reuse the reserved heavy Gunner art on Cannon, keep existing upgrades and let a specialist team own delivery from the agreed function through Pages. | COM.4, ART.1, REL.1 | Approved for playtest. Both start as base weapons. The team retained Frost for comparison. Replacement, new branches and balance remain open. |
 | D124 | **Design the Forge and the larger arsenal together.** The first playable pool must support several builds across families. The three-part, two-tower version is rejected. Protect distinct tower and upgrade roles. Reassess whether separate paid specialisations still earn their place. | COM.3, ECO.1, REL.1–3 | Scope constraints agreed. Ordered assembly preferred. Lineup, branch changes, structural parts and build scope open. |

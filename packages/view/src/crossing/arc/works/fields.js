@@ -34,6 +34,14 @@ export function frostAura({ under, random, d }, centre, radius, time, branch) {
     if (main && d > 2 && !faint && fall < 1) {
       under([u - 0.027, v + 0.011, h], '·', ice[1]);
       under([u + 0.027, v - 0.011, h], '·', ice[1]);
+      if (d === 6) {
+        const wing = 0.024 * swaying;
+        under([u - wing, v, h + 0.037], wing < 0 ? '/' : '\\', ice[1]);
+        under([u + wing, v, h - 0.037], wing < 0 ? '/' : '\\', ice[2]);
+      }
+    } else if (d === 6 && main && fall === 1 && !faint) {
+      under([u - 0.021, v, h], '·', ice[2]);
+      under([u + 0.028, v, h], '_', ice[3]);
     }
   }
 }
@@ -66,6 +74,18 @@ function frost(fx, event) {
       if (k % 2 === 0 && u < 0.65) {
         const h = branch === 'shards' ? 0.27 : 0.13;
         under(offset(second, angle, 0.043, h * size), '^', ice[tier]);
+        if (fx.d === 6) {
+          // Distinct facets on the short-lived needles. A darker
+          // return edge anchors them to the same point on the road.
+          const n = branch === 'shards' ? 9 : 5;
+          for (let v = 1; v < n; v++) {
+            const q = v / n;
+            const centre = offset(second, angle, 0.043 * q, h * size * q);
+            under(centre, '/', ice[tier], u < 0.54 ? hoar[tier] : undefined);
+            under(offset(centre, angle + PI / 2, 0.061 * (1 - q), 0), '|', ice[tier + 1],
+              u < 0.4 ? hoar[tier + 1] : undefined);
+          }
+        }
       }
     }
   }
@@ -102,6 +122,11 @@ function channel({ d, screen, put, line, lerp, random, depth }, start, to, seed,
       const tip = offset(spur, bearing - PI * 0.42, side * 0.21, 0.08);
       line(next, spur, 0xe5b6ff);
       line(spur, tip, 0xb06af7);
+      if (d === 6) {
+        const split = offset(spur, bearing + PI * 0.28, side * 0.125, -0.065);
+        line(spur, split, 0xe9bfff);
+        line(split, offset(split, bearing, 0.097 * side, 0.052), 0xab60de);
+      }
     }
     path.push(t <= lead ? next : lerp(prev, next, lead * steps - n + 1));
     prev = next;
@@ -111,7 +136,7 @@ function channel({ d, screen, put, line, lerp, random, depth }, start, to, seed,
   // sharp bend can overwrite its own white filament. Dark outer ink
   // separates the discharge from both pale roads and saturated grass.
   if (age < 0.3) {
-    const width = charge && d > 2 && !hop ? 2 : 1;
+    const width = charge && !hop ? Math.ceil(d / 2) : 1;
     let [x, y] = screen(path[0]);
     for (let i = 1; i < path.length; i++) {
       const [u, v] = screen(path[i]);
@@ -131,6 +156,11 @@ function channel({ d, screen, put, line, lerp, random, depth }, start, to, seed,
           const bg = charge ? (w === 1 ? 0x9546f7 : 0x4c209b) : 0x634496;
           put(a - ox, b - oy, horizontal ? '_' : '|', corona, bg, z);
           put(a + ox, b + oy, horizontal ? '─' : '|', corona, bg, z);
+        }
+        if (d === 6 && charge && k % 6 === 0) {
+          const side = k % 12 ? 1 : -1;
+          const edge = side * (width + 1);
+          put(a + (horizontal ? 0 : edge), b + (horizontal ? edge : 0), '✧', corona, undefined, z);
         }
       }
       x = u;
@@ -154,6 +184,11 @@ function tesla(fx, { hits, from, age, id, branch }) {
     for (let j = 0; j < (hit === 'break' ? 6 : 3); j++) {
       const a = (random(seed + j + 10) + j) * 2.08;
       const pos = offset(to, a, (0.38 + 0.18 * random(seed + j + 14)) * u, 0.46 * sin(PI * u));
+      if (fx.d === 6 && u < 0.565) {
+        const kink = offset(pos, a + 0.96, u * 0.063, -0.062);
+        fx.line(kink, pos, flare);
+        fx.line(offset(kink, a - 0.57, u * 0.081, -0.073), kink, 0xb691ff);
+      }
       mark(pos, u < 0.47 ? '+' : '.', u < 0.47 ? flare : 0xb691ff);
     }
   }

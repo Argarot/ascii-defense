@@ -59,8 +59,11 @@ Its upright symbols clashed with the island.
 6. **Spend zoom on construction.** Preserve the same contact, proportions,
    facing and hit location. Add the joint behind the claw, a turning hub,
    recessed passenger seats or a flexing wing hinge. Retain the silhouette
-   across the zoom transition. Keep fine surface detail quieter than moving
-   parts and threat cues.
+   across both zoom transitions. Use the closest level for parts
+   inside the silhouette. The live actor densities are 2, 4 and 6.
+   Keep the running light clear when other units overlap. Check that the
+   [forecast portrait](../../packages/view/src/crossing/arc/portrait.js)
+   still matches the live body and fits beside each entry flag.
 
 ### How to combine the families
 

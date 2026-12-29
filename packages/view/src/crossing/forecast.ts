@@ -3,7 +3,8 @@ import { wash } from './aim';
 import { mix, type Sheet } from './glyphs';
 import type { Landscape, Site } from './landscape';
 import type { Point } from './projection';
-import { portraitSheet } from './traffic';
+import { portraitBody, portraitSheet } from './traffic';
+import { modelPortrait } from './arc/portrait.js';
 
 export interface RoutePreview {
   wave: number;
@@ -31,7 +32,8 @@ export function incomingTypes(population: Population, preview: RoutePreview) {
   return lanes;
 }
 
-const portraits = new Map<EnemyKind, Sheet>();
+const icons = new Map<EnemyKind, Sheet>();
+const models = new Map<EnemyKind, Sheet>();
 
 /** Prefer the water beside the pennant. On a crowded or zoomed coast,
  * keep the formation inside the visible sheet without obscuring the flag. */
@@ -40,29 +42,41 @@ function formation(land: Landscape, p: Site, roster: Set<EnemyKind>, accent: num
   const [u, v] = w.screen([p.x, p.y, p.z]);
   const x = floor(u),
     y = floor(v);
-  if (x < clip.left - 1 || x > clip.right + 1 || y < clip.top - 1 || y > clip.bottom + 11) return;
-  const span = roster.size * 8;
-  const left = x - span - 4,
-    right = x + 8;
+  const d = w.density;
+  if (x < clip.left - d || x > clip.right + d || y < clip.top - d || y > clip.bottom + 11 * d) return;
+  const portraits = d === 3 ? models : icons;
+  const figures = [...roster].map((kind) => {
+    let picture = portraits.get(kind);
+    if (!picture) {
+      picture = d === 3 ? modelPortrait(portraitBody(kind)) : portraitSheet(kind);
+      portraits.set(kind, picture);
+    }
+    return picture;
+  });
+  const stride = max(8, ...figures.map((f) => f.cols - 1));
+  const rows = max(6, ...figures.map((f) => f.rows));
+  const span = roster.size * stride;
+  const left = x - span - 4 * d,
+    right = x + 8 * d;
   let best = Infinity,
     a = 0,
     b = 0,
     column = false;
   for (const [cx, cy, vertical] of [
-    [left, y - 11],
-    [right, y - 11],
-    [left, y - 5],
-    [right, y - 5],
-    [x - span / 2, y + 4],
-    [x - span / 2, y - 19],
-    [x - 10, y - 4 - roster.size * 3, 1],
-    [x + 7, y - 4 - roster.size * 3, 1],
+    [left, y - 11 * d],
+    [right, y - 11 * d],
+    [left, y - 5 * d],
+    [right, y - 5 * d],
+    [x - floor(span / 2), y + 4 * d],
+    [x - floor(span / 2), y - 12 * d - rows - 1],
+    [x - stride - 2 * d, y - 4 * d - floor(roster.size * rows / 2), 1],
+    [x + 7 * d, y - 4 * d - floor(roster.size * rows / 2), 1],
   ]) {
-    const width = vertical ? 8 : span;
-    const height = vertical ? roster.size * 6 + 1 : 7;
+    const width = vertical ? stride : span;
+    const height = (vertical ? roster.size * rows : rows) + 1;
     const i = max(clip.left, min(clip.right - width, cx));
     const j = max(clip.top, min(clip.bottom - height, cy));
-    if (i < x + 7 && i + width > x - 2 && j < y + 3 && j + height > y - 12) continue;
+    if (i < x + 7 * d && i + width > x - 2 * d && j < y + 3 * d && j + height > y - 12 * d) continue;
     let score = Math.abs(cx - i) + Math.abs(cy - j);
     for (let row = j; row < j + height; row++)
       for (let col = i; col < i + width; col++) {
@@ -78,29 +92,26 @@ function formation(land: Landscape, p: Site, roster: Set<EnemyKind>, accent: num
     }
   }
   if (best === Infinity) return;
-  for (const kind of roster) {
-    let portrait = portraits.get(kind);
-    if (!portrait) {
-      portrait = portraitSheet(kind);
-      portraits.set(kind, portrait);
-    }
+  for (const portrait of figures) {
+    const x0 = a + floor((stride + 1 - portrait.cols) / 2);
+    const y0 = b + rows - portrait.rows;
     for (let row = 0; row < portrait.rows; row++)
       for (let col = 1; col < portrait.cols - 1; col++) {
         const k = (row * portrait.cols + col) * 3;
         const code = portrait.words[k];
-        if (!code && row > 0) w.put(a + col, b + row, ' ', 0x102033, 0x102033);
+        if (!code && row > 0) w.put(x0 + col, y0 + row, ' ', 0x102033, 0x102033);
         if (code)
           w.put(
-            a + col,
-            b + row,
+            x0 + col,
+            y0 + row,
             String.fromCharCode(code),
             portrait.words[k + 1],
             portrait.words[k + 2] || 0x102033,
           );
       }
-    for (let dx = 1; dx < 8; dx++) w.put(a + dx, b + 6, '\u2500', accent, 0x102033);
-    if (column) b += 6;
-    else a += 8;
+    for (let dx = 1; dx < stride; dx++) w.put(a + dx, b + rows, '\u2500', accent, 0x102033);
+    if (column) b += rows;
+    else a += stride;
   }
 }
 
