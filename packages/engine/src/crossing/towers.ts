@@ -4,6 +4,11 @@ import type { Branch, Facing, Relic, TowerKind } from './types';
 export const CANNON_MULTIPLIER = 2;
 export const CANNON_RECHARGE_SECONDS = 1.5;
 
+const BLAST_RADIUS = 1.25;
+const SIEGE_RADIUS = 0.8;
+const WIDE_RADIUS = 1.9;
+const blastChange = (radius: number) => `Blast radius ${BLAST_RADIUS} to ${radius} before Prism.`;
+
 interface TowerDef {
   name: string;
   directional: boolean;
@@ -44,8 +49,8 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     summary: 'Fixed blast',
     description: 'Aim 3 cells ahead. Fires if an enemy will be inside the blast in 0.7s.',
     branches: [
-      { id: 'siege', name: 'Siege', description: 'Double damage in a smaller blast. Radius 1.25 to 0.8.' },
-      { id: 'wide', name: 'Wide Burst', description: 'Expand the blast radius from 1.25 to 1.9.' },
+      { id: 'siege', name: 'Siege', description: 'Double damage. ' + blastChange(SIEGE_RADIUS) },
+      { id: 'wide', name: 'Wide Burst', description: blastChange(WIDE_RADIUS) },
     ],
   },
   tesla: {
@@ -100,7 +105,6 @@ export const DIRECTIONS = [
   { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 },
 ] as const;
 
-const BLAST_RADIUS = 1.25;
 const BEAM_HALF_WIDTH = 0.3;
 
 /** Exact world-space attack footprint, shared by placement and targeting.
@@ -140,7 +144,10 @@ export function towerStats(kind: TowerKind, cell: number, width: number,
   const double = branch === 'shards' || branch === 'siege' || branch === 'warhead' || branch === 'surge';
   // Prism enlarges the Mortar footprint without moving its centre off the road.
   let radius: number | undefined;
-  if (kind === 'mortar') radius = (branch === 'wide' ? 1.9 : branch === 'siege' ? 0.8 : BLAST_RADIUS) * factor('range');
+  if (kind === 'mortar') {
+    const blast = branch === 'wide' ? WIDE_RADIUS : branch === 'siege' ? SIEGE_RADIUS : BLAST_RADIUS;
+    radius = blast * factor('range');
+  }
   if (kind === 'laser') radius = branch === 'sweep' ? 1 : BEAM_HALF_WIDTH;
   return {
     ...(radius === undefined ? {} : { radius }),

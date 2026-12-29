@@ -485,6 +485,17 @@ describe('Combat towers', () => {
     }
   });
 
+  it('labels Mortar branch radii before Prism and scales each one from that radius', () => {
+    const links = { range: -1, haste: -1, power: -1 };
+    const base = towerStats('mortar', 0, width, links);
+    for (const { id, description } of TOWERS.mortar.branches) {
+      const plain = towerStats('mortar', 0, width, links, id);
+      const linked = towerStats('mortar', 0, width, { ...links, range: 1 }, id);
+      expect(description).toContain(base.radius + ' to ' + plain.radius + ' before Prism');
+      expect(linked.radius).toBe(plain.radius! * 1.25);
+    }
+  });
+
   it('resolves the chosen Mortar area against the original fixed centre', () => {
     for (const branch of ['wide', 'siege'] as const) {
       const b = new Battle(coincident());
