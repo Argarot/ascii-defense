@@ -1,7 +1,15 @@
 # ASCII Defence · Handoff
 
-**Phase V · D126 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/)
+**Phase V · D127 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Agreement](../AGENTS.md)
+
+[Close-up detail](design/visual-direction.md#camera-and-map-size) now
+covers the three battlefield densities. Try 2× and 3.25× Fit on
+[island 1](https://argarot.github.io/ascii-defense/?seed=1). Check the
+same base before and after the art resolves. Run
+`node tools/crossing-detail.mjs 1` for a repeatable local render sample.
+The sample measures CPU-side submission cost on its host. The actual
+iPad and worst-case late battles still need review.
 
 [PR #478](https://github.com/Argarot/ascii-defense/pull/478) shipped Cannon
 and Pressure Pump on `main`. The director confirmed this build as the default.

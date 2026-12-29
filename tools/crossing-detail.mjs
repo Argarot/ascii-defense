@@ -1,3 +1,4 @@
+/* global document, window */
 /** Render a crowded four seconds of an actual battle at all three levels.
  * Local diagnostic. No pass threshold on hardware shared by many jobs.
  * node tools/crossing-detail.mjs [island seed] [directory for PNGs]
