@@ -28,6 +28,7 @@ interface Flight {
   gun: Gun;
   damage: number;
   shot: Projectile;
+  tracking?: Walker;
 }
 
 interface Tower {
@@ -230,26 +231,27 @@ export class Battle {
     }
     // Capture payload at launch. Moving a relic cannot change it in the
     // air. A sale cannot transfer credit to a new gun in the same spot.
-    this.flights.push({ gun, damage: gun.damage, shot: {
+    // A Walker keeps its last pose when removed. All missiles see the
+    // same final movement, even if an earlier hit in this volley kills it.
+    this.flights.push({ gun, damage: gun.damage, tracking: shell ? undefined : target.body, shot: {
       id: this.nextShot++, kind, tick: this.tick, duration, cell: gun.cell, target: target.body.id, x, y, radius,
     } });
   }
 
   private advanceShots(): void {
-    this.flights = this.flights.filter(({ shot, gun, damage }) => {
+    this.flights = this.flights.filter(flight => {
+      const { shot, gun, damage, tracking } = flight;
       const age = this.tick - shot.tick;
       if (age > shot.duration) return age < shot.duration + SHOT_LIFETIME;
-      if (shot.kind === 'missile') {
-        const lead = this.enemies.find(e => e.body.id === shot.target && e.body.hp > 0);
-        if (lead) {
-          shot.x = lead.body.x;
-          shot.y = lead.body.y;
-        }
-      }
       if (age === shot.duration) {
+        if (tracking) {
+          shot.x = tracking.x;
+          shot.y = tracking.y;
+          flight.tracking = undefined;
+        }
         for (const enemy of this.enemies) {
           if (enemy.body.hp <= 0) continue;
-          if (shot.kind === 'missile' && enemy.body.id === shot.target) this.hit(gun, enemy, damage);
+          if (enemy.body === tracking) this.hit(gun, enemy, damage);
           else if (shot.radius && delta(distanceSq(enemy.body, shot.x, shot.y), shot.radius ** 2) <= 0)
             this.hit(gun, enemy, shot.kind === 'missile' ? damage / 2 : damage);
         }
@@ -411,7 +413,9 @@ export class Battle {
         ...(tower.gun.kind === 'cannon' ? { charged: this.charged(tower) } : {}),
       })),
       enemies: this.enemies.map(({ body }) => ({ ...body })),
-      projectiles: this.flights.map(({ shot }) => ({ ...shot })),
+      // Sample after all pushes, but keep impact positions fixed.
+      projectiles: this.flights.map(({ shot, tracking }) =>
+        tracking ? { ...shot, x: tracking.x, y: tracking.y } : { ...shot }),
       shots: this.shots.map((shot) => ({ ...shot })),
     };
   }
