@@ -333,6 +333,17 @@ describe('Population cues', () => {
     expect(new Set(portraits).size).toBe(7);
   });
 
+  it('adds a distinct full hull to each high density forecast portrait', () => {
+    const designs = kinds.map(kind => {
+      const hull = portraitSheet(kind, 2);
+      expect([hull.cols, hull.rows]).toEqual([18, 12]);
+      const ink = (w: typeof hull) => w.words.filter((code, i) => i % 3 === 0 && code !== 0);
+      expect(ink(hull).length).toBeGreaterThan(ink(portraitSheet(kind)).length);
+      return ink(hull).join(',');
+    });
+    expect(new Set(designs).size).toBe(kinds.length);
+  });
+
   it('preserves seven different enemy marks at one crossing during a blast', () => {
     const w = new World(5, 3);
     const bodies = kinds.map((kind, index) => ({ ...guard, id: index + 1, kind, x: 2.5 }));

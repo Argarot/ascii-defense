@@ -1,6 +1,7 @@
 import type { EnemyKind, Island, Walker } from '@ascii-defense/engine';
 import { mix, Sheet, strokes } from './glyphs';
 import { sheetImage } from './lettering';
+import { modelPortrait } from './arc/portrait';
 import type { Point, World } from './projection';
 
 const { sin, floor, min, abs } = Math;
@@ -204,7 +205,20 @@ export function portraitBody(kind: EnemyKind): Walker {
   };
 }
 
-export function portraitSheet(kind: EnemyKind) {
+export function portraitSheet(kind: EnemyKind, scale: 1 | 2 = 1) {
+  if (scale === 2) {
+    // Reuse the battlefield model at native glyph resolution. Centre it
+    // in exactly twice the compact footprint so the HUD stays put.
+    const hull = modelPortrait(portraitBody(kind));
+    const tile = new Sheet(18, 12);
+    const left = Math.floor((tile.cols - hull.cols) / 2);
+    const top = Math.floor((tile.rows - hull.rows) / 2);
+    const stride = hull.cols * 3;
+    for (let y = 0; y < hull.rows; y++) {
+      tile.words.set(hull.words.subarray(y * stride, (y + 1) * stride), 3 * ((y + top) * tile.cols + left));
+    }
+    return tile;
+  }
   const sheet = new Sheet(9, 6);
   const body = portraitBody(kind);
   walk(sheet, { body, i: 4, j: 3, u: 4.5, v: 3.5, p: [0, 0, 0] }, 0);
@@ -212,12 +226,13 @@ export function portraitSheet(kind: EnemyKind) {
   return sheet;
 }
 
-const portraits = new Map<EnemyKind, ReturnType<typeof sheetImage>>();
-export function enemyPortrait(kind: EnemyKind) {
-  let image = portraits.get(kind);
+const portraits = new Map<string, ReturnType<typeof sheetImage>>();
+export function enemyPortrait(kind: EnemyKind, scale: 1 | 2 = 1) {
+  const key = kind + scale;
+  let image = portraits.get(key);
   if (!image) {
-    image = sheetImage(portraitSheet(kind));
-    portraits.set(kind, image);
+    image = sheetImage(portraitSheet(kind, scale));
+    portraits.set(key, image);
   }
   return image;
 }
