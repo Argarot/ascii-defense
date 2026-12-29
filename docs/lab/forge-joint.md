@@ -61,8 +61,10 @@ After the opener, Iris was the joint policy's most frequent purchase in
 66/96 battles. The later-offer policy changed course 56 times for one
 net win. The model cannot tell whether any of those choices were fun.
 
-When granted Handoff + Dust at kill ten, Gunner kept all 20 HP in
-**96/96**. Any other copy can set up its next hit. Waiting for those exact parts across up to three
+On 62000–62031, granting Gunner Handoff + Dust at kill ten
+kept all 20 HP in **96/96**. Any other copy can set up its next hit.
+On 65000–65031 it won all 96 and took damage once.
+Waiting for those exact parts across up to three
 earned offers won 49. Random availability can hide a broken interaction.
 Allowing every contact to release payload instead of one per volley changed
 no net wins with the joint policy. For Laser firing a crowd-triggered
@@ -89,8 +91,11 @@ On the final matched set, seeds 65000–65031, repeating Pendulum and Lock
 won **93/96**. Committing to Iris and choosing its best offered assembly
 won **90**, against **89** for changing both the weapon and recipe. Iris
 taking the first two parts won **76**. These small margins leave family
-choice unresolved. A player who learnt Iris had reason to change
-ammunition and little reason to change weapons.
+choice unresolved. Adapting both won three fights the pair lost,
+and lost seven it won. It kept full health in 68 fights against 54 for
+the fixed pair. Choosing the assembly rescued fourteen Iris fights
+and cost none compared with taking the first parts. The clearer signal
+is the reason to change ammunition.
 
 ## Which parts are doing real work?
 

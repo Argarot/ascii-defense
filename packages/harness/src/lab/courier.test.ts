@@ -24,7 +24,17 @@ function world(rework: boolean, towerDefs: TowerDef[], enemies: EnemyDef[] = [GR
   const map = generateMap(knobs, lib, { width: 7, height: 5, ...threatKnobs(knobs, T), relicPoolSize: 54, specials: [], ...(rework ? reworkKnobs(T) : {}) });
   return new Sim(SEED, { cells: mapCells(map, lib), cellsW: map.cellsW, cellsH: map.cellsH, map, enemyDefs: rework ? withCourier(enemies) : enemies, towerDefs, mode: 'waves', interWaveTicks: T.waveSeconds * TICK_HZ, difficulty: T.difficulty, finalWave: 12, coreHp: 1_000_000, startingScrap: 100_000, lootTables: [{ id: 'void_chest', outcomes: [{ kind: 'scrap', weight: 1, min: 40, max: 40 }] }], rework: rework ? reworkRules() : undefined } as ConstructorParameters<typeof Sim>[1]);
 }
-const arm = (sim: Sim, id: string): void => { for (let y = 0; y < 25; y++) for (let x = 0; x < 36; x++) if (sim.canBuildAt(x, y)) sim.buildTower(x, y, id); };
+function arm(sim: Sim, id: string, limit = Infinity) {
+  let built = 0;
+  for (let y = 0; y < 25; y++) {
+    for (let x = 0; x < 36; x++) {
+      if (!sim.canBuildAt(x, y)) continue;
+      sim.buildTower(x, y, id);
+      if (++built === limit) return built;
+    }
+  }
+  return built;
+}
 const couriers = (sim: Sim): number[] => { const out: number[] = []; for (let i = 0; i < sim.posX.length; i++) if (sim.alive[i] && sim.enemyDefOf(i).courier) out.push(i); return out; };
 /** Play until wave `w` has launched and its courier is on the road; returns its slot. */
 function toCourier(sim: Sim, w: number): number {
@@ -110,10 +120,18 @@ describe('the courier', () => {
 
   it('the game as it is has never heard of it: no courier in any preview, and chests still surface', () => {
     const sim = world(false, [GUN]);
-    arm(sim, 'bolt');
+    // One full-map gun can earn the chest. Filling every pad made this
+    // preview check spend most of the test budget on unrelated targeting.
+    expect(arm(sim, 'bolt', 1)).toBe(1);
     sim.callWave();
-    let seen = false; let chests = 0;
-    for (let t = 0; t < 9 * T.waveSeconds * TICK_HZ; t++) { if (sim.nextWavePreview()?.kinds.some((k) => k.id === 'courier')) seen = true; sim.tick(); chests = Math.max(chests, sim.voidChests.length); }
+    let seen = false;
+    let chests = 0;
+    for (let t = 0; t < 9 * T.waveSeconds * TICK_HZ; t++) {
+      if (sim.nextWavePreview()?.kinds.some(k => k.id === 'courier')) seen = true;
+      sim.tick();
+      chests = Math.max(chests, sim.voidChests.length);
+    }
+    expect(sim.wave).toBeGreaterThanOrEqual(9);
     expect(seen).toBe(false);
     expect(chests).toBeGreaterThan(0);
   });
