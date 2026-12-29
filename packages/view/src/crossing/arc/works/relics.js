@@ -210,7 +210,7 @@ function crackle(key, time, d, phase, size, image) {
       const ch = (u - x) * (v - y) < 0 ? '╱' : '╲';
       for (let i = 0; i <= steps; i++)
         mark(x + (u - x) * i / steps, y + (v - y) * i / steps, ch, 0xfffff7, age < 0.19 ? ink : undefined);
-      if (d > 4 && (n === 2 || n === 4)) {
+      if (d === 6 && (n === 2 || n === 4)) {
         // Hairline branches fade before the main arc dies out.
         const span = (n === 2 ? 1 : -1) * side;
         for (let i = 1; i <= 5; i++)
@@ -240,9 +240,9 @@ export function artifact(key, time, density) {
   const scale = key === 'haste' ? 1.09 : 1.02;
   if (!cache.has(id)) {
     const m = foundry(key, 'arc', density, 0, scale);
-    socket(m, density > 2, density > 4);
+    socket(m, density > 2, density === 6);
     const draw = { power: furnace, range: lens, haste: flywheel }[key];
-    draw(m, phase, density > 2, density > 4);
+    draw(m, phase, density > 2, density === 6);
     if (cache.size >= 168) cache.delete(cache.keys().next().value);
     cache.set(id, m.finish());
   }
@@ -289,7 +289,7 @@ export function network(fx, land, frame, focus, time) {
         r.y + (s.y - r.y) * f,
         r.z + (s.z - r.z) * f + 0.103 + 0.046 * sin(PI * f),
       ];
-      const close = fx.d > 4;
+      const close = fx.d === 6;
       const n = round(16 * fx.d * dist);
       for (let i = 0; i <= n; i++) {
         const t = i / n;
@@ -327,7 +327,7 @@ export function pins(fx, s, gun, focus) {
       const h = min(span - abs(n), round(d * 0.46));
       for (let v = -h; v <= h; v++) {
         const rim = abs(v) === h;
-        const inside = d > 4 && !rim;
+        const inside = d === 6 && !rim;
         const centre = inside && n === 0 && v === 0;
         const socket = inside && abs(v) + abs(n) <= 1;
         // The front lip is just ahead of the carriage. Pins are hardware,
@@ -335,7 +335,7 @@ export function pins(fx, s, gun, focus) {
         fx.back.push({
           x: cx + n, y: cy + v, ch: rim ? '─' : centre ? seal[key] : inside ? '·' : '◆',
           depth: fx.depth(s.x, s.y, s.z) + 0.48,
-          fg: rim ? (d > 4 ? 0x899eb0 : 0x192437) : centre || key === focus ? 0xffffff : colour,
+          fg: rim ? (d === 6 ? 0x899eb0 : 0x192437) : centre || key === focus ? 0xffffff : colour,
           bg: rim || socket ? 0x192437 : colour,
         });
       }

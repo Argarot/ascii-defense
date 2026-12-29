@@ -28,7 +28,7 @@ function carriage({ box, tube, mark, rod }, branch, style, high, density) {
   if (branch) ring(-high + 0.08, 0.11, 0.434, 'body', 0.43);
   ring(-0.117, 0.084, 0.43, 'steel', 0.41);
   ring(-0.033, 0.033, 0.39, rail);
-  if (density > 4) {
+  if (density === 6) {
     // A toothed traverse ring inside the fixed retaining clamps. A second
     // band of inset vents on the deep skirt belongs to specialised towers.
     ring(-0.009, 0.018, 0.359, 'dark');
@@ -49,7 +49,7 @@ function carriage({ box, tube, mark, rod }, branch, style, high, density) {
     box([u * 0.4, v * 0.4, -high * 0.59], [0.18, 0.19, high * 0.82], 'dark', 0, a);
     box([u * 0.41, v * 0.41, -high * 0.23], [0.17, 0.186, 0.055], branch ? rail : 'steel', 0, a);
     if (density > 2) mark([u * 0.43, v * 0.43, -high * 0.23 + 0.039], 'o', 'silver');
-    if (density > 4) {
+    if (density === 6) {
       const z = -high * 0.23 + 0.034;
       tube([u * 0.43, v * 0.43, z], [u * 0.43, v * 0.43, z + 0.04], 0.054, 'dark', 0.043, 6);
       mark([u * 0.43, v * 0.43, z + 0.044], '+', 'trim');
@@ -73,7 +73,7 @@ export function model(kind, branch, style, angle, kick, time, density, charge = 
   machine.rotate((bearing * Math.PI) / 128);
   const tip = machine
     .orient(weapons[kind]({
-      ...machine, style, detail, close: density > 4, kick: recoil / 12, time: t / 12, branch, charge,
+      ...machine, style, detail, close: density === 6, kick: recoil / 12, time: t / 12, branch, charge,
     }))
     .map((v) => v * scale);
   const value = machine.finish(height * scale, tip);

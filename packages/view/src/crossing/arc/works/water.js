@@ -119,6 +119,14 @@ export function jet(fx, { axis: [dx, dy], end, radius, age, from, hits, id }) {
         const dense = a < 0.36 || i % 2 === 0;
         if (dense && fx.d > 2 && a < 0.67)
           line(stream(a, lane, ridge - 0.049), stream(b, lane, ridge - 0.049), water, deep);
+        if (fx.d === 6 && pulse) {
+          // Fine secondary streaks turn out of each ribbon rather than
+          // filling the gaps in the fan with a solid wash.
+          const side = lane < 0 ? -1 : 1;
+          const lip = stream(b, lane + side * 0.049, ridge + 0.043);
+          line(arc(a + (b - a) * 0.57), lip, spray);
+          point(lip, '·', foam);
+        }
         line(arc(a), arc(b), pulse ? foam : spray, dense ? (pulse ? water : deep) : undefined);
         point(arc(b), 'o', foam, dense ? spray : undefined);
       }
@@ -132,6 +140,11 @@ export function jet(fx, { axis: [dx, dy], end, radius, age, from, hits, id }) {
           const edge = stream(crest * 0.955, lane + side * span, ridge + 0.037);
           line(edge, top, foam, i % 2 ? water : spray);
           point(edge, 'o', foam);
+          if (fx.d === 6) {
+            const curl = stream(crest * 0.911, lane + side * span, ridge + 0.077);
+            line(edge, curl, spray);
+            point(curl, '~', foam);
+          }
         }
       }
     }
@@ -149,6 +162,15 @@ export function jet(fx, { axis: [dx, dy], end, radius, age, from, hits, id }) {
     const t = (age - travel * max(0, 1 - distance / radius)) / 0.29;
     if (t < 0 || t > 1) continue;
     if (t < 0.24) mark([x, y, 0.346], '*', foam, hit.hit === 'break' ? 0xb285ff : water);
+    if (fx.d === 6 && t < 0.66) {
+      for (const s of [-1, 1]) {
+        const v = s * 0.23 * t;
+        const edge = [x - dy * v - dx * t * 0.092, y + dx * v - dy * t * 0.092, 0.112];
+        const top = [edge[0] - dy * v, edge[1] + dx * v, 0.146 + (1 - t) * 0.119];
+        line(edge, top, spray);
+        point(top, '~', foam);
+      }
+    }
     for (let j = 0; j < 8; j++) {
       const seed = id * 47 + i * 13 + j;
       const v = (random(seed) - 0.5) * 0.96 * t;
