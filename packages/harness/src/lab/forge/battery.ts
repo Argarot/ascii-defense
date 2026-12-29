@@ -122,21 +122,18 @@ export class Battery {
     const shell = this.kind === 'mortar';
     const radius = shell ? this.spec.radius! : this.branch === 'warhead' ? 0 : this.branch === 'cluster' ? 1.75 : 1;
     const axis = DIRECTIONS[this.site.facing];
-    let cx = shell ? x + 3 * axis.dx : lead.body.x;
-    let cy = shell ? y + 3 * axis.dy : lead.body.y;
+    // Freeze the target centre once at impact, including its final
+    // movement when another volley removed it first.
     const track = (at: number) => {
-      if (!shell && lead.body.hp > 0 && workshop.units.includes(lead)) {
-        cx = lead.body.x;
-        cy = lead.body.y;
-      }
-      if (at < tick + 9) { workshop.defer(at + 1, track); return; }
+      const cx = shell ? x + 3 * axis.dx : lead.body.x;
+      const cy = shell ? y + 3 * axis.dy : lead.body.y;
       for (const e of workshop.units) {
         const gap = (e.body.x - cx) ** 2 + (e.body.y - cy) ** 2;
         if ((!shell && e === lead) || (radius && gap <= radius ** 2 + 1e-9))
           workshop.hit(shot, e, at, shell || e === lead ? damage : damage / 2);
       }
     };
-    workshop.defer(tick + (shell ? 14 : 1), track);
+    workshop.defer(tick + (shell ? 14 : 9), track);
   }
 
   fire(workshop: Workshop, tick: number, width: number) {
