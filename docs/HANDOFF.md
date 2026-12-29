@@ -1,6 +1,6 @@
 # ASCII Defence · Handoff
 
-**Phase V · D123 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D124 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Agreement](../AGENTS.md)
 
 The director approved the combined Arc revision in [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/).
@@ -26,19 +26,22 @@ playable baseline on `main`. Keep one game. The archive is on
 
 ## Next session
 
-**Director review · family inventions.** [D122–123](ROADMAP.md#decisions)
+**Director review · family inventions.** [D122–124](ROADMAP.md#decisions)
 settle the scope. Reward building many copies of a hard-earned weapon.
 Watch for the same solution repeatedly winning different battles. The
 family keeps an invention until battle end. Fit each tower individually.
 The [pacing study](lab/forge-pacing.md) measured opportunities to fire
 and estimated workload. It could not measure replay value.
 
-Follow [the next session](ROADMAP.md#the-next-session). The proposal is
-to modify a visible part of a shot. Compare Gas on an arc with Arc on a
-gas cloud. Consider a cutaway of the ammunition or learning from a failed
-hit as alternatives. No recipe, loot source, pricing, build or release
-is approved. The live Forge remains a preview. The starting relics were
-for visual review. Keep them out of combat controls unless testing them.
+Follow [the next session](ROADMAP.md#the-next-session). The director
+favours physical assembly, with a preview to explain the result. Do
+not build the tiny Forge or copy Tesla jumps into a generic component.
+Review a broad set against both live and proposed weapons, and test
+whether paid upgrades still add a separate choice. See the
+[matched branch comparison](lab/forge-pacing.md#does-the-branch-change-the-outcome).
+Extra slots and conditions are ideas to validate. No particular roster,
+recipe, acquisition rule, implementation or release is approved. The live
+Forge is a preview and starting relics were for visual review.
 
 The [matched army experiments](lab/armies.md) are headless only.
 The encounter reviewer challenged the Press before seeing branches.

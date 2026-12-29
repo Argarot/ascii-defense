@@ -169,10 +169,16 @@ bonus. Compare what gets through with an empty pad, the base tower and
 another use of the same Scrap. Give a reason to keep it unbranched and
 one matchup where you would skip it. A tower need not win a battle alone.
 
-Offer affordable starters and advanced machines. Two optional, permanent
-Scrap decisions change behaviour. The first selects a role and the second
-deepens it. Support is a valid destination if it follows from the machinery.
-Keep delivery methods distinct across families. Experience grows numbers.
+Offer affordable starters and advanced machines. Expand beyond the six
+current families when a new way to deliver an attack earns its place.
+Support is a valid destination if it follows from the machinery. Keep
+delivery methods distinct across families. Experience grows numbers.
+
+**Under review.** The earlier plan called for two permanent Scrap choices
+per tower. Compare that plan with a single optional change to the machinery
+and with fitting an invention alone. Hold the invention fixed. What decision
+would a player lose by removing a paid branch? Check the same question when
+the desired parts never appear. The live branches remain in place.
 
 | Decision | Constraint | Test |
 | --- | --- | --- |
@@ -279,10 +285,16 @@ and the role of placed relics remain open. The three starting relics
 demonstrate the artwork and links. Future battles should make players
 earn their discoveries.
 
-Keep ordinary combat viable without a particular discovery. A small trial
-can test whether a player understands a change and acts on it. Judging
-replay value requires enough variety to pursue, miss and adapt several
-combinations.
+Keep ordinary combat viable without a particular discovery. The first
+playable Forge needs a broad pool with different viable combinations
+across weapon families. A player should be able to pursue, miss and adapt
+several builds. Keep small examples for explaining a rule or checking a
+specific interaction. Do not ship them as the crafting experience.
+
+Protect what makes each weapon worth buying. Check each proposed component
+against base attacks, upgrades and planned families. Drop a component if
+installing it substitutes for buying another weapon or its defining branch.
+For example, a generic lightning jump would give away Tesla's signature.
 
 Early discoveries can change the main weapon. Visible effects
 can trigger one another, including through enemy behaviour. A chain can
@@ -301,8 +313,11 @@ Compare investing directly in an active effect. Enemy-derived traits,
 weapon links and effects on the road are candidate delivery methods.
 
 **Trial on paper.** Keep the base weapon's attack pattern recognisable.
-Try fitting parts to visible stages of a shot and previewing what happens.
-Compare the same parts used in different ways against the same threats.
+The director favours assembling an attack from the outside in. Compare
+this with attaching a part to a visible event in an attack replay. A
+preview can explain either approach. Extra slots and conditions are
+hypotheses. Check whether they change a decision and whether players can
+predict the result. Compare the same parts against the same threats.
 Then vary the salvage, including a run missing a favourite part. Check
 what the player chooses to build next and whether the plans still differ
 at the finish. Avoid requiring a recipe manual or a visit for every drop.

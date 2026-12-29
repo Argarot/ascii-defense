@@ -43,6 +43,34 @@ fired. These counts say nothing about damage or wins with a new effect.
   part and requiring two different finishes instead gives 57% and 95%.
   These are conditional design examples. Compatibility and loot remain open.
 
+## Does the branch change the outcome?
+
+On the same engine, change only the first Tesla's 40 Scrap specialisation.
+Surge concentrates damage on the lead target. Relay reaches more enemies
+and slows them. Start with that tower, buy only base Teslas afterwards
+and use no relics. Play islands 0–63 with each of the three populations.
+Within each pair use identical ranked ready sites, purchase times, counts
+and spend. Check every two game seconds and buy when both can afford it.
+Stop spending when either battle ends. This delays the faster earner.
+
+| Population | Both won | Only Surge won | Only Relay won | Neither won |
+| --- | ---: | ---: | ---: | ---: |
+| Convoy | 51 | 3 | 0 | 10 |
+| Swarm | 55 | 0 | 1 | 8 |
+| Raid | 64 | 0 | 0 | 0 |
+
+On island 23, the first Tesla stood at cell 455. Against Convoy, Surge
+finished with 20 Core HP and Relay with 12. Against Swarm, Surge lost
+and Relay finished with 4 HP. Both Convoy runs bought ten towers each.
+Both Swarm runs bought eight each.
+
+On 16 of 64 islands, Surge preserved more Core HP against Convoy and
+Relay preserved more against Swarm. None showed the reverse pattern.
+Only four of the 192 pairs changed the winner. This is evidence that
+the existing choice can matter situationally. The test used no inventions.
+Repeat with an identical invention on both sides before deciding whether
+to keep a separate paid branch.
+
 ## What to check in play
 
 Compare two uses of the same parts, then vary what the battle offers.
