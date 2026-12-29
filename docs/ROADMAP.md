@@ -96,16 +96,18 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**Design review · family inventions.** D122–123 define who keeps an
-invention and how to judge variety. The [army comparison](lab/armies.md)
-and [pacing checks](lab/forge-pacing.md) leave the assembly method open.
+**Design review · family inventions and the arsenal.** D122–124 define
+who keeps an invention, how to judge variety and the breadth of the first
+playable change. The [army comparison](lab/armies.md) and
+[pacing checks](lab/forge-pacing.md) leave the assembly method open.
 The [live battle](https://argarot.github.io/ascii-defense/?seed=1) is unchanged.
 
-1. Decide whether to commission a first playable change in the existing
-   battle. Proposed test with one family and two earned parts: can the
-   player predict two different attacks from the same kit, exploit an
-   enemy behaviour and choose a different site for the next copy?
-   Stop and revise if the only visible difference is extra damage.
+1. Review the expanded arsenal, upgrade roles and component pool together.
+   Check each proposed family without upgrades and each part against
+   existing and proposed tower roles. Compare the same invention on two
+   copies at different sites. Keep a separate upgrade only if it changes
+   what the player can deliberately do. Bring the integrated scope and
+   engineering plan for a build decision.
 2. For replay value, return to two Convoy battles on one island. Hold
    the opening fixed, vary the discoveries and follow both defences to
    the finish. Include a missing favourite, a fixed shopping list and a
@@ -172,9 +174,10 @@ across the roster. Explosive bullets and death charges are possible finds.
 The [Crimp calculation](lab/arsenal.md#stamp-press-on-paper) shows why
 vehicle spacing matters. It leaves the base Press untested.
 
-**Second choice.** A Minelayer could later reserve its stockpile for a
-heavy or spread it across the road to catch runners. This illustrates
-how the second fork deepens the first. Individual branches remain proposals.
+**Upgrade review.** A Minelayer could reserve its stockpile for a heavy
+or spread it across the road to catch runners. Compare a free targeting
+order with a lasting change to the machine. D119's second fork is under
+review because the Forge could take over some of that decision.
 
 **Before discovery.** Keep spend and relic access matched. Repeat one
 shopping list across all three populations, then permit different branches and site
@@ -201,15 +204,15 @@ playable, schedule separate reviews.
 ## Discovery
 
 **Build 3 direction.** A player who understands the possibilities can
-pursue a combination and still have a reason to improvise. Test the
-smallest set of choices that can change the build. Preserve strong starts
-and occasional absurd outcomes. A family retains inventions during a battle
-and players equip towers individually. Compare ways of earning and combining
-effects before expanding the roster. The rows below are provisional.
+pursue a combination and still have a reason to improvise. Preserve strong
+starts and occasional absurd outcomes. A family retains inventions during a
+battle and players equip towers individually. Review additional weapons
+and parts together. Cut secondary systems before shrinking the selection
+to a few predetermined combinations. The rows below are provisional.
 
 | ID | Depends on | Playable checkpoint | What could invalidate it |
 | --- | --- | --- | --- |
-| REL.1 | Combat review and approval of the first interaction | Earn an invention, preview its effect and fit it to a tower. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. A tiny fixed pool cannot establish replay depth or guide wider balance. |
+| REL.1 | Combat review and approval of a broad invention pool | Earn parts, assemble and preview different attacks across families. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. Reject components that copy another purchase. A tiny fixed pool is out of scope. |
 | REL.2 | REL.1 | Change how towers interact. Prototype one exceptional combination with visible eligibility and a natural interaction that works without a recipe. | The player needs the manual to explain every hit, or a missed combination ruins the run. Prefer simpler composition. |
 | REL.3 | REL.2 | Vary offers while preserving the same map and schedule. Compare a desired offer, a plausible alternative and a miss. | Unlock dilution, forced rerolls or waiting for a required item. Review opportunity timing and pool size. |
 | ACT.1 | REL.1, stable combat | Try one ability in the chosen system. Compare a local save with a rescue away from the stronghold. Show charge, valid targets and why anything is unavailable. | Repositioning before every cast or firing on cooldown wins automatically. Revisit ownership and targeting before adding abilities. |
@@ -380,6 +383,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D124 | **Design the Forge and the larger arsenal together.** The first playable pool must support several builds across families. The three-part, two-tower version is rejected. Protect distinct tower and upgrade roles. Reassess whether separate paid specialisations still earn their place. | COM.3, ECO.1, REL.1–3 | Scope constraints agreed. Ordered assembly preferred. Lineup, branch changes, structural parts and build scope open. |
 | D123 | **Invent once per battle, fit per tower.** A family retains the technology it develops until the battle ends. Existing and future towers can use it individually. Keep the decision to equip a copy separate from the creative work. | REL.1–3 | Agreed direction. Acquisition, assembly, costs and implementation open. |
 | D122 | **Reward commitment within a battle.** Mass producing one evolved tower can be the payoff. Compare late tactics across runs, including consecutive encounters with the same army. A reliably repeatable solution that plays the same way is the failure. | COM.3, ENC.2, REL.3 | Agreed criterion. [Firing counts](lab/forge-pacing.md) cannot establish convergence. |
 | D121 | **Exploit enemy behaviour.** Players should be able to turn the enemy's own actions against it. Repeated openings are fine if consequential decisions diverge through the finish. Compare alternatives for one earned discovery system because stacking several would add complexity without establishing what each contributes. | COM.3, ENC.2, REL.1–3 | Pillar agreed. See D122–123 for the later direction. |
