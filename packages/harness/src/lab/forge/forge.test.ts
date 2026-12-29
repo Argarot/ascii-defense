@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { Battle, ENEMY, START_SCRAP, WAVE_INCOME, WAVE_TICKS, type TowerKind } from '@ascii-defense/engine';
+import { routePoint, UNITS } from '../../../../engine/src/crossing/foes';
+import { Battery } from './battery';
 import { board } from './board';
-import { options, weapons } from './catalogue';
+import { families, options, weapons } from './catalogue';
 import { encounter, recruit, strike } from './encounter';
 import { recipes, Workshop, type Source } from './parts';
 import { fixed, forgeTrial, salvage } from './trial';
@@ -66,6 +68,21 @@ describe('cartridges', () => {
       for (const u of units) expect(Number.isFinite(u.body.hp)).toBe(true);
     }
   });
+});
+
+it('gives every base weapon an independent attack before assembly or upgrades', () => {
+  for (const kind of families) {
+    const unit = recruit('guard', 'guard', 1, route, 8, 0, 1);
+    const w = weapons[kind];
+    unit.progress = (w.shape === 'mortar' ? w.range : Math.max(2, Math.ceil(w.minRange))) * UNITS;
+    Object.assign(unit.body, routePoint(route, unit.progress, 8));
+    const b = new Battery(kind, { cell: 0, x: 0.5, y: 0.5, facing: 0, score: 1 }, 0);
+    const work = new Workshop([unit], {});
+    b.fire(work, 1, 8);
+    for (let t = 2; t <= 25; t++) work.land(t);
+    expect(b.salvo, kind).toBe(1);
+    expect(unit.body.shield, kind).toBeLessThan(ENEMY.guard.shield);
+  }
 });
 
 describe('matched runs', () => {

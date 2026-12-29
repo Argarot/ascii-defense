@@ -12,7 +12,7 @@ function priority(kind: Weapon, site: Site, e: Unit, tick: number) {
     case 'rattle': return -((b.x - site.x) ** 2 + (b.y - site.y) ** 2);
     case 'auger': return Number(plate(e, tick));
     case 'lens': return Number(e.turn);
-    case 'watch': return Number(b.sprinting) * 2 + Number(b.boosted);
+    case 'watch': return predict(e, tick, 1) - e.progress;
     case 'anvil': case 'lock': return b.hp + b.shield;
     case 'sieve': return -(b.hp + b.shield);
     case 'capacitance': return b.shield;

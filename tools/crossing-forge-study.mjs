@@ -70,7 +70,7 @@ function overview() {
   }
 }
 
-export function experiments({ branches, maps, families, recipes, armies, encounter, salvage, forgeTrial, pressure, route, record, blind }) {
+export function experiments({ stockFamilies, branches, maps, families, recipes, armies, encounter, salvage, forgeTrial, pressure, route, record, blind }) {
   function sample(start, count, variants = true) {
     return maps(start, count).flatMap(m => armies.map(army =>
       ({ m, scenario: encounter(army, m.island.seed, variants) })));
@@ -303,5 +303,94 @@ export function experiments({ branches, maps, families, recipes, armies, encount
     }
   }
 
-  return { validate, reportValidation, overview, holdout, report, forks, reportForks };
+  // Follow up the selected universal order and recipient swap on fresh
+  // islands. The two named recipes are guaranteed here to isolate the
+  // mechanism. Random salvage is tested separately on exactly these roads.
+  function challenge(count) {
+    const predict = estimates(read('screen'));
+    const rows = [];
+    for (const { m, scenario } of sample(65000, count)) {
+      const seed = m.island.seed;
+      const [drop] = salvage(seed);
+      const choices = families.map(kind => {
+        const recipe = best(drop.choices, r => predict(kind, r));
+        return { kind, recipe, score: predict(kind, recipe) };
+      });
+      function run(id, plan, settings = {}) {
+        const r = forgeTrial(m, scenario, plan, { pressure, ...settings });
+        rows.push({ id, seed, army: scenario.army, family: r.learned[0]?.family, ...record(r) });
+      }
+      for (const { kind, recipe } of choices) {
+        const plan = {
+          ...route('lens'), salvage: [drop],
+          choose: () => ({ make: { family: kind, recipe }, next: { repeat: [kind] } }),
+        };
+        run(kind, plan);
+        if (kind === 'iris') run('irisFirst', { ...plan, choose: () => ({
+          make: { family: kind, recipe: drop.choices[0] }, next: { repeat: [kind] },
+        }) });
+      }
+      const last = rows.slice(-families.length - 1);
+      for (const [id, pool] of [
+        ['adaptive', choices], ['sansIris', choices.filter(p => p.kind !== 'iris')],
+        ['stock', choices.filter(p => stockFamilies.includes(p.kind))],
+      ]) {
+        const pick = best(pool, r => r.score);
+        rows.push({ ...last.find(r => r.id === pick.kind), id });
+      }
+      const spam = route('gun', { casing: 'handoff', filling: 'dust' });
+      run('blindPair', { repeat: ['pendulum', 'lock'] });
+      run('spam', spam);
+      run('otherFamily', spam, { crossFamily: true });
+      run('triadDust', route('gun', { casing: 'triad', filling: 'dust' }));
+      run('teslaPitch', route('tesla', { casing: 'handoff', filling: 'pitch' }));
+      run('pressSlag', route('press', { casing: 'near', filling: 'slag' }));
+      run('alternateSites', { ...spam, rank: 'upstream' });
+      run('bendSites', { ...spam, rank: 'bend' });
+      run('half', spam, { power: 0.5 });
+      run('one', spam, { single: true });
+      run('tax', spam, { fit: 20 });
+      run('extraHull', spam, { pressure: 2 });
+      run('noConversion', route('gun'));
+      for (const [id, casing] of [['cold', 'ice'], ['contact', 'contact']]) {
+        const kit = route('gun', { casing, filling: 'pitch' });
+        run(id, kit);
+        run(id + 'Frost', { ...kit, repeat: ['frost', 'gun', 'gun'] });
+      }
+      if (scenario.army === 'convoy') {
+        for (const kind of ['iris', 'repeater']) {
+          run(kind + 'Glass', route(kind, { casing: 'glass', filling: 'skip' }));
+          run(kind + 'Grip', route(kind, { casing: 'grip', filling: 'dust' }));
+        }
+      }
+    }
+    save('challenge', rows);
+    reportChallenge();
+  }
+
+  function reportChallenge() {
+    const rows = read('challenge');
+    const cases = by(rows, 'id');
+    const summary = runs => ({ id: runs[0].id, ...describe(runs),
+      byArmy: armies.map(a => wins(runs.filter(r => r.army === a))),
+    });
+    const leaders = top(families.map(k => cases[k]), rank, 6);
+    for (const entries of leaders) console.log('committed', JSON.stringify(summary(entries)));
+    for (const [id, entries] of Object.entries(cases)) {
+      if (!families.includes(id)) console.log(JSON.stringify(summary(entries)));
+    }
+    for (const id of ['adaptive', 'sansIris', 'stock']) {
+      console.log(id, Object.fromEntries(Object.entries(by(cases[id], 'family')).map(([k, r]) => [k, r.length])));
+    }
+    const crossed = cases.irisGlass.map((a, i) => ({
+      a, b: cases.repeaterGrip[i], x: cases.repeaterGlass[i], y: cases.irisGrip[i],
+    }));
+    console.log('reciprocal Convoy reversals on transfer', {
+      n: crossed.length,
+      hp: crossed.filter(({ a, b, x, y }) => a.hp > x.hp && b.hp > y.hp).length,
+      win: crossed.filter(({ a, b, x, y }) => a.hp && b.hp && !x.hp && !y.hp).length,
+    });
+  }
+
+  return { validate, reportValidation, overview, holdout, report, forks, reportForks, challenge, reportChallenge };
 }

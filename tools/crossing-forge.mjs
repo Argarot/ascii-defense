@@ -47,7 +47,8 @@ const branches = Object.entries(TOWERS).flatMap(([family, w]) => w.branches.map(
 // Replay the exact ordinary placements and times in Battle. Check cash, health,
 // victims and final tick. A matching win alone would miss drift in the model.
 function mirror() {
-  const orders = [...Object.values(blind), ...Object.keys(TOWERS).map(kind => ({ repeat: [kind] })),
+  const orders = [blind.total, blind.trio, { repeat: ['pump', 'mortar'] },
+    { repeat: ['gun', 'missile', 'laser', 'frost'] }, ...Object.keys(TOWERS).map(kind => ({ repeat: [kind] })),
     ...branches.map(specialise => ({ repeat: [specialise.family], specialise }))];
   const errors = [];
   let games = 0;
@@ -129,12 +130,12 @@ function screen() {
         tests.push({ kind, casing, filling, army: scenario.army, seed: map.island.seed, ...record(result) });
       }
     }
-    console.log(kind, tests.length, tests.slice(-576).filter(r => r.hp).length, 'wins');
+    console.log(kind, tests.length, tests.slice(-recipes.length).filter(r => r.hp).length, 'wins');
   }
   writeFileSync('node_modules/.cache/lab/forge-screen.json', JSON.stringify({ tests, bare }));
 }
 
-const study = experiments({ branches, maps, families, recipes, armies, encounter, salvage, forgeTrial, pressure, route, record, blind });
+const study = experiments({ stockFamilies: Object.keys(TOWERS), branches, maps, families, recipes, armies, encounter, salvage, forgeTrial, pressure, route, record, blind });
 const attack = attacks({ families, maps, armies, TOWERS, encounter, forgeTrial, record, pressure, salvage });
 const commands = {
   roster, pilot, mirror, screen, ...study, ...attack,
@@ -145,6 +146,7 @@ const commands = {
     study.holdout(n);
     study.forks(Math.ceil(n / 2));
     attack.pairs(n);
+    study.challenge(n);
   },
 };
 if (!Object.hasOwn(commands, mode)) throw new Error('Expected ' + Object.keys(commands).join(', '));
