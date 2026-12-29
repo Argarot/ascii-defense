@@ -55,13 +55,21 @@ export const $ = (id: string) => document.getElementById(id)!;
 export const slotAt = (frame: Frame, cell: number) =>
   cell < 0 ? undefined : relics.find((r) => frame.relics[r] === cell);
 export const gunAt = (frame: Frame, cell: number) => frame.guns.find((g) => g.cell === cell);
-export const money = (n: number) => `<span class="price">${icon('scrap', true)}${n}</span>`;
+export const toolCost = (id: Tool, frame: Frame) =>
+  isTower(id) ? TOWERS[id].cost : id === 'base' ? frame.foundationCost : 0;
+// Sell shows a refund, so it has no affordability state.
+const money = (n: number, scrap?: number) => {
+  const amount = icon('scrap', true) + n;
+  if (scrap === undefined) return `<span class="price">${amount}</span>`;
+  return `<span class="price${scrap < n ? ' poor' : ''}" data-cost="${n}">${amount}</span>`;
+};
 export const button = (action: string, label: string, text: string, cls = '') =>
   `<button data-act="${action}" aria-label="${label}" title="${label}" class="${cls}">${text}</button>`;
 const back = () => button('cancel', 'Back to build menu (Esc)', '[x]', 'close-btn');
 const cap = (s: string, note = '') => `<h2>${lettering(s)}${note}</h2>`;
-export const desc = (r: Relic) => '+' + Math.round(RELIC_BONUS[r] * 100) + '% ' + effects[r];
-const tip = (r: Relic) => desc(r) + ' for adjacent towers';
+export const desc = (r: Relic, kind?: TowerKind) =>
+  '+' + Math.round(RELIC_BONUS[r] * 100) + '% ' + (kind === 'mortar' && r === 'range' ? 'blast radius' : effects[r]);
+const tip = (r: Relic, kind?: TowerKind) => desc(r, kind) + ' for adjacent towers';
 export function shell() {
   return `
   <header>
@@ -107,9 +115,8 @@ export function inspector(
 ) {
   const gun = gunAt(frame, selected);
   const relic = slotAt(frame, selected);
-  const price = (id: Tool) => (isTower(id) ? TOWERS[id].cost : id === 'base' ? frame.foundationCost : 0);
   function tile(id: Tool) {
-    const cost = price(id);
+    const cost = toolCost(id, frame);
     const effect = isTower(id) ? TOWERS[id].summary : id === 'base' ? 'Open rough land' : desc(id);
     const active = tool === id;
     const deployed = id !== 'base' && !isTower(id) && frame.relics[id] !== -1;
@@ -119,10 +126,10 @@ export function inspector(
         ? 'Make a rough cell buildable'
         : tip(id);
     const key = Object.keys(toolKeys)[tools.indexOf(id)].toUpperCase();
-    return `<button class="tile ${id} ${active ? 'chosen' : ''} ${frame.scrap < cost ? 'poor' : ''}" data-act="${id}" aria-label="${nameOf(id)}" title="${help} (${key})" aria-pressed="${active}">
+    return `<button class="tile ${id} ${active ? 'chosen' : ''}" data-act="${id}" aria-label="${nameOf(id)}" title="${help} (${key})" aria-pressed="${active}">
       <span class="badge">${icon(id)}</span>
       <span class="tile-text"><b>${id === 'pump' ? 'Pump' : nameOf(id)}</b><small>${effect}</small></span>
-      ${cost ? money(cost) : deployed ? '<em>Move</em>' : '<kbd>' + key + '</kbd>'}</button>`;
+      ${cost ? money(cost, frame.scrap) : deployed ? '<em>Move</em>' : '<kbd>' + key + '</kbd>'}</button>`;
   }
   function section(title: string, body: string) {
     return `<section class="detail ${directional(tool) ? 'aiming' : ''} ${gun?.facing !== undefined ? 'rotatable' : ''}"><div class="backline">${cap(title)}${back()}</div>${body}</section>`;
@@ -142,7 +149,7 @@ export function inspector(
       `<div class="featured">${icon(tool)}<strong>${def.name} / ${coordinate(island, selected)}</strong></div>
       <p>${shape} Tap another site to move the preview.</p>${compass(facing)}
       <div class="aim-status ${count ? '' : 'warning'}">${count ? count + ' road ' + (count === 1 ? 'centre' : 'centres') + ' covered' : 'No road centre in aim'}</div>
-      ${button('confirm', 'Build ' + def.name, 'Build ' + def.name + money(def.cost), 'primary commit ' + (frame.scrap < def.cost ? 'poor' : ''))}
+      ${button('confirm', 'Build ' + def.name, 'Build ' + def.name + money(def.cost, frame.scrap), 'primary commit')}
       ${button('cancel', 'Cancel placement', 'Cancel', 'secondary abandon')}`,
     );
   }
@@ -173,6 +180,25 @@ export function inspector(
 }
 
 const nextDamage = (gun: Gun) => gun.damage * (gun.charged ? CANNON_MULTIPLIER : 1);
+const nextHit = (gun: Gun) => (gun.charged ? 'Charged ' : 'Normal ') + nextDamage(gun);
+
+// Keep the actual controls under the player's finger while income, kills
+// and Cannon charge change independently of their selection.
+export function refreshPrices(panel: HTMLElement, scrap: number) {
+  panel.querySelectorAll<HTMLElement>('[data-cost]').forEach((label) => {
+    label.classList.toggle('poor', scrap < Number(label.dataset.cost));
+  });
+}
+export function refreshGun(gun: Gun) {
+  const kills = $('kills');
+  if (kills.textContent !== String(gun.kills)) kills.textContent = String(gun.kills);
+  if (gun.kind === 'cannon') {
+    const hit = $('next-hit');
+    const text = nextHit(gun);
+    if (hit.textContent !== text) hit.textContent = text;
+    hit.classList.toggle('charged', !!gun.charged);
+  }
+}
 
 function gunInfo(gun: Gun, scrap: number) {
   const def = TOWERS[gun.kind];
@@ -183,18 +209,18 @@ function gunInfo(gun: Gun, scrap: number) {
     id: string,
     name: string,
     what: string,
-  ) => `<button class="upgrade ${scrap < BRANCH_COST ? 'poor' : ''}" data-act="${id}">
-    <b>${name}</b>${money(BRANCH_COST)}<small>${what}</small></button>`;
+  ) => `<button class="upgrade" data-act="${id}">
+    <b>${name}</b>${money(BRANCH_COST, scrap)}<small>${what}</small></button>`;
   const benefits = gun.relics
     .map(
       (r) =>
-        `<span title="${tip(r)}">${icon(r, true)} ${r === 'range' && gun.kind === 'mortar' ? '+25% blast' : desc(r)}</span>`,
+        `<span title="${tip(r, gun.kind)}">${icon(r, true)} ${desc(r, gun.kind)}</span>`,
     )
     .join('');
   const damage = gun.kind === 'cannon'
-    ? fact('Next hit', gun.charged ? '<span class="charged">Charged ' + nextDamage(gun) + '</span>' : 'Normal ' + gun.damage)
+    ? fact('Next hit', `<span id="next-hit" class="${gun.charged ? 'charged' : ''}">${nextHit(gun)}</span>`)
     : fact('Damage', gun.damage);
-  return `<div class="featured">${icon(gun.kind)}<div><strong>${fork?.name ?? def.name}</strong><small>${def.summary}</small></div></div>
+  return `<div class="featured">${icon(gun.kind)}<div><strong>${fork?.name ?? def.name}</strong>${fork ? '' : '<small>' + def.summary + '</small>'}</div></div>
     <div class="stats">${damage}${fact('Rate', +gun.rate.toFixed(3) + ' / s')}${fact(gun.kind === 'mortar' ? 'Blast radius' : 'Range', gun.kind === 'mortar' ? Number(gun.radius?.toFixed(2)) : reach(gun))}${fact('Kills', '<span id="kills">' + gun.kills + '</span>')}</div>
     ${gun.facing !== undefined ? compass(gun.facing) : ''}
     <div class="benefits">${benefits || 'No linked relics'}</div>
@@ -280,7 +306,11 @@ export function refresh(frame: Frame) {
   $('hp').innerHTML = pair(frame.hp, frame.maxHp);
   const hp = Math.ceil((10 * frame.hp) / frame.maxHp);
   $('meter').textContent = '|'.repeat(hp) + '.'.repeat(10 - hp);
-  $('cash').textContent = String(frame.scrap);
+  const cash = $('cash');
+  if (cash.textContent !== String(frame.scrap)) {
+    cash.textContent = String(frame.scrap);
+    refreshPrices($('tools'), frame.scrap);
+  }
   $('wave').innerHTML = pair(frame.wave, frame.waves);
   const setup = frame.phase === 'planning';
   const action = $('launch') as HTMLButtonElement;

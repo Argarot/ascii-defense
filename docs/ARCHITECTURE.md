@@ -37,10 +37,16 @@ An empty branch list is valid. A Cannon's readiness belongs to the gun
 snapshot. Each shot retains its charge state at launch. A Pump volley
 animates one jet even when several enemies are hit. Its displacement
 cooldown belongs to each victim so neighbouring Pumps share the limit.
+A Missile holds its target through the final movement tick. Impact uses
+the last position even if an earlier shot killed that target. Freeze the
+blast centre at impact. Only the coordinates leave the engine in a frame.
+Keep the [offline replay](../tools/crossing-forge.mjs) aligned.
 
 The view draws the snapshots with fractional tick interpolation.
 [CrossingView](../packages/view/src/crossing/CrossingView.ts) draws Arc
-and crops raster uploads to the viewport. It shares [camera transforms
+and crops terrain to the viewport. The rasteriser compares native glyph
+words with the last frame. It uploads only the rectangle bounding changed
+glyphs and still repaints the moving objects. It shares [camera transforms
 and ground picking](../packages/view/src/crossing/camera.ts) with the
 [archived comparison view](../packages/view/src/crossing/study/StudyView.ts).
 Historical studies retain their original renderer. The live view requests

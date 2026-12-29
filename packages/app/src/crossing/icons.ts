@@ -1,5 +1,6 @@
 import { glyphImage, headingRows } from '@ascii-defense/view';
 import { motifs, minis } from './motifs';
+import { denseMotifs, denseMinis } from './denseMotifs';
 
 type Stamp = keyof typeof motifs;
 const tint: Record<Stamp, number> = {
@@ -31,11 +32,13 @@ export function icon(name: Stamp, compact = false) {
   const key = name + (compact ? '-small' : '');
   if (!cache.has(key)) {
     const rows = (compact ? minis : motifs)[name];
+    const dense = (compact ? denseMinis : denseMotifs)[name];
     const high = ['scrap', 'base', 'forge', 'flag', 'power', 'cannon'].includes(name) ? 0xffe2a0 : 0xddfaff;
     const { url, width, height } = glyphImage(rows, tint[name], high);
+    const detailed = glyphImage(dense, tint[name], high);
     cache.set(
       key,
-      `<img class="stamp ${name}" data-glyph="${key}" width="${width}" height="${height}" src="${url}" alt="">`,
+      `<img class="stamp ${name}" data-glyph="${key}" width="${width}" height="${height}" src="${url}" srcset="${detailed.url} 2x" alt="">`,
     );
   }
   return cache.get(key)!;

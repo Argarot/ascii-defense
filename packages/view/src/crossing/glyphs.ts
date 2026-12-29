@@ -168,21 +168,25 @@ export class Sheet {
   }
   /** The only pixel writes in the renderer. Works on a single native
    * resolution image, independent of the display's zoom and scroll. */
-  raster(pixels: Uint32Array) {
+  raster(pixels: Uint32Array, bounds?: { x: number; y: number; width: number; height: number }) {
     const w = this.words,
       // A full terrain sheet is only sampled through its crop. Allocate
       // the comparison buffer on the sheets that actually rasterize.
       p = (this.previous ??= new Uint32Array(w.length).fill(0xffffffff)),
       stride = this.cols * GW;
-    let dirty = false;
+    let left = this.cols, right = -1, top = this.rows, bottom = -1;
     for (let n = 0; n < w.length; n += 3) {
       if (w[n] === p[n] && w[n + 1] === p[n + 1] && w[n + 2] === p[n + 2]) continue;
-      dirty = true;
+      const cell = n / 3;
       const mask = atlas[w[n]],
         fg = rgba(w[n + 1]),
         bg = rgba(w[n + 2]);
-      const cell = n / 3;
-      let at = Math.floor(cell / this.cols) * stride * GH + (cell % this.cols) * GW;
+      const y = Math.floor(cell / this.cols), x = cell % this.cols;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      bottom = y;
+      let at = y * stride * GH + x * GW;
       for (let bit = 16; bit >= 0; bit -= 4, at += stride) {
         const row = mask >>> bit;
         pixels[at] = row & 8 ? fg : bg;
@@ -191,7 +195,16 @@ export class Sheet {
         pixels[at + 3] = row & 1 ? fg : bg;
       }
     }
-    if (dirty) p.set(w);
-    return dirty;
+    if (bottom === -1) return false;
+    // Animated water or a single lit cell can occupy a fraction of a
+    // large visible sheet. Upload just the rectangle that changed.
+    p.set(w.subarray(top * this.cols * 3, (bottom + 1) * this.cols * 3), top * this.cols * 3);
+    if (bounds) {
+      bounds.x = left * GW;
+      bounds.y = top * GH;
+      bounds.width = (right + 1 - left) * GW;
+      bounds.height = (bottom + 1 - top) * GH;
+    }
+    return true;
   }
 }

@@ -1,7 +1,6 @@
 import {
   towerStats,
   TOWERS,
-  BRANCH_COST,
   TICK_HZ,
   type Island,
   type Frame,
@@ -12,8 +11,11 @@ import { CrossingView } from '@ascii-defense/view';
 import {
   $,
   shell,
+  desc,
+  toolCost,
   inspector,
   refresh,
+  refreshGun,
   hint,
   gunAt,
   slotAt,
@@ -157,12 +159,8 @@ function update() {
     : [
         selected,
         tool,
-        ...weapons.map((kind) => frame.scrap >= TOWERS[kind].cost),
-        frame.scrap >= BRANCH_COST,
-        frame.scrap >= frame.foundationCost,
         frame.foundationCost,
         detail?.branch,
-        detail?.charged,
         detail?.facing,
         facing,
         detail?.kind,
@@ -177,14 +175,12 @@ function update() {
     const action = focus instanceof HTMLButtonElement && panel.contains(focus) ? focus.dataset.act : undefined;
     panel.innerHTML = next;
     if (action) {
-      // Keep keyboard navigation on the same control when the inspector
-      // refreshes, including while kill income changes affordability.
+      // Keep keyboard navigation on the same control across a panel change.
       panel.querySelector<HTMLButtonElement>(`[data-act="${action}"]:enabled`)?.focus({ preventScroll: true });
     }
     lastPanel = key;
   }
-  if (detail && !tool && $('kills').textContent !== String(detail.kills))
-    $('kills').textContent = String(detail.kills);
+  if (detail && !tool) refreshGun(detail);
   board.classList.toggle('placing', tool !== null);
   help();
 }
@@ -264,7 +260,7 @@ function receive({ data }: MessageEvent<Update>) {
   motion.accept(previous, frame, performance.now());
   if (frame.phase === 'paused' && clock === 'paused' && !dialog.open) showDialog('menu');
   else if (done() && previous.phase !== frame.phase) showDialog('end');
-  else if (dialog.open && frame.wave !== previous.wave && (currentScreen === 'menu' || currentScreen === 'new'))
+  else if (dialog.open && frame.wave !== previous.wave && ['menu', 'manual', 'new'].includes(currentScreen))
     showDialog(currentScreen);
   update();
 }
@@ -299,7 +295,7 @@ function place(id: Tool, cell: number, confirm = false) {
   // Keep a rejected tool armed for a second attempt on a legal site.
   const open = !gunAt(frame, cell) && !slotAt(frame, cell);
   const ready = island.cells[cell] === 'ready' || frame.foundations.includes(cell);
-  const cost = isTower(id) ? TOWERS[id].cost : id === 'base' ? frame.foundationCost : 0;
+  const cost = toolCost(id, frame);
   if (open && frame.scrap >= cost && (id === 'base' ? island.cells[cell] === 'rough' && !ready : ready)) {
     $('message').hidden = true;
     select();
@@ -324,6 +320,7 @@ function command(action: string) {
   if (action === 'resume') return resume();
   if (dialog.open && currentScreen === 'forge' && (action === 'forward' || action === 'previous')) {
     bench = (bench + (action === 'forward' ? 1 : -1) + weapons.length) % weapons.length;
+    dialog.querySelector('[data-blueprint=range] small')!.textContent = desc('range', weapons[bench]);
     $('blueprint').innerHTML = preview(linked, weapons[bench]);
     return;
   }

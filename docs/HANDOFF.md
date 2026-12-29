@@ -11,6 +11,14 @@ same base before and after the art resolves. Run
 The sample measures CPU-side submission cost on its host. The actual
 iPad and worst-case late battles still need review.
 
+The build tray, Forge and forecast now have higher-density glyphs. Use
+[the browser checks](../tools/crossing-browser.mjs) to cover holding a
+purchase across income and opening the Manual immediately after launch.
+The Missile fix follows targets through kills and Pump pushes. The fresh
+mirror matched 576 ordinary battles. Replaying the [spending sweep](lab/commitments.md)
+for Missile alone changed 12 of 1,728 list outcomes. Overall medians
+and solo counts were unchanged. Keep pre-fix tests pinned to their revision.
+
 [PR #478](https://github.com/Argarot/ascii-defense/pull/478) shipped Cannon
 and Pressure Pump on `main`. The director confirmed this build as the default.
 Use game revision `7f4fb91` for comparisons. Both are base weapons

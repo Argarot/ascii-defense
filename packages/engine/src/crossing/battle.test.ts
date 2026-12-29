@@ -408,6 +408,49 @@ describe('Combat towers', () => {
     expect(advance(b, 6).projectiles).toHaveLength(0);
   });
 
+  it('centres simultaneous and delayed Missile splash where the shared target died', () => {
+    const b = new Battle(generateCellIsland(0), 'swarm');
+    act(b, { type: 'build', kind: 'missile', cell: 271 });
+    act(b, { type: 'relic', relic: 'power', cell: 295 });
+    act(b, { type: 'relic', relic: 'haste', cell: 270 });
+    act(b, { type: 'relic', relic: 'range', cell: 294 });
+    act(b, { type: 'start' });
+    for (const [steps, cell] of [[1000, 317], [640, 316], [1080, 318]]) {
+      advance(b, steps);
+      act(b, { type: 'build', kind: 'missile', cell });
+    }
+    const approach = advance(b, 8);
+    expect(approach.projectiles.map(p => p.target)).toEqual([165, 165, 165, 165]);
+    const impact = advance(b, 1);
+    // The Scout now leads a Carrier by 1.07 cells. Resolving the first
+    // kill must not pull the other explosions back by the Scout's 0.11.
+    expect(impact.shots.filter(s => s.target === 165)).toMatchObject([{ hit: 'kill', x: 12.89 }]);
+    expect(impact.projectiles.map(p => p.x)).toEqual([12.89, 12.89, 12.89, 12.89]);
+    expect(impact.enemies.find(e => e.id === 138)).toMatchObject({ x: 11.82, hp: ENEMY.carrier.hp });
+    // The last rack fired one tick later. The Carrier is now inside
+    // the same radius and should take half of the Ember-boosted hit.
+    const late = advance(b, 1);
+    expect(late.projectiles).toEqual(impact.projectiles);
+    expect(late.enemies.find(e => e.id === 138)).toMatchObject({ x: 11.9, hp: ENEMY.carrier.hp - 24 });
+  });
+
+  it('tracks a jet displacement even on launch and stops following a survivor on impact', () => {
+    const b = new Battle(coincident(250), 'swarm');
+    act(b, { type: 'start' });
+    advance(b, 3 * WAVE_TICKS + 9);
+    act(b, { type: 'build', kind: 'missile', cell: 7 });
+    act(b, { type: 'build', kind: 'pump', cell: 1, facing: 1 });
+    const launch = advance(b, 1);
+    expect(launch.shots).toMatchObject([{ kind: 'pump', x: 1.4 }]);
+    expect(launch.projectiles).toMatchObject([{ x: 0.9 }]);
+    const impact = advance(b, launch.projectiles[0].duration);
+    const { target, x, y } = impact.projectiles[0];
+    expect(impact.enemies.find(e => e.id === target)).toMatchObject({ kind: 'drummer', x, y });
+    const after = advance(b, 1);
+    expect(after.projectiles).toEqual(impact.projectiles);
+    expect(after.enemies.find(e => e.id === target)?.y).toBeGreaterThan(y);
+  });
+
   it('credits a sold Warhead once and releases three live Scouts after the impact volley', () => {
     const b = secondWave();
     const cell = at(6, 3);
@@ -439,6 +482,17 @@ describe('Combat towers', () => {
       const shot = frame.projectiles[0];
       expect(shot.radius).toBe(branch === 'warhead' ? 0 : 1.75);
       expect(frame.enemies.find(e => e.id === shot.target)?.kind).toBe(branch === 'warhead' ? 'carrier' : 'scout');
+    }
+  });
+
+  it('labels Mortar branch radii before Prism and scales each one from that radius', () => {
+    const links = { range: -1, haste: -1, power: -1 };
+    const base = towerStats('mortar', 0, width, links);
+    for (const { id, description } of TOWERS.mortar.branches) {
+      const plain = towerStats('mortar', 0, width, links, id);
+      const linked = towerStats('mortar', 0, width, { ...links, range: 1 }, id);
+      expect(description).toContain(base.radius + ' to ' + plain.radius + ' before Prism');
+      expect(linked.radius).toBe(plain.radius! * 1.25);
     }
   });
 

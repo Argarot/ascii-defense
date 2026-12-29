@@ -428,7 +428,7 @@ em {
   flex: none;
   font-weight: bold;
 }
-.poor .price {
+.price.poor {
   color: #f3947d;
 }
 .guidance {

@@ -65,6 +65,12 @@ the live game. Measure the same fight at Fit and close range.
   enemies. Leave room around the pennants. Keep the build markers,
   Foundation, bearing and Core health legible. The HUD has independent
   sizing so that panning and zooming never move a touch target.
+- **Interface art.** Standard and compact icons each have an authored
+  [dense drawing](../../packages/app/src/crossing/denseMotifs.ts) for
+  high-density screens. Match the footprint and dominant stroke. Use the
+  same enemy hulls in the forecast and on the road. Hinge shows its open
+  bend pose to keep the exposed mechanism visible against the side panel.
+  Keep text, headings and touch controls independent of image resolution.
 - [Island shape and dimensions](terrain-and-progression.md#the-island)
   belong to generation. With the same seed and run inputs, changing monitors or
   resizing the window should leave the terrain, sites and routes
