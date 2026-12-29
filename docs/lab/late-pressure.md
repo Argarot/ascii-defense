@@ -31,6 +31,15 @@ Swarms and 95 Raids.
 
 ## One offer, two roads
 
+The [six-tower order](commitments.md#can-one-shopping-list-ignore-every-army)
+is another control. Alternate Tesla Surge and Frost Ice Shards without
+links or Forge. Under the lab's balanced site ranking it won 252/256
+ordinary Convoys on these islands. Replaying the two concentrated
+approaches cut that to **92/512**. Continuing to buy the same alternating
+pair won 230/512. The crossing and escort changes can punish the habit of
+stopping early. A different blind order below still beats the adaptive
+response on wins, so this layout alone cannot settle the design.
+
 Play the last Convoy twice on each of 256 unseen maps, 377000–377255.
 Change only which road takes waves six to eight. Start with the same
 cycle and wait for kill 81, four beyond the enemies through wave five.
@@ -104,4 +113,5 @@ node tools/crossing-encounter.mjs sweep 96
 node tools/crossing-encounter.mjs holdout 256
 node tools/crossing-encounter.mjs one 256
 node tools/crossing-encounter.mjs repeat 256
+node tools/crossing-encounter.mjs alternate 256
 ```

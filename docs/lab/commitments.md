@@ -79,6 +79,16 @@ Each column covers the same 384 fights. Island **927000** draws Convoy.
 Without links, two pairs fell with 634 Scrap left. Adding a base Frost
 saved the Core at 4 HP. The third complete pair left it at 20 HP.
 
+**Browser reproduction.** On [island 927000](https://argarot.github.io/ascii-defense/?seed=927000)
+we clicked these purchases at 2× without using the relics. Place the
+first Tesla and upgrade it before launch. Finish each upgrade before
+buying the next tower. Centre the first pair on the shared approach,
+then fill the nearby sites shown here. The final upgrade registered at
+172.6 game seconds. Victory came at 236.65 seconds with full Core health
+and 430 Scrap left. Timing and site choice still matter.
+
+![Six towers cover the shared road on wave six, with all relics still in the tray](six-towers.png)
+
 The script reads the roads to rank ready sites, counting the shared
 stretch twice. It checks funds every two seconds and finishes each
 upgrade before the next build. No army, enemy, health or Forge input
@@ -99,7 +109,7 @@ The fresh sample above exposed four losses for two pairs, all on swapped
 armies. Keep the three-pair control in future Forge comparisons. A recipe
 winning 100% here would only match a list that ignores discoveries.
 
-Reproduce on the engine at `622a5f9`, after the Missile fix. Without an
+Reproduce on the engine at `50ab275`, after the Missile fix. Without an
 explicit list, `holdout` runs the army rule with and without its ceiling
 and upgrades. T buys Surge, F buys Ice Shards and lowercase buys the
 base weapon. A supplied list stops at its end.

@@ -114,7 +114,12 @@ The [pacing checks](lab/forge-pacing.md) inform the workload. The
 [joint study](lab/forge-joint.md) tests inventions against the same
 shopping list on familiar and experimental armies. Preserve a player’s
 freedom to mass-produce a successful invention. Challenge the incentive
-to keep repeating it across battles.
+to keep repeating it across battles. Review [the candidate pool](lab/forge-roster.md)
+as experimental material. Changing family added six possible wins over
+Iris in [192 matched hands](lab/favourites.md) at the first pressure
+setting. A player following [the late approach](lab/late-pressure.md)
+could benefit from changing a single placement with the same purchases.
+Test whether that decision is readable before growing the roster.
 
 1. Review the expanded arsenal, upgrade roles and component pool together.
    Check each proposed family without upgrades and each part against
@@ -126,8 +131,9 @@ to keep repeating it across battles.
    the opening fixed, vary the discoveries and follow both defences to
    the finish. Include a missing favourite, the [repeated Cannon and
    Tesla controls](lab/forge-pacing.md#eight-weapon-controls), the
-   Tesla → Cannon → Frost loop and the strongest blind pair found in
-   the expanded pool. Swap the two winning families between offers and
+   Tesla → Cannon → Frost loop, the [six-tower order](lab/commitments.md#can-one-shopping-list-ignore-every-army)
+   and Pendulum with Lock. Control for [offer timing](lab/salvage.md).
+   Swap the two winning families between offers and
    check whether the reason to switch was visible in advance. Track what
    changes in spending, placement and the final defence. A win alone has
    little power to distinguish plans here. Repeat with Raid and Swarm.

@@ -327,9 +327,35 @@ function holdout() {
   report(rows);
 }
 
-if (mode === 'sweep') sweep();
+// Challenge the exact stopping point as well as unlimited reinvestment.
+// Same board and attackers as the road experiment. No relics or offers.
+function alternate() {
+  const pair = ['tesla', 'frost'];
+  const specialise = [
+    { family: 'tesla', branch: 'surge', kills: 0 },
+    { family: 'frost', branch: 'shards', kills: 0 },
+  ];
+  const stop = { opening: [...pair, ...pair, ...pair], repeat: [] };
+  const scores = { ordinary: [], six: [], keepBuying: [] };
+  for (let i = 0; i < n; i++) {
+    const map = arena(377000 + i);
+    const original = encounter('convoy', map.island.seed, false);
+    const play = (s, plan) => forgeTrial(map, s, plan, { specialise }).hp;
+    scores.ordinary.push(play(original, stop));
+    for (const lane of [0, 1]) {
+      const s = arrange(original, { fast: true, tail: true, drums: true, lane });
+      scores.six.push(play(s, stop));
+      scores.keepBuying.push(play(s, { repeat: pair }));
+    }
+  }
+  for (const [name, hp] of Object.entries(scores))
+    console.log(name, hp.length, 'wins', hp.filter(v => v > 0).length, 'full', hp.filter(v => v === 20).length);
+}
+
+if (mode === 'alternate') alternate();
+else if (mode === 'sweep') sweep();
 else if (mode === 'one') one();
 else if (mode === 'repeat') repeat();
 else if (mode === 'holdout') holdout();
 else if (mode === 'report') report(JSON.parse(readFileSync('node_modules/.cache/lab/encounter.json', 'utf8')));
-else throw new Error('Expected sweep, repeat, holdout, one or report');
+else throw new Error('Expected sweep, repeat, holdout, one, alternate or report');

@@ -46,7 +46,7 @@ access and timing. It leaves variety across battles unproven.
 
 Run `node tools/crossing-salvage.mjs` for 2,112 battles. The raw rows go
 to `node_modules/.cache/lab/crossing-salvage.json`. Use the Forge model
-at `622a5f9` with the scheduled offer check. Reuse both held sets
+at `50ab275` with the scheduled offer check. Reuse both held sets
 from the [Forge study](../../tools/crossing-forge-study.mjs), islands
 62000–62031 and 65000–65031.
 Each island supplies one offer stream shared across all three armies.
