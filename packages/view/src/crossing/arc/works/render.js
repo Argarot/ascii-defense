@@ -6,10 +6,13 @@ import { printRelief } from '../characters/relief';
 import { model, sweep } from './models';
 import { volley, lerp } from './volley';
 import { ray } from './rays';
+import { jet } from './water';
 import { field, frostAura } from './fields';
 import { explosive } from './explosives';
 const { floor, round, max, cos, sin, abs } = Math;
-const palette = { gun: ray, laser: ray, tesla: field, frost: field, mortar: explosive, missile: explosive };
+const palette = {
+  gun: ray, cannon: ray, laser: ray, pump: jet, tesla: field, frost: field, mortar: explosive, missile: explosive,
+};
 const random = (n) => abs(sin(n * 85.69) * 3098.41) % 1;
 export function brushes(world, d) {
   const under = [],
@@ -133,12 +136,12 @@ export function renderField(view, land, state) {
       (y / d - 18) * GH * scale + top > view.height
     )
       continue;
-    const { angle, kick } = live
+    const { angle, kick, charge = gun.charged ? 1 : 0 } = live
       ? state.aim(gun, tick, turn)
       : { angle: gun.facing === undefined ? sweep(gun.kind, time) : gun.angle, kick: 0 };
     pins(fx, s, gun, focus);
     shadow(fx, [round(x), round(y)], gun);
-    const image = model(gun.kind, gun.branch, style, angle, kick, time, d);
+    const image = model(gun.kind, gun.branch, style, angle, kick, time, d, charge);
     weapons.push({ x, y, image, order: depth(s.x, s.y, s.z) });
   }
   if (live && !state.still) effects(fx, land, reel, style, tick);

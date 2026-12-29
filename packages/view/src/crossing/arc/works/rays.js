@@ -76,6 +76,59 @@ function round(fx, event) {
   }
 }
 
+// Recoil vents throw powder out sideways. One bright slug crosses the
+// gap and throws a narrow spray of hot chips beyond its actual contact.
+// Keep the charged shot a single, heavier impact without a blast ring.
+function cannon(fx, event) {
+  const { age, axis, id, from, end, hits, charged } = event;
+  const { line, point, lerp, random } = fx;
+  const travel = 0.071 + 0.055 * clamp(hypot(end[0] - from[0], end[1] - from[1]) / 4);
+  const t = age / travel;
+  const force = charged ? 1 : 0.63;
+  if (age < 0.133) {
+    const flash = (1 - age / 0.133) * force;
+    for (const sign of [-1, 1]) {
+      const spark = offset(from, axis, 0.32 * flash, sign * 0.29 * flash, 0.067);
+      line(from, spark, straw, amber);
+      line(from, offset(from, axis, 0.59 * flash, 0, sign * 0.083 * flash), white, straw);
+    }
+    point(from, '*', white, white);
+  }
+  for (let i = 0; i < 14; i++) {
+    const seed = id * 17 + i;
+    const u = age / (0.22 + random(seed) * 0.19);
+    if (u >= 1) continue;
+    const p = offset(from, axis, u * (random(seed + 21) - 0.26) * 0.78,
+      (i % 2 ? 1 : -1) * (0.06 + 0.38 * u * force), 0.47 * u * random(seed + 40));
+    point(p, u < 0.25 ? '+' : u < 0.61 ? '~' : ',', u < 0.25 ? white : 0xcac7b4, u < 0.42 ? 0x847465 : undefined);
+  }
+  if (t < 1) {
+    const head = lerp(from, end, t);
+    const heel = lerp(from, end, max(0, t - 0.25 * force));
+    const tail = lerp(from, end, max(0, t - 0.54 * force));
+    line(tail, heel, amber, rust);
+    for (const sign of [-1, 1]) {
+      const outer = offset(head, axis, 0, 0, sign * 0.084 * force);
+      line(heel, outer, straw, amber);
+    }
+    line(heel, head, white, charged ? white : straw);
+    point(head, '\u25c6', white, straw);
+  }
+  const elapsed = age - travel;
+  strike(fx, hits[0], elapsed, axis, id * 31, false, true);
+  if (elapsed < 0 || elapsed > 0.33) return;
+  const blocked = hits[0].hit === 'shield' || hits[0].hit === 'break';
+  for (let i = 0; i < (charged ? 11 : 5); i++) {
+    const seed = id * 57 + i;
+    const u = elapsed / (0.186 + random(seed) * 0.144);
+    if (u > 1) continue;
+    const chip = (f) => offset(end, axis, f * force * (0.19 + 0.65 * random(seed + 13)),
+      f * (random(seed + 30) - 0.5) * 0.81, 0.13 + 0.36 * sin(f * 3.14) * random(seed + 55));
+    const tint = blocked ? shield : u < 0.33 ? straw : amber;
+    line(chip(max(0, u - 0.22)), chip(u), u < 0.54 ? white : tint, u < 0.46 ? tint : undefined);
+  }
+}
+
 // Lay a continuous pale core down the long screen axis. A narrow green
 // sheath thickens at the travelling pressure front and cools from the
 // emitter outwards. Small open strokes soften the outer silhouette.
@@ -198,5 +251,6 @@ function beam(fx, event) {
 export function ray(fx, event) {
   if (event.age < 0) return;
   if (event.kind === 'gun') round(fx, event);
+  if (event.kind === 'cannon') cannon(fx, event);
   if (event.kind === 'laser') beam(fx, event);
 }
