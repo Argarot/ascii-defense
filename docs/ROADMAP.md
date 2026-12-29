@@ -4,9 +4,13 @@
 
 ## Where the project is today
 
-**2026-12-29 · Phase V.** We have one browser game. The first milestone,
-*The Crossing*, established a playable five-wave battle. It demonstrated
-that the island, building, upgrades and pressure can feel good together.
+**2026-12-29 · Phase V.** The director made the eight-weapon battle
+in [PR #478](https://github.com/Argarot/ascii-defense/pull/478) the default
+for now. The [ordinary Pages link](https://argarot.github.io/ascii-defense/)
+starts a fresh island. Game revision `7f4fb91` is the comparison point.
+The Forge previews the three starting links. Earning parts, assembly
+and fitting remain under review.
+
 In the director's six-weapon playtest the battle stayed fun, tense and
 easy to follow overall. Individual enemies blended together, weapons
 often felt interchangeable and the island mostly changed how efficiently
@@ -109,11 +113,12 @@ The [pacing checks](lab/forge-pacing.md) inform the workload.
    copies at different sites. Keep a separate upgrade only if it changes
    what the player can deliberately do. Bring the integrated scope and
    engineering plan for a build decision.
-2. For replay value, return to two Convoy battles on one island. Hold
+2. For replay value, compare two Convoy battles on one island. Hold
    the opening fixed, vary the discoveries and follow both defences to
-   the finish. Include a missing favourite, a fixed shopping list and a
-   run without discoveries. Check Raid and Swarm separately. New content
-   earns its place when the decisions change.
+   the finish. Include a missing favourite and the [repeated Cannon and
+   Tesla controls](lab/forge-pacing.md#eight-weapon-controls). Track what
+   changes in spending, placement and the final defence. A win alone has
+   little power to distinguish plans here. Repeat with Raid and Swarm.
 3. Separately follow a Guard through mixed fire at Fit. Check shield
    breaks, ground selection and tablet pacing before expanding ART.1.
 
@@ -353,7 +358,7 @@ further expansion if the six-entry limit arrives first.
 | ~~47~~ | Default cell islands and six tower families | [Playtest](design/build-one.md), [evidence](lab/arsenal.md) | D102–103. Revisit geography with biomes. Challenge dominant plans with a second formation. |
 | ~~48~~ | Three populations, directional weapons and on-road forecasts | [Encounter rules](PRD.md#enemies-and-encounter-design), [technical checks](design/crossing-plan.md#build-2--make-a-purchase-matter) | D105–109. Test whether the threat changes the plan. |
 | Combat design review | D118–124. Commit within a battle, change the solution between battles. | [Army trials](lab/armies.md) · [Pacing](lab/forge-pacing.md) | The cost of fitting an invention and the role of branches need a joint test. |
-| ~~49~~ | Cannon and Pressure Pump, tower delivery workflow | [Issue #477](https://github.com/Argarot/ascii-defense/issues/477) · [Workflow](design/add-tower.md) | D125. Compare charge and displacement with existing roles. |
+| ~~49~~ | Cannon and Pressure Pump, tower delivery workflow | [PR #478](https://github.com/Argarot/ascii-defense/pull/478) · [Workflow](design/add-tower.md) | D125. Compare charge and displacement with existing roles. |
 | **Forge · earned family inventions** | *(NEXT · REL.1, COM.3)* | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
 
 ## Active work
@@ -388,6 +393,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D126 | **Keep the eight-weapon build as the default game for now.** Open the normal Pages root on a fresh island. Use explicit seeds for comparisons. | COM.4 | Approved. No change to combat values, Frost, specialisations or Forge rules. |
 | D125 | **Build Cannon and Pressure Pump first, then return to the Forge.** Reuse the reserved heavy Gunner art on Cannon, keep existing upgrades and let a specialist team own delivery from the agreed function through Pages. | COM.4, ART.1, REL.1 | Approved for playtest. Both start as base weapons. The team retained Frost for comparison. Replacement, new branches and balance remain open. |
 | D124 | **Design the Forge and the larger arsenal together.** The first playable pool must support several builds across families. The three-part, two-tower version is rejected. Protect distinct tower and upgrade roles. Reassess whether separate paid specialisations still earn their place. | COM.3, ECO.1, REL.1–3 | Scope constraints agreed. Ordered assembly preferred. Lineup, branch changes, structural parts and build scope open. |
 | D123 | **Invent once per battle, fit per tower.** A family retains the technology it develops until the battle ends. Existing and future towers can use it individually. Keep the decision to equip a copy separate from the creative work. | REL.1–3 | Agreed direction. Acquisition, assembly, costs and implementation open. |

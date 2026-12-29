@@ -71,6 +71,47 @@ the existing choice can matter situationally. The test used no inventions.
 Repeat with an identical invention on both sides before deciding whether
 to keep a separate paid branch.
 
+## Eight-weapon controls
+
+On game revision `7f4fb91`, compare buying copies of one unbranched
+weapon on seeds 0–63 against each population. Call
+`playArsenal(map, family, null, true, link, population)` in the
+[arsenal harness](../../packages/harness/src/lab/crossingSweepArsenal.ts)
+with and without links around the opener. These 1,536 battles use the
+same placement policy. A linked opening also reserves sites for relics.
+
+| Family | Convoy / Swarm / Raid wins with links, each out of 64 | Without links |
+| --- | --- | --- |
+| Cannon | 64 / 62 / 64 | 59 / 44 / 62 |
+| Tesla | 63 / 64 / 64 | 54 / 64 / 64 |
+| Pressure Pump | 0 / 55 / 64 | 0 / 37 / 64 |
+| Gunner | 41 / 64 / 64 | 11 / 64 / 64 |
+
+The smaller [eight-island check](arsenal.md#three-populations-on-the-same-eight-islands)
+flagged Cannon. Tesla also leaves little room to improve the result by
+winning more fights. Even unlinked Gunners swept Swarm and Raid. Compare
+when the defence loses ground, how it recovers and what the player buys
+instead of another copy. These are scripted outcomes under current income
+and placement rules. They cannot tell us what a player will enjoy.
+
+### A possible trigger
+
+On seeds 0–7 repeat the linked policy with each of the eight families
+and three populations. From wave two onwards, group landed hits by
+source cell and tick. For each group, track the first victim still alive
+at the end of that tick. Count an opening if the victim lives long enough
+to travel a cell, including forced movement, before battle end. Allow
+separate observations on the same enemy. Include groups without a
+survivor in the denominator. A missed shot contributes no group.
+
+Cannon gave 1,328 openings in 12,121 groups (11%) and Pump 5,321 in
+10,170 (52%). In 2,687 Pump cases the victim returned within a tenth
+of a cell of the contact point. That suggests a way a placement could
+matter. It also warns that killing a target immediately can make an
+attachment appear broken. Show failures as well as successes in a preview.
+The observation applied no payload and changed no outcomes. No recipe,
+acquisition method or trigger is approved.
+
 ## What to check in play
 
 Compare two uses of the same parts, then vary what the battle offers.
