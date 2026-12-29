@@ -23,6 +23,12 @@ this one enforces 3–6 at the end. Where the two disagree, the agreement wins.
   way (CONTRIBUTING §5). All PRs merged green
   **on `gh`'s own exit code** (never through a pipe; "no checks reported"
   right after PR creation means *pending*, not failed — wait and re-watch).
+- One integration owner schedules local release checks. Wait for any
+  standalone WebKit, Chromium or simulation jobs to exit before starting
+  Vitest. On a shared runner use a single foreground sequence, for example
+  `npm run gate && node tools/crossing-tablet.mjs && WEBKIT=1 node tools/crossing-tablet.mjs`.
+  Keep the browser projects within the gate. For a timeout, rerun in
+  isolation and investigate any repeat before changing a limit.
 - Full gate locally: **`npm run gate`** — typecheck, lint, vitest, build and
   doc-drift chained on their real exit codes, so one command either passes or
   does not. It exists because "the exit code was not actually checked" is a

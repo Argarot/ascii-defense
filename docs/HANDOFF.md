@@ -1,14 +1,19 @@
 # ASCII Defence · Handoff
 
-**Phase V · D125 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/?seed=1)
+**Phase V · D126 · COM.3 / REL.1 / ART.1** · [Play](https://argarot.github.io/ascii-defense/)
 · [PRD](PRD.md) · [Schedule](ROADMAP.md#the-next-session) · [Agreement](../AGENTS.md)
 
-[COM.4](https://github.com/Argarot/ascii-defense/issues/477) adds Cannon
-and Pressure Pump in the ordinary battle on `main`. Both are base weapons
+[PR #478](https://github.com/Argarot/ascii-defense/pull/478) shipped Cannon
+and Pressure Pump on `main`. The director confirmed this build as the default.
+Use game revision `7f4fb91` for comparisons. Both are base weapons
 with the existing three links. Keep all twelve existing branches. Compare
 Pump's short aimed push with Frost's radial slow before retiring either.
 Use the [tower workflow](design/add-tower.md) for future additions.
-The archive stays on `pre-redesign`. Check the Pages run when resuming.
+The next handoff test is whether a fresh team can deliver an agreed family
+from its function alone, including the visual and tablet checks.
+The archive stays on `pre-redesign`. [Pages checks](https://github.com/Argarot/ascii-defense/actions/runs/52590634323)
+passed on the game revision. The unseeded public URL also passed the
+WebKit touch checks in both orientations. Check the current run when resuming.
 
 - [Art rules](design/visual-direction.md#playable-baseline) cover the
   eight families, visible specialisations, three animated relics,
@@ -32,8 +37,8 @@ The archive stays on `pre-redesign`. Check the Pages run when resuming.
 settle the scope. Reward building many copies of a hard-earned weapon.
 Watch for the same solution repeatedly winning different battles. The
 family keeps an invention until battle end. Fit each tower individually.
-A [linked Cannon plan](lab/arsenal.md#three-populations-on-the-same-eight-islands)
-won 24 of 24 scripted battles. Include it as a control without inventions.
+Compare against [both repeated builds](lab/forge-pacing.md#eight-weapon-controls).
+The travel trigger in those notes only measured possible activations.
 The [pacing study](lab/forge-pacing.md) measured opportunities to fire
 and estimated workload. It could not measure replay value.
 
