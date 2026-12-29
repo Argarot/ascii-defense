@@ -113,8 +113,9 @@ export class GlyphCamera {
     const scale = this.scale / this.density;
     if (!this.bitmap || this.bitmap.width !== sheet.cols * GW || this.bitmap.height !== sheet.rows * GH)
       this.allocate(sheet.cols, sheet.rows);
-    if (sheet.raster(this.pixels)) {
-      this.surface.putImageData(this.bitmap, 0, 0);
+    const change = { x: 0, y: 0, width: 0, height: 0 };
+    if (sheet.raster(this.pixels, change)) {
+      this.surface.putImageData(this.bitmap, 0, 0, change.x, change.y, change.width, change.height);
       this.dirty = true;
     }
     if (!this.dirty) return;

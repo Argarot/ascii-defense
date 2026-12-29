@@ -92,6 +92,26 @@ describe('Crossing glyph sheet', () => {
     expect([...bytes.slice(12, 16)]).toEqual([18, 52, 86, 255]);
   });
 
+  it('limits terrain uploads to the changed native pixels, including erasure and a fresh backing', () => {
+    const sheet = new Sheet(5, 4);
+    const pixels = new Uint32Array(20 * 20);
+    const box = { x: 0, y: 0, width: 0, height: 0 };
+    const full = { x: 0, y: 0, width: 20, height: 20 };
+    expect(sheet.raster(pixels, box)).toBe(true);
+    expect(box).toEqual(full);
+    sheet.put(3, 1, '/', 0xff9900);
+    sheet.put(1, 2, '|', 0xff9900);
+    expect(sheet.raster(pixels, box)).toBe(true);
+    expect(box).toEqual({ x: 4, y: 5, width: 12, height: 10 });
+    expect(sheet.raster(pixels, box)).toBe(false);
+    sheet.put(3, 1, ' ', 0);
+    expect(sheet.raster(pixels, box)).toBe(true);
+    expect(box).toEqual({ x: 12, y: 5, width: 4, height: 5 });
+    sheet.invalidate();
+    expect(sheet.raster(pixels, box)).toBe(true);
+    expect(box).toEqual(full);
+  });
+
   it('tracks top faces, excluding cliff faces and moving parts', () => {
     const { world, sites } = new Landscape(island);
     function pick(x: number, y: number, z: number) {

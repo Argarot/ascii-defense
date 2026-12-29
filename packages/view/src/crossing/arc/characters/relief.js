@@ -193,6 +193,8 @@ export function printRelief(ctx, { density, cells, landmark }, left, top, scale)
   }
   if (!patches.size) return;
   const { canvas, paint, columns, image, pixels, rows } = batch(ctx, patches.size);
+  // Cache DOM dimensions before entering the per-glyph and per-pixel loops.
+  const stride = canvas.width;
   // Reuse one small depth buffer across patches. Only solid surfaces
   // occlude. Thin outlines and effects may add ink over a visible face.
   const depth = landmark && new Float64Array(side * side);
@@ -232,11 +234,11 @@ export function printRelief(ctx, { density, cells, landmark }, left, top, scale)
         data = glyph(c.ch.charCodeAt(0), c.fg, c.bg);
         opaque = c.bg !== undefined && c.a === undefined;
       }
-      let at = patch.u + x * GW - patch.x + (patch.v + y * GH - patch.y) * canvas.width;
+      let at = patch.u + x * GW - patch.x + (patch.v + y * GH - patch.y) * stride;
       // Almost all machinery is opaque. Copy the four-bit face directly
       // and reserve the per-pixel path for open strokes and running lights.
       if (opaque) {
-        for (let b = 0; b < data.length; b += GW, at += canvas.width) {
+        for (let b = 0; b < data.length; b += GW, at += stride) {
           pixels[at] = data[b];
           pixels[at + 1] = data[b + 1];
           pixels[at + 2] = data[b + 2];
@@ -244,11 +246,20 @@ export function printRelief(ctx, { density, cells, landmark }, left, top, scale)
         }
         continue;
       }
-      for (let y = 0; y < GH; y++, at += canvas.width) {
-        for (let x = 0; x < GW; x++) {
-          const index = c.a === undefined ? y * GW + x :
-            Math.floor((y + c.b * GH) / c.span) * GW + Math.floor((x + c.a * GW) / c.span);
-          if (data[index]) pixels[at + x] = data[index];
+      if (typeof c === 'number' || c.a === undefined) {
+        for (let k = 0; k < data.length; k += GW, at += stride) {
+          if (data[k]) pixels[at] = data[k];
+          if (data[k + 1]) pixels[at + 1] = data[k + 1];
+          if (data[k + 2]) pixels[at + 2] = data[k + 2];
+          if (data[k + 3]) pixels[at + 3] = data[k + 3];
+        }
+      } else {
+        for (let y = 0; y < GH; y++, at += stride) {
+          const start = Math.floor((y + c.b * GH) / c.span) * GW;
+          for (let x = 0; x < GW; x++) {
+            const pixel = data[start + Math.floor((x + c.a * GW) / c.span)];
+            if (pixel) pixels[at + x] = pixel;
+          }
         }
       }
     }
