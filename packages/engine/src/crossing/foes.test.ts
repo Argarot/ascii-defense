@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../sim/sim';
-import { advanceEnemies, impact, offspring, predict, recover, spawn, UNITS, type Enemy } from './foes';
+import { advanceEnemies, impact, offspring, predict, pushBack, recover, spawn, UNITS, type Enemy } from './foes';
 import { ENEMY, populationFor, WAVES, WAVE_TICKS } from './waves';
 
 const width = 64;
@@ -55,6 +55,20 @@ describe('formations', () => {
 });
 
 describe('enemy movement and impacts', () => {
+  it('retraces the bend on the original approach and cannot hold a deeply chilled Hinge in place', () => {
+    const hinge = spawn('hinge', 1, dogleg, width, 0, 1.25 * UNITS);
+    expect(hinge.body).toMatchObject({ dx: 0, dy: 1, x: 1.5, y: 0.75 });
+    hinge.deepUntil = hinge.chillUntil = 100;
+    pushBack(hinge, 0, width);
+    expect(hinge.body).toMatchObject({ dx: 1, dy: 0, x: 1.25, y: 0.5 });
+    for (let t = 1; t <= 2 * TICK_HZ; t++) {
+      advanceEnemies([hinge], t, width);
+      pushBack(hinge, t, width);
+    }
+    // 0.56 cells/second under the strongest slow, minus one half-cell push.
+    expect(hinge.progress).toBe(0.87 * UNITS);
+  });
+
   it('opens a Hinge only on its own bends, including both half-cell boundaries', () => {
     for (const [progress, open] of [[249, false], [250, true], [750, true], [751, false]] as const) {
       const hinge = spawn('hinge', 1, dogleg, width, 0, progress);

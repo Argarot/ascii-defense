@@ -13,6 +13,7 @@ export interface Enemy {
   deepUntil: number;
   chillUntil: number;
   boostUntil: number;
+  bracedUntil: number;
 }
 
 const RUNWAY = 2 * TICK_HZ;
@@ -66,7 +67,22 @@ export function spawn(kind: EnemyKind, id: number, route: number[], width: numbe
     ...routePoint(route, progress, width),
   };
   if (kind === 'hinge') body.open = onBend(route, progress);
-  return { body, route, progress, born: tick, lastHit: tick, deepUntil: 0, chillUntil: 0, boostUntil: 0 };
+  return { body, route, progress, born: tick, lastHit: tick, deepUntil: 0, chillUntil: 0, boostUntil: 0, bracedUntil: 0 };
+}
+
+function updatePose({ body, route, progress }: Enemy, width: number): void {
+  Object.assign(body, routePoint(route, progress, width));
+  if (body.kind === 'hinge') body.open = onBend(route, progress);
+}
+
+/** The victim owns the cooldown, so overlapping jets and Overclock cannot
+ * hold even the slowest movable enemy under Deep Chill in place. */
+export function pushBack(enemy: Enemy, tick: number, width: number): void {
+  const { kind, hp } = enemy.body;
+  if (hp <= 0 || kind === 'heavy' || kind === 'carrier' || tick < enemy.bracedUntil) return;
+  enemy.progress = Math.max(0, enemy.progress - UNITS / 2);
+  enemy.bracedUntil = tick + TICK_HZ;
+  updatePose(enemy, width);
 }
 
 function beat(drummer: Enemy, allies: Enemy[], tick: number): void {
@@ -98,10 +114,9 @@ export function advanceEnemies(enemies: Enemy[], tick: number, width: number): n
       damage += ENEMY[body.kind].breach;
       continue;
     }
-    Object.assign(body, routePoint(route, enemy.progress, width));
+    updatePose(enemy, width);
     body.chilled = Math.max(enemy.chillUntil, enemy.deepUntil) > tick;
     body.boosted = enemy.boostUntil > tick;
-    if (body.kind === 'hinge') body.open = onBend(route, enemy.progress);
     if (body.kind === 'courser') body.sprinting = sprinting(enemy, tick);
     enemies[remaining++] = enemy;
   }

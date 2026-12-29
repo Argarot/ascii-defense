@@ -1,6 +1,9 @@
 import { delta } from './precision';
 import type { Branch, Facing, Relic, TowerKind } from './types';
 
+export const CANNON_MULTIPLIER = 2;
+export const CANNON_RECHARGE_SECONDS = 1.5;
+
 interface TowerDef {
   name: string;
   directional: boolean;
@@ -79,14 +82,14 @@ export const TOWERS: Record<TowerKind, TowerDef> = {
     directional: false,
     name: 'Cannon', cost: 105, range: 4, minRange: 0, damage: 30, rate: 1,
     summary: 'Charged shot',
-    description: 'Opens with a double hit. Recharges after a gap in fire.',
+    description: `Opens at double damage. Recharges after ${CANNON_RECHARGE_SECONDS}s without firing.`,
     branches: [],
   },
   pump: {
     directional: true,
     name: 'Pressure Pump', cost: 80, range: 3, minRange: 0, damage: 10, rate: 1,
     summary: 'Pushback cone',
-    description: 'A jet pushes light enemies back half a cell. Heavies and Carriers hold ground.',
+    description: 'Pushes each enemy back half a cell at most once per second. Heavies and Carriers hold ground.',
     branches: [],
   },
 };
@@ -105,10 +108,11 @@ const BEAM_HALF_WIDTH = 0.3;
 export function inFootprint(kind: TowerKind, dx: number, dy: number, range: number,
   minRange: number, facing: Facing = 0, radius?: number): boolean {
   const axis = DIRECTIONS[facing];
-  if (kind === 'laser') {
+  if (kind === 'laser' || kind === 'pump') {
     const along = dx * axis.dx + dy * axis.dy;
     const across = Math.abs(dx * axis.dy - dy * axis.dx);
-    return along >= 0 && delta(along, range) <= 0 && delta(across, radius ?? BEAM_HALF_WIDTH) <= 0;
+    const halfWidth = kind === 'pump' ? along * PUMP_SPREAD : radius ?? BEAM_HALF_WIDTH;
+    return along >= 0 && delta(along, range) <= 0 && delta(across, halfWidth) <= 0;
   }
   if (kind === 'mortar') {
     const d = (dx - range * axis.dx) ** 2 + (dy - range * axis.dy) ** 2;
@@ -122,8 +126,8 @@ export const RELIC_BONUS: Record<Relic, number> = { haste: 0.25, power: 0.5, ran
 export const RELICS = Object.keys(RELIC_BONUS) as Relic[];
 
 /** The same rules power the Forge, placement previews and live purchases.
- * Damage here is the opening hit. Chain falloff, splash and the primary
- * target multiplier are resolved per victim. */
+ * Damage here is the ordinary direct hit. Cannon charge, chain falloff,
+ * splash and primary target bonuses are resolved per impact. */
 export function towerStats(kind: TowerKind, cell: number, width: number,
   positions: Record<Relic, number>, branch: Branch | null = null) {
   const base = TOWERS[kind];

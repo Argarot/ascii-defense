@@ -76,7 +76,7 @@ export interface Shot {
   from?: number; /** previous Tesla victim */
   endX?: number; /** End of beam or centre of jet front at discharge */
   endY?: number;
-  radius?: number; /** frost field on the first pulse hit */
+  radius?: number; /** Frost field or Pump reach on the first contact */
   id: number;
   tick: number;
   cell: number;
