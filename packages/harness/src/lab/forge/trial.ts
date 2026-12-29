@@ -25,7 +25,8 @@ export interface Drop {
 }
 
 export interface Plan extends Order {
-  salvage?: Drop[];
+  // Check either threshold at the next regular buying opportunity.
+  salvage?: (Drop | { at: number; choices: Recipe[] })[];
   // Called once per earned offer, without knowledge of later drops or combat.
   choose?: (choices: Recipe[], learned: Invention[]) => { make: Invention; next?: Order } | undefined;
 }
@@ -78,7 +79,7 @@ export function forgeTrial(map: Board, scenario: Encounter, plan: Plan, rules: R
 
   function build() {
     const drop = plan.salvage?.[offers];
-    if (drop && kills >= drop.kills) {
+    if (drop && ('at' in drop ? tick >= drop.at : kills >= drop.kills)) {
       offers++;
       const action = plan.choose?.(drop.choices, learned);
       if (action) {
