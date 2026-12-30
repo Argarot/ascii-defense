@@ -1,17 +1,18 @@
 // After npm run build, run locally or pass the exact public game URL.
 // Exercise production controls in fresh, signed-out contexts.
+// All nine sizes by default. CI splits WebKit across two runners:
+// node tools/crossing-tablet.mjs [URL] --webkit --group=phone-laptop
+// node tools/crossing-tablet.mjs [URL] --webkit --group=tablet
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { parseArgs } from 'node:util';
 import { chromium, webkit, devices } from 'playwright';
 import { preview } from 'vite';
 import { TOWERS } from './crossing-registry.mjs';
+import { deviceRun } from './device-cases.mjs';
 import { verifyRelease } from './release-info.mjs';
 
-const { values, positionals } = parseArgs({ options: { webkit: { type: 'boolean' } }, allowPositionals: true });
-assert(positionals.length <= 1, 'Usage: node tools/crossing-tablet.mjs [URL] [--webkit]');
-const [url] = positionals;
-const engine = values.webkit || process.env.WEBKIT === '1' ? webkit : chromium;
+const { url, useWebKit, cases } = deviceRun(process.argv.slice(2), process.env);
+const engine = useWebKit ? webkit : chromium;
 const server = url
   ? null
   : await preview({
@@ -29,21 +30,15 @@ try {
   const target = url ?? server.resolvedUrls.local[0] + '?seed=1';
   // Set the viewport before navigation. With a height-only resize WebKit
   // can keep the original layout viewport and centre native dialogs in the new one.
-  const phone = engine === chromium ? devices['Pixel 7'] : devices['iPhone 13'];
-  const tablet = devices['iPad (gen 7)'];
-  for (const [profile, options, width, height, resize] of [
-    ['laptop', {}, 1366, 768, true],
-    ['phone', phone, 390, 844, true],
-    ['phone', phone, 844, 390],
-    ['phone', phone, 390, 664],
-    ['tablet', tablet, 1180, 820, true],
-    ['tablet', tablet, 820, 1180],
-    ['tablet', tablet, 1024, 768],
-    ['tablet', tablet, 768, 1024],
-    ['tablet', tablet, 744, 1133],
-  ]) {
+  const profiles = {
+    laptop: {},
+    phone: engine === chromium ? devices['Pixel 7'] : devices['iPhone 13'],
+    tablet: devices['iPad (gen 7)'],
+  };
+  for (const [profile, width, height, resize] of cases) {
+    const started = performance.now();
     const viewport = { width, height };
-    const page = await browser.newPage({ ...options, viewport, screen: viewport });
+    const page = await browser.newPage({ ...profiles[profile], viewport, screen: viewport });
     page.setDefaultTimeout(10000);
     const errors = [];
     const diagnostics = [];
@@ -73,6 +68,7 @@ try {
     }
     await tracing.stop();
     await page.context().close();
+    console.log('Passed', width, height, Math.round(performance.now() - started), 'ms');
   }
 } finally {
   await browser?.close();
@@ -337,5 +333,4 @@ async function exercise(page, target, profile, resize, report) {
   await tap('retry');
   await ready();
   assert.deepEqual(await counters(), before, 'Retry should reset the same island');
-  console.log('Passed', width, height);
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { docsOnly } from './ci-scope.mjs';
+import { readFileSync } from 'node:fs';
+import { docsOnly, jobScope } from './ci-scope.mjs';
 import { describeBuild, verifyRelease } from './release-info.mjs';
 
 test('only prose PRs take the fast path, including both sides of renames', () => {
@@ -11,6 +12,32 @@ test('only prose PRs take the fast path, including both sides of renames', () =>
     '.agents/skills/triage/script.sh', 'packages/app/src/intro.md', 'docs/x.js\ny.md']) {
     assert.equal(docsOnly([...docs, file]), false);
   }
+});
+
+test('desktop checks cover toolchain changes and unknown scope, with full game checks on main', () => {
+  const all = { docs: false, desktop: true };
+  for (const path of ['.nvmrc', 'package-lock.json', 'packages/view/package.json', '.npmrc',
+    '.github/actions/prepare/action.yml', '.github/workflows/ci.yml', 'packages/app/vite.config.ts',
+    'vitest.config.ts', 'tsconfig.base.json', 'tools/candidate.mjs', 'tools/setup-smoke.mjs']) {
+    assert.deepEqual(jobScope('pull_request', ['docs/PRD.md', path]), all, path);
+    assert.deepEqual(jobScope('push', [path]), all, path);
+  }
+  assert.deepEqual(jobScope('pull_request', ['README.md']), { docs: true, desktop: false });
+  assert.deepEqual(jobScope('push', ['README.md']), { docs: false, desktop: false });
+  assert.deepEqual(jobScope('pull_request', ['packages/app/src/crossing/hud.ts']), { docs: false, desktop: false });
+  assert.deepEqual(jobScope('workflow_dispatch', ['README.md']), all);
+  assert.deepEqual(jobScope('pull_request', undefined), all);
+  assert.deepEqual(jobScope('pull_request', []), all);
+});
+
+test('tool dependencies remain direct and Vitest matches its browser adapter', () => {
+  const { devDependencies } = JSON.parse(readFileSync('package.json'));
+  const { packages } = JSON.parse(readFileSync('package-lock.json'));
+  for (const name of ['esbuild', 'vitest', '@vitest/browser-playwright']) {
+    assert.ok(devDependencies[name], 'Missing direct dependency ' + name);
+    assert.equal(devDependencies[name], packages[''].devDependencies[name]);
+  }
+  assert.equal(packages['node_modules/vitest'].version, packages['node_modules/@vitest/browser-playwright'].version);
 });
 
 const sha = 'a'.repeat(40);

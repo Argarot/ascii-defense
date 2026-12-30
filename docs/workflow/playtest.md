@@ -13,9 +13,32 @@ playable delivery cover the matrix below. No single device sets the design.
 | Windows laptop | Mouse and keyboard, browser zoom, small window, scaling and switching tabs. Check a supported Chromium browser. |
 | Mac laptop | Trackpad gestures, keyboard, window resize, Safari focus and returning from sleep. |
 
+## Preview a candidate
+
+After [setup](../development/setup.md), choose one command at the repository
+root. Each builds the production site and prints a link to island 1.
+
+- **On this machine** run `npm run candidate`. In Cloud use
+  `sh tools/cloud.sh npm run candidate`. The link stays on that machine.
+- **Across devices** run `npm run candidate -- --lan` on a laptop on
+  trusted private Wi-Fi. Open the printed link on devices on that network.
+  If several addresses appear, choose the laptop's Wi-Fi IPv4 address
+  with `npm run candidate -- --lan --address <IP>`. Anyone who can reach
+  that address and port can read the built site over unencrypted HTTP.
+  Avoid public Wi-Fi, tunnels and port forwarding. Keep the address private.
+
+The preview checks the served HTML, build record and entry bundle before
+printing the link. Record the commit and bundle name. **DIRTY** means Git
+detected local changes before or after the build. Its revision is unverified.
+Repeat from a clean checkout for release evidence. Stop with
+**Ctrl+C** before rebuilding or leaving the network. This command does
+not publish anything. Follow [release](release.md) for public playtests.
+
 ## Automated evidence
 
-Use the [test guide](../development/testing.md). Run `npm run test:devices`
+Use the [test guide](../development/testing.md). The gate includes
+`npm run test:interactions` for pinch, rotation and interruption in
+development Chromium. Run `npm run test:devices`
 (Chromium), then `npm run test:devices:webkit` (WebKit) after the production
 build. Record the cases actually exercised. A viewport in Playwright cannot
 prove OS behaviour, physical touch, Safari compatibility or device performance.
@@ -47,3 +70,12 @@ Use real hardware for device claims. Document any missing release evidence.
 Report the smallest reproduction and impact, separately from judgement of
 feel. Use the [stranger test](../STRANGER-TEST.md) for first-use claims.
 Keep private recordings and identifying information out of public artifacts.
+
+## Device result
+
+Copy these lines into the review for each setup. Omit private addresses.
+
+- [ ] Build, bundle, seed, mode and public link if applicable
+- [ ] Physical or emulated device, OS, browser version, viewport, orientation and input
+- [ ] Pass, fail or untested for controls, accessibility, interruption and motion
+- [ ] Smallest failing steps, expected and observed result, impact and next check
