@@ -15,6 +15,7 @@ export interface Policy {
   rank?: Ranking;
   seconds?: number;
   stop?: number;
+  reserveWaveIncome?: boolean;
 }
 
 type Sites = ReturnType<ReturnType<typeof arsenalMap>['sites']>;
@@ -109,7 +110,10 @@ export function play(map: Board, policy: Policy, population?: Population) {
       const bounty = frame.scrap + spent - START_SCRAP - WAVE_INCOME * (frame.wave - 1);
       return { frame, spent, bounty, waveHp: [...hp, frame.hp], inputs: battle.inputs };
     }
-    let cash = frame.scrap;
+    // The engine pays normally. Leave every wave payment in the bank.
+    const reserved = policy.reserveWaveIncome ? WAVE_INCOME * Math.max(0, frame.wave - 1) : 0;
+    let cash = frame.scrap - reserved;
+    if (cash < 0) throw new Error('Spent reserved wave income');
     while (used.size < stop) {
       const n = used.size;
       const kind = opening[n] ?? repeat[(n - opening.length) % repeat.length];

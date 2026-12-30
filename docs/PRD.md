@@ -168,8 +168,9 @@ interval while leaving the gap needed to recharge unchanged.
 The Pump widens by 0.6 cells on either side per cell forward. Prism
 extends the whole cone. Heavy and Carrier take damage but resist the
 push. Allow at most one push per enemy per game second across all Pumps.
-A pushed enemy can be hit again immediately. Frost remains available
-to compare slowing a group with sending it back through a firing zone.
+A pushed enemy can be hit again immediately. Frost remains live for
+comparison. Its role is challenged. Test buying time with either tower,
+both and neither before relying on a source of universal slow.
 
 The inner ring marks a minimum targeting distance. An explosion may still
 hit enemies inside it. Shells and missiles keep their damage and payload
@@ -295,10 +296,14 @@ there is a real investment.
 each invention for the rest of this battle. The player chooses which
 individual towers to equip, including later purchases. Reusing a design
 does not require inventing it again. A new battle starts without it.
-How discoveries arrive, how the player assembles them, installation costs
-and the role of placed relics remain open. The three starting relics
-demonstrate the artwork and links. Future battles should make players
-earn their discoveries.
+Favour adapting to what enemies yield. Enemy composition can bias the
+parts on offer. Keep precise extraction secondary and uncertain. Timing,
+assembly and installation costs remain open.
+
+**Parked.** The three starting relics demonstrate artwork and links in
+the published game. Retire those grants from ordinary play at integration.
+Keep historical comparisons clearly labelled. New combat and discovery
+work starts without placed relics.
 
 Keep ordinary combat viable without a particular discovery. The first
 playable Forge needs a broad pool with different viable combinations
@@ -338,11 +343,9 @@ what the player chooses to build next and whether the plans still differ
 at the finish. Avoid requiring a recipe manual or a visit for every drop.
 
 **Active ability direction.** Let an ordinary defence operate on its own.
-An occasional active intervention can turn a breach. Explore the placed
-relic owning the activation, with local investment influencing its power.
-Try local and remote rescue. Avoid max-level prerequisites and multiple
-charges from moving an object between beneficiaries. Energy ownership,
-repositioning, overlap, targeting, cost and recharge remain unsettled.
+An occasional active intervention can turn a breach. Try local and remote
+rescue. Avoid max-level prerequisites. Ownership, targeting, power, cost
+and recharge remain unsettled.
 
 ## Interface, art and sound
 
@@ -437,7 +440,7 @@ an equivalent restorable state. A seed alone cannot survive a generator change.
 | Tilesmith, collectible terrain, barriers, editor | Parked. Cell generation can proceed independently. | Players want to author whole challenges. First test a full map under the same route validation. |
 | Prospecting, digging, crystals, sockets and imprints | Rough ground and foundations cover expansion. Other rules parked. | Demonstrate a new placement choice that cannot emerge from exposure, adjacency or cost. |
 | Miners, ore, aspects, shards and permanent research | Parked. In-battle investment is a separate question. | A sacrifice for future runs improves this battle too. |
-| Doctrines, consumable loadouts, recipe order and rarity trees | Parked. Keep discovery and an occasional rescue as goals. | A missing decision survives the simpler relic tests. Show the added decision time and inventory burden. |
+| Doctrines, consumable loadouts, recipe order and rarity trees | Parked. Keep discovery and an occasional rescue as goals. | A missing decision survives the simpler discovery tests. Show the added decision time and inventory burden. |
 | Heat, Variants, alternate Cores, daily and endless challenges | Parked. Define the standard finish first. | Repeated full battles reveal demand for a named challenge. Protect victory on any optional continuation. |
 | Territorial competition, research arms race | Parked. Upgrading enemies in response to research could reward avoiding research. | Reconsider only with a fresh strategic brief that protects experimentation. |
 | Commercial model and additional platforms | No release commitment. | Review after the audience, distribution and benefits are clear. Protect fair play. |

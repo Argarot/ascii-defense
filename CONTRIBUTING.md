@@ -148,9 +148,10 @@ Read the PRD before the architecture; read this file before touching anything.
   passed a `prefer-const` that CI caught, and "the exit code was not actually
   checked" is a finding this project recorded nine separate times before the
   script existed.
-- **The balance gate is part of it** (`npm run balance`, a step of CI, half a
-  minute). Eighty of the app's own seeds a band, against
-  `packages/harness/balance/targets.json`. The bands record what the game
+- **The legacy balance gate is part of it** (`npm run balance`).
+  Its eighty seeds per band and `packages/harness/balance/targets.json`
+  cover the pre-redesign game. Use the [system review](docs/design/system-review.md)
+  for the current battle. The legacy bands record what the old game
   **is** — target met or not — so the gate is green on the day it is set and
   red the day the game moves: a curve nudged, a tower re-priced, a generator
   rule that shortens roads. **Red is a question, not a failure: if the move
@@ -512,6 +513,11 @@ a second half:
 > **Could a sweep, the lab, or the headless runner settle this?** Yes → it is
 > `scope` (go and measure) or `defect` (the number contradicts a stated
 > target). Only if **no rule and no measurement** can settle it is it a `call`.
+
+First ask whether the system still earns its place. When a reviewer finds
+a repeatable way to ignore it, follow the [challenge procedure](docs/design/system-review.md)
+before setting targets. Compare removing and replacing the system. A
+successful exploit is evidence even when every regression test passes.
 
 For balance, tuning, difficulty and dominance within an approved design,
 the dev states the target, derives the number and ships it with the evidence.
