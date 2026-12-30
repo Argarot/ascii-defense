@@ -109,16 +109,20 @@ export class Landscape {
 
   private sea(land: Site[]) {
     const w = this.world;
+    // A finer sheet samples the same swells. Measuring these in sheet
+    // columns used to replace the entire sea at each zoom threshold.
+    const pitch = 1 / w.density;
     for (let j = 0; j < w.rows; j++)
       for (let i = 0; i < w.cols; i++) {
+        const x = i * pitch, y = j * pitch;
         const band =
-          sin(j * 0.163 + i * 0.034) +
-          cos(i * 0.071 - j * 0.129) +
-          0.45 * sin(j * 0.061) +
-          0.36 * sin(i * 0.107 + j * 0.64);
-        const strength = min(1, min(i, w.cols - 1 - i) * 0.1, min(j, w.rows - 1 - j) * 0.09);
+          sin(y * 0.163 + x * 0.034) +
+          cos(x * 0.071 - y * 0.129) +
+          0.45 * sin(y * 0.061) +
+          0.36 * sin(x * 0.107 + y * 0.64);
+        const strength = min(1, min(i, w.cols - 1 - i) * pitch * 0.1, min(j, w.rows - 1 - j) * pitch * 0.09);
         const bg = mix(ocean, band > 0.9 ? 0x112d41 : band > -0.8 ? 0x0e2539 : 0x0a2035, strength);
-        const d = sin(i * 0.15 + j * 1.49) + cos(i * 0.14 - j * 1.43) + 0.33 * cos(j * 2 + i * 0.54);
+        const d = sin(x * 0.15 + y * 1.49) + cos(x * 0.14 - y * 1.43) + 0.33 * cos(y * 2 + x * 0.54);
         w.put(
           i,
           j,
@@ -314,21 +318,22 @@ export class Landscape {
     const w = this.world,
       t = ms * 0.03;
     for (const [i, j, phase] of this.ripples) {
-      const x = i + floor(2.5 * sin(0.055 * t + phase));
+      const x = i + floor(2.5 * w.density * sin(0.055 * t + phase));
       if (this.sites[w.ground[x + w.cols * j]]?.terrain === 'water')
         w.put(x, j, phase > 11 ? '~' : '\u2812', mix(0x126b93, 0xa6ffff, 0.51 + 0.43 * sin(0.088 * t + phase)));
     }
-    for (const [i, j, d, k] of this.falls) {
-      const y = j + (floor(t * 0.55 + k * 3) % d);
+    for (const [i, j, length, k] of this.falls) {
+      const y = j + (floor((t * 0.55 + k * 3) * w.density) % length);
       if (w.ground[i + y * w.cols] === -1) w.put(i, y, '\u2502', 0xd9ffff);
-      if (w.ground[i + (j + d) * w.cols] === -1)
-        w.put(i, j + d, floor(t / 3 + k) % 4 < 2 ? '~' : '\u2836', 0xbdfff7, 0x47abba);
+      if (w.ground[i + (j + length) * w.cols] === -1)
+        w.put(i, j + length, floor(t / 3 + k) % 4 < 2 ? '~' : '\u2836', 0xbdfff7, 0x47abba);
     }
     for (const [u, v] of this.spray) {
       const i = floor(u),
         j = floor(v);
-      if (w.ground[i + j * w.cols] === -1 && sin(t * 0.054 + u * 0.22 + v * 0.11) > 0.26)
-        w.put(i, j, '~', 0x43a0a3);
+      if (w.ground[i + j * w.cols] !== -1) continue;
+      const swell = sin(t * 0.054 + (u * 0.22 + v * 0.11) / w.density);
+      if (swell > 0.26) w.put(i, j, swell > 0.7 ? '~' : '\u2812', mix(0x165266, 0x5bb3ab, swell));
     }
   }
 }

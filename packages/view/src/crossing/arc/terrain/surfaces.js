@@ -26,8 +26,8 @@ function grade([lo, mid, hi], t) {
 }
 function cliffs(land, i, j, { s, wall: h, size, shore }, r) {
   const w = land.world;
-  const u=i/(land.density??1);
-  const seam = sin(u * 0.43 + s.y * 6) + cos(u * 1.03 + h * 0.21);
+  const u = i / w.density, v = h / w.density;
+  const seam = sin(u * 0.43 + s.y * 6) + cos(u * 1.03 + v * 0.21);
   if (!shore) {
     const sun = seam > -0.25;
     const lip = h === 1 && r > 0.09;
@@ -42,8 +42,8 @@ function cliffs(land, i, j, { s, wall: h, size, shore }, r) {
   }
   const fall = size > 1 && s.water > 0.6 && cos(u * 0.23 + sin(u * 0.09)) + 0.3 * cos(u * 0.58) < 0.28;
   if (fall) {
-    if (h === 1) land.falls.push([i, j, size - 1, i % 5]);
-    const light = 0.28 + r * 0.3 + 0.21 * cos(i * 2) + 0.13 * cos(i * 0.36) + (0.09 * h) / size;
+    if (h === 1) land.falls.push([i, j, size - 1, u % 5]);
+    const light = 0.28 + r * 0.3 + 0.21 * cos(u * 2) + 0.13 * cos(u * 0.36) + (0.09 * h) / size;
     w.put(
       i,
       j,
@@ -62,7 +62,8 @@ function cliffs(land, i, j, { s, wall: h, size, shore }, r) {
     bright = seam > 0;
   const split = seam > 1.25 || seam < -1.56;
   const bg = lip ? (bright ? 0x355853 : 0x1b3934) : bright ? 0x3c5063 : 0x1c3047;
-  const stripe = abs(sin(h * 0.64 + i * 0.11 + s.y * 1.9)) < 0.34;
+  // Let the vertical cracks interrupt the bedding on exposed rock.
+  const stripe = !split && abs(sin(v * 0.64 + u * 0.11 + s.y * 1.9 + 0.37 * cos(u * 0.49))) < 0.34;
   const mark = lip ? (r > 0.6 ? 'v' : ',') : stripe ? '_' : split ? '│' : r > 0.84 ? '/' : ' ';
   w.put(
     i,
@@ -137,11 +138,11 @@ export function finish(land, style, i, j, sample, slope) {
   const level =
     0.14 + s.light * 0.43 + 0.42 * z + stripes * 0.062 + min(0.32, max(-0.38, slope * 1.08)) - 0.4 * tree;
   const { grass, earth } = palette[style];
-  const bank = water + 0.027 * sin(i * 3 + j);
+  const bank = water + 0.027 * sin((i * 3 + j) / w.density);
   if (bank > 0.47) {
     const foam = bank < 0.57 || mass < 0.51;
     const shoal = bank < 0.71 || mass < 0.63;
-    if (!shoal && r > 0.9) land.ripples.push([i, j, i * 0.4 + j]);
+    if (!shoal && r > 0.9) land.ripples.push([i, j, (i * 0.4 + j) / w.density]);
     if (w.density >= 3) {
       const reflection = sin(45 * y + 15 * x + 1.6 * sin(5 * x + 8 * y));
       const glint = reflection > 0.79 && r > 0.33;

@@ -9,6 +9,7 @@ import { ray } from './rays';
 import { jet } from './water';
 import { field, frostAura } from './fields';
 import { explosive } from './explosives';
+import { stillImpact } from './impact';
 const { floor, round, max, cos, sin, abs } = Math;
 const palette = {
   gun: ray, cannon: ray, laser: ray, pump: jet, tesla: field, frost: field, mortar: explosive, missile: explosive,
@@ -21,7 +22,17 @@ export function brushes(world, d) {
   const screen = (p) => world.screen(p).map((x) => x * d);
   const dot = (layer, x, y, ch, fg, bg, depth) => layer.push({ x: floor(x), y: floor(y), ch, fg, bg, depth });
   const put = (x, y, ch, fg, bg, z) => dot(back, x, y, ch, fg, bg, z);
-  const dab = (layer) => (p, ch, fg, bg) => dot(layer, ...screen(p), ch, fg, bg, depth(...p));
+  const dab = (layer) => (p, ch, fg, bg, span = 1) => {
+    const [u, v] = screen(p);
+    const z = depth(...p);
+    if (span === 1) return dot(layer, u, v, ch, fg, bg, z);
+    // Use the same subdivided glyph as the walkers' running lights.
+    // Only key contacts keep their physical size on the finer sheets.
+    const left = round(u - span / 2), top = round(v - span / 2);
+    for (let b = 0; b < span; b++)
+      for (let a = 0; a < span; a++)
+        layer.push({ x: left + a, y: top + b, ch, fg, bg, depth: z, a, b, span });
+  };
   const line = (a, b, fg, bg, ch) => {
     const [x, y] = screen(a),
       [u, v] = screen(b),
@@ -92,11 +103,12 @@ function shadow(fx, s, gun) {
   }
 }
 
-export function effects(fx, land, reel, style, tick) {
+export function effects(fx, land, reel, style, tick, still = false) {
   for (const e of reel.events) {
     const age = (tick - e.tick) / HZ;
     if (age < 0 || age > e.flight + 0.65) continue;
-    palette[e.kind](fx, volley(e, land, style, tick));
+    if (still) stillImpact(fx, e, age - e.flight);
+    else palette[e.kind](fx, volley(e, land, style, tick));
   }
 }
 
@@ -151,7 +163,7 @@ export function renderField(view, land, state) {
     const image = model(gun.kind, gun.branch, style, angle, kick, time, d, charge);
     weapons.push({ x, y, image, order: depth(s.x, s.y, s.z) });
   }
-  if (live && !state.still) effects(fx, land, reel, style, tick);
+  if (live) effects(fx, land, reel, style, tick, state.still);
   const cells = fx.ground;
   if (state.shadows) for (const c of state.shadows) cells.push(c);
   for (const p of weapons.sort((a, b) => a.order - b.order)) place(cells, p.image, p.x, p.y, d, p.order, true);

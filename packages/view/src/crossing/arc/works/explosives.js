@@ -1,3 +1,5 @@
+import { impact } from './impact';
+
 // Each flight, ejection and cloud is sampled from shot age. Pausing,
 // seeking and changing glyph density all preserve particle trajectories.
 const { min, max, floor, sin, cos, hypot, abs } = Math;
@@ -182,8 +184,26 @@ function guided(fx, e, t, x, y, a, b, depth) {
   pixel(tip, 0, '*', jet[4]);
 }
 
+// Index the exhaust by when it left the motor. A plume remains over
+// that point on the flight path as the missile turns or detonates.
+function exhaust(fx, e, t, rocket) {
+  const step = rocket ? 0.023 : 0.018;
+  const count = rocket ? 16 : 6;
+  const last = floor(t / step);
+  for (let i = max(0, last - count + 1); i <= last && i * step < 1; i++) {
+    const u = i * step;
+    const life = (t - u) / (count * step);
+    const seed = e.id * 79 + i;
+    const p = track(e, u, rocket);
+    p[2] += life * (0.065 + 0.095 * fx.random(seed));
+    if (rocket && i % 4 === 0)
+      puff(fx, p, 0.49 + life * 0.66, 0.35 + life * 0.48, seed, 0, 0.28 + life * 0.72, jet, soot);
+    else fx.point(p, life > 0.5 ? '.' : ',', rocket ? soot[3] : life > 0.5 ? dust[2] : powder[3]);
+  }
+}
+
 function airborne(fx, e, t, rocket) {
-  const { d, screen, point, put, random } = fx;
+  const { d, screen, put } = fx;
   const head = track(e, t, rocket);
   const depth = fx.depth(...head);
   const [x, y] = screen(head);
@@ -194,18 +214,6 @@ function airborne(fx, e, t, rocket) {
     b = (y1 - y0) / length;
   const fire = rocket ? jet : powder;
   const pixel = (u, v, ch, fg, bg) => put(x + (a * u - b * v) * d, y + (b * u + a * v) * d, ch, fg, bg, depth);
-  // Dissipating exhaust. Small gaps reveal the action behind the trail.
-  const n = rocket ? 16 : 6;
-  for (let j = n; j > 0; j--) {
-    const u = t - j * (rocket ? 0.023 : 0.018);
-    if (u < 0) continue;
-    const p = track(e, u, rocket);
-    const grain = random(e.id + j * 27);
-    p[2] += (grain - 0.4) * j * 0.011;
-    if (rocket && j % 4 === 0)
-      puff(fx, p, 0.52 + j * 0.035, 0.38 + j * 0.024, j, 0, 0.27 + j * 0.043, jet, soot);
-    else point(p, j > n / 2 ? '.' : ',', rocket ? soot[3] : dust[3]);
-  }
   if (rocket) guided(fx, e, t, x, y, a, b, depth);
   else {
     // A dark iron ball with a brass cap and a burning fuse.
@@ -233,6 +241,10 @@ function airborne(fx, e, t, rocket) {
       pixel(-1.353, 0.125 * sin(31 * t), '✧', fire[4]);
       pixel(-1.537, -0.186 * cos(19 * t), '·', fire[2]);
     }
+    // The fuse streams away from the cap through the top of the arc.
+    const flame = 0.45 + 0.21 * sin(37 * t);
+    for (let i = 0; i < flame * d; i++)
+      pixel(-1.13 - i / d, 0.09 * sin(29 * t + i), '+', fire[3], fire[1]);
     pixel(-1.13, 0, '*', fire[4], fire[1]);
   }
   fx.under([head[0], head[1], 0.025], '_', soot[0]);
@@ -240,6 +252,28 @@ function airborne(fx, e, t, rocket) {
     const length = rocket ? 0.078 : 0.042;
     for (const s of [-1, 1])
       fx.under([head[0] + e.axis[0] * s * length, head[1] + e.axis[1] * s * length, 0.026], '─', soot[1]);
+  }
+}
+
+// A fast, broken pressure wave skims the ground ahead of the much
+// slower rolling dust. Only payloads with splash get a footprint.
+function shockwave(fx, { blast, end, radius, id }, dt, fire) {
+  if (!radius || dt <= 0 || dt >= 0.32) return;
+  const [x, y] = blast ?? end;
+  const t = dt / 0.32;
+  const reach = radius * (1 - (1 - min(1, 1.25 * t)) ** 2);
+  const count = 10 + floor(4 * radius);
+  const step = 2 * Math.PI / count;
+  const rim = (a) => [x + reach * cos(a), y + reach * sin(a), 0.029];
+  for (let i = 0; i < count; i++) {
+    const grain = fx.random(id * 61 + i);
+    if (t > 0.61 + 0.39 * grain) continue;
+    const a = step * i + id;
+    const arc = step * (0.82 + 0.14 * grain) * (1 - t * t);
+    const ink = t < 0.29 ? fire[4] : t < 0.51 ? fire[3] : dust[3];
+    fx.line(rim(a), rim(a + arc), ink, t < 0.23 ? fire[2] : undefined);
+    const r = reach * (0.87 + grain * 0.1);
+    fx.under([x + r * cos(a), y + r * sin(a), 0.024], t < 0.5 ? '~' : '·', dust[3]);
   }
 }
 
@@ -293,6 +327,7 @@ function detonate(fx, e, dt, rocket) {
   const radius = e.radius;
   const seed = e.id * 13;
   const rise = rocket ? 1.39 : 0.86;
+  shockwave(fx, e, dt, fire);
   if (!rocket) rollingDust(fx, e, dt);
   // Loose debris starts low, leaves the hot core, and falls under gravity.
   // Its horizontal reach belongs to the actual hit area.
@@ -354,8 +389,9 @@ function detonate(fx, e, dt, rocket) {
   if (t < 0.48) {
     puff(fx, [x, y, z + 0.08 + 0.32 * t], 1.09, 0.78, seed, 1.24 - t * 1.3, t * 2.08, fire, smoke);
   }
-  if (dt > 0.18) return;
   for (const [i, hit] of e.hits.entries()) {
+    impact(fx, hit, dt, seed + i);
+    if (dt > 0.18) continue;
     const [u, v, w] = hit.to;
     const spark = hit.hit === 'shield' || hit.hit === 'break' ? 0xb2ebff : fire[4];
     fx.mark([u + sin(i) * dt, v + cos(i) * dt, w + 0.24 + dt], dt < 0.066 ? '*' : '+', spark);
@@ -366,6 +402,7 @@ export function explosive(fx, event) {
   if (event.age < 0) return;
   const rocket = event.kind === 'missile';
   const dt = event.age - event.flight;
+  exhaust(fx, event, event.age / event.flight, rocket);
   if (dt < 0) {
     launch(fx, event, rocket);
     airborne(fx, event, event.age / event.flight, rocket);

@@ -1,3 +1,5 @@
+import { impact } from './impact';
+
 const { abs, sin, cos, floor, ceil, max, min, hypot } = Math;
 const white = 0xfffbe0,
   straw = 0xffd56a,
@@ -15,13 +17,14 @@ const offset = ([x, y, z], [u, v], a, b, h) => [x + u * a - v * b, y + v * a + u
 // Most of the impact sits behind the victim. A single sharp chip and
 // the tips of a few sparks can cross its silhouette as they fly clear.
 function strike(fx, hit, t, axis, seed, beam, primary) {
+  impact(fx, hit, t, seed);
   if (t < 0 || t > 0.27) return;
   const { to, hit: result } = hit;
   const blocked = result === 'shield' || result === 'break';
   const tint = blocked ? shield : beam ? mint : straw;
-  const count = result === 'break' || result === 'kill' ? 7 : primary ? 5 : 3;
+  const count = primary && result === 'hit' ? 5 : 3;
   if (t < 0.068)
-    fx.mark(offset(to, axis, -0.035, 0, 0.14), '✧', white, blocked ? 0x348dc2 : beam ? jade : amber);
+    fx.mark(offset(to, axis, -0.035, 0, 0.14), '✧', white, blocked ? 0x348dc2 : beam ? jade : amber, fx.d / 2);
   if (fx.d === 6 && t < 0.115 && (primary || result === 'break')) {
     const p = offset(to, axis, -0.035, 0, 0.14);
     const span = 0.098 * (1 - t / 0.115);
@@ -58,17 +61,37 @@ function strike(fx, hit, t, axis, seed, beam, primary) {
   }
 }
 
+// Pierce splits at the primary contact. Each fragment follows its own
+// recorded neighbour, even if it lies behind or beside the first one.
+// Its cooling streak outlasts the short hop at double speed.
+function fragment(fx, from, to, t, axis) {
+  const x = to[0] - from[0], y = to[1] - from[1];
+  const length = hypot(x, y);
+  if (length < 0.001) return axis;
+  const aim = [x / length, y / length];
+  if (t >= 0 && t < 0.14) {
+    const head = clamp(t / 0.04);
+    const tail = clamp((t - 0.044) / 0.096);
+    const tip = fx.lerp(from, to, head);
+    const bright = t < 0.077;
+    fx.line(fx.lerp(from, to, tail), tip, bright ? white : straw, bright ? amber : undefined);
+    if (head < 1) fx.mark(tip, '•', white, straw, fx.d / 2);
+  }
+  return aim;
+}
+
 function round(fx, event) {
   const { age, from, end, axis, branch, id, hits } = event;
-  if (age > 0.434) return;
+  if (age > 0.48) return;
   const distance = hypot(end[0] - from[0], end[1] - from[1], end[2] - from[2]);
   const travel = 0.082 + 0.038 * clamp(distance / 3);
   const t = age / travel;
   if (age < 0.069) {
     const r = 1 - age / 0.069;
-    for (const k of [-1, 1]) {
-      fx.line(from, offset(from, axis, 0.145 * r, k * 0.12 * r, 0.072 * r), straw);
-    }
+    const tip = offset(from, axis, 0.264 * r, 0, 0);
+    for (const k of [-1, 1])
+      fx.line(from, offset(from, axis, 0.145 * r, k * 0.12 * r, 0.072 * r), straw, r > 0.54 ? amber : undefined);
+    fx.line(from, tip, white, straw);
     fx.point(from, '*', white, amber);
   }
   if (fx.d === 6 && age < 0.21) {
@@ -85,6 +108,8 @@ function round(fx, event) {
     const head = fx.lerp(from, end, t);
     const heel = fx.lerp(from, end, max(0, t - span));
     const neck = fx.lerp(heel, head, 0.54);
+    const wake = fx.lerp(from, end, max(0, t - 2 * span));
+    fx.line(wake, heel, branch === 'shatter' ? shield : amber);
     if (fx.d === 6) {
       for (const side of [-1, 1]) {
         const h = side * 0.027;
@@ -96,15 +121,13 @@ function round(fx, event) {
     }
     fx.line(heel, neck, straw, amber);
     fx.line(neck, head, white, straw);
-    fx.point(head, '◆', white, straw);
+    fx.point(head, '◆', white, straw, fx.d / 2);
     if (branch === 'shatter') fx.point(heel, '*', shield, 0x458cba);
   }
   for (let k = 0; k < hits.length; k++) {
     const elapsed = age - travel;
-    if (k && elapsed >= 0 && elapsed < 0.04) {
-      fx.point(fx.lerp(end, hits[k].to, elapsed / 0.04), '•', white, straw);
-    }
-    strike(fx, hits[k], elapsed - (k ? 0.04 : 0), axis, id * 31 + k, false, k === 0);
+    const direction = k ? fragment(fx, end, hits[k].to, elapsed, axis) : axis;
+    strike(fx, hits[k], elapsed - (k ? 0.04 : 0), direction, id * 31 + k, false, k === 0);
   }
 }
 
@@ -213,15 +236,8 @@ function lance(fx, event, front) {
     for (let k = left; k <= right; k++) {
       const dist = abs(k + 0.5 - row);
       const core = dist < 0.44 * radius || k === j;
-      const paper = core
-        ? release < 0.28
-          ? hot
-          : release < 0.68
-            ? mint
-            : emerald
-        : dist < radius * 0.8
-          ? emerald
-          : jade;
+      const paper = core ? (hump > 0.54 ? hot : release < 0.54 ? mint : emerald)
+        : dist < radius * 0.8 ? emerald : jade;
       fx.put(
         horizontal ? a : k,
         horizontal ? k : b,
@@ -253,19 +269,18 @@ function beam(fx, event) {
   if (age > 0.5) return;
   const front = clamp(age / 0.052);
   if (branch === 'sweep' && age < 0.25) {
-    // The two outer lenses leave slim, intermittent curtains flanking
-    // the main beam. They share its firing clock.
+    // The wings open just past the outer lenses, then run parallel to
+    // the central beam, tracing the two edges of Sweep's wider strip.
     for (const side of [-1, 1]) {
-      const start = offset(from, axis, -0.07, side * (0.437 + 0.071) * 0.735, 0),
-        stop = offset(end, axis, 0, side, 0);
+      const start = offset(from, axis, -0.07, side * (0.437 + 0.071) * 0.735, 0);
+      const wing = (t) => offset(fx.lerp(from, end, t), axis, 0, side, 0);
+      const edge = wing(0.12);
+      const tint = age < 0.14 ? mint : jade;
+      fx.line(start, fx.lerp(start, edge, min(1, front / 0.12)), tint);
       for (let n = 0; n < 4; n++) {
         const part = (n * 0.25 + age * 1.3) % 1;
-        if (part < front)
-          fx.line(
-            fx.lerp(start, stop, part),
-            fx.lerp(start, stop, min(front, part + 0.122)),
-            age < 0.14 ? mint : jade,
-          );
+        if (part < front && part >= 0.12)
+          fx.line(wing(part), wing(min(front, part + 0.122)), tint);
       }
     }
   }
@@ -279,7 +294,7 @@ function beam(fx, event) {
     fx.point(from, '✧', hot, mint);
   }
   // Ionised fragments slide off the pulse, then separate and cool.
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 9; i++) {
     const n = id * 17 + i;
     const start = fx.random(n) * 0.8;
     const t = (age - start * 0.05 - fx.random(n + 25) * 0.19) / 0.23;
@@ -291,21 +306,27 @@ function beam(fx, event) {
   const distance = max(0.1, hypot(end[0] - from[0], end[1] - from[1]));
   for (let i = 0; i < hits.length; i++) {
     const hit = hits[i];
+    const primary = i === (event.primary ?? 0);
     const pos = clamp(((hit.to[0] - from[0]) * axis[0] + (hit.to[1] - from[1]) * axis[1]) / distance);
     const contact = age - pos * 0.052;
-    if (contact >= 0 && contact < 0.125) {
-      // A short, cooling ablation plume joins a walker to the elevated
-      // optical axis. Never tilt the long lens to meet an offset target.
+    if (contact >= 0 && contact < 0.165) {
+      // A bright notch on the raised beam vents towards each actual
+      // contact. Focus pinches two strands onto its one amplified hit.
       const p = fx.lerp(from, end, pos);
       const top = offset(hit.to, axis, 0, 0, 0.14);
-      if (fx.d === 6 && contact < 0.092) {
-        const fork = fx.lerp(p, top, 0.42 + contact * 5.2);
-        for (const side of [-1, 1])
-          fx.line(fork, offset(top, axis, 0.072, side * 0.084, 0.042), emerald);
+      const focus = primary && branch === 'focus';
+      const u = contact / 0.165;
+      const source = fx.lerp(p, top, u * u);
+      const span = (focus ? 0.25 : 0.136) * (1 - u);
+      for (const side of [-1, 1]) {
+        const lip = offset(p, axis, 0, span * side, 0.06 * side * (1 - u));
+        fx.line(p, lip, u < 0.42 ? hot : mint);
+        if (focus) fx.line(lip, top, mint, u < 0.56 ? jade : undefined);
       }
-      fx.line(fx.lerp(p, top, contact / 0.125), top, contact < 0.058 ? mint : jade);
+      fx.line(source, top, u < 0.5 ? hot : mint, u < 0.48 ? emerald : undefined);
+      fx.point(p, focus ? '◆' : '✧', hot, u < 0.63 ? jade : undefined, fx.d / 2);
     }
-    strike(fx, hit, contact, axis, id * 37 + i, true, i === 0);
+    strike(fx, hit, contact, axis, id * 37 + i, true, primary);
   }
 }
 

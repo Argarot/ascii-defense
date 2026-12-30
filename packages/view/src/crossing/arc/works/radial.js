@@ -130,15 +130,19 @@ export function tesla({ tube, rod, box, mark, branch, style, kick, time, detail,
 // The refrigeration plant runs continuously, including between hits.
 // Alternating prism faces repeat every third turn. The outer jaws
 // counter-rotate on a separate bearing while the coolant tanks stay put.
-export function frost({ tube, rod, box, panel, mark, branch, style, time, detail, close }) {
+export function frost({ tube, rod, box, panel, mark, branch, style, time, kick, detail, close }) {
   const deep = branch === 'deep';
   const shards = branch === 'shards';
   const forge = style === 'forge';
   const phase = (time * turn) / 3;
   const lift = 0.066 * sin(phase);
+  // A discharge opens the chuck around the spinning crystal. Each jaw
+  // pivots at its knuckle so the crystal and contact origin stay put.
+  const flash = kick > 0.4;
+  const c = cos(0.28 * kick), s = sin(0.28 * kick);
   tube(axis(0), axis(0.145), 0.38, 'dark', 0.345, 8);
   tube(axis(0.14), axis(0.204), 0.354, forge ? 'trim' : 'silver', 0.381, 8);
-  tube(axis(0.205), axis(0.27), 0.284, 'energy', 0.226, 8);
+  tube(axis(0.205), axis(0.27), 0.284, flash ? 'hot' : 'energy', 0.226, 8);
   tube(axis(0.272), axis(0.3), 0.182, 'bore', 0.195, 8);
   const width = deep ? 0.261 : 0.191;
   const waist = (deep ? 0.755 : 0.67) + lift;
@@ -161,7 +165,7 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
   const facet = (i) => radial(edge + (i * turn) / 6, width, waist);
   for (let i = 0; i < 6; i++) {
     panel([facet(i), facet(i + 1), tip], i % 2 ? 'energy' : 'body');
-    panel([facet(i + 1), facet(i), heel], i % 2 ? 'body' : 'energy');
+    panel([facet(i + 1), facet(i), heel], i % 2 ? 'body' : flash ? 'hot' : 'energy');
     if (close) {
       // Split the cut at the waist. Reflected strokes slide up the
       // far facet as the crystal turns, leaving the outline clean.
@@ -187,6 +191,10 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
     const r = 0.312;
     const foot = radial(a, 0.191, 0.124);
     const knuckle = radial(a, r, 0.34);
+    const jaw = (radius, z) => {
+      const x = radius - r, y = z - 0.34;
+      return radial(a, r + x * c + y * s, 0.34 + y * c - x * s);
+    };
     if (forge) {
       rod(foot, knuckle, 0.079, 'copper');
       tube(knuckle, radial(a, r, 0.447), 0.096, 'trim', 0.069, 6);
@@ -195,13 +203,13 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
       box(radial(a, r + 0.054, 0.313), [0.23, 0.164, 0.105], 'body', 1.03, a);
     }
     if (shards) {
-      const point = radial(a, 0.554, 0.817);
+      const point = jaw(0.554, 0.817);
       tube(knuckle, point, 0.134, 'body', 0, 4);
       const shoulder = radial(a + 0.25, r + 0.078, 0.355);
-      panel([radial(a, r + 0.118, 0.297), shoulder, point], 'energy');
+      panel([radial(a, r + 0.118, 0.297), shoulder, point], flash ? 'hot' : 'energy');
       if (detail) rod(shoulder, point, 0.017, 'hot');
     } else if (!deep) {
-      tube(knuckle, radial(a, r + 0.097, 0.625), 0.095, 'body', 0, 4);
+      tube(knuckle, jaw(r + 0.097, 0.625), 0.095, flash ? 'energy' : 'body', 0, 4);
     }
     if (detail) {
       // Each jaw has a short piston anchored to the drum.
@@ -215,8 +223,8 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
       rod(anchor, radial(a, 0.45, 0.289), 0.021, 'copper');
       mark(anchor, '+', 'hot');
       if (shards) {
-        rod(radial(a, 0.419, 0.427), radial(a, 0.51, 0.657), 0.014, 'copper');
-        mark(radial(a, 0.531, 0.747), '✧', 'hot');
+        rod(jaw(0.419, 0.427), jaw(0.51, 0.657), 0.014, 'copper');
+        mark(jaw(0.531, 0.747), '✧', 'hot');
       }
     }
   }
@@ -227,7 +235,10 @@ export function frost({ tube, rod, box, panel, mark, branch, style, time, detail
       tube(port(0.16), port(0.33), 0.138, 'steel', 0.123);
       tube(port(0.33), port(0.702), 0.129, 'body');
       tube(port(0.702), port(0.797), 0.144, 'trim', 0.103);
-      tube(port(0.797), port(0.857), 0.095, 'energy', 0.064);
+      // The two pressure relief valves lift together on Deep Chill.
+      const valve = 0.797 + 0.1 * kick;
+      if (kick) tube(port(0.79), port(valve), 0.058, 'dark');
+      tube(port(valve), port(valve + 0.06), 0.095, flash ? 'hot' : 'energy', 0.064);
       const elbow = radial(a, 0.491, 0.572);
       rod(radial(a, 0.433, 0.26), elbow, 0.038, 'dark');
       rod(elbow, port(0.697), 0.038, 'dark');
