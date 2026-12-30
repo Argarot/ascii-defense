@@ -222,7 +222,8 @@ or spread it across the road to catch runners. Compare a free targeting
 order with a lasting change to the machine. D119's second fork is under
 review because the Forge could take over some of that decision.
 
-**When evaluating a discovery candidate.** Start without placed relics. Repeat one
+**Later validation, after REL.0.** When a playable candidate exists and
+the outcome could change the decision, start without placed relics. Repeat one
 shopping list across all three populations, then permit different branches and site
 choices, then all available tools. Log first breach, Core health, spend,
 exposure and late replacement. Bring back one decision that saves a run
@@ -282,12 +283,12 @@ commitment would buy.
 | RUN.1 | Production approval | Extend the opening, middle and finish in playable groups of waves. Keep a clear finale in every build. | Mark when a new threat, purchase or discovery changes a plan. Cut empty time and repeated chores. Test the duration assumption at actual speeds. |
 | WORLD.1 | Stable generator and readable threat preview | Give a second recognisable region a distinct enemy mix. Use existing behaviours first and show the difference before commitment. | Hold roster and offers steady. If players ignore the region, strengthen its encounter identity before making damage depend on climate. |
 | WORLD.2 | WORLD.1, MAP.4 | Consider one local interaction with a visible feature, with a preview that explains the change. | Skip the rule if it only gives one weapon a compulsory square. Retain scenic landmarks without a stat table. |
-| SET.1 | READ.1, RUN.1 | Fill uncovered tactical roles individually. Play through a full battle with each new fork, body, relic or boss. Update the Forge, manual and visual cues with the content. | A new item needs an identifiable use, failure, partner and an encounter where another choice is better. Merge overlapping roles. |
+| SET.1 | READ.1, RUN.1 | Fill uncovered tactical roles individually. Play through a full battle with each new fork, body, discovery or boss. Update the Forge, manual and visual cues with the content. | A new item needs an identifiable use, failure, partner and an encounter where another choice is better. Merge overlapping roles. |
 | SHELL.1 | First destination worth revisiting | Connect separate menu screens, battle, Forge, manual, settings and results. Provide a quick path back to play. Add a chosen launch screen when needed. | Count steps from cold start, loss and interrupted play. Keep a new island one deliberate action away from the result. |
 | LEARN.1 | First full opening | Teach building, first launch, shield behaviour, fork and first discovery at the moment each matters. Give repeat players a shortcut. | Observe first play without telling anyone what to press. Repair the first point of confusion and repeat with a fresh player. |
 | FEEL.1 | Stable encounter cues | Finish moving parts, enemy tells, biome landmarks and close-up detail alongside their busiest scene. Try sound for purchase, impact, danger and success, with mute. | Compare muted, reduced-motion and normal play. An audio cue can draw attention. The consequence must still be visible. |
 | RESULT.1 | RUN.1, SHELL.1 | Explain how the Core fell, decisive wave, build and turning point. Preserve retry and a fresh island. | Before offering advice, ask what the player would change. If the conclusion is simply “grind”, investigate the battle. |
-| BAL.1 | Stable full battle | Establish the Standard baseline, then test a harder experience against the same strategies. Preview what changes. | Test repeated favourites, distributed play, concentration, late pivots and exceptional no-relic clears. Adjust encounters before adding another difficulty. |
+| BAL.1 | Stable full battle | Establish the Standard baseline, then test a harder experience against the same strategies. Preview what changes. | Test repeated favourites, distributed play, concentration, late pivots and wins without using discoveries. Adjust encounters before adding another difficulty. |
 | ALPHA | Complete journey | Put a stable build in front of newcomers and experienced tower-defence players. Keep a known good version and a feedback route. | Observe an unaided loss and voluntary retry. Record quits, confusion and saturated strategies too. Decide which gaps block release. |
 
 **Content planning.** Build a coverage table before committing a quantity.
@@ -353,7 +354,7 @@ people. A tool passing its own scenario is engineering evidence.
 | Space | Tile and cell distributions, then two openings on one island | Fit area, usable sites, time in range, first breach and dead space | Keep coast and tune roads, or revise composition before more weapons. |
 | Agency | Fixed list, changed branches, then unrestricted purchases across three populations | Threat identified, decision time, remaining HP, spend, outcomes that flipped in either direction | Revise opponent demands or branch behaviour. Do not tune only mean win rate. |
 | Pivot | Early specialist, late new tower, sold-and-replaced veteran | XP, effective investment, time to contribute and recovery location | Change growth, income or sale cost one at a time. |
-| Discovery | Expected offer, alternative, complete miss | Plan before and after, link placement, missed synergy, reason to keep playing | Rework pool or prerequisites if missing one piece removes every plan. |
+| Discovery | Expected offer, alternative, complete miss | Plan before and after, next purchase, missed synergy, reason to keep playing | Rework pool or prerequisites if missing one piece removes every plan. |
 | Readability | Muted fight, ordinary and high speed, near and far zoom, tablet and desktop | First cue recognised, mis-taps, overdraw, time until the road clears | Quiet competing effects or improve previews before adding detail. |
 | Retention | Same-island retry versus new island, with and without a persistent reward | Actual voluntary retry, changed decision, quit point, later reliance on favourites | Revisit battle variety if rewards alone drive repetition. |
 
@@ -368,7 +369,7 @@ before tuning. Promote confirmed defects to regression cases. See the
 | Signal | First response | Protect |
 | --- | --- | --- |
 | Scope grows faster than player decisions | Remove duplicate economic layers, setup menus and recipes. Keep optional worlds and modes parked. | A strong standalone battle and a quick retry. |
-| Islands look different but always play alike | Compare exposure maps and useful link clusters before spending art effort on new biomes. | Distinct opportunities and an intelligible route. |
+| Islands look different but always play alike | Compare exposure maps and useful firing positions before spending art effort on new biomes. | Distinct opportunities and an intelligible route. |
 | One favourite build wins everywhere | Repeat a counterexample with a different formation and the same money. | Favourite families can survive through changed branches. |
 | Rare builds are spectacular but unreadable | Reduce simultaneous motion and show combined effects on inspection. | Clearly seen threats, intervention and relief. |
 | Content takes longer than planned | Reduce the number of families, regions and modes. Preserve representative encounters and visual finish for those kept. | Complete decisions, access and reliability. |

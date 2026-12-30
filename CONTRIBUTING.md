@@ -33,7 +33,8 @@ Read the following before development.
    holding the whole of it.
 
 Everything else is reference: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it is built,
-[docs/CATALOGUE.md](docs/CATALOGUE.md) (generated) for what is in it today.
+[current combat](packages/engine/src/crossing/) for live rules and
+[docs/CATALOGUE.md](docs/CATALOGUE.md) for generated legacy data.
 
 ---
 

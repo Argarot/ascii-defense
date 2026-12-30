@@ -81,7 +81,7 @@ Check the current product rules before applying a legacy constraint.
 | How do we deliver an approved tower? | [Tower delivery workflow](docs/design/add-tower.md). The lead assigns combat, art, interface and independent checks. Run the registry tests and tablet checks before shipping. |
 | How should a new enemy look and move? | [Enemy art guide](docs/design/enemy-art.md) with the reference sheet, palette and replay. Use alongside [battlefield direction](docs/design/visual-direction.md). |
 | What alternatives or measurements informed the choice? | [Design notes](docs/design/) and [lab results](docs/lab/) |
-| How is it built? | [Architecture](docs/ARCHITECTURE.md) and [generated catalogue](docs/CATALOGUE.md) |
+| How is it built? | [Architecture](docs/ARCHITECTURE.md) and [current combat](packages/engine/src/crossing/). The [generated catalogue](docs/CATALOGUE.md) covers legacy data. |
 | What actually shipped? | The merged tree, release or deployed build. Verify the relevant version. |
 
 ## Who decides

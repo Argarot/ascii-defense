@@ -22,7 +22,7 @@ When continuing, do only the two things that fall due regardless of who is
 reading, then build:
 
 1. **Review unresolved decisions** (step 2). Keep dependent work on hold.
-2. **`npm run gate` on a clean, synced `main`** (step 3) — skip it only if the
+2. For code changes, **`npm run gate` on a clean, synced `main`** (step 3) — skip it only if the
    wrap's own final gate ran minutes ago on the same commit.
 
 Proceed with the agreed work once the checks pass. Flag changes that affect
@@ -53,7 +53,8 @@ to route the task, then read the following in order.
    reason to skim.
 
 Everything else is reference, opened when the work needs it: ARCHITECTURE for
-how it is built, CATALOGUE (generated) for what is in it right now.
+how it is built, [Crossing](../../../packages/engine/src/crossing/) for
+live combat, CATALOGUE for generated legacy data.
 
 ## 2. Review open decisions
 

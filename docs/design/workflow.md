@@ -155,3 +155,11 @@ work include unfinished branches and integration order. A new reader should
 be able to identify what they can do now, what would stop them and how
 they will verify success. If they cannot, fix the instruction or example
 that failed before relying on the next chat.
+
+**Test the handoff when this process changes.** Ask a reader with only
+the tracked tree to handle a vague restart, a clear next assignment and
+an approved build with an attractive out-of-scope suggestion. Ask what
+they would remove after a retirement and how they would prove it is gone.
+Check their answers against the recorded boundaries before giving hints.
+This tests whether the instructions travel. Verify real delivery on the
+next comparable increment.
