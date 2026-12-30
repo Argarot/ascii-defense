@@ -13,7 +13,10 @@ const problems = [];
 // Validate the input to the live tracker check even on CI without credentials.
 commissions(read('docs/ROADMAP.md'));
 const guides = ['README.md', 'AGENTS.md', 'CONTRIBUTING.md', '.github/pull_request_template.md'];
-for (const name of ['project-start', 'design-review', 'playtest', 'triage', 'release', 'wrap']) {
+for (const file of readdirSync(resolve(root, 'docs/lab'))) {
+  if (/^overnight(-[a-z]+)?\.md$/.test(file)) guides.push('docs/lab/' + file);
+}
+for (const name of ['project-start', 'design-review', 'playtest', 'overnight', 'triage', 'release', 'wrap']) {
   const file = '.agents/skills/' + name + '/SKILL.md';
   if (!existsSync(resolve(root, file))) {
     problems.push('Missing ' + file);
