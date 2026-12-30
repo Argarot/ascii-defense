@@ -1,21 +1,16 @@
----
-name: triage-round
-description: Sort an incoming round of feedback from Daniil — a thought dump, a playtest list, a stranger-test scorecard — into defects, calls and scope before any of it is worked. Run it the moment a numbered list arrives, and at the start of any session that begins with one.
----
-
 # Triage the round
 
-Apply the [workflow](../../../docs/design/workflow.md) first. Separate
+Apply the [workflow](../design/workflow.md) first. Separate
 thinking aloud from actionable reports, requests and decisions. The lead
 can decline or park suggestions with reasons. Triage the remaining work.
 Reuse the current issue for details inside an approved commission.
 
 A round of feedback arrives as prose in Daniil's numbering. Worked as prose,
 every item costs him the same attention — and most of them should cost him
-none. This skill is the intake: it sorts the round, opens the tracker's
+none. This procedure is the intake: it sorts the round, opens the tracker's
 items, groups related questions and starts independent work.
 
-Rules 1–3 of [CONTRIBUTING.md §6](../../../CONTRIBUTING.md)
+Rules 1–3 of [CONTRIBUTING.md §6](../../CONTRIBUTING.md)
 are what this executes. Read them if any judgement below is unclear.
 
 **Do not begin any fix before the whole round is sorted.** Sorting takes

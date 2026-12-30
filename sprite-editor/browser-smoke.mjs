@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const url = process.env.SPRITE_EDITOR_URL ?? 'http://127.0.0.1:5198/sprite-editor/';
 const screenshotPath = process.env.SPRITE_EDITOR_SCREENSHOT;
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(10000);
 const failures = [];

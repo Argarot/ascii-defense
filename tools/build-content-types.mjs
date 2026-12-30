@@ -7,7 +7,7 @@
  * source of truth and nothing needs resolveJsonModule or cross-rootDir JSON
  * imports.
  *
- * Usage: node tools/build-content-types.mjs
+ * Usage: node tools/build-content-types.mjs [--check]
  */
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
@@ -16,7 +16,9 @@ import { compile } from 'json-schema-to-typescript';
 const SCHEMA_DIR = 'packages/content/schema';
 const OUT_DIR = 'packages/content/src/generated';
 
-mkdirSync(OUT_DIR, { recursive: true });
+const check = process.argv.includes('--check');
+if (!check) mkdirSync(OUT_DIR, { recursive: true });
+const stale = new Set(check ? readdirSync(OUT_DIR).filter(file => file.endsWith('.ts')) : []);
 
 const files = readdirSync(SCHEMA_DIR)
   .filter((f) => f.endsWith('.schema.json'))
@@ -39,6 +41,19 @@ for (const file of files) {
 /** The schema itself, for runtime validation. Same source as the type above. */
 export const ${constName} = ${JSON.stringify(schema, null, 2)} as const;
 `;
-  writeFileSync(join(OUT_DIR, `${name}.ts`), body);
-  console.log(`generated ${OUT_DIR}/${name}.ts`);
+  const target = `${name}.ts`;
+  const path = join(OUT_DIR, target);
+  if (check) {
+    if (!stale.delete(target) || readFileSync(path, 'utf8') !== body) {
+      console.error(`Missing or outdated: ${path}. Run node tools/build-content-types.mjs`);
+      process.exitCode = 1;
+    }
+  } else {
+    writeFileSync(path, body);
+    console.log(`generated ${path}`);
+  }
+}
+for (const file of stale) {
+  console.error(`Obsolete generated type: ${join(OUT_DIR, file)}`);
+  process.exitCode = 1;
 }

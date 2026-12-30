@@ -80,7 +80,7 @@ const review = /\*\*Last design review: (\d{4}-\d{2}-\d{2}), after done row (\d+
 if (!review) problems.push('ROADMAP: no "**Last design review: <date>, after done row <N>.**" line (CONTRIBUTING sec 6, rule 8)');
 else {
   const since = roadmap.split('\n').map((l) => /^\| ~~(\d+)~~ \|/.exec(l)).filter((m) => m && Number(m[1]) > Number(review[2])).length;
-  if (since > REVIEW_EVERY) problems.push(`a design review is overdue: ${since} ledger rows done since ${review[1]} (every ${REVIEW_EVERY}). The next session is the design-review skill, not a build (CONTRIBUTING sec 6, rule 8)`);
+  if (since > REVIEW_EVERY) problems.push(`a design review is overdue: ${since} ledger rows done since ${review[1]} (every ${REVIEW_EVERY}). The next session is the design review in docs/workflow/design-review.md, not a build (CONTRIBUTING sec 6, rule 8)`);
 }
 
 // 6. The PRD is written once, not stacked (rule 9). Amendment markers are budgeted and the budget only goes DOWN:

@@ -1,13 +1,8 @@
----
-name: design-review
-description: Run the pre-planned design review - back to first principles, no code. Use when the ledger's NEXT row is a design review, when doc-drift says one is overdue, or when Daniil asks to revisit what the game is.
----
-
 # The design review
 
 This procedure covers the scheduled whole-game review and an explicit
 return to first principles. For a focused feature comparison use the
-[delivery workflow](../../../docs/design/workflow.md). Such a comparison
+[delivery workflow](../design/workflow.md). Such a comparison
 does not reset the review count.
 
 A working session in which **no code is written**. Its question is not "does
@@ -21,22 +16,22 @@ lab the whole time, in a rung the dev had named "placement learned".
 delegated, and a "go" does not start it. If he is not there, do the reading
 (steps 1–3), write what you found, and stop.
 
-**[CONTRIBUTING.md §6 rule 8](../../../CONTRIBUTING.md) governs this skill** —
+**[CONTRIBUTING.md §6 rule 8](../../CONTRIBUTING.md) governs this procedure** —
 when a review is due and what pulls one forward.
 
 ## 1. Read the design whole
 
-Read the [current PRD](../../../docs/PRD.md) and check its labels against
+Read the [current PRD](../PRD.md) and check its labels against
 the reviewed release. Distinguish live rules, approved direction, proposals
 and parked work. Record conflicts between promises and implementation.
 Challenge features that survive only through prior investment.
 
 ## 2. Hold every pillar to evidence
 
-For each [player priority](../../../docs/PRD.md#players-and-design-priorities)
+For each [player priority](../PRD.md#players-and-design-priorities)
 identify a moment in the current game where the player can experience it.
 Bring a contrary observation and identify missing evidence. Match the
-method to the claim using the [workflow](../../../docs/design/workflow.md).
+method to the claim using the [workflow](../design/workflow.md).
 Legacy data and simulations of other builds cannot settle current play.
 
 ## 3. Audit player decisions
@@ -77,7 +72,7 @@ additions has not finished.
 
 ## 7. Rewrite the PRD clean
 
-The PRD is the source of truth and is read whole at every session's start, so
+The PRD is the source of truth and is read whole for this review, so
 it states **what the game is now, once, with no strata**. Fold the review's
 decisions in *in place*; move what they replace to `docs/history/` verbatim;
 the why lives in ROADMAP's decision table and in `docs/design/`. Lower the
@@ -87,7 +82,7 @@ amendment budget in `tools/doc-drift.mjs` to the new count.
 
 Which of CONTRIBUTING §6's rules fired since the last review, which should
 have and did not, and why. What cost time on either side. Ask him for his
-half. Findings go to `POSTMORTEM.md`, each installed or marked `(narrative)`.
+half. Keep personal findings private and turn reusable lessons into checks.
 
 ## 9. Output
 

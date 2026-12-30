@@ -11,7 +11,10 @@ const target = url ?? server.resolvedUrls.local[0] + 'visual-review/';
 const proxy = url && process.env.HTTPS_PROXY;
 let browser;
 try {
-  browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
+    proxy: proxy ? { server: proxy } : undefined,
+  });
   const page = await browser.newPage(devices['iPad (gen 7)']);
   const errors = [];
   page.on('pageerror', (e) => {

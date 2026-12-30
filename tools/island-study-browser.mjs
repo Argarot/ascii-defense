@@ -16,7 +16,10 @@ const target = url ?? new URL('island-study/', server.resolvedUrls.local[0]).hre
 let browser;
 try {
   const proxy = url && process.env.HTTPS_PROXY;
-  browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
+    proxy: proxy ? { server: proxy } : undefined,
+  });
   const page = await browser.newPage(devices['iPad (gen 7)']);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

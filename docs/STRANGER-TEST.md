@@ -45,7 +45,7 @@ said when the run ended.
 - The scorecard total (0-20) and the ten rows go into
   the tracker as **round 34**, every "0" and "1" as an issue titled
   `[r34.<row>] …` with the stranger's words, indexed by the row number above
-  (the `triage-round` skill files them).
+  (follow the [triage procedure](workflow/triage.md)).
 - A "2" on rows 5, 6 and 10 is the gate; anything else is the next
   session's list.
 - The stranger's screen size and browser go in the round's header; a

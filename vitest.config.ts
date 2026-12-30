@@ -27,7 +27,9 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
+            provider: playwright({
+              launchOptions: { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined },
+            }),
             instances: [{ browser: 'chromium' }],
             // The demo page is irrelevant to tests; never reuse its server.
             api: { port: 5199 },

@@ -23,7 +23,7 @@ const tablet = !!process.env.WEBKIT;
 let browser;
 try {
   await server.listen();
-  browser = await (tablet ? webkit : chromium).launch();
+  browser = tablet ? await webkit.launch() : await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
   const page = await browser.newPage({
     viewport: { width: 1100, height: 732 },
     deviceScaleFactor: 2,
