@@ -1,24 +1,35 @@
 # Release and recovery
 
-1. Confirm the authorised scope and destination. Keep proposed changes off
-   the live path. Making a trial the default needs explicit approval after
-   playtesting. Use a focused branch. Check the branch before committing.
-2. Inspect the diff and stage only owned paths. Run the [applicable checks](../development/testing.md)
-   serially. Have an independent reviewer challenge integrated changes.
-   Push the branch and open a PR using the [checklist](../../.github/pull_request_template.md).
-3. Check `gh pr checks NUMBER --watch` succeeds, no checks are missing or
-   pending, and `gh pr view NUMBER --json headRefOid` matches the tested
-   commit. Squash-merge approved work using `--match-head-commit` with that
-   SHA. Never bypass protection. Close only issues the merged work answers.
-4. Fetch and check the merged files on origin/main. Verify the Pages run
-   for the merged SHA, including the signed-out tablet playtest. Check the
-   deployed bundle and changed behaviour on the exact public URL. Use a
-   cache-busting query for verification. For authorised playtests supply
-   the direct public iPad Safari link, with no account or download required.
-   Check touch controls in both orientations. Label emulation and actual
-   hardware separately. Measure displayed frames for motion claims.
-5. Keep unfinished work on a branch. Verify the remote tip. On access
-   failure preserve a patch or bundle with the base SHA and report what
-   remains local. Preserve private notes and unrelated edits. For recovery
-   revert the affected change through a reviewed PR. Never force-reset a
-   contributor's branch to synchronize it.
+Stop at the agreed destination. A review grants no publication authority.
+One approval covers the agreed delivery stages. Making a trial the default
+still requires explicit approval after playtesting.
+
+1. **Prepare.** Check repository, remote, base and branch before committing.
+   Use a focused branch. Never commit or push directly to main. Inspect
+   the diff and stage only owned paths. Exclude
+   secrets, local notes and unrelated edits. Identify the recovery revision.
+2. **Verify.** Run the [applicable checks](../development/testing.md)
+   serially. Use `npm run check:docs` for documentation. For code run the
+   focused regression and `npm run gate`. For playable releases add the
+   [device checks](playtest.md). Have an independent reviewer challenge
+   substantial integrated changes. Recheck corrections on the final revision.
+3. **Publish for review.** Push the branch and verify the remote tip. Open
+   a PR using the [checklist](../../.github/pull_request_template.md). Keep
+   incomplete work clearly marked on a branch or draft PR.
+4. **Merge.** Verify `gh pr checks NUMBER --watch` succeeds, no required
+   checks are missing, pending or failing, and `gh pr view NUMBER --json headRefOid`
+   matches the tested commit. Use equivalent verified GitHub results when
+   needed. Squash-merge approved work using `--match-head-commit` with that
+   SHA. Never bypass protection. Fetch and verify merged files on origin/main.
+   Close only issues the merged work answers.
+5. **Verify live changes.** Check Pages for the merged SHA and the deployed
+   bundle. Exercise changed behaviour on the exact public URL in a fresh
+   signed-out browser with a cache-busting query. Check the device matrix
+   for playable changes. Give a direct link requiring no account or download
+   for authorised playtests. Distinguish hardware from emulation. For a
+   docs-only merge report the verified documentation destination.
+
+On access failure preserve a patch or bundle of the owned work with its
+base SHA and report what remains local. For a failed release identify the
+affected revision, preserve evidence and recover through a reviewed revert
+within authority. Never force-reset a contributor's branch to synchronize it.

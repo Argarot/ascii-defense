@@ -1,40 +1,63 @@
 # Development setup
 
-Use a clean checkout of Argarot/ascii-defense. From the repository root,
-select the Node release in `.nvmrc` (for example, `nvm install` followed
-by `nvm use`). CI and Pages read the same file. The engine range in
-package.json allows compatible alternatives. Use npm 10 with
-that Node release and the committed lockfile.
+## Local development
+
+From the repository root use the Node version in [`.nvmrc`](../../.nvmrc)
+with npm 10 and Git. For example, with nvm run `nvm install` then `nvm use`.
+The game needs no backend, account or application secrets.
 
 ```sh
-npm ci
-npx playwright install chromium
+npm run setup
+npm run setup:browser
+npm run doctor
 npm run dev
 ```
 
-On Linux machines missing system libraries, use Playwright's
-`install --with-deps chromium` with system package permissions.
-For additional tablet coverage install WebKit with its system dependencies.
-This app needs no backend or application secrets. GitHub CLI access is
-needed for issue, PR and roadmap state operations.
+- **Setup** runs `npm ci` from the lockfile. Repeat after lockfile changes.
+- **Browser setup** installs Playwright Chromium and WebKit for testing.
+  Repeat after Playwright upgrades. On Linux use
+  `npm run setup:browser -- --with-deps` if system libraries are missing
+  and you have package installation rights.
+- **Doctor** checks Git, Node against `.nvmrc`, npm, locked packages,
+  Vite's development and production paths, real Chromium launch with WebGL2,
+  WebKit launch with a 2D canvas and GitHub CLI read access. Version mismatches, browser
+  issues and unavailable GitHub access normally produce warnings. Run
+  `npm run doctor -- --strict` to require the matching toolchain, both
+  managed browsers and GitHub access. For a local check without GitHub
+  use `npm run doctor -- --offline`.
+- **Dev** prints the address, normally `http://localhost:5173/`. Restart
+  after adding globbed assets. For a production preview run `npm run build`
+  then `npm run preview` and open the printed `/ascii-defense/` path.
 
-Vite prints the dev server address (usually port 5173, path `/`).
-Restart for new globbed assets. For production run `npm run build`
-then `npm run preview` (normally port 4173, path `/ascii-defense/`).
-See [testing](testing.md) for automated checks.
+Run `npm run session` for a read-only comparison of the checkout, gameplay
+baseline, roadmap, GitHub main, Pages runs, open PRs and decisions. Use
+`npm run session -- --offline` to omit GitHub queries. Authenticate `gh`
+for live repository information. [Owner settings](github.md) are a separate
+administrative task. See [verification](testing.md) before delivery.
 
 ## Cloud
 
-Keep one environment for the project. The setup machine needs npm registry
-access. Playwright uses cdn.playwright.dev, storage.googleapis.com and
-playwright.download.prss.microsoft.com. Use narrowly scoped download
-permissions. Keep Git credentials in the provider and private notes outside
-snapshots. Refresh dependencies after lockfile changes, reinstall browsers
-after Playwright updates and refresh the toolchain when .nvmrc changes.
+In the Linux x86-64 project environment run this once or after a toolchain
+or lockfile change.
 
-When downloads are blocked, set `CHROMIUM_EXECUTABLE_PATH` to the absolute
-path of a trusted local Chromium for this shell. Leave it unset to use
-Playwright's matching browser. Report browser version differences.
-WebKit requires its own install. Never substitute Chromium for WebKit.
-Use a fresh browser cache if an older setup linked a system binary into
-Playwright's versioned cache. Run a smoke check in a newly restored task.
+```sh
+cd /workspace/ascii-defense && sh tools/cloud.sh setup
+```
+
+Setup installs the pinned Node release and npm 10.9.4 under
+`/workspace/.ascii-tools`, installs locked dependencies and attempts each
+official Playwright download. If managed Chromium is absent, the wrapper
+can use system Chromium. Setup finishes with an offline readiness check
+that requires working Chromium with WebGL2 and reports WebKit availability.
+Use the wrapper for subsequent commands, including after a snapshot restore.
+
+```sh
+sh tools/cloud.sh npm run doctor
+sh tools/cloud.sh npm run session
+sh tools/cloud.sh npm run gate
+```
+
+Allow only the necessary package and browser downloads. Keep credentials
+in the provider and private notes out of snapshots. A fallback browser
+leaves [coverage limits](troubleshooting.md#browser-and-environment-checks)
+to report.

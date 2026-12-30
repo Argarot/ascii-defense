@@ -53,30 +53,11 @@ things this pipeline needs:
 - **non-square glyphs are supported** — "rectangles are acceptable"
 - `.xp` stores **glyph indices, not codepoints**, so it is format-agnostic
 
-So the round trip is exact:
-
-```
-vendor/spleen/spleen-5x8.bdf
-        │  tools/build-fonts.mjs
-        ▼
-content/assets/fonts/glyphset-spleen.json      ← runtime atlas (index → codepoint)
-        │  tools/build-rexpaint-font.mjs
-        ▼
-REXPaint data/fonts/spleen-5x8.png (16 cols)   ← same index order
-        │  author art
-        ▼
-*.xp  ──  tools/rexpaint-import.mjs  ──▶  content/assets/**/*.json
-```
-
-Because both the runtime atlas and the REXPaint font are generated from the same
-source in the same order, a glyph index in a `.xp` file means exactly the same
-glyph at runtime. **Braille included** — the constraint that worried us was
-CP437, and REXPaint is only CP437 *by default*.
-
-One usability note: REXPaint requires the GUI font and art font to share glyph
-dimensions, so the editor UI will also render at 5×8. Cramped but workable.
-
-Commit `.xp` sources alongside the generated JSON so art stays editable.
+The [art tools](../tools/art/README.md) build an atlas from the same
+Spleen glyph order as the runtime. REXPaint reserves the first 256 slots
+for CP437, so subtract 256 from an art glyph index to get its runtime index.
+Use `tools/art/verify.py` to check the XP round trip. Keep editable sources
+with their studies. Import from XP into runtime JSON is still future work.
 
 ## 2b. The two packs *(2026-09-06 evening)*
 

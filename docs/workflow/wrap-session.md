@@ -1,5 +1,9 @@
 # End the working day
 
+For a short checkpoint, record the verified revision, open work, scope
+and next action in the handoff. Preserve the branch. Skip the retrospective.
+At day end complete the following steps.
+
 - Follow [release and recovery](release.md). Record local, pushed, merged
   and deployed work separately. Flag incomplete scope and missing checks.
 - Reconcile issues with delivered behaviour and explicit decisions. Leave
@@ -9,7 +13,7 @@
 - Update the owning documents only where facts changed. Rewrite current
   PRD rules in place, archive replaced text and record decision rationale
   in the roadmap. Preserve generated sections. Refresh issue state with
-  `node tools/plan-state.mjs` after tracker changes and check docs and links.
+  `node tools/plan-state.mjs` after tracker changes and run `npm run check:docs`.
 - Keep one named NEXT row and an actionable next-session plan. When a
   whole-game review is due, schedule [that review](design-review.md).
   Update [HANDOFF](../HANDOFF.md) with the branch or PR, verified scope,

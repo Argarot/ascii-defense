@@ -11,8 +11,6 @@
  *      makes (the Core is at the east edge since session 24).
  *   4. ASSETS.md sec 3 names every sprite kind the schema allows.
  *   5. The catalogue and its codex twin are current (tools/codex.mjs --check).
- *   6. The GitHub description and homepage match README's first sentence
- *      and the live URL - checked when `gh` is available (skipped in CI).
  *
  *   node tools/doc-drift.mjs        report and exit 1 on drift
  */
@@ -20,6 +18,8 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { reviewStatus, reviewEvery } from './session-records.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -69,19 +69,10 @@ for (const k of kinds) if (!new RegExp(`\\b${k}s?\\b`, 'i').test(sec3)) problems
 const codex = spawnSync(process.execPath, ['tools/codex.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' });
 if (codex.status !== 0) problems.push('the catalogue or the codex twin is stale: node tools/codex.mjs');
 
-// 6. The GitHub description and homepage (local only: needs gh). A WARNING,
-//    not a failure: CI has no token. Since 2026-09-11 the project's token
-//    carries Administration write, so the wrap can fix it with `gh repo edit`.
-// 5. The design review is on a schedule, and the schedule is a gate (CONTRIBUTING sec 6, rule 8). ROADMAP says when
-//    the last one was and which done row was the newest then; more than REVIEW_EVERY rows struck since is a problem.
-//    From 2026-08-16 to 2026-09-19 nobody asked whether the plan was still the right game.
-const REVIEW_EVERY = 6;
-const review = /\*\*Last design review: (\d{4}-\d{2}-\d{2}), after done row (\d+)\.\*\*/.exec(roadmap);
-if (!review) problems.push('ROADMAP: no "**Last design review: <date>, after done row <N>.**" line (CONTRIBUTING sec 6, rule 8)');
-else {
-  const since = roadmap.split('\n').map((l) => /^\| ~~(\d+)~~ \|/.exec(l)).filter((m) => m && Number(m[1]) > Number(review[2])).length;
-  if (since > REVIEW_EVERY) problems.push(`a design review is overdue: ${since} ledger rows done since ${review[1]} (every ${REVIEW_EVERY}). The next session is the design review in docs/workflow/design-review.md, not a build (CONTRIBUTING sec 6, rule 8)`);
-}
+const review = reviewStatus(roadmap);
+if (!review) problems.push('ROADMAP: check the Last design review date and done row against the ledger');
+else if (review.since > reviewEvery)
+  problems.push(`Design review overdue after ${review.since} rows since ${review.date} (every ${reviewEvery}). See docs/workflow/design-review.md.`);
 
 // 6. The PRD is written once, not stacked (rule 9). Amendment markers are budgeted and the budget only goes DOWN:
 //    lower it whenever the PRD is rewritten clean. Going over it is a trigger for a design review, not a formatting problem.
@@ -94,25 +85,9 @@ const running = read('docs/PRD.md');
 const strata = running.split('\n').filter((l) => /\b20\d\d-\d\d-\d\d\b|\bsession \d+|\bPR #?\d+|\bPRs #?\d+/i.test(l.replace(/`[^`]*`/g, '').replace(/\]\([^)]*\)/g, ']').replace(/\[[^\]]*\.md\]/g, ''))).length;
 if (strata > PRD_STRATA_BUDGET) problems.push(`PRD: ${strata} lines carry a date, a session or a PR number; the budget is ${PRD_STRATA_BUDGET}. The PRD says what is true NOW - the when and the why belong to ROADMAP's decision table, docs/design/ and docs/history/ (CONTRIBUTING sec 6, rule 9)`);
 
-const warnings = [];
-if (!process.env.CI) {
-  const gh = spawnSync('gh', ['repo', 'view', '--json', 'description,homepageUrl'], { cwd: ROOT, encoding: 'utf8', shell: true });
-  if (gh.status === 0) {
-    try {
-      const { description, homepageUrl } = JSON.parse(gh.stdout);
-      const firstSentence = /^A (.+?)\./m.exec(readme.replace(/\n/g, ' '))?.[1] ?? '';
-      if (!description || !description.toLowerCase().includes('tower defense')) warnings.push(`GitHub description "${description}" does not describe the game; README's first sentence: "A ${firstSentence}."`);
-      if (!/argarot\.github\.io\/ascii-defense/.test(homepageUrl ?? '')) warnings.push(`GitHub homepage is "${homepageUrl || '(empty)'}"; run: gh repo edit --homepage https://argarot.github.io/ascii-defense/`);
-    } catch {
-      /* gh answered something unparseable: not a drift */
-    }
-  }
-}
-
-for (const w of warnings) console.warn('warning: ' + w);
 if (problems.length) {
   console.error(`doc drift: ${problems.length} problem(s)`);
   for (const p of problems) console.error('  - ' + p);
   process.exit(1);
 }
-console.log('docs agree: ROADMAP/README/ASSETS/CATALOGUE' + (process.env.CI ? '' : warnings.length ? ' (GitHub warnings above)' : ' and the GitHub description'));
+console.log('docs agree: ROADMAP/README/ASSETS/CATALOGUE');

@@ -1,5 +1,21 @@
 # Troubleshooting
 
+## Browser and environment checks
+
+- Run `npm run doctor` from the root. In Cloud use
+  `sh tools/cloud.sh npm run doctor`. Follow [setup](setup.md) to restore
+  the pinned toolchain and browser versions. Warnings identify checks
+  you may still need before delivery.
+- If Chromium downloads are blocked, set `CHROMIUM_EXECUTABLE_PATH` to a
+  trusted local executable for this shell. Report the version. Remove the
+  override for the managed browser. Avoid linking system binaries into
+  Playwright's cache. A missing WebKit run stays unverified.
+- For a device failure, inspect the [QA artifacts](testing.md#device-coverage-and-artifacts)
+  for the current run. Use `npx playwright show-trace out/qa/chromium-phone/trace.zip`
+  with the actual engine and profile. Do not upload private traces.
+- If GitHub access is unavailable, `npm run session -- --offline` still
+  reports tracked evidence. Verify remote state when access returns.
+
 ## Assets, preview and motion
 
 - **GitHub Pages caches `index.html` AND `public/` assets.** A green Actions
@@ -14,7 +30,7 @@
 - **Background tabs can throttle animation frames.** Record motion in a visible tab.
   Measure displayed frames on a wall clock while the simulation runs.
   Stepping simulation ticks without rendering can stack unrelated effects.
-  Use the production tablet test for touch checks and verify the loaded bundle.
+  Use the [device checks](testing.md#device-coverage-and-artifacts) for touch and desktop input.
 - **A bitmap font must be drawn at native size or an integer multiple.**
   Fractional scaling turns it to mush. Never set CSS `max-width` on the canvas.
 

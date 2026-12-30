@@ -49,7 +49,7 @@ Check open `design-signal` issues for recurring themes. Use isolated
 comparisons where they could change an actual decision. Avoid assuming
 that an existing or parked feature must deliver the desired experience.
 
-## 4. He plays; you watch
+## 4. Observe Daniil playing
 
 One run at least, on the live build, **while he says what he is thinking**.
 Note where he always builds, what he never uses, what he reads and what he
@@ -75,8 +75,8 @@ additions has not finished.
 The PRD is the source of truth and is read whole for this review, so
 it states **what the game is now, once, with no strata**. Fold the review's
 decisions in *in place*; move what they replace to `docs/history/` verbatim;
-the why lives in ROADMAP's decision table and in `docs/design/`. Lower the
-amendment budget in `tools/doc-drift.mjs` to the new count.
+the why lives in ROADMAP's decision table and in `docs/design/`. Keep the
+existing zero amendment budget. Leave tooling changes for development.
 
 ## 8. The process retro
 

@@ -118,7 +118,8 @@ The lead should be able to explain why each assignment matters.
 The lead selects relevant roles as needed. These are AI assignments.
 Identify who actually contributed and what each examined. Give workers the
 shared goal, constraints and evidence. When independent thinking matters,
-give one worker the goal without the favoured solution. Rebrief workers on
+use the [blind first pass](design/workflow.md#2-explore-independently-and-select-evidence)
+before sharing the favoured solution. Rebrief workers on
 later decisions they may have missed.
 
 Commission different judgements. On a crowded road, an artist can check

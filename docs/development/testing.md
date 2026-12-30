@@ -1,30 +1,55 @@
 # Verification
 
-Work at the repository root after [setup](setup.md). Use the exit status
-of the command itself. Capture output without hiding failures behind pipes.
+Run from the repository root after [setup](setup.md). Check the command's
+exit status. On one machine run heavy tests, simulations and builds serially.
+Rerun a timeout in isolation before changing any limit.
 
-| Change | Evidence |
+| Change | Local evidence |
 | --- | --- |
-| Documentation | `npm run check:docs` and verify changed links. For issue state use `node tools/plan-state.mjs --check` with GitHub access. |
-| Focused development | `npm run check` for types, lint, asset and generated content checks, catalogue and docs. Run the relevant regression, e.g. `npx vitest run --project node packages/harness/src/lab/lab.test.ts`. |
-| Code integration | Run `npm run gate` on the clean baseline and final change. Every PR and Pages release runs this command in CI. |
-| Towers or combat | Also run `npm run test:towers`, check registry coverage and exercise tablet controls. |
-| Design experiments | Choose the smallest test that can resolve the question. Use `npm run test:design` for the removal suite. |
-| Playable release | After the gate, run `npm run test:tablet`, then `WEBKIT=1 npm run test:tablet` in a POSIX shell with WebKit installed. See [release](../workflow/release.md). |
+| Documentation | `npm run check:docs` checks drift, local links, referenced scripts, skill headers and the handoff baseline. Verify external destinations separately. Use `node tools/plan-state.mjs --check` for live issue state. |
+| Tooling | `npm run test:tools` for offline script tests. `npm run check` includes these, type checking, lint, assets, generated content and docs. |
+| Code | Run `npm run gate` on the clean baseline and final change. Run a focused regression such as `npx vitest run --project node packages/harness/src/lab/lab.test.ts`. |
+| Towers or combat | Add `npm run test:towers` and [registry and interaction checks](../design/add-tower.md). |
+| Design experiments | Choose the smallest informative comparison. Use `npm run test:design` for the removal suite. |
+| Playable release | After the gate run `npm run test:devices` for Chromium, then `npm run test:devices:webkit`. Follow [playable QA](../workflow/playtest.md) and [release](../workflow/release.md). |
 
-The gate runs static checks, Node tests, Chromium/WebGL tests, the production
-and study builds, and the legacy balance bands. It runs the two test projects
-serially to keep browser rendering from competing with simulation tests.
-Run standalone browser, build and simulation jobs separately. Diagnose a
-timeout with a focused rerun before considering any change to a limit.
+The local gate runs static and tooling checks, Node tests, Chromium/WebGL
+tests, production and study builds, then the legacy balance bands. The bands
+cover the previous game. Run the device checks separately against the built site.
 
-The content checks compare generated types without writing them. After an
-intentional schema change run `node tools/build-content-types.mjs`, remove
-obsolete generated types after review, and commit the diff. Regenerate a
-changed catalogue with `node tools/codex.mjs`. The doc drift check already
-checks the catalogue. GitHub metadata warnings require local CLI access.
+For an intentional schema change regenerate with `node tools/build-content-types.mjs`
+and review the diff, including obsolete files. Regenerate the catalogue with
+`node tools/codex.mjs` when its source changes.
 
-The tablet runner starts and closes its own production preview. Pass an
-exact deployed URL with `npm run test:tablet -- "<url>"` to check the
-public route instead. Record engine, orientation, seed and remaining
-device uncertainty. Legacy balance results cannot establish current game feel.
+## Device coverage and artifacts
+
+The device runner starts and closes a production preview. To target a public
+build, pass the exact signed-out URL, for example
+`npm run test:devices -- "https://argarot.github.io/ascii-defense/?seed=1"`.
+Use public, credential-free URLs only. Each engine exercises a laptop with
+mouse and keyboard and emulates touch on phones and tablets in both orientations.
+Record actual hardware results separately, including Windows and Mac laptops,
+phones and tablets. Emulation cannot establish physical frame pacing.
+
+Find screenshots in `out/qa/<engine>-<profile>-<width>x<height>.png`.
+On an interaction failure, look in `out/qa/<engine>-<profile>/` for
+`failure.json`, `failure.png` and `trace.zip`. Check the report's step,
+viewport and diagnostics before replaying the trace. Only share redacted
+evidence. [Troubleshooting](troubleshooting.md) covers common failures.
+
+## GitHub Actions
+
+[CI](../../.github/workflows/ci.yml) reports one stable `checks` result.
+Only PRs confined to [allowlisted Markdown](../../tools/ci-scope.mjs)
+run the shorter docs and tooling checks. Unknown scope takes the full path.
+Full runs split quality and the build, Node tests, legacy balance and browser
+tests across runners. Chromium runs the WebGL suite. Chromium and WebKit
+exercise the same production artifact, `site-<sha>`. The final job checks
+for missing results, failures and unexpected skips.
+
+[Pages](../../.github/workflows/pages.yml) runs full CI on main, packages
+that same tested build and deploys it. A signed-out Chromium run checks
+the live `build-info.json`, entry bundle and controls. Inspect the Actions
+run's artifacts for `qa-<engine>-<attempt>` before deployment and
+`deployed-qa-<attempt>` afterwards. QA and site artifacts have seven-day
+retention. See [repository settings](github.md) for protecting main.

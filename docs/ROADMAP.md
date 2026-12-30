@@ -7,8 +7,10 @@
 **2026-12-30 · Phase V.** The director made the eight-weapon battle
 in [PR #478](https://github.com/Argarot/ascii-defense/pull/478) the default
 for now. The [ordinary Pages link](https://argarot.github.io/ascii-defense/)
-starts a fresh island. Use game revision `36a1bc6` as the combat comparison
-point. [Close detail](design/visual-direction.md#camera-and-map-size) now adds a
+starts a fresh island. Use `36a1bc6` to reproduce the [combat lab comparisons](lab/removal.md).
+Use the [handoff baseline](HANDOFF.md#verify-before-resuming) for playable
+comparisons and `npm run session` for current release status.
+[Close detail](design/visual-direction.md#camera-and-map-size) now adds a
 third level to the battlefield while preserving the same map and combat.
 The missing detail step is between Fit and 2×. The Forge previews
 three starting links that are parked for design. Earning parts,
@@ -335,7 +337,7 @@ it, explicitly narrowing the promise or holding the release.
 | --- | --- | --- |
 | BETA.1 · Player research | A newcomer starts unaided, understands a loss and wants to retry. An experienced player can explain a different successful plan. | Observed sessions with build, hardware, input, seed, first confusion, first purchase and actual retry. Test again with unfamiliar players after teaching changes. |
 | BETA.2 · Systems | Valid random maps, credible alternatives, no mandatory drop, no comfortable fixed list through every tested finish. | Versioned seed corpus with ordinary and extreme geometry, known failures and a held-out sample. Inspect reversals, losses and outliers. Re-run after content and progression changes. |
-| BETA.3 · Interface and access | A battle can be completed with every supported input, including touch in both orientations. Preserve text, focus, non-colour cues and reduced motion. | Exercise each screen, dismissals, intended target and an aborted gesture. Check actual iPad Safari and the agreed desktop matrix. Emulation is regression coverage. |
+| BETA.3 · Interface and access | A battle can be completed with every supported input, including touch in both orientations. Preserve text, focus, non-colour cues and reduced motion. | Exercise each screen, dismissals, intended target and an aborted gesture. Check real phones and tablets in both orientations and the agreed Windows and Mac laptop browsers. Emulation is regression coverage. |
 | BETA.4 · Art and performance | Threat, intervention and result remain legible on a busy island. Meet the agreed device budgets for startup, frame intervals, distinct animation updates and memory. | Capture cold load, peak traffic, clustered effects, zoom, background return and repeated restarts on named devices. Compare to 60 fps and 30 visible updates/s goals. |
 | BETA.5 · Reliability | No known critical crash, input trap, invalid purchase, unrecoverable generation failure or silent loss of promised state. | Interrupt generation, pause, final kill, result and storage writes. Test a stale client against the new bundle, recovery and reset. Reproduce failures from recorded inputs. |
 | RC · Lead and director | Licensed assets, correct attribution, release notes and controls, stable public build and tested rollback. | Inspect font and asset notices, clean install and upgrade, verify tested revision, CI, Pages assets, signed-out play and return to the last good release. Explicit go/no-go. |
@@ -355,7 +357,7 @@ people. A tool passing its own scenario is engineering evidence.
 | Agency | Fixed list, changed branches, then unrestricted purchases across three populations | Threat identified, decision time, remaining HP, spend, outcomes that flipped in either direction | Revise opponent demands or branch behaviour. Do not tune only mean win rate. |
 | Pivot | Early specialist, late new tower, sold-and-replaced veteran | XP, effective investment, time to contribute and recovery location | Change growth, income or sale cost one at a time. |
 | Discovery | Expected offer, alternative, complete miss | Plan before and after, next purchase, missed synergy, reason to keep playing | Rework pool or prerequisites if missing one piece removes every plan. |
-| Readability | Muted fight, ordinary and high speed, near and far zoom, tablet and desktop | First cue recognised, mis-taps, overdraw, time until the road clears | Quiet competing effects or improve previews before adding detail. |
+| Readability | Muted fight, ordinary and high speed, near and far zoom, phone, tablet and laptop | First cue recognised, mis-taps, overdraw, time until the road clears | Quiet competing effects or improve previews before adding detail. |
 | Retention | Same-island retry versus new island, with and without a persistent reward | Actual voluntary retry, changed decision, quit point, later reliance on favourites | Revisit battle variety if rewards alone drive repetition. |
 
 For stable comparisons rotate a small set of review seeds covering early
