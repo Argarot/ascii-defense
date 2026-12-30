@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { MAX_HP, TOWERS, generateCellIsland } from '@ascii-defense/engine';
+import { MAX_HP, START_SCRAP, TOWERS, WAVE_INCOME, generateCellIsland } from '@ascii-defense/engine';
+import { board, play } from '../brute/policy';
 import { arsenalMap } from '../crossingSweepArsenal';
 import { armies, checkPanel, orders, type Panel, type Row } from './panel';
 import { price, trial } from './orders';
@@ -94,4 +95,16 @@ it('can replay every unmodified family in a real battle without relics or upgrad
     expect(fight.buys).toEqual([order.repeat]);
     expect(fight).toEqual(trial(map, order, 'convoy', stop, false));
   }
+});
+
+it('keeps wave grants in reserve while allowing new kills to pay for the same list', () => {
+  const map = board(generateCellIsland(824011));
+  const policy = { repeat: ['tesla'] as const, stop: 6 };
+  const live = play(map, policy, 'raid');
+  const held = play(map, { ...policy, reserveWaveIncome: true }, 'raid');
+  expect(held.frame.scrap).toBeGreaterThanOrEqual(WAVE_INCOME * (held.frame.wave - 1));
+  expect(held.spent).toBeLessThanOrEqual(START_SCRAP + held.bounty);
+  expect(held.spent).toBeGreaterThan(START_SCRAP);
+  const purchases = (run: typeof live) => run.frame.guns.map(g => g.cell);
+  expect(purchases(held)).toEqual(purchases(live).slice(0, held.frame.guns.length));
 });

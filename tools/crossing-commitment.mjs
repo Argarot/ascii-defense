@@ -15,7 +15,8 @@ const { outputFiles } = buildSync({
 });
 const { generateCellIsland, populationFor, TICK_HZ, arsenalMap, playOrder, plans, price } =
   await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'));
-const n = Number(process.argv[2] ?? 24);
+const siege = process.argv[2] === 'siege';
+const n = siege ? 1 : Number(process.argv[2] ?? 24);
 const start = Number(process.argv[3] ?? 821008);
 if (!Number.isSafeInteger(n) || n < 1 || !Number.isSafeInteger(start) || start < 0 || start + n > 1e6)
   throw Error('Use a positive count and six-digit playable seeds');
@@ -27,35 +28,55 @@ const name = p => p ? p.branch ?? p.kind : 'stop';
 // Fixed lists stop after one follow-up. Only include fully affordable branches at each cap.
 const choices = [null, ...plans().filter(p => !p.opening.length).map(p => p.repeat)].filter(p => total(p) <= 425);
 const run = (map, order) => playOrder(map, order, false, 'convoy', 425);
-const rows = [];
-for (let seed = start; seed < start + n; seed++) {
-  const map = arsenalMap(generateCellIsland(seed));
-  const first = run(map, [deep, surge, surge]).frame;
-  const hp = {};
-  let committed = false;
-  for (const p of choices) {
-    const result = run(map, p ? [surge, surge, p] : [surge, surge]);
-    if (!p) committed = result.frame.guns.filter(g => g.branch === 'surge').length === 2;
-    hp[name(p)] = result.frame.hp;
-    if (n === 1 && p?.branch === 'deep') replay(map, result, first);
+
+if (siege) {
+  // A discovered counterexample to judging a specialisation by its opener.
+  const map = arsenalMap(generateCellIsland(821275));
+  console.log(map.island.seed, 'Mortar site | base / wide / siege HP');
+  for (const [cell, facing] of [[478, 0], [435, 1], [406, 1]]) {
+    const fixed = { ...map, sites: (kind, branch) => kind === 'mortar'
+      ? [{ cell, facing, prism: false }] : map.sites(kind, branch) };
+    const hp = [null, 'wide', 'siege'].map(branch => {
+      const order = [surge, surge, deep, { kind: 'mortar', branch }];
+      const { frame } = playOrder(fixed, order, false);
+      if (frame.guns[3]?.branch !== branch) throw Error('Did not reach the Mortar choice');
+      return frame.hp;
+    });
+    console.log(cell, facing === 0 ? 'east' : 'south', hp);
   }
-  rows.push({ seed, hp, committed, first: first.hp });
-}
-const seeds = predicate => rows.filter(predicate).map(r => r.seed).join(', ') || 'none';
-console.log('Convoy without links, islands', start, 'through', start + n - 1);
-console.log('Did not complete both Surges (included)', seeds(r => !r.committed));
-for (const cap of [420, 425]) {
-  const affordable = choices.filter(p => total(p) <= cap);
-  console.log('Cap', cap, 'Scrap');
-  console.log('Follow-up | planned spend | wins | only winner on islands');
-  for (const p of affordable) {
-    const wins = rows.filter(r => r.hp[name(p)]).length;
-    const unique = seeds(r => r.hp[name(p)] && affordable.every(q => p === q || !r.hp[name(q)]));
-    console.log([name(p), total(p), wins, unique].join(' | '));
+} else compare();
+
+function compare() {
+  const rows = [];
+  for (let seed = start; seed < start + n; seed++) {
+    const map = arsenalMap(generateCellIsland(seed));
+    const first = run(map, [deep, surge, surge]).frame;
+    const hp = {};
+    let committed = false;
+    for (const p of choices) {
+      const result = run(map, p ? [surge, surge, p] : [surge, surge]);
+      if (!p) committed = result.frame.guns.filter(g => g.branch === 'surge').length === 2;
+      hp[name(p)] = result.frame.hp;
+      if (n === 1 && p?.branch === 'deep') replay(map, result, first);
+    }
+    rows.push({ seed, hp, committed, first: first.hp });
   }
+  const seeds = predicate => rows.filter(predicate).map(r => r.seed).join(', ') || 'none';
+  console.log('Convoy without links, islands', start, 'through', start + n - 1);
+  console.log('Did not complete both Surges (included)', seeds(r => !r.committed));
+  for (const cap of [420, 425]) {
+    const affordable = choices.filter(p => total(p) <= cap);
+    console.log('Cap', cap, 'Scrap');
+    console.log('Follow-up | planned spend | wins | only winner on islands');
+    for (const p of affordable) {
+      const wins = rows.filter(r => r.hp[name(p)]).length;
+      const unique = seeds(r => r.hp[name(p)] && affordable.every(q => p === q || !r.hp[name(q)]));
+      console.log([name(p), total(p), wins, unique].join(' | '));
+    }
+  }
+  console.log('Deep first wins', rows.filter(r => r.first).length, 'of', n, '(reselect sites)');
+  console.log('Moving Deep last gained', seeds(r => !r.first && r.hp.deep), 'lost', seeds(r => r.first && !r.hp.deep));
 }
-console.log('Deep first wins', rows.filter(r => r.first).length, 'of', n, '(reselect sites)');
-console.log('Moving Deep last gained', seeds(r => !r.first && r.hp.deep), 'lost', seeds(r => r.first && !r.hp.deep));
 
 function replay(map, { frame, inputs }, first) {
   console.log('Natural army', populationFor(map.island.seed), '| forced Convoy, Deep last', frame.hp, 'HP');

@@ -60,7 +60,10 @@ npm run preview
 
 The production preview uses the same `/ascii-defense/` path as GitHub Pages.
 See the [checks](docs/design/build-one.md#checks) for browser playthroughs
-and comparisons across generated islands.
+and comparisons across generated islands. Run `npm run test:design` to
+check the [system removal suite](docs/lab/removal.md). Start with
+`node tools/crossing-blind.mjs transfer` to challenge a change with
+the same two purchases on 256 islands.
 
 Licensed Apache-2.0. Font: [spleen](https://github.com/fcambus/spleen)
 (BSD-2-Clause).
