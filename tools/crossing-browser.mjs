@@ -8,7 +8,8 @@ import { createServer } from 'vite';
 import { TOWERS } from './crossing-registry.mjs';
 const server = await createServer({
   root: 'packages/app',
-  server: { host: '127.0.0.1', port: 0 },
+  // Keep the battle running if another local edit would trigger a dev reload.
+  server: { host: '127.0.0.1', port: 0, watch: null, hmr: false },
   logLevel: 'error',
 });
 let browser;
@@ -29,9 +30,11 @@ try {
     return [p.x + rect.x, p.y + rect.y];
   };
   const select = async (cell) => page.mouse.click(...(await point(cell)));
+  const confirm = page.locator('[data-act=confirm]');
   const place = async (tool, cell) => {
     await click(tool);
     await select(cell);
+    await confirm.click();
   };
   const ready = () => page.waitForFunction(() => globalThis.__crossing?.frame?.phase === 'planning');
   await ready();
@@ -86,12 +89,95 @@ try {
       .find(group => group.length >= 4);
     return { rough: m.cells.indexOf('rough'), road: m.routes[0][2], cluster };
   });
-  await place('gun', road);
+  // Find a pair of ready sites within one small movement of each other.
+  // Use actual canvas pixels so this still exercises picking after a layout change.
+  const edge = await board.evaluate((el) => {
+    const { island, pick } = globalThis.__crossing;
+    const rect = el.getBoundingClientRect();
+    const hit = (x, y) => pick(x * el.clientWidth / rect.width, y * el.clientHeight / rect.height);
+    for (let y = 0; y < rect.height; y += 4) {
+      for (let x = 0; x < rect.width * 0.4; x += 3) {
+        const start = hit(x, y), end = hit(x + 3, y);
+        if (start !== end && island.cells[start] === 'ready' && island.cells[end] === 'ready')
+          return { x: x + rect.x, y: y + rect.y, start };
+      }
+    }
+  });
+  assert(edge, 'Need two adjacent sites for a boundary-crossing tap');
+  const noTarget = async (reason) => {
+    assert.equal(await confirm.count(), 0, reason);
+    assert.equal(await page.locator('.tile.chosen').count(), 1, reason);
+    assert.equal((await state()).scrap, 180, reason);
+  };
+  await select(edge.start);
+  const rect = await board.boundingBox();
+  await page.mouse.move(rect.x + rect.width * 0.8, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + 5, rect.y + rect.height / 2, { steps: 3 });
+  await page.mouse.up();
+  assert((await point(edge.start))[0] < rect.x, 'Test site should now be off screen');
+  await page.keyboard.press('1');
+  await noTarget('Choosing Gunner after panning a selected site out of view');
+  await click('fit');
+  await page.mouse.move(edge.x, edge.y);
+  await page.mouse.down();
+  await page.mouse.move(edge.x + 3, edge.y);
+  await page.mouse.up();
+  await noTarget('Release on the other side of a cell edge');
+  await page.mouse.move(...(await point(edge.start)));
+  await page.mouse.down();
+  await page.keyboard.press('=');
+  await page.mouse.up();
+  await noTarget('Zoom during a press');
+  await click('fit');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...(await point(site)));
+  await page.mouse.down();
+  await page.keyboard.press('1');
+  await page.mouse.up();
+  await noTarget('Changing tools during a press');
+  await select(site);
+  const pinnedHint = await page.locator('#tip').textContent();
+  await page.mouse.move(...(await point(ember)));
+  assert.equal(await page.locator('#tip').textContent(), pinnedHint, 'Hover must not move a preview');
+  for (const key of ['Enter', '3', '=', 'ArrowRight']) {
+    await select(site);
+    await confirm.waitFor();
+    await page.mouse.move(...(await point(ember)));
+    await page.mouse.down();
+    await page.keyboard.press(key);
+    await page.mouse.up();
+    await page.keyboard.press('Enter');
+    await noTarget(key + ' during a retarget must not confirm the old site');
+  }
+  await click('fit');
+  await select(site);
+  await click('menu');
+  await click('resume');
+  await noTarget('Menu interrupted a preview');
+  await page.keyboard.press('4');
+  await select(site);
+  await confirm.waitFor();
+  await select(road);
+  await page.keyboard.press('Enter');
   await page.waitForSelector('#message:not([hidden])');
-  assert.equal((await state()).scrap, 180);
+  await noTarget('Old aim survived a failed retarget and Enter');
   await page.keyboard.press('Escape');
   await select(rough);
-  await click('base');
+  // A quick repeat at the original tool location must not buy the
+  // placement when the panel replaces that tool with Confirm.
+  await page.evaluate(() => {
+    for (const action of ['base', 'confirm', 'confirm']) {
+      const button = globalThis.document.querySelector('[data-act=' + action + ']');
+      button.dispatchEvent(new globalThis.MouseEvent('click', {
+        detail: 1, bubbles: true, clientX: 1224, clientY: 338,
+      }));
+    }
+  });
+  assert.equal(await confirm.count(), 1);
+  assert.deepEqual((await state()).foundations, []);
+  assert.equal((await state()).scrap, 180);
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => globalThis.__crossing.frame.foundations.length === 1);
   assert.equal((await state()).scrap, 160);
   await place('gun', rough);
@@ -110,20 +196,25 @@ try {
   await page.evaluate(() => globalThis.dispatchEvent(new Event('blur')));
   await page.mouse.up();
   // A cancelled tap keeps the tool armed for an intentional placement.
-  assert.equal((await state()).guns.length, 0, 'A cancelled tap placed a tower');
-  assert.equal(await board.evaluate(el => el.classList.contains('placing')), true);
+  await noTarget('Blur during a press');
   await page.mouse.down();
   await page.mouse.move(x - 51, y + 32, { steps: 4 });
   await page.mouse.up();
-  assert.equal((await state()).guns.length, 0);
+  await noTarget('Drag with a tool selected');
   await click('plus');
+  await select(ember);
+  const previous = await confirm.getAttribute('aria-label');
   await select(site);
+  assert.notEqual(await confirm.getAttribute('aria-label'), previous, 'Retarget did not change the site');
+  await page.keyboard.press('Enter');
   await page.waitForFunction(id => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('fit');
   await place('power', ember);
   await select(ember);
   await click('move');
   await select(clock);
+  assert.equal((await state()).relics.power, ember, 'Moving preview must keep original relic bonuses');
+  await confirm.click();
   await page.waitForFunction(id => globalThis.__crossing.frame.relics.power === id, clock);
   await select(clock);
   await click('return');
@@ -200,13 +291,37 @@ try {
   await touch('touchStart', left, { x: tx + 24, y: ty, id: 2 });
   await touch('touchMove', left, { x: tx + 80, y: ty - 20, id: 2 });
   await touch('touchEnd');
-  await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
-  await client.detach();
   const [px, py] = await point(site);
   assert(Math.abs(px - tx - 28) < 2 && Math.abs(py - ty + 10) < 2, 'Pinch shifted the selected ground');
-  assert.equal(await board.evaluate(el => el.classList.contains('placing')), true);
-  assert.equal((await state()).scrap, 180, 'A pinch placed a tower');
-  await select(site);
+  await noTarget('A pinch selected ground');
+  const pad = { x: px, y: py, id: 1 };
+  await touch('touchStart', pad);
+  await touch('touchEnd');
+  await confirm.waitFor();
+  await touch('touchStart', pad);
+  await touch('touchCancel');
+  await noTarget('Cancelled touch');
+  for (const boardFirst of [false, true]) {
+    await touch('touchStart', pad);
+    await touch('touchEnd');
+    const button = await confirm.boundingBox();
+    const buy = { x: button.x + button.width / 2, y: button.y + button.height / 2, id: 2 };
+    const [first, second] = boardFirst ? [pad, buy] : [buy, pad];
+    await touch('touchStart', first);
+    await touch('touchStart', first, second);
+    assert.equal(await confirm.count(), 0, 'Disarm Confirm before either finger lifts');
+    await touch('touchEnd');
+    await noTarget('Two fingers across the board and Confirm');
+  }
+  for (let i = 0; i < 2; i++) {
+    await touch('touchStart', pad);
+    await touch('touchEnd');
+    await confirm.waitFor();
+    assert.equal((await state()).scrap, 180, 'A repeated tap placed a tower');
+  }
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await client.detach();
+  await confirm.click();
   await page.waitForFunction(id => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('plus');
   const before = await point(site);
@@ -253,10 +368,11 @@ try {
     if(fixed) {
       await page.waitForSelector('.aiming');
       await click('aim-1');
-      assert.equal((await state()).scrap,180);
-      assert.equal((await state()).guns.length,0);
-      await click('confirm');
     }
+    await confirm.waitFor();
+    assert.equal((await state()).scrap, 180);
+    assert.equal((await state()).guns.length, 0);
+    await confirm.click();
     await page.waitForFunction(k => globalThis.__crossing.frame.guns[0]?.kind === k, kind);
     assert.equal((await state()).scrap, 180 - cost);
     await place('power', ember);

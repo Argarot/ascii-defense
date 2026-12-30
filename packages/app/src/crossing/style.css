@@ -49,6 +49,9 @@ img {
   flex: none;
   pointer-events: none;
 }
+picture {
+  display: contents;
+}
 button,
 dialog,
 .seed,
@@ -78,6 +81,9 @@ button {
 button:disabled {
   cursor: default;
   color: #668496;
+}
+button:disabled .action {
+  opacity: 0.45;
 }
 button[aria-pressed='true'],
 button:enabled:active {
@@ -329,6 +335,9 @@ h1::after {
   place-items: center;
   width: 44px;
   flex: none;
+}
+.badge .mini {
+  display: none;
 }
 .tile-text {
   min-width: 0;
@@ -586,6 +595,11 @@ dialog h1 {
   gap: 12px;
   margin: 10px 0 20px;
 }
+dialog h1 .lettering {
+  min-width: 0;
+  flex-shrink: 1;
+  height: auto;
+}
 .kicker {
   font-size: 12px;
 }
@@ -616,6 +630,9 @@ dialog[data-screen='manual'] {
 }
 .activities button {
   padding: 0 4px;
+}
+dialog[data-screen='menu'] .activities {
+  grid-template-columns: 3fr 2fr;
 }
 dialog[data-screen='forge'] {
   width: min(536px, 94vw);
@@ -941,6 +958,12 @@ dialog[data-screen='forge'] {
     padding: 0 4px;
     font-size: 14px;
   }
+  .map-action,
+  .view-buttons button,
+  .square,
+  #launch {
+    gap: 4px;
+  }
   .seed,
   .map-action,
   #tip {
@@ -963,11 +986,18 @@ dialog[data-screen='forge'] {
   dialog {
     padding: 14px;
   }
+  dialog h1 {
+    margin: 0 0 10px;
+  }
+  dialog[data-screen='forge'] p {
+    margin: 8px 0;
+    font-size: 13px;
+  }
   .manual p {
     font-size: 13px;
     line-height: 1.4;
     gap: 10px;
-    margin-block: 8px;
+    margin-block: 6px;
   }
   .activities button {
     font-size: 13px;
@@ -975,6 +1005,8 @@ dialog[data-screen='forge'] {
   }
   .recipes button {
     font-size: 12px;
+    gap: 2px;
+    padding-block: 5px;
   }
   .recipes small {
     padding-inline: 3px;
@@ -984,6 +1016,9 @@ dialog[data-screen='forge'] {
   .bench {
     padding: 8px;
     font-size: 12px;
+  }
+  .wiring span {
+    line-height: 22px;
   }
   .tile {
     text-transform: none;
@@ -1022,9 +1057,6 @@ dialog[data-screen='forge'] {
   }
   #tools {
     padding-inline: 4px;
-  }
-  .activities .stamp {
-    display: none;
   }
 }
 @media (max-height: 650px) {
@@ -1065,6 +1097,20 @@ dialog[data-screen='forge'] {
     margin: 5px 0 10px;
   }
 }
+@media (max-height: 360px) {
+  dialog {
+    padding-block: 6px;
+  }
+  dialog h1,
+  dialog .primary,
+  dialog .secondary {
+    margin: 5px 0 0;
+  }
+  dialog .primary,
+  dialog .secondary {
+    min-height: 45px;
+  }
+}
 @media (max-height: 600px) and (orientation: landscape) {
   #app {
     grid-template-columns: minmax(202px, 1fr) minmax(0, 225px);
@@ -1093,38 +1139,64 @@ dialog[data-screen='forge'] {
   #tip {
     font-size: 11px;
     line-height: 15px;
-    padding: 2px 4px;
+    padding: 0 4px;
   }
 }
 
-@media (max-width: 575px), (max-height: 600px) {
-  #tools .arsenal .tile {
-    padding: 0 4px;
-    gap: 0;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-  }
-  #tools .arsenal .tile .badge,
-  #tools .tile.base .badge,
-  #tools .tile.base small,
-  #tools .tile:is(.power, .range, .haste) .badge {
+/* Switch to the hand-drawn miniatures before a tool loses its label. */
+@media (max-width: 710px), (max-height: 600px) {
+  .badge .stamp:not(.mini),
+  #tools .tile.base small {
     display: none;
   }
-  #tools .arsenal .price {
-    grid-column: 1;
+  .badge .mini {
+    display: block;
+  }
+  .tile .badge {
+    width: 20px;
+  }
+  #tools .arsenal .tile {
+    padding: 0 2px;
+    column-gap: 4px;
+    grid-template-columns: 20px minmax(0, 1fr);
   }
   .arsenal .tile b {
     font-size: 12px;
   }
+}
+@media (max-width: 575px) and (min-height: 601px), (max-width: 575px) and (orientation: portrait) {
+  #tools {
+    padding-block: 5px;
+  }
+  #tools .arsenal .tile {
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    min-height: 60px;
+  }
+  #tools .arsenal .tile b {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+  .arsenal .badge {
+    grid-row: 1;
+  }
+  #tools .arsenal .price {
+    grid-column: 1;
+  }
+  #tools .tile:is(.power, .range, .haste) {
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+  }
   #tools .tile:is(.power, .range, .haste) .tile-text {
     text-align: center;
   }
-  .tile .badge {
-    width: 32px;
+  #tools .tile:is(.power, .range, .haste) b {
+    font-size: clamp(10px, 3vw, 12px);
+    line-height: 13px;
   }
-  .tile .badge img {
-    max-width: 100%;
-    height: auto;
+  #tools .tile:is(.power, .range, .haste) small {
+    line-height: 12px;
   }
 }
 @media (max-height: 950px) {
@@ -1293,6 +1365,9 @@ dialog[data-screen='forge'] {
   }
 }
 @media (max-width: 760px) and (min-height: 601px), (orientation: portrait) {
+  #tools section + section {
+    margin-top: 0;
+  }
   .report .pack {
     min-height: 42px;
     margin-bottom: 1px;
@@ -1413,20 +1488,86 @@ dialog[data-screen='forge'] {
     font-size: 10px;
   }
 }
+/* A phone on its side can have only 145px above the forecast. Keep the
+   site, bearings and decision together, with the longer help below. */
+@media (orientation: landscape) and (max-height: 600px) {
+  #tools section.aiming {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 60px;
+    gap: 2px;
+  }
+  .aiming .backline {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+  .aiming h2 {
+    display: none;
+  }
+  .aiming .featured,
+  .aiming .compass,
+  .aiming .aim-status,
+  .aiming p {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 12px;
+    line-height: 15px;
+  }
+  .aiming .featured {
+    min-height: 45px;
+    margin-right: 46px;
+    gap: 6px;
+  }
+  .aiming .featured strong {
+    font-size: 13px;
+  }
+  .aiming p {
+    order: 1;
+  }
+  .aiming .commit,
+  .aiming .abandon {
+    margin: 0;
+    min-height: 44px;
+    gap: 3px;
+    padding: 0;
+    letter-spacing: 0;
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 345px) {
+  #tools,
+  #encounter {
+    padding-block: 2px;
+  }
+  #forecast {
+    min-height: 45px;
+    margin-bottom: 3px;
+  }
+}
 /* The side inspector changes the available dock width independently
    of the viewport. Keep Fit, zoom and Shuffle reachable throughout. */
-@container (max-width: 535px) {
+@container (max-width: 580px) {
   #tip {
     display: none;
   }
 }
-@container (max-width: 330px) {
+@container (max-width: 390px) {
   .seed,
   .map-action {
     padding-inline: 2px;
   }
+  .view-buttons [data-act='fit'] .action {
+    display: none;
+  }
 }
-@container (max-width: 300px) {
+@container (max-width: 350px) {
+  .map-action .action {
+    display: none;
+  }
+}
+@container (max-width: 310px) {
   .seed {
     display: none;
   }

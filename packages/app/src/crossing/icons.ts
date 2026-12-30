@@ -1,6 +1,7 @@
 import { glyphImage, headingRows } from '@ascii-defense/view';
 import { motifs, minis } from './motifs';
 import { denseMotifs, denseMinis } from './denseMotifs';
+import { actionMotifs } from './actionMotifs';
 
 type Stamp = keyof typeof motifs;
 const tint: Record<Stamp, number> = {
@@ -38,7 +39,40 @@ export function icon(name: Stamp, compact = false) {
     const detailed = glyphImage(dense, tint[name], high);
     cache.set(
       key,
-      `<img class="stamp ${name}" data-glyph="${key}" width="${width}" height="${height}" src="${url}" srcset="${detailed.url} 2x" alt="">`,
+      `<img class="stamp ${name}${compact ? ' mini' : ''}" data-glyph="${key}" width="${width}" height="${height}" src="${url}" srcset="${detailed.url} 2x" alt="">`,
+    );
+  }
+  return cache.get(key)!;
+}
+
+type Action = keyof typeof actionMotifs;
+const actionTint: Record<Action, number> = {
+  menu: tint.keep,
+  pause: 0xb9e4ff,
+  launch: tint.scrap,
+  resume: tint.scrap,
+  fit: tint.wave,
+  plus: tint.wave,
+  minus: tint.wave,
+  close: tint.heart,
+  manual: tint.gun,
+  retry: tint.wave,
+  shuffle: tint.keep,
+  previous: tint.wave,
+  next: tint.wave,
+};
+export function actionIcon(name: Action) {
+  const key = 'action:' + name;
+  if (!cache.has(key)) {
+    const [rows, dense] = actionMotifs[name];
+    const high = name === 'launch' || name === 'resume' ? 0xffe2a0 : 0xddfaff;
+    const { url, width, height } = glyphImage(rows, actionTint[name], high);
+    const detailed = glyphImage(dense, actionTint[name], high);
+    // Chromium can prefer a cached 2× data URL on 1× displays, dropping fine
+    // strokes from small controls. Select their native drawing explicitly.
+    cache.set(
+      key,
+      `<picture><source media="(min-resolution: 1.5dppx)" srcset="${detailed.url} 2x"><img class="stamp action" data-glyph="${name}" width="${width}" height="${height}" src="${url}" alt=""></picture>`,
     );
   }
   return cache.get(key)!;

@@ -38,6 +38,20 @@ describe('Crossing worker clock', () => {
     expect(latest.tick).toBe(20);
   });
 
+  it.each([0, -1, NaN, Infinity, 3])('rejects speed %s without disturbing the clock', (speed) => {
+    vi.advanceTimersByTime(10);
+    const reply = vi.spyOn(self, 'postMessage').mockImplementationOnce(() => {});
+    command({ type: 'speed', speed } as Request);
+    expect(reply).toHaveBeenCalledWith({ type: 'reject', message: 'Invalid speed' });
+    vi.advanceTimersByTime(39);
+    expect(latest.tick).toBe(0);
+    vi.advanceTimersByTime(1);
+    expect(latest.tick).toBe(1);
+    command({ type: 'speed', speed: 2 });
+    vi.advanceTimersByTime(25);
+    expect(latest.tick).toBe(2);
+  });
+
   it('charges elapsed fractions at the old speed and only the remaining time at the new speed', () => {
     for (let i = 0; i < 100; i++) {
       vi.advanceTimersByTime(10);

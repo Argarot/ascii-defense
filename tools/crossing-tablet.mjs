@@ -118,6 +118,7 @@ async function exercise(page, target, profile, resize, report) {
         report.step = 'preview mortar at ' + x + ',' + y;
         await point(x, y);
         if (!(await confirm.isVisible())) continue;
+        assert.equal(await cash.innerText(), '180');
         if (laptop) {
           const direction = page.locator('.compass button[aria-pressed=true]');
           const old = await direction.getAttribute('data-act');
@@ -139,12 +140,13 @@ async function exercise(page, target, profile, resize, report) {
           const def = TOWERS[kind];
           await tap(kind);
           await point(x, y);
-          if (def.directional) {
-            await confirm.waitFor();
-            await checkLayout('#tools button');
-            await activate(page.locator('.compass button[aria-pressed=false]').first());
-            await activate(confirm);
-          }
+          await confirm.waitFor();
+          await point(x, y);
+          await confirm.waitFor();
+          assert.equal(await cash.innerText(), String(balance));
+          await checkLayout('#tools button');
+          if (def.directional) await activate(page.locator('.compass button[aria-pressed=false]').first());
+          await activate(confirm);
           balance -= def.cost;
           await cash.filter({ hasText: new RegExp('^' + balance + '$') }).waitFor();
           await point(x, y);

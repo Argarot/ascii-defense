@@ -54,8 +54,15 @@ self.onmessage = ({ data: request }: MessageEvent<Request>) => {
       return;
     }
     if (!battle) return;
+    if (request.type === 'speed') {
+      // Messages cross a runtime boundary. A bad divisor can stall stepDue.
+      if (request.speed !== 1 && request.speed !== 2) {
+        send({ type: 'reject', message: 'Invalid speed' });
+        return;
+      }
+      if (speed === request.speed) return;
+    }
     const now = performance.now();
-    if (request.type === 'speed' && speed === request.speed) return;
     // Pause and speed changes can beat a scheduled callback to the message loop.
     // Settle elapsed ticks and keep the fraction left in game milliseconds.
     if (timer !== undefined && (request.type === 'speed' || request.type === 'pause')) {

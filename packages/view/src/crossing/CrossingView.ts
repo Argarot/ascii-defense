@@ -1,5 +1,5 @@
 import {
-  towerStats, TOWERS,
+  TOWERS,
   type Facing,
   type Frame,
   type Island,
@@ -7,7 +7,7 @@ import {
   type TowerKind,
 } from '@ascii-defense/engine';
 import { drawForecast, type RoutePreview } from './forecast';
-import { bearing, coverage, wash } from './aim';
+import { bearing, coverage, previewGun, wash } from './aim';
 import { isReducedMotion } from '../motion';
 import { createArc } from './arc/live.js';
 import { GlyphCamera, islandBounds } from './camera';
@@ -141,17 +141,8 @@ export class CrossingView extends GlyphCamera {
       frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);
     let guide: { site: Site; facing: Facing } | undefined;
     const model =
-      preview > 0 && anchor && previewKind && TOWERS[previewKind].directional
-        ? {
-            ...towerStats(previewKind, anchor.id, map.width, frame.relics),
-            kind: previewKind,
-            facing,
-            cell: anchor.id,
-            branch: null,
-            angle: (facing * Math.PI) / 2,
-            kills: 0,
-            refund: 0,
-          }
+      preview > 0 && anchor && previewKind && (selected === anchor.id || TOWERS[previewKind].directional)
+        ? previewGun(previewKind, anchor.id, map.width, frame.relics, facing)
         : undefined;
     if (preview > 0 && anchor) {
       coverage(this.land, anchor, previewKind ?? 'gun', preview, minRange, facing, radius ?? model?.radius);
