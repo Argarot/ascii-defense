@@ -12,7 +12,7 @@ const proxy = url && process.env.HTTPS_PROXY;
 const target = url ?? server.resolvedUrls.local[0] + 'visual-review/works/';
 const engine = isW ? webkit : chromium;
 const browser = await engine.launch({
-  executablePath: engine.executablePath(),
+  executablePath: (!isW && process.env.CHROMIUM_EXECUTABLE_PATH) || engine.executablePath(),
   proxy: proxy ? { server: proxy } : undefined,
 });
 const errors = [];

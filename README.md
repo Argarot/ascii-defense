@@ -50,7 +50,7 @@ follows one idea from discussion to a verified release or retirement.
 
 ## Running it
 
-Use Node 22 or later.
+Use the Node version in `.nvmrc`. See [setup](docs/development/setup.md) and [verification](docs/development/testing.md).
 
 ```bash
 npm ci

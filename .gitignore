@@ -11,8 +11,11 @@ POSTMORTEM.md
 POSTMORTEM-ARCHIVE.md
 POSTMORTEM-DANIIL.md
 
-# Claude Code local permission grants are per-machine
-.claude/settings.local.json
+# Private local overrides and credentials
+.env
+.env.*
+!.env.example
+settings.local.json
 
 # Editors / OS
 .vscode/*

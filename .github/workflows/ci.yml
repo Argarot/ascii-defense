@@ -26,23 +26,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint (CONTRIBUTING invariants 1-3)
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Unit tests (node)
-        run: npx vitest run --project node
-
-      # Playwright headless Chromium; WebGL2 arrives via SwiftShader software
-      # rendering on the runner. The render tests are the canary for that path.
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
@@ -52,35 +41,5 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Browser tests (render, WebGL2)
-        run: npx vitest run --project browser
-
-      - name: Content validation and linter
-        run: node tools/validate-content.mjs
-
-      # The catalogue (docs/CATALOGUE.md) is rendered from content; a stale copy fails.
-      - name: Catalogue drift check
-        run: node tools/codex.mjs --check
-
-      # The docs reference each other; the seams that drifted before are held (tools/doc-drift.mjs).
-      - name: Doc drift check
-        run: node tools/doc-drift.mjs
-
-      # The balance gate (WBS 1.5.2 / 3.2 - the "balance.yml" the plan named, kept in THIS workflow because Pages
-      # calls it and a deploy should hang off the balance too). Eighty seeds a band against
-      # packages/harness/balance/targets.json, about half a minute. Red means the game MOVED: if it was meant to,
-      # move the band in the same PR and say why in its `why`.
-      - name: Balance check
-        run: node tools/balance-check.mjs
-
-      # Generated types must match the schemas in the same commit. Regenerate
-      # and fail on any diff - committed types can never drift.
-      - name: Content type drift check
-        run: |
-          node tools/build-content-types.mjs
-          git diff --exit-code packages/content/src/generated
-
-      # Proves the production bundle still assembles; Pages deploys only from
-      # main via pages.yml, so this is a check, not a deployment.
-      - name: Build
-        run: npm run build
+      - name: Run the same gate as local development
+        run: npm run gate

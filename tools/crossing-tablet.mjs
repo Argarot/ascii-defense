@@ -17,7 +17,10 @@ let browser;
 try {
   const proxy = url && process.env.HTTPS_PROXY;
   const engine = process.env.WEBKIT === '1' ? webkit : chromium;
-  browser = await engine.launch(proxy ? { proxy: { server: proxy } } : {});
+  browser = await engine.launch({
+    executablePath: (engine === chromium && process.env.CHROMIUM_EXECUTABLE_PATH) || undefined,
+    proxy: proxy ? { server: proxy } : undefined,
+  });
   const page = await browser.newPage(devices['iPad (gen 7)']);
   page.setDefaultTimeout(10000);
   const errors = [];
