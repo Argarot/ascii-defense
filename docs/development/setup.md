@@ -2,16 +2,48 @@
 
 ## Local development
 
-From the repository root use the Node version in [`.nvmrc`](../../.nvmrc)
-with npm 10 and Git. For example, with nvm run `nvm install` then `nvm use`.
-The game needs no backend, account or application secrets.
+Install Git and open a terminal at the repository root. Use the Node version
+in [`.nvmrc`](../../.nvmrc) with npm 10. The game needs no backend, account
+or application secrets.
+
+### Windows PowerShell
+
+With [nvm-windows](https://github.com/coreybutler/nvm-windows), pass the
+version explicitly. Switching Node updates a shared symlink and may need
+an elevated terminal. Run project commands as your normal user.
+
+```powershell
+$version = (Get-Content -Raw .nvmrc).Trim()
+nvm install $version
+nvm use $version
+node --version
+npm.cmd --version
+npm.cmd run setup
+npm.cmd run setup:browser
+npm.cmd run doctor
+npm.cmd run dev
+```
+
+Use `npm.cmd` in place of `npm` throughout this guide if PowerShell blocks
+the npm script. No execution policy change is needed.
+
+### macOS and Linux
+
+With [nvm](https://github.com/nvm-sh/nvm) loaded in your shell, these
+commands read `.nvmrc` directly. Run `nvm use` again in a new terminal.
 
 ```sh
+nvm install
+nvm use
+node --version
+npm --version
 npm run setup
 npm run setup:browser
 npm run doctor
 npm run dev
 ```
+
+### What the commands check
 
 - **Setup** runs `npm ci` from the lockfile. Repeat after lockfile changes.
 - **Browser setup** installs Playwright Chromium and WebKit for testing.
@@ -28,6 +60,23 @@ npm run dev
 - **Dev** prints the address, normally `http://localhost:5173/`. Restart
   after adding globbed assets. For a production preview run `npm run build`
   then `npm run preview` and open the printed `/ascii-defense/` path.
+
+### Check a production build
+
+After setup, stop the dev server with Ctrl+C. Use these commands to check
+the toolchain and preview without installing browsers.
+
+```sh
+npm run test:tools
+npm run build
+npm run smoke:setup
+```
+
+The smoke test requires the pinned Node release and npm 10. It starts a
+temporary local Vite preview, checks the HTML, game module and glyph atlas
+under `/ascii-defense/` against the built files, then closes the server.
+This catches a missing asset even when the server returns HTML with HTTP
+200. Run the [device checks](../workflow/playtest.md) for browser behaviour.
 
 Run `npm run session` for a read-only comparison of the checkout, gameplay
 baseline, roadmap, GitHub main, Pages runs, open PRs and decisions. Use

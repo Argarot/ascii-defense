@@ -140,8 +140,8 @@ and persistence remain outside Build 1.
 
 ## Checks
 
-Run `npm run gate` and `node tools/crossing-browser.mjs` with Playwright
-Chromium installed. The latter drives real browser input and reports frame
+Run `npm run gate` with Playwright Chromium installed. Its
+`npm run test:interactions` step drives browser input and reports frame
 intervals. The original balance bands cover the previous game only.
 
 After building, run `npm run test:devices` and `npm run test:devices:webkit`.

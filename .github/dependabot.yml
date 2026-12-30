@@ -6,6 +6,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
+      # The browser adapter requires the corresponding Vitest release.
+      # Match these first, including majors, before the general weekly group.
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
       compatible-npm:
         update-types: [minor, patch]
   - package-ecosystem: github-actions

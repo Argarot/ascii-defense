@@ -4,13 +4,17 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const file = 'dist/build-info.json';
-export function describeBuild(revision, html) {
-  assert.match(revision, /^[a-f0-9]{40}$/);
+export function gameEntry(html) {
   const modules = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/g)];
   assert.equal(modules.length, 1, 'Expected one game entry point');
   const entry = modules[0][1];
   assert.match(entry, /^\/ascii-defense\/build\/[\w.-]+\.js$/);
-  return { revision, entry };
+  return entry;
+}
+
+export function describeBuild(revision, html) {
+  assert.match(revision, /^[a-f0-9]{40}$/);
+  return { revision, entry: gameEntry(html) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

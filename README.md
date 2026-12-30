@@ -63,7 +63,10 @@ with `npm run doctor`. Run `npm run build` then `npm run preview` to try the
 same `/ascii-defense/` path as GitHub Pages. See [local and Cloud setup](docs/development/setup.md),
 [verification](docs/development/testing.md) and [repository settings](docs/development/github.md).
 
-Check touch on phones and tablets and desktop controls on Windows and Mac laptops.
+Run `npm run candidate` to build and verify a local playtest on island 1.
+For phones, tablets and Windows or Mac laptops on the same trusted Wi-Fi,
+follow [preview a candidate](docs/workflow/playtest.md#preview-a-candidate).
+Stop the preview with Ctrl+C.
 See the [checks](docs/design/build-one.md#checks) for browser playthroughs
 and comparisons across generated islands. Run `npm run test:design` to
 check the [system removal suite](docs/lab/removal.md). Start with
