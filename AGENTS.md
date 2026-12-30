@@ -137,9 +137,9 @@ Check the current product rules before applying a legacy constraint.
   Delegation stays within approved scope. Design review grants no authority
   to change the game.
 - Follow the [redesign phases](docs/design/discussion-roadmap.md#redesign-phases).
-  Creative direction comes first. During design, get explicit approval for
-  each bounded experiment. Specify its question, scope, success
-  criterion and stopping condition. A vertical slice needs its own approval.
+  Creative direction comes first. The lead can commission isolated
+  experiments under the standing authority below. A vertical slice for
+  adoption needs its own approval.
   Production requires Daniil's approval of the design and technical strategy
   and his go-ahead to build. No phase or decision automatically starts work.
 - [The Crossing](docs/design/one-battle.md) is the first part of the
@@ -147,15 +147,38 @@ Check the current product rules before applying a legacy constraint.
   normal entry point on `main` through reviewed branches. Do not use an
   opt-in mode or a disposable page to sidestep a missing release decision.
   The technical review and proposed plan precede coding.
-- During approved development, agents may initiate small, reversible experiments
-  within the current milestone. State the hypothesis, isolate the change
-  behind an off-by-default switch and describe how to test and remove it.
-  Keep existing saves and the default game intact. Report the result before
-  proposing adoption. A request for concept work alone stays conceptual.
+
+## Test whether a system belongs
+
+- Protect the ASCII identity, satisfying defence, consequential geography,
+  replayability, earned absurdity and accessibility without excess complexity.
+  A shipped feature, polished asset or prior investment has no special claim
+  to a place in the design.
+- The lead may remove, replace, combine or redesign whole systems and their
+  dependencies in isolated, reversible trials without another approval.
+  State the question, comparison, evidence that would change our mind and
+  stopping point. Keep a recoverable baseline. A request for discussion
+  alone stays conceptual. Publishing a gameplay change still follows the
+  approval rules below.
+- An approved playable experiment can temporarily become much harder,
+  easier or even expose unwinnable situations. Keep the game operable,
+  preserve a working revision and report what broke. Do not restore old
+  difficulty by reflex. Crashes, invalid commands and broken replays are
+  defects. An exposed design dependency is a finding.
+- Reserve roughly 20–30% of design effort for independent alternatives,
+  varying with the stage of production. Brief one designer on the desired
+  experience without prescribing a solution. Include subtraction and a
+  credible replacement. Give each candidate a chance to adapt.
+- Use the [system review](docs/design/system-review.md) at a decision point.
+  A recurring exploit, contradictory evidence or a mechanic that crowds
+  out another triggers review before tuning or new dependencies. The lead
+  owns the investigation. Record the strongest objection, next test and
+  decision in the tracker and handoff. An open challenge stays open until
+  explicitly resolved. Preserve the six-row review cycle for the whole game.
 
 ## Work and verify
 
-- Plan each development session around one improvement a player can try
+- Plan each gameplay development session around one improvement a player can try
   in the current game. Pair infrastructure with the first use that needs
   it. Keep menus, presentation and the Forge evolving alongside combat.
   Split large milestones at playable checkpoints. Keep incomplete or

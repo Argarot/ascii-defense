@@ -230,7 +230,9 @@ have competing uses for it.
 An economy reviewer asks whether the cost can simply be ignored by midgame.
 An independent critic tries to solve every map with the same opening.
 The lead shows the strongest counterexample and explains what remains
-unknown. A playable test still needs approval.
+unknown. The lead can run a reversible internal comparison under the
+[working agreement](../AGENTS.md#test-whether-a-system-belongs).
+Daniil decides whether to adopt a change to the game.
 
 **How to respond to pushback.** If a specialist says scarcity requires
 empty-looking land, ask which constraint connects appearance to build
