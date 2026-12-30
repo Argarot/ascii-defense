@@ -27,12 +27,23 @@ try {
     proxy: proxy ? { server: proxy } : undefined,
   });
   const target = url ?? server.resolvedUrls.local[0] + '?seed=1';
-  for (const [profile, options, sizes] of [
-    ['laptop', { viewport: { width: 1366, height: 768 } }, [[1366, 768]]],
-    ['phone', devices['iPhone 13'], [[390, 844], [844, 390]]],
-    ['tablet', devices['iPad (gen 7)'], [[1180, 820], [820, 1180], [1024, 768], [768, 1024], [744, 1133]]],
+  // Set the viewport before navigation. With a height-only resize WebKit
+  // can keep the original layout viewport and centre native dialogs in the new one.
+  const phone = engine === chromium ? devices['Pixel 7'] : devices['iPhone 13'];
+  const tablet = devices['iPad (gen 7)'];
+  for (const [profile, options, width, height, resize] of [
+    ['laptop', {}, 1366, 768, true],
+    ['phone', phone, 390, 844, true],
+    ['phone', phone, 844, 390],
+    ['phone', phone, 390, 664],
+    ['tablet', tablet, 1180, 820, true],
+    ['tablet', tablet, 820, 1180],
+    ['tablet', tablet, 1024, 768],
+    ['tablet', tablet, 768, 1024],
+    ['tablet', tablet, 744, 1133],
   ]) {
-    const page = await browser.newPage(options);
+    const viewport = { width, height };
+    const page = await browser.newPage({ ...options, viewport, screen: viewport });
     page.setDefaultTimeout(10000);
     const errors = [];
     const diagnostics = [];
@@ -43,7 +54,7 @@ try {
     const tracing = page.context().tracing;
     await tracing.start({ snapshots: true });
     try {
-      await exercise(page, target, profile, sizes, report);
+      await exercise(page, target, profile, resize, report);
       assert.deepEqual(errors, []);
     } catch (error) {
       const dir = 'out/qa/' + engine.name() + '-' + profile;
@@ -68,7 +79,7 @@ try {
   await server?.close();
 }
 
-async function exercise(page, target, profile, sizes, report) {
+async function exercise(page, target, profile, resize, report) {
   const phone = profile === 'phone';
   const laptop = profile === 'laptop';
   const response = await page.goto(target, { timeout: 40000 });
@@ -216,113 +227,115 @@ async function exercise(page, target, profile, sizes, report) {
     assert.equal(await page.locator('#app svg').count(), 0, 'Pixel stamps returned');
   }
 
-  for (const [width, height] of sizes) {
-    report.step = 'planning';
-    await page.setViewportSize({ width, height });
-    await ready();
-    await page.locator('#board[data-detail="1"]').waitFor({ timeout: 30000 });
-    await page.screenshot({ path: 'out/qa/' + engine.name() + '-' + profile + '-' + width + 'x' + height + '.png', scale: 'css' });
-    const before = await counters();
-    if (!phone) assert((await page.locator('#tools .stamp[data-glyph]:visible').count()) > 0);
-    if (!phone && width > height) assert(await page.locator('.wordmark[data-glyph]').isVisible());
-    await checkLayout('header, #board, #app button');
-    assert.deepEqual(await page.locator('.arsenal button').evaluateAll(els => els.map(el => el.dataset.act)), Object.keys(TOWERS));
-    if (!phone) assert.equal(await page.locator('#tools').evaluate(el=>el.scrollHeight-el.clientHeight), 0);
-    await tap('forecast');
-    await checkLayout('#tools button');
-    await tap('road-1');
-    await tap('later');
-    await activate(page.locator('.pack').first());
-    assert((await page.locator('#dossier').innerText()).includes('HP'));
-    assert.equal(await dialog.count(),0);
-    await tap('cancel');
-    await tap('menu');
-    await checkLayout('#dialog, #dialog button');
-    await tap('forge');
-    await checkLayout('#dialog, #dialog button');
-    const choices = dialog.locator('button[data-blueprint]');
-    const blueprint = dialog.locator('#blueprint');
-    assert.equal(await choices.count(), 3);
-    for (let step = 0; step < 3; step++) {
-      const choice = choices.nth((step + 1) % 3);
-      if ((await choice.getAttribute('aria-pressed')) === 'true') continue;
-      const old = await blueprint.innerText();
-      await activate(choice);
-      assert.equal(await choice.getAttribute('aria-pressed'), 'true');
-      assert.equal(await dialog.locator('[data-blueprint][aria-pressed=true]').count(), step + 1);
-      assert.notEqual(await blueprint.innerText(), old);
-    }
-    assert.match(await blueprint.innerText(), /3 linked/);
-    assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2.5', '5']);
-    for (const [kind, def] of Object.entries(TOWERS).slice(1)) {
-      await tap('forward');
-      assert((await blueprint.innerText()).toLowerCase().includes(def.name.toLowerCase()));
-      const stats = await blueprint.locator('.stat b').allTextContents();
-      if (kind === 'frost') assert.deepEqual(stats, ['6', '1.25', '3.75']);
-      if (kind === 'cannon') assert.deepEqual(stats, ['45', '90', '1.25', '5']);
-      if (kind === 'pump') assert.deepEqual(stats, ['15', '1.25', '3.75']);
-      await checkLayout('#dialog, #dialog button');
-    }
-    await tap('forward'); // wrap back to Gunner
-    await activate(choices.first());
-    assert.match(await blueprint.innerText(), /2 linked/);
-    assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2', '5']);
-    await tap('back');
-    await tap('manual');
-    await checkLayout('#dialog, #dialog button');
-    await tap('back');
-    await tap('resume');
-    await dialog.waitFor({ state: 'hidden' });
-    assert.deepEqual(await counters(), before, 'The Forge changed battle state');
-    if (width === 1180 || width === 820) {
-      // Wait for each real sheet in the production bundle. A magnified
-      // fallback can look convincing while a worker or one model fails.
-      const detail = (n) => page.locator('#board[data-detail="' + n + '"]').waitFor({ timeout: 30000 });
-      await detail(1);
-      for (let i = 0; i < 4; i++) await tap('plus');
-      await detail(2);
-      for (let i = 0; i < 3; i++) await tap('plus');
-      await detail(3);
-      await tap('fit');
-      await detail(1);
-      assert.deepEqual(await counters(), before, 'Zoom changed the battle');
-    }
-    if (laptop) await interruptDrag();
-    await purchase();
-    report.step = 'launch wave';
-    if (laptop) await page.keyboard.press('Space');
-    else await tap('launch');
-    await page.locator('[data-act=pause]:enabled').waitFor();
-    await checkLayout('header, #app button');
-    if (width === sizes[0][0]) {
-      const resized = laptop ? { width: 1440, height: 900 } : { width: height, height: width };
-      report.step = 'resize during combat';
-      const island = await page.locator('#island').textContent();
-      await page.setViewportSize(resized);
-      await checkLayout('header, #board, #app button');
-      await tap('two');
-      assert.equal(await page.locator('[data-act=two]').getAttribute('aria-pressed'), 'true');
-      await page.setViewportSize({ width, height });
-      await tap('one');
-      assert.equal(await page.locator('#island').textContent(), island);
-    }
-    await tap('forecast');
-    assert.equal(await dialog.count(),0);
-    assert.equal(await page.locator('[data-act=pause]').isEnabled(),true);
-    await tap('cancel');
-    report.step = 'pause and resume';
-    if (laptop) await page.keyboard.press('Space');
-    else await tap('pause');
-    await dialog.waitFor();
-    if (laptop) {
-      assert.equal(await dialog.locator(':focus').getAttribute('data-act'), 'resume');
-      await page.keyboard.press('Escape');
-    } else await tap('resume');
-    await dialog.waitFor({ state: 'hidden' });
-    await tap('menu');
-    await tap('retry');
-    await ready();
-    assert.deepEqual(await counters(), before, 'Retry should reset the same island');
-    console.log('Passed', width, height);
+  const { width, height } = page.viewportSize();
+  report.step = 'planning';
+  assert.deepEqual(await page.evaluate(() => {
+    const root = globalThis.document.documentElement;
+    return [root.clientWidth, root.clientHeight];
+  }), [width, height], 'Unexpected game viewport');
+  await ready();
+  await page.locator('#board[data-detail="1"]').waitFor({ timeout: 30000 });
+  await page.screenshot({ path: 'out/qa/' + engine.name() + '-' + profile + '-' + width + 'x' + height + '.png', scale: 'css' });
+  const before = await counters();
+  if (!phone) assert((await page.locator('#tools .stamp[data-glyph]:visible').count()) > 0);
+  if (!phone && width > height) assert(await page.locator('.wordmark[data-glyph]').isVisible());
+  await checkLayout('header, #board, #app button');
+  assert.deepEqual(await page.locator('.arsenal button').evaluateAll(els => els.map(el => el.dataset.act)), Object.keys(TOWERS));
+  if (!phone) assert.equal(await page.locator('#tools').evaluate(el=>el.scrollHeight-el.clientHeight), 0);
+  await tap('forecast');
+  await checkLayout('#tools button');
+  await tap('road-1');
+  await tap('later');
+  await activate(page.locator('.pack').first());
+  assert((await page.locator('#dossier').innerText()).includes('HP'));
+  assert.equal(await dialog.count(),0);
+  await tap('cancel');
+  await tap('menu');
+  await checkLayout('#dialog, #dialog button');
+  await tap('forge');
+  await checkLayout('#dialog, #dialog button');
+  const choices = dialog.locator('button[data-blueprint]');
+  const blueprint = dialog.locator('#blueprint');
+  assert.equal(await choices.count(), 3);
+  for (let step = 0; step < 3; step++) {
+    const choice = choices.nth((step + 1) % 3);
+    if ((await choice.getAttribute('aria-pressed')) === 'true') continue;
+    const old = await blueprint.innerText();
+    await activate(choice);
+    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(await dialog.locator('[data-blueprint][aria-pressed=true]').count(), step + 1);
+    assert.notEqual(await blueprint.innerText(), old);
   }
+  assert.match(await blueprint.innerText(), /3 linked/);
+  assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2.5', '5']);
+  for (const [kind, def] of Object.entries(TOWERS).slice(1)) {
+    await tap('forward');
+    assert((await blueprint.innerText()).toLowerCase().includes(def.name.toLowerCase()));
+    const stats = await blueprint.locator('.stat b').allTextContents();
+    if (kind === 'frost') assert.deepEqual(stats, ['6', '1.25', '3.75']);
+    if (kind === 'cannon') assert.deepEqual(stats, ['45', '90', '1.25', '5']);
+    if (kind === 'pump') assert.deepEqual(stats, ['15', '1.25', '3.75']);
+    await checkLayout('#dialog, #dialog button');
+  }
+  await tap('forward'); // wrap back to Gunner
+  await activate(choices.first());
+  assert.match(await blueprint.innerText(), /2 linked/);
+  assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2', '5']);
+  await tap('back');
+  await tap('manual');
+  await checkLayout('#dialog, #dialog button');
+  await tap('back');
+  await tap('resume');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.deepEqual(await counters(), before, 'The Forge changed battle state');
+  if (width === 1180 || width === 820) {
+    // Wait for each real sheet in the production bundle. A magnified
+    // fallback can look convincing while a worker or one model fails.
+    const detail = (n) => page.locator('#board[data-detail="' + n + '"]').waitFor({ timeout: 30000 });
+    await detail(1);
+    for (let i = 0; i < 4; i++) await tap('plus');
+    await detail(2);
+    for (let i = 0; i < 3; i++) await tap('plus');
+    await detail(3);
+    await tap('fit');
+    await detail(1);
+    assert.deepEqual(await counters(), before, 'Zoom changed the battle');
+  }
+  if (laptop) await interruptDrag();
+  await purchase();
+  report.step = 'launch wave';
+  if (laptop) await page.keyboard.press('Space');
+  else await tap('launch');
+  await page.locator('[data-act=pause]:enabled').waitFor();
+  await checkLayout('header, #app button');
+  if (resize) {
+    const resized = laptop ? { width: 1440, height: 900 } : { width: height, height: width };
+    report.step = 'resize during combat';
+    const island = await page.locator('#island').textContent();
+    await page.setViewportSize(resized);
+    await checkLayout('header, #board, #app button');
+    await tap('two');
+    assert.equal(await page.locator('[data-act=two]').getAttribute('aria-pressed'), 'true');
+    await page.setViewportSize({ width, height });
+    await tap('one');
+    assert.equal(await page.locator('#island').textContent(), island);
+  }
+  await tap('forecast');
+  assert.equal(await dialog.count(),0);
+  assert.equal(await page.locator('[data-act=pause]').isEnabled(),true);
+  await tap('cancel');
+  report.step = 'pause and resume';
+  if (laptop) await page.keyboard.press('Space');
+  else await tap('pause');
+  await dialog.waitFor();
+  if (laptop) {
+    assert.equal(await dialog.locator(':focus').getAttribute('data-act'), 'resume');
+    await page.keyboard.press('Escape');
+  } else await tap('resume');
+  await dialog.waitFor({ state: 'hidden' });
+  await tap('menu');
+  await tap('retry');
+  await ready();
+  assert.deepEqual(await counters(), before, 'Retry should reset the same island');
+  console.log('Passed', width, height);
 }
