@@ -7,7 +7,8 @@
 
 **First action.** Brief independent designers on how a player who knows
 the rules can earn, pursue and improvise a different build in each battle.
-Give one the desired experience without suggesting the Forge. Follow the
+Give one a [blind brief](design/workflow.md#2-explore-independently-and-select-evidence)
+without suggesting the Forge. Follow the
 [comparison and stopping point](ROADMAP.md#the-next-session) in
 [#493](https://github.com/Argarot/ascii-defense/issues/493).
 Bring Daniil a worked example of assembling versus choosing the same
@@ -30,13 +31,17 @@ cannot demonstrate the intended playable variety. See [the PRD](PRD.md#relics-di
 
 ## Verify before resuming
 
-The last verified playable baseline is [9d3401b](https://github.com/Argarot/ascii-defense/commit/9d3401bed701ba06ebe4cd49c9d0453d90fd301b)
+The gameplay comparison baseline is [9d3401b](https://github.com/Argarot/ascii-defense/commit/9d3401bed701ba06ebe4cd49c9d0453d90fd301b)
 on `main`. [Pages](https://github.com/Argarot/ascii-defense/actions/runs/52736722367)
-and emulated Chromium and WebKit touch checks passed. Physical iPad frame
-rate remains unverified. The [workflow update](https://github.com/Argarot/ascii-defense/issues/492)
-changes documentation only. The former game stays on `pre-redesign`.
-Verify current remote main, the checked-out revision, active issues and
-outstanding PRs. Preserve edits. No private postmortem or chat is needed.
+and emulated Chromium and WebKit touch checks passed for that revision.
+The former game stays on `pre-redesign`.
+
+Run `npm run session` for the checkout, current main, latest Pages run,
+last successful Pages revision, PRs and issues. The deployed build can
+advance independently of the comparison baseline. Verify live claims
+against the [public build](workflow/release.md). Record [device coverage](workflow/playtest.md)
+for phones, tablets and Windows and Mac laptops. Physical performance
+remains unverified. Preserve edits. No private postmortem or chat is needed.
 
 | State | Consequence for the next team |
 | --- | --- |

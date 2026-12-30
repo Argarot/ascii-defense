@@ -1,10 +1,5 @@
 name: CI
 
-# Runs on every pull request, and is CALLED by pages.yml before a deploy (issue
-# #212): main used to deploy without running a single test, because the two
-# workflows were siblings on the same push and Pages waited for nobody. The
-# push-to-main trigger moved there with it - one run of the checks on main,
-# and the deploy hangs off its result.
 on:
   pull_request:
   workflow_call:
@@ -14,32 +9,118 @@ permissions:
   contents: read
 
 concurrency:
-  # One run per branch; a force-push obsoletes the previous run.
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  checks:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      docs: ${{ steps.scope.outputs.docs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: scope
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node tools/ci-scope.mjs >> "$GITHUB_OUTPUT"
+
+  quality:
+    needs: scope
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - if: needs.scope.outputs.docs == 'true'
+        run: npm run check:docs && npm run test:tools
+      - if: needs.scope.outputs.docs != 'true'
+        run: |
+          npm run check
+          npm run bundle
+          node tools/release-info.mjs "$GITHUB_SHA"
+      - if: needs.scope.outputs.docs != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          name: site-${{ github.sha }}
+          path: dist
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+  simulation:
+    needs: scope
+    if: needs.scope.outputs.docs != 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        command: [test:node, balance]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - run: npm run ${{ matrix.command }}
 
-      - name: Run the same gate as local development
-        run: npm run gate
+  browsers:
+    needs: [scope, quality]
+    if: needs.scope.outputs.docs != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - if: matrix.engine == 'chromium'
+        run: npm run test:browser
+      - name: Test production controls before release
+        env:
+          EXPECT_RELEASE: ${{ github.sha }}
+          WEBKIT: ${{ matrix.engine == 'webkit' && '1' || '0' }}
+        run: npm run test:devices
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa-${{ matrix.engine }}-${{ github.run_attempt }}
+          path: out/qa/
+          if-no-files-found: warn
+          retention-days: 7
+
+  # One stable required check. Fail on unexpected skips, cancellation or missing scope.
+  checks:
+    if: always()
+    needs: [scope, quality, simulation, browsers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all required jobs
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          DOCS: ${{ needs.scope.outputs.docs }}
+          QUALITY: ${{ needs.quality.result }}
+          SIMULATION: ${{ needs.simulation.result }}
+          BROWSERS: ${{ needs.browsers.result }}
+        run: |
+          test "$SCOPE" = success
+          test "$QUALITY" = success
+          case "$DOCS" in
+            true) expected=skipped ;;
+            false) expected=success ;;
+            *) exit 1 ;;
+          esac
+          test "$SIMULATION" = "$expected"
+          test "$BROWSERS" = "$expected"

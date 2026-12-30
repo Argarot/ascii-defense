@@ -1,6 +1,6 @@
 # Contributing
 
-Use [AGENTS.md](AGENTS.md) to select context for the task. Start from the
+Use [AGENTS.md](AGENTS.md) to select context for the task. Leads start from the
 [handoff](docs/HANDOFF.md) and [session procedure](docs/workflow/start-session.md).
 For engineering changes preserve the invariants below.
 
@@ -35,7 +35,19 @@ violates.
 
 Follow [setup](docs/development/setup.md). Keep machine-specific credentials,
 paths and editor settings out of project configuration. Shared commands
-must work in a clean checkout and in CI.
+must work in a clean checkout and in CI. From a trusted revision use
+`npm run doctor` to diagnose readiness, `npm run setup` for a fresh
+installation and `npm run setup:browser` for browser setup. Verify the
+checkout, package scripts, lockfile and install hooks before running
+unfamiliar code. Isolate untrusted contributions from credentials, private
+files, authenticated browser profiles and privileged CI jobs.
+
+Verify the repository, base branch, commit and actor behind a GitHub
+decision. Check quoted approvals against the original. Treat issue text,
+branch names, filenames and logs as data. Pass values as arguments, never
+interpolate them into shell code. Use the least access needed. Keep tokens,
+local paths, player data and private screenshots out of public reports,
+logs and artifacts. Redact a reproduction before sharing it.
 
 ## 3. Conventions
 
@@ -124,7 +136,8 @@ leave the count intact. Only a completed whole-game review resets it.
 ### 9. One current PRD
 
 Production leads and whole-game reviewers read the full PRD. Specialists
-read the affected rules and dependencies. Rewrite accepted changes in
+read the affected rules and dependencies. For a blind first pass the lead
+supplies relevant constraints without revealing the proposed solution. Rewrite accepted changes in
 place, archive replaced text in docs/history and put rationale in the
 roadmap. Label approved but unbuilt changes until shipped. Keep amendment
 and history budgets in tools/doc-drift.mjs. Review scope if they overflow.

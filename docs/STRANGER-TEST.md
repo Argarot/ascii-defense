@@ -1,60 +1,43 @@
-# The stranger test — a protocol and a scorecard (session 33; ledger row 33's gate)
+# First unaided battle
 
-The gate for content completeness is a person who has never seen the game
-playing a Calm run to wave 5 unaided and being able to say what NEXT
-means. This is how to run that test so it produces a filed round of
-feedback rather than an impression. Daniil runs it (as a fresh reader, or
-with his friend); the observer writes, never helps.
+Use this protocol for an unfamiliar player. The [session 33 scorecard](history/stranger-test-session-33.md)
+covers the former game. Schedule the [whole-game review](workflow/design-review.md)
+before a formal stranger test under [rule 8](../CONTRIBUTING.md#6-how-a-session-runs).
 
-## Before
+## Prepare
 
-- A fresh browser profile or a wiped save (SETTINGS → WIPE DATA), so the
-  tutorial and the encounter cards fire as they would for anyone.
-- The live build, cache-busted (`?cb=<sha>`), at the stranger's own screen
-  size; the HUD scale left at its default.
-- One sentence from the observer, and no more: "It is a tower defence.
-  Hold the Core. I will not help; say what you are thinking as you go."
-- A timer. Thirty minutes at most; the run ends when the Core falls, wave
-  5 passes, or the stranger stops.
+Confirm the [public build](workflow/release.md) and the question to answer.
+Use the player's normal device and input with a fresh profile. Keep existing
+data intact. Across sessions include phones, tablets and Windows and Mac
+laptops. Record browser, viewport, orientation, input, revision and seed.
+Ask permission to observe. Keep notes anonymous and recordings private.
 
-## What to watch (the ten moments)
+Say “Defend the Core. Please tell me what you’re thinking as you play.”
+Let the player stop at any time. Observe until the first result and the
+player's next action or an agreed time limit. Avoid pointing out controls.
 
-Score each 0 (did not happen / needed help), 1 (happened after a false
-start), 2 (happened cleanly). Write the stranger's words next to it.
+## Observe
 
-| # | moment | what "2" looks like |
-|---|---|---|
-| 1 | The first minute | reads the tutorial's first two cards and finds NEW RUN → Calm without a prompt from the observer |
-| 2 | Ground | clicks ground beside the road on the first try; says why (near the Core) |
-| 3 | The first tower | builds a Bolt from the strip; hovers a button for its card at least once |
-| 4 | The first wave | calls it (button or N) rather than waiting for the observer |
-| 5 | NEXT | when asked "what is coming next?" points at the strip's NEXT and reads a kind and a mark ("scuttle, fast") |
-| 6 | The answer | reads the column's answer line under the composition and acts on it, or says why not |
-| 7 | The fork | takes a first upgrade (a fork) before wave 6 without being told; can say what the two options were |
-| 8 | The offer | when the relic offer comes, reads the cards and picks one (or skips on purpose) within a minute |
-| 9 | The card | reads the grunt's card in the tutorial and dismisses it; later, when a first-meeting banner stands in the side panel (a new enemy, the first chest - D41: it no longer pauses), notices it, and can say one fact from it or from the card behind it afterwards |
-| 10 | Wave 5 | the Core stands at wave 5; the stranger can say what they would do differently |
+For each moment mark unaided, recovered after a false start, needed help
+or unseen. Record the action, visible consequence and the player's words.
+Keep observer interpretations separate. Stop scoring unaided play if coached.
 
-Also note, without scoring: every time the stranger asks "what does X
-mean", every misclick that cost Scrap, every place their eye went that
-the game did not intend (the observer's guess), and the first thing they
-said when the run ended.
+| Moment | What to observe |
+| --- | --- |
+| Read the island | Finds the approaches and explains why one site looks useful. |
+| Commit | Selects an affordable tower, places it and launches the battle. |
+| Read danger | Notices a threatening formation or breach and looks for a response. |
+| Adapt | Finds an upgrade or another purchase and notices its effect. |
+| Recover | Can return from inspection, pause or a mistaken selection. |
+| Finish | Explains the outcome and chooses whether to retry or change islands. |
 
-## After
+Afterwards ask what surprised them and what they would try next. Include a
+win, loss or early exit as observed. Never infer missing steps from a score.
 
-- The scorecard total (0-20) and the ten rows go into
-  the tracker as **round 34**, every "0" and "1" as an issue titled
-  `[r34.<row>] …` with the stranger's words, indexed by the row number above
-  (follow the [triage procedure](workflow/triage.md)).
-- A "2" on rows 5, 6 and 10 is the gate; anything else is the next
-  session's list.
-- The stranger's screen size and browser go in the round's header; a
-  score depends on them.
+## Use the evidence
 
-## Why this shape
-
-A stranger test that is a conversation produces an impression; one that
-is a scorecard produces a list. Ten rows is enough to see where the
-first minute breaks and few enough to score live. The rows are the
-tutorial's own steps and the two things the interface must say by itself
-(NEXT and the answer), because those are the claims sessions 31-33 made.
+Summarise the most consequential obstacle, a successful moment and what
+remains uncertain. Compare with [product acceptance](PRD.md#product-acceptance).
+[Triage](workflow/triage.md) actionable findings. Keep the observation
+distinct from a proposed solution. One run cannot establish general usability
+or authorise a redesign.

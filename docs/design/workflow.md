@@ -47,7 +47,16 @@ Ask separately what could be removed or combined and how a player could
 ignore the entire idea. Add encounter, UX, art, engineering or comparative
 research when each brings a different judgement. Obtain independent first
 answers before sharing a preferred solution. Reuse specialists or run
-assignments in waves when capacity is limited.
+assignments in waves when capacity is limited. Reserve roughly 20–30% of
+design effort for independent alternatives under [D131](../ROADMAP.md#decisions).
+
+For a blind first pass, start a fresh worker without inherited conversation
+or a previous assignment on the proposal. Supply only a neutral outcome,
+constraints and observations. Omit revealing filenames, issue links and
+favoured mechanisms. Ask for a first answer without repository lookup.
+Then reveal the alternatives and test them against the same evidence.
+If context isolation is unavailable, disclose exposure and use an explicit
+counterexample exercise. Do not claim a blind comparison.
 
 The lead compares the survivors in the **same player situation**. Show
 the choice, observable consequence, counterexample and cost of learning,
@@ -124,8 +133,9 @@ Return a finding or commit, reproduction, checks, strongest objection and remain
    representative case through the actual game early. Check failure and
    recovery before replicating content. A technical example cannot satisfy
    a broader playable brief.
-2. **Complete the increment.** Parallelise independent content, simulation,
-   presentation and tests on agreed interfaces in separate worktrees.
+2. **Complete the increment.** Agree interfaces before distributing content,
+   simulation, presentation and tests. Follow the [checkout and ownership
+   rules](../../AGENTS.md#collaborate-on-design).
    Owners fix routine omissions and supply evidence. Reconcile differences
    on the same revision. Deliver the approved breadth and a playable result.
 3. **Challenge the result.** Give an independent reviewer the intended

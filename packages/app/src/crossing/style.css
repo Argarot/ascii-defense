@@ -508,8 +508,13 @@ em {
   margin-bottom: 10px;
 }
 .backline h2 {
+  min-width: 0;
   flex: 1;
   margin: 0;
+}
+.backline .lettering {
+  max-width: calc(100% - 12px);
+  height: auto;
 }
 .close-btn {
   min-width: 44px;

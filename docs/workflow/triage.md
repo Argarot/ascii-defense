@@ -1,140 +1,35 @@
-# Triage the round
+# Triage a feedback round
 
-Apply the [workflow](../design/workflow.md) first. Separate
-thinking aloud from actionable reports, requests and decisions. The lead
-can decline or park suggestions with reasons. Triage the remaining work.
-Reuse the current issue for details inside an approved commission.
+Use [the delivery workflow](../design/workflow.md) to separate thinking
+aloud from actionable requests. The lead can decline or park a suggestion
+with a reason. Sort the whole round before fixing individual items.
+Keep Daniil's numbering, splitting mixed items into 7a, 7b and so on.
 
-A round of feedback arrives as prose in Daniil's numbering. Worked as prose,
-every item costs him the same attention — and most of them should cost him
-none. This procedure is the intake: it sorts the round, opens the tracker's
-items, groups related questions and starts independent work.
+| Bucket | Evidence and action |
+| --- | --- |
+| Defect | Cite the broken promise and reproduce it. Repair within approved scope. During a review, record the finding for development. |
+| Call | A consequential choice needs Daniil. Give the recommendation, trade-off and evidence. Continue independent approved work. |
+| Scope | New work. Check for an existing commission. Track deferred commitments with a date. |
 
-Rules 1–3 of [CONTRIBUTING.md §6](../../CONTRIBUTING.md)
-are what this executes. Read them if any judgement below is unclear.
+A missing citation alone does not create a call. Investigate measurable
+questions first. For example, “I lost my selection on rotation, and could
+we get a new camera mode?” contains a reproducible interaction to check
+and a separate proposal. Reproduce the first on the reported device class.
+Explore what the new view would help the player decide before proposing work.
 
-**Do not begin any fix before the whole round is sorted.** Sorting takes
-minutes; starting at item 1 and discovering at item 9 that items 2 and 6 were
-the same design question costs the session.
+## Record and report
 
----
-
-## 1. Sort every item into exactly one bucket
-
-Keep **his numbering** on every item, always — it is how he refers back, and
-the request index is indexed by it.
-
-| bucket | the test | what happens |
-|---|---|---|
-| **defect** | it lies, breaks, or contradicts a documented rule or promise | The team owns reproduction and repair within approved work. During a review, record the finding and leave implementation for development. |
-| **call** | a major design choice or a question that needs Daniil's judgement | present individually with a recommendation (step 3) |
-| **scope** | new work beyond a defect | Link commissioned work. Track deferred commitments with a date. |
-
-Apply CONTRIBUTING §6 rules 1 and 7. Choose implementation details inside
-approved scope independently. Separate major design choices from measurable
-tuning.
-
-**Establish the expectation.** Cite the rule, player-facing promise or
-reproduction that shows what broke. If the expectation is unclear, the
-lead checks the evidence and owns measurable questions under rule 7.
-Classify new work as scope. Reserve calls for decisions that genuinely
-need Daniil's judgement. A missing citation alone never creates a call.
-
-**Split mixed items.** "Boss chests with sprites and a rarity ladder" is
-scope (the chests) *with a call inside it* (the ladder). File both, under the
-same number: `7a`, `7b`. An unsplit item is a call that will be silently
-decided.
-
-**Watch for one design question wearing several numbers.** Three items about
-the same subsystem are usually one specification problem — see rule 4 of the
-working agreement. Say so instead of filing three fixes.
-
-## 2. File the defects and the scope
-
-Both go to **GitHub Issues** — never into a doc. Labels, and only these:
-
-- bucket: `defect` · `call` · `scope`
-- urgency: `blocks-ship` · `later`
-
-```bash
-gh issue create --title "[r34.3] the strip's hp is redundant" \
-  --label defect --label blocks-ship \
-  --body "Round 34, his item 3. Contradicts: PRD §4.x ... "
-```
-
-Title convention: `[r<round>.<his number>] <his words, trimmed>`. His words,
-not a paraphrase — a paraphrase loses the complaint.
-
-**When the item came with a screenshot, write into the issue WHAT IS IN THE
-PICTURE** — which page, which tile or tower or enemy by id, where on the
-screen, what it looks like. The picture lives in a chat the next session
-cannot read (transcript search finds nothing), and his words alone are often
-half a pointer: *"the longer turn tile is minted wrongly — from crossroads"*
-(#381, 2026-09-18) named no tile, and the session that had to fix it spent an
-hour establishing that three different things could be meant, each with a
-different fix, and had to hand it back to him as a call. One sentence at
-filing time — *"LOADOUT page, fourth thumbnail, Jogged Elbow (`gen_ne_1`)"* —
-would have made it a defect fixed without asking.
-
-Use `later` for deferred scope. The old stranger-test freeze is historical.
-Follow the active roadmap and the director's approved scope.
-
-## 3. Bring design choices to Daniil
-
-For each call explain the choice, your recommendation and the trade-off.
-Follow CONTRIBUTING §6 rule 2 for timing. Continue independent work
-within the current session's scope while he considers the decision.
-
-## 4. Report the round the way he reads it
-
-In the final reply and in the request index:
-
-- **defects** as a single rolled-up line — *"six defects fixed: 1, 2, 4, 9,
-  11, 14"* — with the PR, not itemised. He does not audit these.
-- **calls** itemised in his numbering, with what he decided or what remains
-  open.
-- **scope** as a count and a link to the query, never as a list.
-
-## 5. Record the answer
-
-Apply CONTRIBUTING §6 rule 3. Keep unanswered calls open and link to the
-roadmap decision once Daniil answers. A previous deadline never substitutes
-for a decision.
-
----
-
-## Worked example — round 33, his ten items of 2026-09-08
-
-This is what the round that shipped session 33 would have cost him under
-these rules. It was worked as ten prose items; it sorts into three buckets:
-
-| # | his item | bucket | why |
-|---|---|---|---|
-| 1 | Esc in the workshop; the purse | **defect** | session 27's gate: *every page reachable and back* |
-| 2 | no relic offer in a whole run | **defect** | PRD §7.1 states the offer cadence |
-| 3 | how-to-play as cards in the game | scope | new; became PRD §20 |
-| 4 | the title's towers animate | scope | new; no rule required it |
-| 5 | the tree drawn as a tree | scope | new; became PRD §22 |
-| 6 | chests too frequent | **call** | a tuning number, no rule. *Default: 30 s* |
-| 7a | boss chests with sprites | scope | new; became PRD §4.9 |
-| 7b | the boss chest rarity ladder | **call** | his taste. *Default: rare <10, epic <20, legendary 20+* |
-| 8 | the Codex as a wiki of what was met | scope | new; became PRD §20 |
-| 9 | the mender's green field | **defect** | session 17's gate: *nothing on screen lies* |
-| 10 | the creative page | scope | new; became PRD §21 |
-
-**Three defects he never needed to see. Six scope items, none of which had to
-happen that day. Two calls.**
-
-Those classifications and defaults describe the historical round.
-Today the lead would investigate item 6 through measurement first.
-Open calls need an explicit answer.
-
-## A recurring theme is a design signal
-
-After the buckets are assigned, look across the round **and the tracker** for a
-theme: the third item in a month about one thing - one tower always picked, one
-spot always built on, one mechanic never used. Each keeps its bucket, and each
-also gets the label `design-signal` (CONTRIBUTING §6 rule 8). "Three Mortars
-demolish everything", "400 Bolts win" and "ignore-armour is always the pick"
-were each filed as balance; together they said width was unbounded, and nobody
-read them together for a month. The design review reads that label first.
+- Reuse issues inside a commission. File other actionable work in GitHub
+  under [the tracker rules](../../CONTRIBUTING.md#6-how-a-session-runs).
+  Use `[r<round>.<number>] <short original wording>` for numbered rounds.
+  Include only public-safe details. Describe the relevant screenshot, screen
+  location, observed state and reproduction so the next reader needs no chat.
+- Check the tracker for recurring themes. On the third related report in
+  a month add `design-signal` to each. Consider a shared specification
+  before fixing several symptoms. Check the rule 4 and 8 triggers.
+- Group related calls in ordinary chat. Keep unresolved calls open.
+  Link a verified decision to its roadmap rationale. Silence, a deadline
+  or a recommendation cannot settle it.
+- Report defects in one line with original numbers and PR. Itemise calls
+  using the same numbering and state which remain open. Give a scope count
+  and query link. Keep GitHub as the only outstanding work queue.

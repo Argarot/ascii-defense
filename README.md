@@ -12,7 +12,7 @@ Every island is generated cell by cell. **Shuffle** draws a new coastline.
 [Convoy](https://argarot.github.io/ascii-defense/?seed=1) for armoured columns,
 [Swarm](https://argarot.github.io/ascii-defense/?seed=4) for Carriers or
 [Raid](https://argarot.github.io/ascii-defense/?seed=2) for sprinting attackers.
-The first wave is shared. Tap either road to see the differences from wave two.
+The first wave is shared. Select either road to see the differences from wave two.
 
 ## First battle
 
@@ -43,6 +43,7 @@ The previous game, Tile Smith and their documentation are preserved on
 
 ## Working on the game
 
+Run `npm run session` for the checkout, next task and GitHub status.
 Start with the [project guide](AGENTS.md) and the
 [latest handoff](docs/HANDOFF.md). The [delivery workflow](docs/design/workflow.md)
 follows one idea from discussion to a verified release or retirement.
@@ -50,16 +51,19 @@ follows one idea from discussion to a verified release or retirement.
 
 ## Running it
 
-Use the Node version in `.nvmrc`. See [setup](docs/development/setup.md) and [verification](docs/development/testing.md).
+Use the Node version in `.nvmrc` and npm 10. Run these commands from the repository root.
 
 ```bash
-npm ci
+npm run setup
 npm run dev
-npm run build
-npm run preview
 ```
 
-The production preview uses the same `/ascii-defense/` path as GitHub Pages.
+For tests, install browsers with `npm run setup:browser` and check readiness
+with `npm run doctor`. Run `npm run build` then `npm run preview` to try the
+same `/ascii-defense/` path as GitHub Pages. See [local and Cloud setup](docs/development/setup.md),
+[verification](docs/development/testing.md) and [repository settings](docs/development/github.md).
+
+Check touch on phones and tablets and desktop controls on Windows and Mac laptops.
 See the [checks](docs/design/build-one.md#checks) for browser playthroughs
 and comparisons across generated islands. Run `npm run test:design` to
 check the [system removal suite](docs/lab/removal.md). Start with

@@ -144,10 +144,10 @@ Run `npm run gate` and `node tools/crossing-browser.mjs` with Playwright
 Chromium installed. The latter drives real browser input and reports frame
 intervals. The original balance bands cover the previous game only.
 
-After building, run `node tools/crossing-tablet.mjs` to test the production
-bundle with touch. Pass the public game URL as an argument to check that
-exact deployment in a signed-out browser. The script exercises menus,
-the Forge, launching, pausing, resuming and retrying at five tablet sizes.
+After building, run `npm run test:devices` and `npm run test:devices:webkit`.
+Both engines exercise purchase, menus, the Forge, launching, pausing and
+retrying on phone, tablet and laptop layouts. For public build checks and
+hardware coverage follow the [playtest procedure](../workflow/playtest.md).
 
 Run `node tools/crossing-arsenal.mjs 160` to compare branches with
 different buying rules. The [measurements](../lab/arsenal.md) describe
