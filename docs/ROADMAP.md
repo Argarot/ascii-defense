@@ -7,8 +7,10 @@
 **2026-12-30 · Phase V.** The director made the eight-weapon battle
 in [PR #478](https://github.com/Argarot/ascii-defense/pull/478) the default
 for now. The [ordinary Pages link](https://argarot.github.io/ascii-defense/)
-starts a fresh island. Use game revision `36a1bc6` as the combat comparison
-point. [Close detail](design/visual-direction.md#camera-and-map-size) now adds a
+starts a fresh island. Use `36a1bc6` to reproduce the [combat lab comparisons](lab/removal.md).
+Use the [handoff baseline](HANDOFF.md#verify-before-resuming) for playable
+comparisons and `npm run session` for current release status.
+[Close detail](design/visual-direction.md#camera-and-map-size) now adds a
 third level to the battlefield while preserving the same map and combat.
 The missing detail step is between Fit and 2×. The Forge previews
 three starting links that are parked for design. Earning parts,
