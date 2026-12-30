@@ -5,9 +5,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { repository } from './session-records.mjs';
+import { webkitOptions } from './cloud-webkit.mjs';
 
 const { values } = parseArgs({ options: {
   offline: { type: 'boolean' }, strict: { type: 'boolean' }, 'require-chromium': { type: 'boolean' },
+  'require-webkit': { type: 'boolean' },
 } });
 function report(ok, label, required = true) {
   const fail = !ok && (required || values.strict);
@@ -66,18 +68,20 @@ async function checkVite() {
 
 async function checkBrowser(name) {
   const executablePath = name === 'chromium' && process.env.CHROMIUM_EXECUTABLE_PATH || undefined;
-  const required = name === 'chromium' && Boolean(values['require-chromium']);
+  const required = Boolean(values['require-' + name]);
   let browser;
   try {
     const engine = (await import('playwright'))[name];
-    browser = await engine.launch({ executablePath, timeout: 15000 });
+    const options = name === 'webkit' ? webkitOptions(engine) : { executablePath };
+    browser = await engine.launch({ ...options, timeout: 15000 });
     const page = await browser.newPage();
     const context = name === 'chromium' ? 'webgl2' : '2d';
     const available = await page.evaluate(kind => !!globalThis.document.createElement('canvas').getContext(kind), context);
     report(available, name + ' ' + browser.version() + ' canvas ' + context, required);
     if (executablePath) report(false, 'Using system Chromium override. Release checks use managed Chromium.', false);
   } catch (error) {
-    report(false, name + ' unavailable. Run npm run setup:browser. ' + error.message.split('\n')[0], required);
+    const setup = process.env.ASCII_CLOUD_WEBKIT ? 'sh tools/cloud.sh setup' : 'npm run setup:browser';
+    report(false, name + ' unavailable. Run ' + setup + '. ' + error.message.split('\n')[0], required);
   } finally { await browser?.close(); }
 }
 
