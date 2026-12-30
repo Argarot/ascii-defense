@@ -51,7 +51,7 @@ try {
       const failure = { ...report, viewport: page.viewportSize(), error: error.stack };
       console.error(failure);
       if (process.env.GITHUB_ACTIONS === 'true') {
-        const summary = [engine.name(), profile, report.step, error.message, error.actual && JSON.stringify(error.actual)]
+        const summary = [engine.name(), profile, report.step, error.actual && JSON.stringify(error.actual), error.message]
           .filter(Boolean).join(' · ').slice(0, 800).replaceAll('%', '%25').replace(/[\r\n]+/g, ' ');
         console.error('::error::' + summary);
       }
@@ -177,6 +177,11 @@ async function exercise(page, target, profile, sizes, report) {
   // Check before tapping. Playwright otherwise scrolls a clipped button into view.
   async function checkLayout(scope) {
     report.step = 'check ' + scope + ' after ' + report.step;
+    // After changing a dialog or rotating, let WebKit paint the new hit map.
+    // A synchronous layout read alone can still hit the preceding screen.
+    await page.evaluate(() => new Promise(resolve => {
+      globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(() => resolve()));
+    }));
     const clipped = await page.locator(scope).evaluateAll((elements, allowScroll) =>
       elements.flatMap((el) => {
         // Phones have intentionally scrollable inspectors and dialogs.
@@ -199,7 +204,11 @@ async function exercise(page, target, profile, sizes, report) {
         );
         return obscured ? [{
           control: el.dataset.act || el.dataset.blueprint || el.id || el.tagName,
-          bounds: r.toJSON(),
+          viewport: [viewport.clientWidth, viewport.clientHeight],
+          widths: [el.scrollWidth, el.clientWidth],
+          hit: center?.dataset.act || center?.id || center?.tagName || 'none',
+          containsHit: el.contains(center),
+          bounds: [r.left, r.top, r.right, r.bottom],
         }] : [];
       }), phone,
     );
