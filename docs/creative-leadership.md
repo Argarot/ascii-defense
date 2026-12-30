@@ -6,6 +6,8 @@ learn game design and get better at working with AI. A successful session
 can end with a better question, a discarded feature or a clearer delegation.
 
 The [working agreement](../AGENTS.md) governs authority and publishing.
+Use the [delivery workflow](design/workflow.md) for operational decisions,
+integration checks and the reusable specialist brief.
 The [redesign phases](design/discussion-roadmap.md#redesign-phases) describe
 the work. This guide shows how to lead it.
 
@@ -69,6 +71,9 @@ rest. Never use the strategy rule to shut down curiosity.
 
 Daniil can think aloud. The lead interprets the intent without requiring
 special prompt syntax. One message can contain several kinds of input.
+The lead can decline or park proposals from either party and explain why.
+Preserve a useful problem even when the suggested solution is discarded.
+Only actionable work or a decision worth tracking moves into issue triage.
 
 | Input | Example | Lead's response |
 | --- | --- | --- |

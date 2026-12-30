@@ -12,12 +12,11 @@ describe that baseline.
 
 ## Current sequence
 
-The cell generator is standard. Six weapons share one battle, renderer
+The cell generator is standard. Eight weapons share one battle, renderer
 and Forge. The [coastline and opening comparisons](../lab/arsenal.md)
 describe the earlier single schedule. The [current rules](../PRD.md#enemies-and-encounter-design)
-use three populations and seven enemies. The
-[next review](discussion-roadmap.md#visual-review-in-sections) starts
-with recognising them under fire. The original review below describes
+use three populations and seven enemies. Follow the
+[current schedule](../ROADMAP.md#the-next-session). The original review below describes
 the earlier tile adapter and the rationale for the first build.
 
 ## Original recommendation
@@ -217,8 +216,9 @@ before further production expansion of the roster or progression.
   tied to removed content. Run the local gate and [CI](../../.github/workflows/ci.yml),
   including content, generated types and a browser playthrough of the production
   bundle at its Pages base path.
-- The lead integrates specialist work, verifies the tested commit, closes
-  out the playtest findings and asks for release sign-off. Verify the merged
+- The lead integrates specialist work, verifies the tested commit and
+  resolves findings within the [approved release scope](workflow.md).
+  Obtain reserved sign-off for experimental defaults. Verify the merged
   tree, [deployment](../../.github/workflows/pages.yml) and loaded bundle at
   the normal URL. If the release breaks play, revert the release PR
   through the same checks.

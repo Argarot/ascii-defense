@@ -44,8 +44,9 @@ The previous game, Tile Smith and their documentation are preserved on
 ## Working on the game
 
 Start with the [project guide](AGENTS.md) and the
-[latest handoff](docs/HANDOFF.md). [CONTRIBUTING.md](CONTRIBUTING.md)
-describes the engineering and design rules.
+[latest handoff](docs/HANDOFF.md). The [delivery workflow](docs/design/workflow.md)
+follows one idea from discussion to a verified release or retirement.
+[CONTRIBUTING.md](CONTRIBUTING.md) describes the engineering and design rules.
 
 ## Running it
 

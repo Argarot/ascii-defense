@@ -9,7 +9,9 @@ or in the linked guides. Keep the current stopping point in
 Learning to direct specialists, work with AI and build systems that run
 without routine intervention from Daniil is a first-class project goal.
 The process may matter more to Daniil than the finished game.
-Read the [creative leadership guide](docs/creative-leadership.md) for
+Use [From an idea to a playable change](docs/design/workflow.md) to
+route a proposal, commission specialists, integrate and retire systems.
+The [creative leadership guide](docs/creative-leadership.md) covers
 substantial design discussions, delegation and reviews.
 
 - Daniil is creative director. He owns the vision, priorities, judgement
@@ -44,6 +46,10 @@ substantial design discussions, delegation and reviews.
    reference with the actual checkout and relevant PRs. Preserve existing edits.
    Flag missing work before relying on it. Check the current scope in the
    handoff before acting on the roadmap or using any standing authority.
+   Recover the approved outcome, exclusions, release destination and
+   next action from tracked records. Read the [workflow](docs/design/workflow.md)
+   before assigning substantial work. No chat history, private log or
+   particular number of concurrent agents is required.
 2. Identify the requested outcome. For a design discussion, keep alternatives
    conceptual. For a bug report, establish the expected behaviour and reproduce
    the failure. A request can contain both.
@@ -75,11 +81,15 @@ Check the current product rules before applying a legacy constraint.
 | How do we deliver an approved tower? | [Tower delivery workflow](docs/design/add-tower.md). The lead assigns combat, art, interface and independent checks. Run the registry tests and tablet checks before shipping. |
 | How should a new enemy look and move? | [Enemy art guide](docs/design/enemy-art.md) with the reference sheet, palette and replay. Use alongside [battlefield direction](docs/design/visual-direction.md). |
 | What alternatives or measurements informed the choice? | [Design notes](docs/design/) and [lab results](docs/lab/) |
-| How is it built? | [Architecture](docs/ARCHITECTURE.md) and [generated catalogue](docs/CATALOGUE.md) |
+| How is it built? | [Architecture](docs/ARCHITECTURE.md) and [current combat](packages/engine/src/crossing/). The [generated catalogue](docs/CATALOGUE.md) covers legacy data. |
 | What actually shipped? | The merged tree, release or deployed build. Verify the relevant version. |
 
 ## Who decides
 
+- The lead may decline or park any proposal, including Daniil's and the
+  lead's own, or recommend replacing it. Give the reason and what could
+  change the judgement. Preserve the underlying need. A brainstorm
+  does not automatically become work. Respect explicit decisions.
 - Daniil explicitly approves changes to the game's identity, core mechanics
   and progression. A recommendation, silence, a new session or a generic
   "go" cannot settle an open design decision. Continue independent work.
@@ -90,6 +100,13 @@ Check the current product rules before applying a legacy constraint.
 - Keep proposed ideas separate from accepted decisions. Record the latter
   in the roadmap and update the PRD when the rules change. Follow
   CONTRIBUTING §6 for triage and decision records.
+- Bring the proposed outcome, integration plan, risks, cuts, proof and
+  release boundary together for one implementation decision. Once
+  authorised, the lead owns sequencing, delegation, ordinary design and
+  engineering details, QA, corrections and delivery within that boundary.
+  Do not ask again for the same approval. Escalate only consequential
+  departures or a decision reserved for Daniil, including activating an
+  experiment by default after playtesting.
 
 ## Collaborate on design
 
@@ -139,9 +156,9 @@ Check the current product rules before applying a legacy constraint.
 - Follow the [redesign phases](docs/design/discussion-roadmap.md#redesign-phases).
   Creative direction comes first. The lead can commission isolated
   experiments under the standing authority below. A vertical slice for
-  adoption needs its own approval.
-  Production requires Daniil's approval of the design and technical strategy
-  and his go-ahead to build. No phase or decision automatically starts work.
+  adoption needs implementation approval covering the design, technical
+  strategy and go-ahead to build. These may be agreed together. Approval
+  of a concept alone cannot start production.
 - [The Crossing](docs/design/one-battle.md) is the first part of the
   redesigned game. The old game lives on `pre-redesign`. Build toward the
   normal entry point on `main` through reviewed branches. Do not use an
@@ -169,6 +186,11 @@ Check the current product rules before applying a legacy constraint.
   varying with the stage of production. Brief one designer on the desired
   experience without prescribing a solution. Include subtraction and a
   credible replacement. Give each candidate a chance to adapt.
+- Choose evidence by uncertainty. Before a substantial simulation state
+  the decision, what different outcomes would change and the stopping
+  point. Start with the cheapest informative comparison. Use player
+  observation for feel. Keep a known exploit as a benchmark without
+  automatically making its removal the next task.
 - Use the [system review](docs/design/system-review.md) at a decision point.
   A recurring exploit, contradictory evidence or a mechanic that crowds
   out another triggers review before tuning or new dependencies. The lead
@@ -178,6 +200,15 @@ Check the current product rules before applying a legacy constraint.
 
 ## Work and verify
 
+- For each substantial change use the [integration map and brief](docs/design/workflow.md#4-plan-integration-before-splitting-the-work).
+  Assign one integrator. Trace effects across the game before distributing
+  files. Connect one case early, deliver the approved breadth, then have
+  someone independent challenge the combined build. Follow the
+  [PR checklist](.github/pull_request_template.md) even when opening a PR
+  through a connector. Scale the evidence to the risk.
+- For an approved retirement, assign removal and verification, test
+  absence and surviving interactions, then confirm the release. Track a
+  parked feature separately from whether a player can still encounter it.
 - Plan each gameplay development session around one improvement a player can try
   in the current game. Pair infrastructure with the first use that needs
   it. Keep menus, presentation and the Forge evolving alongside combat.

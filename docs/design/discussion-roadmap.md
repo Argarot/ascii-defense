@@ -1,6 +1,6 @@
 # Discussion roadmap
 
-**2026-12-28 · Phase V, playable increments** · [Current handoff](../HANDOFF.md)
+**Phase V, playable increments** · [Current handoff](../HANDOFF.md)
 
 ## Strategic priorities
 
@@ -19,10 +19,9 @@ the enemies hard to distinguish and the map mostly a question of efficiency.
 [Three populations and distinct firing zones](../PRD.md#enemies-and-encounter-design)
 give us a way to test those concerns. Whether they solve them is open.
 
-**Next review.** [Enemy armies](../ROADMAP.md#the-next-session) test the
-[base tower requirement](../PRD.md#towers-specialisation-and-experience)
-and whether a different army changes early and late spending. Keep the
-visual check below separate from that judgement.
+**Current work.** Follow the [next session](../ROADMAP.md#the-next-session)
+and [workflow](workflow.md). The reviews below are background and
+reusable examples. Keep live availability separate from design status.
 
 ## Visual review in sections
 
@@ -70,7 +69,8 @@ owns the supporting work. Keep the current phase in the [handoff](../HANDOFF.md)
 
 ## Focused review
 
-The [implementation proposal](crossing-plan.md) reports the review.
+This was the original scope for Builds 1–2. Placed relics are now parked
+under D128. The [implementation proposal](crossing-plan.md) reports the review.
 The [scope revision](../ROADMAP.md#decisions) brings generation into Build 1
 and defers persistence. D92 adds relics and a complete short battle.
 

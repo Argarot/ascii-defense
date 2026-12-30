@@ -5,6 +5,11 @@ description: Run the pre-planned design review - back to first principles, no co
 
 # The design review
 
+This procedure covers the scheduled whole-game review and an explicit
+return to first principles. For a focused feature comparison use the
+[delivery workflow](../../../docs/design/workflow.md). Such a comparison
+does not reset the review count.
+
 A working session in which **no code is written**. Its question is not "does
 the build do what the plan says" but **"is the plan still the right game?"**
 It exists because the project went from 2026-08-16 to 2026-09-19 without one:
@@ -19,50 +24,35 @@ delegated, and a "go" does not start it. If he is not there, do the reading
 **[CONTRIBUTING.md §6 rule 8](../../../CONTRIBUTING.md) governs this skill** —
 when a review is due and what pulls one forward.
 
-## Switch roles first
-
-You are the designer in this session, not the developer. The developer asks
-whether a number holds; the designer asks whether the number should exist.
-Bring objections with evidence (his global rule: a pushback is a claim —
-verify it against the code and the lab before sending it), and **prefer the
-one rule that serves several goals to a mechanism per goal**: in the first
-review he cut three over-built proposals to a sentence each.
-
 ## 1. Read the design whole
 
-`docs/PRD.md`, end to end, in one sitting. It is kept short enough for that on
-purpose (rule 9). While reading, list:
-
-- every sentence that contradicts another sentence;
-- every section that describes something the running game does not do;
-- every "amended", "superseded", "see also" — **a PRD that needs those is
-  overdue for this review's own step 7.**
+Read the [current PRD](../../../docs/PRD.md) and check its labels against
+the reviewed release. Distinguish live rules, approved direction, proposals
+and parked work. Record conflicts between promises and implementation.
+Challenge features that survive only through prior investment.
 
 ## 2. Hold every pillar to evidence
 
-For each row of PRD §2: **what in the running game shows this is true?** A lab
-rung, a sweep, or something Daniil did in a run. "The map is the difficulty
-dial" was a pillar for a month while lane balancing, health scaled by road
-length and a single Core entrance quietly cancelled it — each a sensible local
-decision, none ever checked against the pillar. A pillar with no evidence is a
-finding, not a formality.
+For each [player priority](../../../docs/PRD.md#players-and-design-priorities)
+identify a moment in the current game where the player can experience it.
+Bring a contrary observation and identify missing evidence. Match the
+method to the claim using the [workflow](../../../docs/design/workflow.md).
+Legacy data and simulations of other builds cannot settle current play.
 
-## 3. The decision audit
+## 3. Audit player decisions
 
-List what the player actually decides in a run (where to build, what to build,
-which fork, which relic, when to call, what to dig, …). For each:
+List decisions available in the build being reviewed. Trace each from
+the signal a player can see to the action and its consequence.
 
-- **the gap between the naive answer and the learned one**, read off the
-  ladder's rung pairs (`docs/lab/ladder-*.md`). A huge gap that never varies
-  is a lesson learned once, not a decision;
-- **does the right answer change between runs?** If the same answer wins on
-  every seed, the map and the relics are not doing their job;
-- Sid Meier's test: would a player always pick this, or could they pick at
-  random? Either way it is not a decision.
+- Which choices reward learning once and then become automatic?
+- Does the answer change on a familiar map or within the same army?
+  Can a committed player rescue a build after a poor opening?
+- What can a player ignore, repeat blindly or choose at random?
+  What useful experience would disappear if we removed it?
 
-Then read the tracker's `design-signal` label: items and lab findings that
-recur on one theme. Three balance complaints about one thing are one design
-finding.
+Check open `design-signal` issues for recurring themes. Use isolated
+comparisons where they could change an actual decision. Avoid assuming
+that an existing or parked feature must deliver the desired experience.
 
 ## 4. He plays; you watch
 

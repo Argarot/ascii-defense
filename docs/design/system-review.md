@@ -1,5 +1,10 @@
 # Does this system earn its place?
 
+Use this review inside the [delivery workflow](workflow.md). Choose
+only the methods that can change the decision. A conceptual question
+can end with a worked comparison. A game-wide review has its own
+[schedule](../../CONTRIBUTING.md#6-how-a-session-runs).
+
 The [agreement](../../AGENTS.md#test-whether-a-system-belongs) gives the
 lead standing authority to test deletions in isolation. Start a review
 when a repeated strategy ignores a supposed choice, a player cannot see
@@ -18,19 +23,21 @@ would depend on a challenged system. Keep unrelated work moving.
    tools, and one that changes the premise. Compare cheap sketches before
    committing to code. A mature implementation should face the strongest
    plausible version of its challenger.
-3. **Try to break it.** Keep a known exploit. Replay the same purchases
+3. **Try to break it.** First describe how a player might ignore the
+   proposed choice. If real combat evidence would change the recommendation,
+   keep a known exploit. Replay the same purchases
    with a rule switched off to isolate its effect. Then let each design
    find new legal purchases, sites and counters from scratch. Try a
    favourite with one support purchase. If two systems overlap, test both,
    either alone and neither. Change the threats or available money to
    distinguish a fragile result from a durable one.
-4. **Check transfer.** Freeze plans before trying unseen islands. Compare
+4. **Check transfer when claiming generality.** Freeze plans before trying unseen islands. Compare
    the same roads against different armies, then the same army on different
    roads. Report wins gained and lost separately, changes in tactics and
    an example where each choice matters. Count matched islands, including
    losses. Keep perfect hindsight separate from predictions. Never select
    a winner on the test maps and report it as a learned strategy.
-5. **Watch someone play.** Ask what they expect before buying. Observe
+5. **Watch someone play before judging feel.** Ask what they expect before buying. Observe
    whether they notice the consequence, change the next purchase and
    repeat the insight on an unfamiliar map. Reverse the order of variants
    where possible. If every version is trivial or impossible, find a

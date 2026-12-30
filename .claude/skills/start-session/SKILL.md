@@ -22,7 +22,7 @@ When continuing, do only the two things that fall due regardless of who is
 reading, then build:
 
 1. **Review unresolved decisions** (step 2). Keep dependent work on hold.
-2. **`npm run gate` on a clean, synced `main`** (step 3) — skip it only if the
+2. For code changes, **`npm run gate` on a clean, synced `main`** (step 3) — skip it only if the
    wrap's own final gate ran minutes ago on the same commit.
 
 Proceed with the agreed work once the checks pass. Flag changes that affect
@@ -34,7 +34,9 @@ the plan.
 
 Start with [AGENTS.md](../../../AGENTS.md) and the
 [handoff](../../../docs/HANDOFF.md). Verify the branch, commits and any
-outstanding PRs. Then read the following in order.
+outstanding PRs. Recover the approved scope, delivery destination,
+reserved decisions and first action. Use the [workflow](../../../docs/design/workflow.md)
+to route the task, then read the following in order.
 
 1. **[CONTRIBUTING.md](../../../CONTRIBUTING.md)** — the invariants, the traps,
    and **§6, how a session runs**. §6 is the one that changes behaviour; the
@@ -51,7 +53,8 @@ outstanding PRs. Then read the following in order.
    reason to skim.
 
 Everything else is reference, opened when the work needs it: ARCHITECTURE for
-how it is built, CATALOGUE (generated) for what is in it right now.
+how it is built, [Crossing](../../../packages/engine/src/crossing/) for
+live combat, CATALOGUE for generated legacy data.
 
 ## 2. Review open decisions
 
@@ -62,6 +65,10 @@ remains a proposal across sessions. Leave unanswered issues open, identify
 the work they block and proceed with independent approved work.
 
 ## 3. Prove the tree before you touch it
+
+Check Git and issues for every restart. For concept work, use existing
+evidence and avoid launching new sweeps. For documentation, check drift
+and changed links. Use the full local gate for code changes.
 
 ```bash
 git fetch && git status          # clean, on main, synced
@@ -84,7 +91,7 @@ If the gate is red *before* you have written anything, that is the state of
 | **a numbered list** of feedback | Invoke the **`triage-round`** skill *before* touching any of it |
 | **a specific ask or an identifiable approved plan** | Verify the checkout and proceed directly to step 6. Ask only about unresolved choices that affect the work. |
 | **nothing is planned** | The previous wrap failed its own rule. Propose a session, sized to a day, and wait |
-| **the NEXT row is a design review**, or `doc-drift` says one is overdue | Invoke the **`design-review`** skill. It needs him in the conversation - a bare "go" does not start it |
+| **the NEXT row is a scheduled whole-game review**, or `doc-drift` says one is overdue | Invoke the **`design-review`** skill with Daniil present. Focused comparisons use the delivery workflow and leave the review count intact. |
 | **a long autonomous session** ("build all night") | Count what is hanging first (CONTRIBUTING §6 rule 10). If the work would mostly rest on unanswered calls, open gates or guessed defaults, **say so before accepting** and propose the shorter session |
 
 ## 5. Brief Daniil on a vague restart
@@ -125,16 +132,19 @@ approved scope is a contract and a silently-widened one is not approved.
 
 ## 6. While building
 
+- One implementation approval covers its agreed scope and destination.
+  Apply the [integration map](../../../docs/design/workflow.md#4-plan-integration-before-splitting-the-work)
+  and [release rules](../../../AGENTS.md#publish-the-work). Keep any
+  reserved adoption decision with Daniil.
 - **A branch and a PR per item**, never a commit to `main`. Check
   `git branch --show-current` *before* committing.
 - **Every PR is gated**: `gh pr checks N --watch` exits 0, no `pending` line,
   and the PR's head SHA equals the branch tip. "No fail line" is not "pass".
 - **Two rounds on one subsystem, then a spec** (§6 rule 4) — at the second
   round, stop patching, say so, and write the rule the subsystem must satisfy.
-- **A question measurement can answer is never a call** (§6 rule 7). Balance,
-  tuning and dominance belong to the lab: state the target, derive the number,
-  ship it with the evidence. Asking Daniil for a number when no target exists
-  is the lazy move wearing diligence.
+- **A question measurement can answer is never a call** (§6 rule 7).
+  First check that the design earns its place. Choose the cheapest
+  useful evidence and state what would change before measuring.
 - Append findings to the private `POSTMORTEM.md` when available. Preserve
   project-relevant lessons in the appropriate tracked guide or test so a
   fresh checkout can use them.

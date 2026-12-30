@@ -1,6 +1,9 @@
 # Add a weapon family to ASCII Defence
 
-Once the director agrees the function, the lead owns delivery through the signed-out playtest. Use the ordinary battle. Keep the parked game, concept pages and headless lab separate.
+Use these checks with the [delivery workflow](workflow.md). Once the
+director approves implementation, the lead owns delivery within the
+agreed destination. For an approved release verify the signed-out
+playtest. Use the ordinary battle.
 
 ## Brief once
 
@@ -28,11 +31,12 @@ One integrator reviews all diffs and takes the combined build to Pages.
 ## Decisions the team owns
 
 - Preserve an independent reason to buy the base. A tower with no approved
-  branches has an empty list and no purchase controls. For each approved
+  branches has an empty list and no branch purchase controls. For each approved
   branch make the payoff visible in hardware or firing, explain the trade
   and test every allowed choice plus invalid and repeated choices.
-- Check all eight combinations of the three existing links with the actual
-  stat calculation and Forge. Try a move, sale and retry. For any new
+- While the three starting links remain available, check all eight
+  combinations for compatibility only. They are parked. Test the base
+  without them. Try a move, sale and retry where applicable. For any new
   component system, identify the native launch, contacts and origin, how
   many times a payload applies and what happens after a miss. Reuse combat
   rules for previews. Cover valid and rejected fits and avoid copying
@@ -42,7 +46,10 @@ One integrator reviews all diffs and takes the combined build to Pages.
   enemies but animates one discharge. A shot already fired keeps its
   original bearing. Record pose or payload at launch where necessary.
 - Use `npm run test:towers` for the focused checks, then `npm run gate`.
-  Run `node tools/crossing-tablet.mjs` against the built site in Chromium
-  and WebKit. The automated checks catch omissions. Inspect the actual
+  Exercise buying the new weapon with touch, its unique action, inspection
+  and sale in the integrated browser test. A Mortar purchase alone cannot
+  cover a new weapon. Run `node tools/crossing-tablet.mjs` and
+  `WEBKIT=1 node tools/crossing-tablet.mjs` against the built site.
+  The automated checks catch omissions. Inspect the actual
   artwork and feedback before release. Report physical-device limits.
   Follow [the working agreement](../../AGENTS.md) for review and publication.

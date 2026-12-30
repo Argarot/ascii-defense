@@ -5,6 +5,11 @@ description: Sort an incoming round of feedback from Daniil — a thought dump, 
 
 # Triage the round
 
+Apply the [workflow](../../../docs/design/workflow.md) first. Separate
+thinking aloud from actionable reports, requests and decisions. The lead
+can decline or park suggestions with reasons. Triage the remaining work.
+Reuse the current issue for details inside an approved commission.
+
 A round of feedback arrives as prose in Daniil's numbering. Worked as prose,
 every item costs him the same attention — and most of them should cost him
 none. This skill is the intake: it sorts the round, opens the tracker's
@@ -28,7 +33,7 @@ the request index is indexed by it.
 |---|---|---|
 | **defect** | it lies, breaks, or contradicts a documented rule or promise | The team owns reproduction and repair within approved work. During a review, record the finding and leave implementation for development. |
 | **call** | a major design choice or a question that needs Daniil's judgement | present individually with a recommendation (step 3) |
-| **scope** | new work; nothing about what exists is at fault | an issue with today's date. Not this session |
+| **scope** | new work beyond a defect | Link commissioned work. Track deferred commitments with a date. |
 
 Apply CONTRIBUTING §6 rules 1 and 7. Choose implementation details inside
 approved scope independently. Separate major design choices from measurable
@@ -76,9 +81,8 @@ different fix, and had to hand it back to him as a call. One sentence at
 filing time — *"LOADOUT page, fourth thumbnail, Jogged Elbow (`gen_ne_1`)"* —
 would have made it a defect fixed without asking.
 
-Scope items get `later` unless the stranger test or a shipped gate is waiting
-on them. The **content freeze** applies: from the stranger's round onward,
-scope does not enter the ledger, it waits in the tracker.
+Use `later` for deferred scope. The old stranger-test freeze is historical.
+Follow the active roadmap and the director's approved scope.
 
 ## 3. Bring design choices to Daniil
 

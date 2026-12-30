@@ -332,7 +332,11 @@ poison or chill the defence already applies. A marsh alone grants no poison.
 Compare investing directly in an active effect. Enemy-derived traits,
 weapon links and effects on the road are candidate delivery methods.
 
-**Trial on paper.** Keep the base weapon's attack pattern recognisable.
+**Trial on paper.** Compare assembling an invention with choosing the
+same finished invention at a comparable time and cost. What can a
+player deliberately do differently? Check whether an existing paid
+branch already serves that purpose or could give way to a discovery.
+Keep the base weapon's attack pattern recognisable.
 The director favours assembling an attack from the outside in. Compare
 this with attaching a part to a visible event in an attack replay. A
 preview can explain either approach. Extra slots and conditions are
@@ -369,7 +373,7 @@ from an intact one without reading a stat.
 **Visual hierarchy.** Use the [playable art baseline](design/visual-direction.md#playable-baseline).
 The silhouettes distinguish starter equipment from expensive weapons,
 show where a fixed weapon fires and expose specialisation hardware.
-A scarce relic must be easy to find without selecting it. Its bonuses
+While starting relics remain live, each must be easy to find without selecting it. Its bonuses
 must be traceable to the recipients. Enemies and hit feedback remain
 legible over the wiring and the quiet parts of an aura.
 
@@ -382,8 +386,8 @@ remain open. The [live roster](#enemies-and-encounter-design) is unchanged.
 
 Keep [visual references](design/visual-direction.md) with the art decisions.
 Check silhouettes and state changes under overlapping fire when adopting
-artwork. Judge the busiest encounter and most crowded relic cluster after
-each change.
+artwork. Judge the busiest encounter and the most crowded combination
+of effects supported by the current build.
 
 ## Screens, learning and recovery
 

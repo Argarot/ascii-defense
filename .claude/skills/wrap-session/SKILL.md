@@ -17,6 +17,13 @@ this one enforces 3–6 at the end. Where the two disagree, the agreement wins.
 
 ## 1. Verify the ground truth
 
+Verify the agreed destination with the [delivery workflow](../../../docs/design/workflow.md).
+Preserve unfinished work on its own branch. For a documentation-only
+change verify drift and links locally. The full local test and browser
+checks below apply to code. All PRs still need green CI. An explicit
+approval covering release stands unless the scope changes or a separate
+adoption decision remains.
+
 - `git status` clean, on `main`, synced with origin — **get there with `npm
   run home`, never with `git checkout main`**: local `main` is stale by the
   whole session, and the 2026-09-18 wrap put 78 reverse diffs in the tree that
@@ -63,9 +70,10 @@ writing anything:
   no tracker.
 - **Review open decisions.** Apply CONTRIBUTING §6 rule 3. Keep unresolved
   questions open. Link the decision record when Daniil has answered.
-- **File what today produced.** New defects and scope born today become
-  issues, not HANDOVER bullets. Under the **content freeze** scope gets
-  `later` and does not enter the ledger.
+- **File what today produced.** Track actionable issues and deferred
+  commitments. Skip discarded sketches. The pre-redesign freeze is
+  historical. Record approved cuts still live with a responsible owner,
+  verification plan and follow-up issue.
 - Check the queue is short: `gh issue list --label call --label blocks-ship`.
   If that is more than a handful, say so in the final reply — it means calls
   are being created faster than they are resolved.

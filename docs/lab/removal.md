@@ -88,7 +88,8 @@ on eight islands. It does not establish that upgrades make the game worse.
   exception shows why a committed player and a fresh planner need
   separate tests. Run `node tools/crossing-commitment.mjs siege`.
 
-**Next decision.** Can two battles against the same army reward different
+**Benchmark for later use.** Follow the [current schedule](../ROADMAP.md#the-next-session).
+Can two battles against the same army reward different
 plans for a reason visible before purchase? Try breaking the junction
 strategy without granting a new tool. Play the two approaches in reverse
 order on a second island. Ask players to predict a breach, choose a
