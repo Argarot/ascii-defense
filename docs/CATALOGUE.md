@@ -1,10 +1,11 @@
-# Catalogue - what is in the game
+# Catalogue of pre-redesign content
 
-> **Daniil's reading table** (session 25, 2026-09-05). The sections marked
-> *generated* are rendered from content by `node tools/codex.mjs` and CI
-> refuses a stale copy; edit the JSON, not the table. The **PROPOSED**
-> tables at the end are yours: add a row with a name and what it does, and
-> it is a request - when it ships, it appears above by itself.
+> Historical data for the earlier game. For today's game see the
+> [product rules](PRD.md), [combat registry](../packages/engine/src/crossing/towers.ts)
+> and [roadmap](ROADMAP.md#the-next-session). CI still verifies the generated
+> sections against legacy JSON with `node tools/codex.mjs`. The proposals
+> below have no standing approval. Use the [workflow](design/workflow.md)
+> to evaluate new suggestions.
 
 ## Towers *(generated)*
 
@@ -298,10 +299,10 @@ Rarity with teeth (PRD §7.6; session 28, PR 2): every draw rolls a rarity by wa
 
 <!-- /generated -->
 
-## PROPOSED - the request queue *(hand-edited, never touched by the generator)*
+## Historical proposals
 
-One row per thing. "What it does" in a sentence; the numbers can come later.
-Status is yours to keep or ignore.
+These hand-edited entries preserve the original requests and their status
+at the time. Current commitments live in the roadmap and GitHub Issues.
 
 ### Towers
 
