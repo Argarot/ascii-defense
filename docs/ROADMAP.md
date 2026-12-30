@@ -42,6 +42,9 @@ still change the cost of winning. The [removal review](lab/removal.md)
 identified a simpler strategy. Read only whether the army is Convoy,
 then repeat one of two lists near the junction. It won 754 of 768
 fights without Frost, Pump, branches, foundations or starting links.
+Keep this as comparative evidence. The current priority is the
+[discovery decision](#the-next-session), including whether crafting
+earns its cost. No change to the live game has been commissioned.
 
 **Last design review: 2026-12-29, after done row 48.**
 
@@ -74,7 +77,7 @@ player availability, revision cost and release scope.
 | --- | ---: | --- | --- | --- |
 | [Island](#island) | Adopted | Cell generator selected | Wider coast and ground access at fit | Revisit exposure alongside terrain and biome interactions |
 | [Combat](#combat) | 6–11 | Three populations and eight weapon families available | Visual review in sections, threat recognition, speed controls, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
-| [Discovery](#discovery) | 3–6 | Distinct answers to a known threat | Earned discoveries, visible combinations, one intervention and a more useful Forge | Does a run diverge when a hoped-for offer is missing? |
+| [Discovery](#discovery) | 3–6 | Compare discovery methods now. Review the selected approach with combat before a build. | Earned discoveries, visible combinations and one intervention | Does a run diverge when a hoped-for offer is missing? |
 | [Full battle and alpha](#full-battle-and-alpha) | 7–12 | Integrated battle review and production approval | Longer encounters, varied populations, complete navigation, teaching, feedback and a reason to retry | Which content and duration merit shipping? |
 | [Continuity](#continuity) | 4–9 if included | Evidence that individual battles hold up | A meaningful next battle, safe persistence and possibly a cycle | What survives, what expires, and is this required at release? |
 | [Beta and release](#beta-and-release) | 6–10 | Feature scope agreed, external players available | A legible, stable game that survives interruptions on supported devices | Release, narrow scope or return to a named failing requirement |
@@ -89,6 +92,10 @@ No parallel product or second team is assumed. Do not use a percentage
 complete based on the previous game's issues.
 
 ### Production decisions and ownership
+
+Use the [delivery workflow](design/workflow.md) from the first suggestion
+through retirement. One approved commission covers all work within its
+recorded boundaries. Technical details and sequencing belong to the lead.
 
 - **Creative director** decides the experience to protect, meaningful
   changes to rules or progression, adoption of experiments and launch scope.
@@ -108,48 +115,46 @@ complete based on the previous game's issues.
 
 ## The next session
 
-**Can a player solve the battle by reading one word?** Start with
-[the removal results](lab/removal.md) and [the open control decision](https://github.com/Argarot/ascii-defense/issues/489).
-Hold the army fixed. Compare two situations where the junction strategy
-needs different purchases or placement. Require the difference to be
-visible before spending. The lead should try subtraction and a change to
-how the threats reach the junction before adding another tool. Bring
-one comparison back for playtest approval. Keep attack numbers fixed.
+**REL.0 · How should a player discover a build?** [#493](https://github.com/Argarot/ascii-defense/issues/493)
+is a focused design comparison. Start with the [workflow](design/workflow.md)
+and [product direction](PRD.md#relics-discovery-and-intervention).
+This session has no production commission. No new balance pass or simulation
+is needed to open it.
 
-**Then the Forge.** D122–125 define who keeps an
-invention, how to judge variety and the breadth of the first playable
-change. Review a physical assembly with a preview of the attack across
-[all eight families](PRD.md#towers-specialisation-and-experience). Show
-where the parts came from and the choice to fit a second copy.
-The [pacing checks](lab/forge-pacing.md) inform the workload. The
-[joint study](lab/forge-joint.md) tests inventions against the same
-shopping list on familiar and experimental armies. Preserve a player’s
-freedom to mass-produce a successful invention. Challenge the incentive
-to keep repeating it across battles. Review [the candidate pool](lab/forge-roster.md)
-as experimental material. Changing family added six possible wins over
-Iris in [192 matched hands](lab/favourites.md) at the first pressure
-setting. A player following [the late approach](lab/late-pressure.md)
-could benefit from changing a single placement with the same purchases.
-Test whether that decision is readable before growing the roster.
+**Question.** Does assembling an invention give the player a meaningful
+choice they lose when they can pick the same finished invention?
+Protect the chance to pursue a build, miss a favourite and discover
+something absurd. Repeating a weapon within a run is welcome. Look for
+different decisions across runs. Keep the family invention and individual
+fitting direction from D122–125 as the starting comparison.
 
-1. Review the expanded arsenal, upgrade roles and component pool together.
-   Check each proposed family without upgrades and each part against
-   existing and proposed tower roles. Compare the same invention on two
-   copies at different sites. Keep a separate upgrade only if it changes
-   what the player can deliberately do. Bring the integrated scope and
-   engineering plan for a build decision.
-2. For replay value, compare two Convoy battles on one island. Hold
-   the opening fixed, vary the discoveries and follow both defences to
-   the finish. Include a missing favourite, the [repeated Cannon and
-   Tesla controls](lab/forge-pacing.md#eight-weapon-controls), the
-   Tesla → Cannon → Frost loop, the [six-tower order](lab/commitments.md#can-one-shopping-list-ignore-every-army)
-   and Pendulum with Lock. Control for [offer timing](lab/salvage.md).
-   Swap the two winning families between offers and
-   check whether the reason to switch was visible in advance. Track what
-   changes in spending, placement and the final defence. A win alone has
-   little power to distinguish plans here. Repeat with Raid and Swarm.
-3. Separately follow a Guard through mixed fire at Fit. Check shield
-   breaks, ground selection and tablet pacing before expanding ART.1.
+1. Give one designer the experience brief without naming a preferred
+   mechanism. Separately develop the strongest assembly case, choosing
+   completed inventions and a version that reuses or replaces paid
+   specialisations. Ask an adversary where every option leads back to
+   the same play. The lead combines and rejects freely, recording reasons.
+2. Walk through the same Convoy opening twice. Hold the threats, available
+   effects, timing and installation costs comparable across designs.
+   In the second run withhold a favourite. Show what the player earned,
+   noticed, made or chose, bought next and pursued by the finish. Include
+   the time away from the battle and one risk of a misleading comparison.
+   Leave starting links out. Use the [existing studies](lab/forge-joint.md)
+   and [catalogue](lab/forge-roster.md) as references only.
+3. Bring one recommendation, the strongest alternative and objection,
+   what each replaces, the cheapest outstanding test and any consequential
+   choice for Daniil. If assembly only adds clicks, recommend dropping
+   it. If it changes the plan, show the exact decision. If the distinction
+   depends on feel, propose an interaction trial. Stop before implementation.
+
+**Later validation.** Retain the [junction strategy](lab/removal.md),
+[late approaches](lab/late-pressure.md), [offer swaps](lab/favourites.md)
+and [timing control](lab/salvage.md) as benchmarks. Use the ones that
+could change the next decision. The junction exploit can challenge a
+candidate with discovery included. Solving it in the current build is
+not a prerequisite. [#489](https://github.com/Argarot/ascii-defense/issues/489)
+blocks new dependencies on challenged control roles only. Recheck
+interactions before production. The [pacing study](lab/forge-pacing.md)
+cannot establish how hands-on assembly feels.
 
 ## Island
 
@@ -217,13 +222,13 @@ or spread it across the road to catch runners. Compare a free targeting
 order with a lasting change to the machine. D119's second fork is under
 review because the Forge could take over some of that decision.
 
-**Before discovery.** Start without placed relics. Repeat one
+**When evaluating a discovery candidate.** Start without placed relics. Repeat one
 shopping list across all three populations, then permit different branches and site
 choices, then all available tools. Log first breach, Core health, spend,
 exposure and late replacement. Bring back one decision that saves a run
 and a case where repeating it fails. If the fixed list wins everywhere
-without a meaningful trade, revisit encounters before hiding the pattern
-behind random rewards.
+without a meaningful trade, compare what the candidate actually changed
+and revisit encounter design alongside it.
 
 ### Dedicated balance work
 
@@ -250,7 +255,8 @@ to a few predetermined combinations. The rows below are provisional.
 
 | ID | Depends on | Playable checkpoint | What could invalidate it |
 | --- | --- | --- | --- |
-| REL.1 | Combat review and approval of a broad invention pool | Earn parts, assemble and preview different attacks across families. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. Reject components that copy another purchase. A tiny fixed pool is out of scope. |
+| REL.0 | D132–133 | Compare ways to earn and shape a build on paper. [#493](https://github.com/Argarot/ascii-defense/issues/493) | Assembly adds handling without changing a choice. Consider replacing an existing system instead. |
+| REL.1 | REL.0, joint combat review and implementation approval | Earn and preview attacks across families by the chosen method. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. Reject components that copy another purchase. A tiny fixed pool is out of scope. |
 | REL.2 | REL.1 | Change how towers interact. Prototype one exceptional combination with visible eligibility and a natural interaction that works without a recipe. | The player needs the manual to explain every hit, or a missed combination ruins the run. Prefer simpler composition. |
 | REL.3 | REL.2 | Vary offers while preserving the same map and schedule. Compare a desired offer, a plausible alternative and a miss. | Unlock dilution, forced rerolls or waiting for a required item. Review opportunity timing and pool size. |
 | ACT.1 | REL.1, stable combat | Try one ability in the chosen system. Compare a local save with a rescue away from the stronghold. Show charge, valid targets and why anything is unavailable. | Repositioning before every cast or firing on cooldown wins automatically. Revisit ownership and targeting before adding abilities. |
@@ -391,7 +397,8 @@ further expansion if the six-entry limit arrives first.
 | ~~49~~ | Cannon and Pressure Pump, tower delivery workflow | [PR #478](https://github.com/Argarot/ascii-defense/pull/478) · [Workflow](design/add-tower.md) | D125. Compare charge and displacement with existing roles. |
 | ~~50~~ | Third battlefield detail level | [Zoom and controls](design/build-one.md#reading-the-arc-battlefield) · [Zoom checks](../studies/visual-review/works/zoom.browser.test.js) | D127. Check a live bend with several weapons firing and confirm sustained tablet frame pacing. |
 | ~~51~~ | Challenge systems and remove them in isolation | [Review method](design/system-review.md) · [First results](lab/removal.md) | D131. A fixed purchase order can bypass most of the current battle. |
-| **Break the junction strategy** | *(NEXT · COM.3)* | [Control](lab/control.md) · [Placement](lab/foundations.md) | What visible change within the same army makes a different plan worthwhile? |
+| ~~52~~ | From a suggestion to verified delivery | [Workflow](design/workflow.md) · [#492](https://github.com/Argarot/ascii-defense/issues/492) | D132. Confirm a fresh team can act from the tracked brief. |
+| **Earned discovery and combat evolution** | *(NEXT · REL.0)* | [Design question](#the-next-session) · [#493](https://github.com/Argarot/ascii-defense/issues/493) | D133. What does making an invention add over choosing the same finished one? |
 | **Forge · earned family inventions** | REL.1 | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
 
 ## Active work
@@ -402,6 +409,7 @@ derive release progress from historical issues or the number of hypotheses.
 
 | Plan | Issue | Responsible for the next answer |
 | --- | --- | --- |
+| REL.0 | [#493](https://github.com/Argarot/ascii-defense/issues/493) | Lead to compare discovery methods and recommend what to keep or cut |
 | COM.3 | [#469](https://github.com/Argarot/ascii-defense/issues/469) | Combat design and independent review |
 | ART.1 | [#442](https://github.com/Argarot/ascii-defense/issues/442) | Art and interaction with director review |
 | TIME.1 | [#441](https://github.com/Argarot/ascii-defense/issues/441) | Encounter design and QA |
@@ -409,7 +417,7 @@ derive release progress from historical issues or the number of hypotheses.
 <!-- generated:state -->
 *From GitHub via `node tools/plan-state.mjs`.*
 
-**Open** COM.3 · ART.1 · TIME.1
+**Open** REL.0 · COM.3 · ART.1 · TIME.1
 
 **Closed** none
 <!-- /generated:state -->
@@ -426,6 +434,8 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D133 | **Explore earned discovery and combat evolution together.** Compare assembling and choosing inventions before assuming a crafting system. Keep the junction shortcut as a benchmark. | REL.0, COM.3 | Agreed next discussion. Acquisition, assembly, upgrade changes and production remain open. |
+| D132 | **Delegate from intent through delivery.** The lead may decline or park proposals from anyone with reasons, or recommend replacements. One implementation approval covers the agreed scope through its specified destination. | All | Approved. [Workflow](design/workflow.md). Daniil retains consequential decisions and explicit post-playtest sign-off for experimental defaults. |
 | D131 | **Challenge a system before tuning it.** The lead may remove, replace and combine whole systems in reversible experiments. Protect the experience, keep a working baseline and reserve roughly 20–30% of design effort for independent alternatives. | All | Approved. Difficulty regressions can reveal dependencies. Follow the [agreement](../AGENTS.md#test-whether-a-system-belongs). Adoption remains a director decision. |
 | D130 | **Make adaptation to earned parts the main skill.** Enemy composition can bias the offer. Hunting a particular part is secondary. | REL.1 | Direction agreed. Acquisition details and component design are open. |
 | D129 | **Add an intermediate detail level between Fit and 2×.** | ART.1 | Correction to D127. [#488](https://github.com/Argarot/ascii-defense/issues/488) tracks it. Keep the extra close-up for now. |

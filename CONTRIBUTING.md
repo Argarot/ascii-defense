@@ -378,13 +378,19 @@ the job is to stop him being the queue.
 The `triage-round` skill executes rules 1–3 at a session's start; the
 `wrap-session` skill enforces 3–6 at the end.
 
+Use the [workflow](docs/design/workflow.md) to plan integration, commission
+owners and verify the combined change. The lead may decline, park or
+recommend replacing a proposal from anyone, with reasons. Preserve the
+underlying need. Skip issue creation for discarded sketches. Track real
+work, consequential calls and deferred commitments.
+
 Use the [leadership guide](docs/creative-leadership.md) to brief specialists,
 turn repeated requests for direction into reusable checks and review the
 results. Keep delivery summaries concise. At the daily wrap, give the
 [full retrospective](docs/creative-leadership.md#end-of-day-retrospective)
 in chat, including what still depends on Daniil and why.
 
-### 1. Every incoming item gets exactly one bucket
+### 1. Every actionable item gets exactly one bucket
 
 A thought dump, a playtest round, a stranger's scorecard: each item is sorted
 before any of it is worked, and the bucket decides who sees it.
@@ -393,7 +399,7 @@ before any of it is worked, and the bucket decides who sees it.
 |---|---|---|
 | **defect** | it lies, breaks, or **contradicts a rule already written down** (PRD, ARCHITECTURE, this repo's own claims) | the dev, without asking. Daniil sees a one-line roll-up, never the list |
 | **call** | a major design decision or an unresolved choice that needs Daniil's judgement | Daniil decides explicitly, with a recommendation from the agent |
-| **scope** | new work, not a fault in what exists | nobody today. It gets an issue with a date and waits |
+| **scope** | new work beyond a defect | Link the commission or track deferred work. The lead sequences approved work. |
 
 Choose implementation details independently inside approved scope. Use
 rule 7 for measurable tuning. If an apparent fix would change the game's
@@ -423,6 +429,10 @@ Record the decision and rationale under a stable D-number in the roadmap,
 update the PRD when the rules change, then close the issue with a reference
 to the decision. Preserve historical decisions made under the earlier rule.
 
+One explicit commission can settle the design, strategy, implementation
+and release destination together. Technical work, sequencing, integration,
+QA and routine corrections within that scope belong to the lead. Record
+what remains open. Approval of a concept alone grants no build authority.
 Agents own the branch, PR and squash merge after checks pass. Enabling an
 experiment by default requires explicit sign-off from Daniil after playtesting.
 
@@ -518,6 +528,9 @@ First ask whether the system still earns its place. When a reviewer finds
 a repeatable way to ignore it, follow the [challenge procedure](docs/design/system-review.md)
 before setting targets. Compare removing and replacing the system. A
 successful exploit is evidence even when every regression test passes.
+Identify the action each outcome would change before launching a new
+sweep. A known exploit is a useful benchmark. It need not become the
+next assignment.
 
 For balance, tuning, difficulty and dominance within an approved design,
 the dev states the target, derives the number and ships it with the evidence.
@@ -561,6 +574,10 @@ regular reviews into our work schedule, so they are pre-planned."*
   `design-review` skill - and not a build. The brief at every session's open
   shows the count (`design review: 2 of 6`).
 - **It needs him in the conversation.** No code, no overnight run, no "go".
+  This scheduled whole-game review is distinct from a focused comparison
+  within a phase. The lead can delegate and conduct focused comparisons
+  under the [agreement](AGENTS.md#test-whether-a-system-belongs). They
+  never reset the six-row count.
 - **Four things pull one forward**, whatever the count: a **third** fix round
   on one subsystem *across* sessions (rule 4 counts a day; this counts a
   history - D37, D38 and the re-fit behind them were three rounds on "what
@@ -618,7 +635,11 @@ wraps were the dev's.
 
 ---
 
-### The content freeze
+### The content freeze · historical
+
+This rule belongs to the pre-redesign stranger test. The current
+[schedule](docs/ROADMAP.md#playable-release-plan) governs approved
+increments. Apply a fresh freeze only within an explicit release scope.
 
 **From the stranger's round onward, nothing new enters the ledger except
 defects and calls.** (Daniil, 2026-09-11, by default on the plan.)

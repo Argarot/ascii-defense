@@ -5,6 +5,11 @@ description: Run the pre-planned design review - back to first principles, no co
 
 # The design review
 
+This procedure covers the scheduled whole-game review and an explicit
+return to first principles. For a focused feature comparison use the
+[delivery workflow](../../../docs/design/workflow.md). Such a comparison
+does not reset the review count.
+
 A working session in which **no code is written**. Its question is not "does
 the build do what the plan says" but **"is the plan still the right game?"**
 It exists because the project went from 2026-08-16 to 2026-09-19 without one:

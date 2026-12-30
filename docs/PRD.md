@@ -332,7 +332,11 @@ poison or chill the defence already applies. A marsh alone grants no poison.
 Compare investing directly in an active effect. Enemy-derived traits,
 weapon links and effects on the road are candidate delivery methods.
 
-**Trial on paper.** Keep the base weapon's attack pattern recognisable.
+**Trial on paper.** Compare assembling an invention with choosing the
+same finished invention at a comparable time and cost. What can a
+player deliberately do differently? Check whether an existing paid
+branch already serves that purpose or could give way to a discovery.
+Keep the base weapon's attack pattern recognisable.
 The director favours assembling an attack from the outside in. Compare
 this with attaching a part to a visible event in an attack replay. A
 preview can explain either approach. Extra slots and conditions are
