@@ -195,18 +195,27 @@ export class Battle {
     }
   }
 
+  protected applyDamage(gun: Gun, enemy: Enemy, damage: number): Shot['hit'] {
+    const strength = gun.branch === 'shatter' ? 3 : gun.kind === 'tesla' ? 2 : 1;
+    return impact(enemy, this.tick, damage, strength);
+  }
+
+  protected applyControl(gun: Gun, enemy: Enemy): void {
+    if (gun.kind === 'pump') pushBack(enemy, this.tick, this.island.width);
+    if (gun.kind === 'frost' || gun.branch === 'relay') {
+      enemy.body.chilled = true;
+      if (gun.branch === 'deep') enemy.deepUntil = this.tick + 20;
+      else enemy.chillUntil = Math.max(enemy.chillUntil, this.tick + (gun.branch === 'relay' ? 6 : 14));
+    }
+  }
+
   private hit(gun: Gun, enemy: Enemy, damage: number): Shot {
     const { body } = enemy;
-    const strength = gun.branch === 'shatter' ? 3 : gun.kind === 'tesla' ? 2 : 1;
-    const hit = impact(enemy, this.tick, damage, strength);
+    const hit = this.applyDamage(gun, enemy, damage);
     if (hit === 'kill') {
       this.kills++;
       gun.kills++;
       this.scrap += ENEMY[body.kind].bounty;
-    } else if (gun.kind === 'frost' || gun.branch === 'relay') {
-      body.chilled = true;
-      if (gun.branch === 'deep') enemy.deepUntil = this.tick + 20;
-      else enemy.chillUntil = Math.max(enemy.chillUntil, this.tick + (gun.branch === 'relay' ? 6 : 14));
     }
     const shot: Shot = {
       kind: gun.kind, id: this.nextShot++, tick: this.tick, cell: gun.cell, target: body.id, x: body.x, y: body.y,
@@ -215,7 +224,7 @@ export class Battle {
     this.shots.push(shot);
     // Capture contact before a jet moves the target. Subsequent weapons
     // see its new position and any resulting change to Hinge armour.
-    if (gun.kind === 'pump') pushBack(enemy, this.tick, this.island.width);
+    if (hit !== 'kill') this.applyControl(gun, enemy);
     return shot;
   }
 
