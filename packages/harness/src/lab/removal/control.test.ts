@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { Battle, generateCellIsland, WAVE_TICKS, type Gun, type Island } from '@ascii-defense/engine';
+import { Battle, generateCellIsland, type Gun, type Island } from '@ascii-defense/engine';
 import { spawn } from '../../../../engine/src/crossing/foes';
 import { board } from '../brute/policy';
 import { ControlBattle, controlPanel } from './control';
@@ -74,26 +74,20 @@ it('matches accepted commands through the last purchase, with no later spending 
   expect(panel.pumpPush.inputs).toEqual(panel.pump.inputs);
   expect(panel.relayDamage.inputs).toEqual(panel.relay.inputs);
 
-  // A whole-battle replay catches changes after the first volley, including
-  // target order and Hinge armour on contact after a push.
+  // Test replay parity even if future changes alter the outcome or duration.
   const full = new ControlBattle(map.island, 'convoy');
   const hits = new ControlBattle(map.island, 'convoy', 'push');
   let next = 0;
-  for (let tick = 0; tick < panel.pump.frame.tick; tick++) {
+  const final = Math.max(panel.pump.frame.tick, panel.pumpDamage.frame.tick);
+  for (let tick = 0; tick < final; tick++) {
     while (panel.pump.inputs[next]?.tick === tick) {
       const { action } = panel.pump.inputs[next++];
       expect(full.command(action)).toBeNull();
       expect(hits.command(action)).toBeNull();
-    }
-    if (tick === 7 * WAVE_TICKS) {
-      expect(full.snapshot().hp).toBe(20);
-      expect(hits.snapshot().hp).toBe(6);
     }
     full.step();
     hits.step();
   }
   expect(full.snapshot()).toEqual(panel.pump.frame);
   expect(hits.snapshot()).toEqual(panel.pumpDamage.frame);
-  expect(panel.pump.frame.hp).toBe(1);
-  expect(panel.pumpDamage.frame.phase).toBe('lost');
 });

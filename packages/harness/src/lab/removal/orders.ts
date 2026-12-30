@@ -4,7 +4,7 @@ import { type arsenalMap, playOrder } from '../crossingSweepArsenal';
 export interface Purchase { kind: TowerKind; branch: Branch | null }
 export interface Plan { id: string; opening: Purchase[]; repeat: Purchase }
 
-function price({ kind, branch }: Purchase) {
+export function price({ kind, branch }: Purchase) {
   return TOWERS[kind].cost + (branch ? BRANCH_COST : 0);
 }
 
