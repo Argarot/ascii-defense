@@ -1,0 +1,47 @@
+{
+  "libgraphene-1.0.so.0": {
+    "path": "pool/main/g/graphene/libgraphene-1.0-0_1.10.8-5_amd64.deb",
+    "packageSha256": "ddcf98f17f6c0a7c76974d7238be1468e59c186034c1b806638d32d9f446ea6e",
+    "librarySha256": "8b313232e77ee9060a4c242e13c3731f2e815ff5af319b6003788c40510bfdfc"
+  },
+  "libgtk-4.so.1": {
+    "path": "pool/main/g/gtk4/libgtk-4-1_4.18.6+ds-2_amd64.deb",
+    "packageSha256": "51ab1114a57702e703cce745c24caf5bd31ec1d2a900c72fd15fe47c6c030e68",
+    "librarySha256": "36afb4270891fd08e2ff5817541e2729ddd020cd1fc6af58bde53ce0ad769e8e"
+  },
+  "libharfbuzz-icu.so.0": {
+    "path": "pool/main/h/harfbuzz/libharfbuzz-icu0_10.2.0-1+deb13u1_amd64.deb",
+    "packageSha256": "0b45d951629e98673c0da73b2bcd0886a467d833bb3b7499892a168f247165d2",
+    "librarySha256": "2f4a4b769aa49d0d1a5ffc74969e27c0800a0af4e3557d5a1726058ea516ffd2"
+  },
+  "libhyphen.so.0": {
+    "path": "pool/main/h/hyphen/libhyphen0_2.8.8-7+b2_amd64.deb",
+    "packageSha256": "fa9dca7b8cf1381fd52800c44a385c5725a78a88bd705f7c39b1046a5293435e",
+    "librarySha256": "10067ece9b6d1b77b64b4df23062cec0d2e8638c89ccf91d8276065433149ab2"
+  },
+  "libGLESv2.so.2": {
+    "path": "pool/main/libg/libglvnd/libgles2_1.7.0-1+b2_amd64.deb",
+    "packageSha256": "e12c18aa77939d122ee1dea520ba0440b97dc19200b7396e03dff03a3ece74c1",
+    "librarySha256": "a705c66de30ca4e883120c70acae0f1011d7c3f97605eef331e03493beae3812"
+  },
+  "libmanette-0.2.so.0": {
+    "path": "pool/main/libm/libmanette/libmanette-0.2-0_0.2.12-1_amd64.deb",
+    "packageSha256": "98841a467692c46fd1870275113235691ebbfe71a3524f6b2a0fa7e9c33c6e56",
+    "librarySha256": "dd7f16e036f30544c25c97f6d1d0ef76d5d33a294f82cfa2ea35d36a18dc60ee"
+  },
+  "libcairo-script-interpreter.so.2": {
+    "path": "pool/main/c/cairo/libcairo-script-interpreter2_1.18.4-1+b1_amd64.deb",
+    "packageSha256": "52b45eb6e49c53c0a35ef45555a9457b094482eafef27d27cd777b916a2f06de",
+    "librarySha256": "dfa4f90f5e2ff7557fdfdcab3a354687e321be88649eaa0f66c74ab66c66c21f"
+  },
+  "libhidapi-hidraw.so.0": {
+    "path": "pool/main/h/hidapi/libhidapi-hidraw0_0.14.0-1+b2_amd64.deb",
+    "packageSha256": "89c546cb55be403ce63fe668baff2515979100a30fa07e2b97de186b9c07f01e",
+    "librarySha256": "efbd56b5abd00cff532e66e067e45994e43cf51cf74d5cd9f69d23bb373b5296"
+  },
+  "liblzo2.so.2": {
+    "path": "pool/main/l/lzo2/liblzo2-2_2.10-3+b1_amd64.deb",
+    "packageSha256": "f3032201fe2928a87e13f05ce256ff3ac2a7860c7e594dc51ae6d7348a4466ce",
+    "librarySha256": "c5425e5594b9f73641796b7a311b55ee679773f840c5f1a211f5eea6fa35775b"
+  }
+}

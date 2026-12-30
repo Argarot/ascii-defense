@@ -7,6 +7,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { createServer } from "vite";
 import { chromium, webkit } from "playwright";
+import { webkitOptions } from "./cloud-webkit.mjs";
 
 const seed = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(seed) || seed < 0 || seed > 999999)
@@ -23,7 +24,9 @@ const tablet = !!process.env.WEBKIT;
 let browser;
 try {
   await server.listen();
-  browser = tablet ? await webkit.launch() : await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
+  browser = tablet
+    ? await webkit.launch(webkitOptions(webkit))
+    : await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
   const page = await browser.newPage({
     viewport: { width: 1100, height: 732 },
     deviceScaleFactor: 2,

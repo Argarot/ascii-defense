@@ -96,14 +96,41 @@ cd /workspace/ascii-defense && sh tools/cloud.sh setup
 Setup installs the pinned Node release and npm 10.9.4 under
 `/workspace/.ascii-tools`, installs locked dependencies and attempts each
 official Playwright download. If managed Chromium is absent, the wrapper
-can use system Chromium. Setup finishes with an offline readiness check
-that requires working Chromium with WebGL2 and reports WebKit availability.
-Use the wrapper for subsequent commands, including after a snapshot restore.
+can use system Chromium. Use the wrapper for subsequent commands, including
+after a snapshot restore. The offline setup check requires Chromium with
+WebGL2. On Debian 13 it also requires the WebKit canvas check after a
+successful WebKit download. A blocked browser download is reported separately.
+Use the strict doctor to require both managed engines and GitHub access.
 
 ```sh
-sh tools/cloud.sh npm run doctor
+sh tools/cloud.sh npm run doctor -- --strict
 sh tools/cloud.sh npm run session
 sh tools/cloud.sh npm run gate
+```
+
+### WebKit on Debian 13 Cloud
+
+On x86-64 Debian 13, setup can supply missing WebKit libraries without
+administrator access. Allow HTTPS to `deb.debian.org` along with npm and
+the Playwright download hosts. The image needs `curl`, `dpkg-deb`, GNU
+`tar`, `ldconfig`, `ldd` and Python 3. If Fontconfig resolves
+`ui-monospace` to OpenAI Sans, the wrapper selects Liberation Mono for
+that family unless you already set `FONTCONFIG_FILE`.
+
+The [Cloud helper](../../tools/cloud-webkit.mjs) checks the
+[pinned hashes](../../tools/cloud-webkit.json) of each Debian package and
+shared library. Only setup downloads files. They stay inside the managed
+WebKit bundle. No system packages, fonts or linker settings change.
+Playwright may warn about missing host libraries before the repair runs.
+Check the final doctor result.
+
+For an isolated install, use a fresh checkout and set `ASCII_CLOUD_TOOLS`
+to a new absolute directory outside the checkout for both commands.
+
+```sh
+export ASCII_CLOUD_TOOLS="$(mktemp -d)"
+sh tools/cloud.sh setup
+sh tools/cloud.sh npm run doctor -- --strict
 ```
 
 Allow only the necessary package and browser downloads. Keep credentials

@@ -1,7 +1,11 @@
 #!/bin/sh
 # Linux Cloud entry point, run from the repository root. Keep installs outside Git.
 set -eu
-tools=/workspace/.ascii-tools
+tools=${ASCII_CLOUD_TOOLS:-/workspace/.ascii-tools}
+case "$tools" in
+  /*) ;;
+  *) echo 'ASCII_CLOUD_TOOLS must be an absolute directory.' >&2; exit 1 ;;
+esac
 export npm_config_cache="$tools/npm-cache"
 export PLAYWRIGHT_BROWSERS_PATH="$tools/browsers"
 version=$(cat .nvmrc)
@@ -24,14 +28,30 @@ if [ "$(node -v)" != "v$version" ] || [ "$(npm -v)" != 10.9.4 ]; then
   exit 1
 fi
 
+# Only the affected Cloud image needs these compatibility settings.
+unset ASCII_CLOUD_WEBKIT
+if [ "$(uname -sm)" = "Linux x86_64" ] && grep -qs '^13\.' /etc/debian_version &&
+   grep -qs '^ID=debian$' /etc/os-release; then
+  export ASCII_CLOUD_WEBKIT=1
+  # Preserve a caller's own font configuration. Match the CSS monospace fallback.
+  if [ -z "${FONTCONFIG_FILE:-}" ] && command -v fc-match >/dev/null &&
+     [ "$(fc-match -f '%{family}' 'ui\-monospace')" = 'OpenAI Sans' ]; then
+    export FONTCONFIG_FILE="$PWD/tools/cloud-fonts.conf"
+  fi
+fi
+
 if [ "${1:-}" = setup ]; then
   npm run setup
+  set -- npm run doctor -- --offline --require-chromium
   # Try both independently. A blocked download must never masquerade as a pass.
   for browser in chromium webkit; do
-    node node_modules/playwright/cli.js install "$browser" ||
+    if ! node node_modules/playwright/cli.js install "$browser"; then
       echo "Could not install managed $browser. Check browser download access." >&2
+    elif [ "$browser" = webkit ] && [ "${ASCII_CLOUD_WEBKIT:-}" = 1 ]; then
+      node tools/cloud-webkit.mjs
+      set -- "$@" --require-webkit
+    fi
   done
-  set -- npm run doctor -- --offline --require-chromium
 fi
 
 # Playwright downloads Chromium and its headless shell separately. A partial

@@ -10,6 +10,7 @@ import { preview } from 'vite';
 import { TOWERS } from './crossing-registry.mjs';
 import { deviceRun } from './device-cases.mjs';
 import { verifyRelease } from './release-info.mjs';
+import { webkitOptions } from './cloud-webkit.mjs';
 
 const { url, useWebKit, cases } = deviceRun(process.argv.slice(2), process.env);
 const engine = useWebKit ? webkit : chromium;
@@ -24,7 +25,7 @@ let browser;
 try {
   const proxy = url && process.env.HTTPS_PROXY;
   browser = await engine.launch({
-    executablePath: (engine === chromium && process.env.CHROMIUM_EXECUTABLE_PATH) || undefined,
+    ...(useWebKit ? webkitOptions(engine) : { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined }),
     proxy: proxy ? { server: proxy } : undefined,
   });
   const target = url ?? server.resolvedUrls.local[0] + '?seed=1';

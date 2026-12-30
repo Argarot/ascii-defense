@@ -10,6 +10,15 @@
   trusted local executable for this shell. Report the version. Remove the
   override for the managed browser. Avoid linking system binaries into
   Playwright's cache. A missing WebKit run stays unverified.
+- On Debian 13 Cloud, rerun `sh tools/cloud.sh setup` for missing libraries.
+  The project checks both WebKit bundles with their actual library paths
+  and loads GLES and x264 before selecting Playwright's managed executable.
+  A bare `webkit.launch()` may still reject libraries outside the system
+  cache. Use the project commands through `sh tools/cloud.sh`.
+  For a hash mismatch, preserve the suspect cache and retry with a fresh
+  [tools directory](setup.md#webkit-on-debian-13-cloud). If the WebKit
+  revision changes, review the library set and hashes against Debian's
+  signed package index before updating the revision guard.
 - For a device failure, inspect the [QA artifacts](testing.md#device-coverage-and-artifacts)
   for the current run. Use `npx playwright show-trace out/qa/chromium-phone/trace.zip`
   with the actual engine and profile. Do not upload private traces.
