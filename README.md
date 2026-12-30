@@ -16,11 +16,13 @@ The first wave is shared. Select either road to see the differences from wave tw
 
 ## First battle
 
-1. Follow the roads from the orange flags to the blue Core. Build towers
-   on green cells. A foundation opens a rough brown cell for construction.
-   Aim a Mortar, Laser or Pressure Pump before buying. Select its base to rotate for free.
+1. Follow the A and B flags to the blue Core. Choose a green cell and
+   a tower in either order. Check its preview, cell and cost, then tap
+   **Confirm build** or press **Enter**. Pick another site to move the
+   preview or press **Esc** to cancel. Rough ground needs a foundation.
+   Aim a Mortar, Laser or Pressure Pump before buying. Rotate for free.
 2. Place a relic beside one or more towers to increase their damage,
-   range or firing speed. You can move it for free during combat.
+   range or firing speed. Confirm the new site to move it for free during combat.
 3. Launch the first wave. Try Cannon against spaced attackers or aim a
    Pressure Pump into a busy bend. The original six towers each offer two
    permanent specialisations. Tap the base to inspect or upgrade.
@@ -48,6 +50,13 @@ Start with the [project guide](AGENTS.md) and the
 [latest handoff](docs/HANDOFF.md). The [delivery workflow](docs/design/workflow.md)
 follows one idea from discussion to a verified release or retirement.
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the engineering and design rules.
+
+For an unattended investigation, ask for an overnight pass or use
+[`$overnight`](.agents/skills/overnight/SKILL.md). The
+[discovery report](docs/lab/overnight.md) compares crafting, finished
+inventions, paid upgrades and a player who ignores all three. Reproduce
+the data locally with `npm run lab:overnight`, or run one panel with
+`npm run lab:overnight -- adversary`. The experiments stay outside the game.
 
 ## Running it
 

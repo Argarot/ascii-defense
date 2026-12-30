@@ -46,7 +46,8 @@ then repeat one of two lists near the junction. It won 754 of 768
 fights without Frost, Pump, branches, foundations or starting links.
 Keep this as comparative evidence. The current priority is the
 [discovery decision](#the-next-session), including whether crafting
-earns its cost. No change to the live game has been commissioned.
+earns its cost. The [overnight comparison](lab/overnight.md) tests that shortcut again
+with a single change of purchase. Discovery remains a design question.
 
 **Last design review: 2026-12-29, after done row 48.**
 
@@ -120,8 +121,10 @@ recorded boundaries. Technical details and sequencing belong to the lead.
 **REL.0 · How should a player discover a build?** [#493](https://github.com/Argarot/ascii-defense/issues/493)
 is a focused design comparison. Start with the [workflow](design/workflow.md)
 and [product direction](PRD.md#relics-discovery-and-intervention).
-This session has no production commission. No new balance pass or simulation
-is needed to open it.
+The [overnight evidence](lab/overnight.md) covers the comparison below.
+Next, decide whether to test how players understand the same four outcomes
+presented as parts or finished choices. Keep this separate from the
+placement safety and art fixes. No discovery implementation is approved.
 
 **Question.** Does assembling an invention give the player a meaningful
 choice they lose when they can pick the same finished invention?
@@ -401,6 +404,7 @@ further expansion if the six-entry limit arrives first.
 | ~~50~~ | Third battlefield detail level | [Zoom and controls](design/build-one.md#reading-the-arc-battlefield) · [Zoom checks](../studies/visual-review/works/zoom.browser.test.js) | D127. Check a live bend with several weapons firing and confirm sustained tablet frame pacing. |
 | ~~51~~ | Challenge systems and remove them in isolation | [Review method](design/system-review.md) · [First results](lab/removal.md) | D131. A fixed purchase order can bypass most of the current battle. |
 | ~~52~~ | From a suggestion to verified delivery | [Workflow](design/workflow.md) · [#492](https://github.com/Argarot/ascii-defense/issues/492) | D132. Confirm a fresh team can act from the tracked brief. |
+| ~~53~~ | Placement safety and battle feedback | [Controls](design/build-one.md) · [Overnight investigation](lab/overnight.md) | Confirm the preview before building. Inspect shots, impacts and menu controls on the same island. |
 | **Earned discovery and combat evolution** | *(NEXT · REL.0)* | [Design question](#the-next-session) · [#493](https://github.com/Argarot/ascii-defense/issues/493) | D133. What does making an invention add over choosing the same finished one? |
 | **Forge · earned family inventions** | REL.1 | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
 

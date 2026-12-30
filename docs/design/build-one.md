@@ -22,14 +22,19 @@ subsequent wave if you have no build or inspection active.
   [Raid](https://argarot.github.io/ascii-defense/?seed=2). The opening is shared.
   The [enemy guide](../PRD.md#enemies-and-encounter-design) covers all seven bodies.
 
-- Click green ground and pick a tower, or select the tower first. You have
-  180 Scrap. Gunner catches leaks, Frost slows groups, Tesla chains, and
+- Choose a green site and a tower in either order. Check the highlighted
+  site against the coordinate and price in the preview. Select a different
+  site to move it. Repeated taps spend nothing. **Confirm build** or
+  **Enter** commits the purchase. **Cancel** or **Esc** abandons it.
+  An invalid site clears the target. After panning it out of view, pick a
+  new site. The same confirmation applies to foundations and relics.
+- You start with 180 Scrap. Gunner catches leaks, Frost slows groups, Tesla chains, and
   Missile tracks targets outside its orange exclusion ring. See [costs and upgrades](../PRD.md#towers-specialisation-and-experience).
   Rough brown ground needs a **Foundation** first. The first costs 20,
   then each additional foundation costs 10 more. They survive a sale.
 - Cannon arrives charged. A shot deals double damage after a gap of
   1.5 game seconds. Try a site that only sees the survivors of a first defence.
-- Mortar, Laser and Pressure Pump show a preview before purchase. The compass follows
+- Mortar, Laser and Pressure Pump also need a direction. The compass follows
   the tilted grid. Choose a direction and confirm the build. Mortar
   anticipates arrivals in a blast centred three cells ahead. Laser fires
   along a fixed strip. Pump hits the full triangle, pushing lighter enemies

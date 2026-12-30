@@ -154,6 +154,12 @@ supply the inspector, build costs and Forge.
 | Cannon | 105 | 4 | 30 × 1 | Arrives charged. A shot after at least 1.5 game seconds without firing deals 60 damage. | Base only |
 | Pressure Pump | 80 | 3 ahead | 10 × 1 | Hit the entire cone. Push surviving light bodies back half a cell along their own route. | Base only |
 
+Choose site and tool in either order. Selecting or changing a tile only
+previews the placement. Confirm or press Enter for a tower, foundation,
+relic or relic move. Show the pinned coordinate and any Scrap cost. An
+invalid target, menu interruption or panning the site out of view clears
+the pending placement. A drag, pinch or interrupted tap spends nothing.
+
 Mortar, Laser and Pressure Pump face one of four grid directions. Preview the covered
 road cells before confirming the purchase. Rotate with the compass or
 R before building or during play, for free. Rotation preserves the firing
@@ -367,7 +373,7 @@ from an intact one without reading a stat.
 | Motion | Fixed simulation and separate visual interpolation. Offsets across the road affect appearance only. | Target 60 displayed frames/s and at least 30 distinct visible updates/s in motion. Inspect actual slow movement and crowded fights, including low frame rates. |
 | Zoom | Terrain and models gain detail at 2× and 3.25× Fit. The previous level stays playable while the next one loads. Fit restores the whole island. | Preserve scale, heading, selected object and threat cues across detail changes. The same cell and target must remain under the pointer. Camera options and overhead view are open. |
 | HUD | Glyph artwork, headings and borders with responsive monospaced text and native controls. | Review lettering against an all-grid treatment in a real fight. Preserve readable costs and touch targets independently of zoom. |
-| Inspection | Base selection, range, chargeable cost, current bonuses and placement feedback. | Explain marginal changes, ineligible actions and threat intent with few taps. Preserve focus when the inspector changes size. |
+| Inspection | Base selection, pinned placement preview, road coverage, price and current bonuses. | Explain marginal changes, ineligible actions and threat intent with few taps. Preserve focus when the inspector changes size. |
 | Sound | Combat must be readable muted. | Propose restrained feedback for spending, shield breaks, danger, activation and results. Test priority, volume and mute. Music scope is undecided. |
 
 **Visual hierarchy.** Use the [playable art baseline](design/visual-direction.md#playable-baseline).
