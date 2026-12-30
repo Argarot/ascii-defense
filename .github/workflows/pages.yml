@@ -3,6 +3,15 @@ name: Build & deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**/*.md'
+      - '.agents/skills/**/SKILL.md'
+      - '.github/pull_request_template.md'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/maintenance.yml'
+      - 'tools/ci-scope.mjs'
+      - 'tools/*.test.mjs'
   workflow_dispatch:
 
 permissions:
@@ -13,12 +22,67 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  checks:
+  build:
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/ci.yml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - run: npm run build
+      - run: node tools/release-info.mjs "$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  browsers:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            group: all
+          - engine: webkit
+            group: phone-laptop
+          - engine: webkit
+            group: tablet
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - if: matrix.engine == 'chromium'
+        run: npm run test:browser
+      - if: matrix.engine == 'chromium'
+        run: npm run test:interactions
+      - name: Test production controls before release
+        env:
+          EXPECT_RELEASE: ${{ github.sha }}
+          WEBKIT: ${{ matrix.engine == 'webkit' && '1' || '0' }}
+        run: npm run test:devices -- --group=${{ matrix.group }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa-${{ matrix.engine }}-${{ matrix.group }}-${{ github.run_attempt }}
+          path: out/qa/
+          if-no-files-found: warn
+          retention-days: 1
 
   package:
-    needs: checks
+    needs: browsers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -57,16 +121,17 @@ jobs:
         with:
           name: site-${{ github.sha }}
           path: dist
-      - run: npx playwright install --with-deps chromium
       - name: Verify public revision, bundle and controls signed out
         env:
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
           EXPECT_RELEASE: ${{ github.sha }}
-        run: npm run test:devices -- "${PAGE_URL}?seed=1&cb=${GITHUB_SHA}"
-      - if: always()
+        run: |
+          chrome=$(command -v google-chrome)
+          CHROMIUM_EXECUTABLE_PATH="$chrome" npm run test:devices -- --group=phone-laptop "${PAGE_URL}?seed=1&cb=${GITHUB_SHA}"
+      - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: deployed-qa-${{ github.run_attempt }}
           path: out/qa/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 1
