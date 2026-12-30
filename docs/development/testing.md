@@ -44,27 +44,35 @@ evidence. [Troubleshooting](troubleshooting.md) covers common failures.
 
 ## GitHub Actions
 
-[CI](../../.github/workflows/ci.yml) reports one stable `checks` result.
-Only PRs confined to [allowlisted Markdown](../../tools/ci-scope.mjs)
-run the shorter docs and tooling checks. Unknown scope takes the full path.
-Full runs split quality and the build, Node tests, legacy balance and browser
-tests across runners. Chromium runs the WebGL and interaction suites.
-Both engines exercise the same production artifact, `site-<sha>`. Chromium
-covers all nine layouts in one job. WebKit checks the same cases on two
-runners. Reproduce either group with `npm run test:devices:webkit -- --group=phone-laptop`
-or `npm run test:devices:webkit -- --group=tablet`. Omitting the group runs both.
+[CI](../../.github/workflows/ci.yml) runs one required `checks` job per PR.
+A new revision cancels the previous run for that PR. The Ubuntu runner
+installs locked dependencies once. Changes confined to
+[allowlisted Markdown](../../tools/ci-scope.mjs) run documentation and
+tooling tests. All other PRs, including unknown scope, run `npm run check`,
+`npm run test:node` and `npm run test:browser` with the runner's Chrome.
 
-Changes to dependencies, build configuration, root tools or workflows also
-run a clean install, tooling tests, build and `npm run smoke:setup` on
-Windows and macOS. Manual dispatch includes both. The final job checks
-for missing results, failures and unexpected skips.
+[Pages](../../.github/workflows/pages.yml) builds main once and stamps
+`site-<sha>` with its revision and entry point. Documentation and CI-only
+paths listed in that workflow skip publication. Use manual dispatch on
+main to republish. The last successful site remains available if a build
+or pre-deployment check fails.
 
-[Pages](../../.github/workflows/pages.yml) runs full CI on main, packages
-that same tested build and deploys it. A signed-out Chromium run checks
-the live `build-info.json`, entry bundle and controls. Inspect the Actions
-run's artifacts for `qa-<engine>-<group>-<attempt>` before deployment and
-`deployed-qa-<attempt>` afterwards. QA and site artifacts have seven-day
-retention. See [repository settings](github.md) for protecting main.
+Before publishing, managed Chromium runs the browser and interaction
+suites and all nine production layouts. Managed WebKit covers the same
+layouts in two groups. Reproduce either group with
+`npm run test:devices:webkit -- --group=phone-laptop` or
+`npm run test:devices:webkit -- --group=tablet`. Both engines use the
+same artifact that Pages packages. Only the deployment job can publish.
+After deployment, signed-out Chrome checks the public revision, bundle
+and controls on laptop and phone layouts. QA artifacts are uploaded on
+failure. Site and QA artifacts are retained for one day.
+
+[Desktop compatibility and balance](../../.github/workflows/maintenance.yml)
+runs only from **Actions → Desktop compatibility and balance → Run workflow**.
+Choose `desktop` for install, tooling, build and preview checks on Windows
+and macOS, `balance` for the legacy simulation, or `all` for both.
+These jobs do not gate merges or publication. See
+[repository settings](github.md) for protecting main.
 
 ## Dependency updates
 
