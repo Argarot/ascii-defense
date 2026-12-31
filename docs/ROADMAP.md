@@ -121,9 +121,9 @@ recorded boundaries. Technical details and sequencing belong to the lead.
 
 Row 54 brings the review count to six since row 48. The next
 [whole-game review](workflow/design-review.md) with Daniil is due
-before expanding the default game. Bring [the four playable rosters](https://argarot.github.io/ascii-defense/rosters/)
+before choosing a permanent roster. D138 puts the [Forge Workshop](lab/workshop.md) at the Pages root for testing. Bring [the four playable rosters](https://argarot.github.io/ascii-defense/rosters/)
 and the [measured comparisons](lab/rosters.md) to the review. D137 authorises
-their own Pages route. Keep the default selection open until playtesting.
+their own Pages route. The four earlier studies remain there.
 
 **REL.0 · Does a drop change the next purchase?** [The historical menu study](lab/overnight.md)
 addressed part of [#493](https://github.com/Argarot/ascii-defense/issues/493).
@@ -415,6 +415,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D138 | **Make the Forge Workshop the current build.** Prioritise a wide range of working mechanical choices over a finished campaign. Challenge successive generations with informed play and repetitive strategies, then publish the results as soon as verified. | REL.0, COM.3, TIME.1 | Daniil authorises the existing Pages root and normal checked PR merge. This supersedes the separate route for new work in D137. Keep the previous battle as a secondary option, preserve earlier studies and leave adoption of any one mechanism open. |
 | D137 | **Develop new rosters together.** Generic starters carry the opening. Finishing with only ordinary reinforcements should be exceptional. Several changing offers can reveal a strategy, including powerful combinations for informed players. Preserve varied difficulty, losses and the option to commit. | REL.0, COM.3, TIME.1 | Daniil delegates changing any non-pillar rule in these experiments, including families, terrain, costs, health and mechanics. Supersedes starting new work from a fixed live roster or paper examples. Keep D134–136. Publish four trials and evidence via PR, checks and a separate Pages route. No adoption decision. |
 | D136 | **Remove the relic system from play.** Overclock, Ember and Prism were an art demonstration. Delete their grants, placement, bonuses, instructions and preview. Preserve the separate art archive. | [#487](https://github.com/Argarot/ascii-defense/issues/487), D128 | Confirmed by Daniil. Supersedes the deferral in D128 and the gameplay portions of D92, D99 and D117. The integration owner must replace old positive tests with absence and surviving-action checks, then verify the deployed build. No compensating bonus or new progression. |
 | D135 | **Let commitment pay.** Losing and poor draws belong in a roguelite. Sometimes a surprising drop should tempt a player away from a good plan. | REL.0, REL.1, ECO.1 | Direction confirmed. Start the next comparison without permanent specialisations. Replacing them with component-driven paths is the leading proposal, pending a design decision. This revises the priorities in D82, D119, D130 and D133. |

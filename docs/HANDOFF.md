@@ -1,30 +1,23 @@
 # ASCII Defence · Handoff
 
-**Argarot/ascii-defense · Phase V · D137 · REL.0 · four playable roster trials**
+**Argarot/ascii-defense · Phase V · D138 · REL.0 · Forge Workshop**
 [Agreement](../AGENTS.md) · [Workflow](design/workflow.md) · [Single roadmap](ROADMAP.md#the-next-session) · [Product](PRD.md) · [Play](https://argarot.github.io/ascii-defense/)
 
 ## Next session
 
-**First action.** Six of six rows are complete since the last
-[whole-game review](workflow/design-review.md). Review the current game
-with Daniil before expanding the ordinary game. Open the [four prototypes](https://argarot.github.io/ascii-defense/rosters/)
-and the [paired evidence](lab/rosters.md). Start with a fresh draw before
-showing the recorded solutions. Does the player recognise a useful
-combination by the second or third draft? Compare another draw on the
-same field. Keep the [early two-pad study](../studies/forge-screen/README.md)
-as evidence about kill credit only.
+**First action.** Check the [Workshop log](lab/workshop.md) and current
+branch against the latest GitHub revision. D138 approves the Forge Workshop
+as the default playtest. Preserve the secondary Crossing and the
+[four earlier trials](https://argarot.github.io/ascii-defense/rosters/).
+The six-row [whole-game review](workflow/design-review.md) with Daniil
+remains due before choosing a permanent roster.
 
-**Authority.** D137 authorises invention across non-core systems. Daniil
-approved a GitHub PR, merge after checks and Pages delivery at `/rosters/`.
-Keep the sources, methods and concise results in the repo. The lead verifies
-the merged revision and uses the trial URL signed out. Check deployment
-status on resume. No roster has been chosen for the main game.
-
-For a request to develop, test or show a run, follow the
-[mechanic comparison](design/system-review.md#before-running-a-design-study).
-The [design roster](PRD.md#design-roster) overrides older briefs in
-[#489](https://github.com/Argarot/ascii-defense/issues/489) and
-[#493](https://github.com/Argarot/ascii-defense/issues/493).
+**Authority.** Develop and test new families, enemies, terrain and Forge
+mechanics together. Compare informed play with retrained repetitive play
+and try to break the interactions. Use the [design roster](PRD.md#design-roster).
+The integrator owns game/overnight-forge-workshop, one reviewed PR, merge
+after checks and signed-out verification at the existing Pages root.
+Keep studies and evidence in GitHub. No settings changes.
 
 **Decided.** A run can go badly and end in defeat. A player can commit
 and never need to pivot. Protect the pleasure of a new purchase visibly
