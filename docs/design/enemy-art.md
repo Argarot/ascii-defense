@@ -25,7 +25,7 @@ The final column shows a different heading and may show another state.
 
 **Judge the moving road first.** In the replay select **Crossfire**, change
 families without advancing time, then press Play. Cover the legend. Look at
-the turn beside Frost. A player should see which body is moving, where it
+the approach to the Mortar. A player should see which body is moving, where it
 touches the road and what changed when it was hit. Tap a model's name to
 inspect its construction. The [tablet frame at Fit](references/road-machines-fit.png)
 records the scale against the towers. Compact remains useful for size alone.
@@ -130,7 +130,7 @@ The study's batching, subdivision counts and zoom switch remain examples.
 
 D117 uses Siege engines for the six comparison roles in the first Arc
 battle. Hinge keeps an opening pair of plates. This gives the next review
-a reference scale. Keep the towers, relics, camera, spacing and shot
+a reference scale. Keep the towers, camera, spacing and shot
 times fixed when comparing heavier vehicles. Revisit the mixture with
 Clockwork once a threat is recognisable among its neighbours. Reserve
 the strongest colour changes for a shield break or another state that

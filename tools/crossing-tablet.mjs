@@ -109,6 +109,12 @@ async function exercise(page, target, profile, resize, report) {
     assert.doesNotMatch(await page.locator('#app').innerText(), /\b(relics?|forge|overclock|ember|prism|frost|missile)\b/i);
   };
 
+  const checkTray = async () => {
+    await checkRetirements();
+    const actions = await page.locator('#tools .tile').evaluateAll(els => els.map(el => el.dataset.act));
+    assert.deepEqual(actions, [...PLAYABLE_TOWERS, 'base']);
+  };
+
   // Exercise pointer hit-testing in the production bundle. An armed
   // Mortar safely rejects rough ground and opens a preview on a valid pad.
   // No development-only projection API or hard-coded camera coordinates.
@@ -248,8 +254,7 @@ async function exercise(page, target, profile, resize, report) {
   if (!phone) assert((await page.locator('#tools .stamp[data-glyph]:visible').count()) > 0);
   if (!phone && width > height) assert(await page.locator('.wordmark[data-glyph]').isVisible());
   await checkLayout('header, #board, #app button');
-  assert.deepEqual(await page.locator('.arsenal button').evaluateAll(els => els.map(el => el.dataset.act)), PLAYABLE_TOWERS);
-  await checkRetirements();
+  await checkTray();
   if (!phone) assert.equal(await page.locator('#tools').evaluate(el=>el.scrollHeight-el.clientHeight), 0);
   await tap('forecast');
   await checkLayout('#tools button');
@@ -317,6 +322,10 @@ async function exercise(page, target, profile, resize, report) {
   await tap('menu');
   await tap('retry');
   await ready();
-  await checkRetirements();
+  await checkTray();
   assert.deepEqual(await counters(), before, 'Retry should reset the same island');
+  await tap('gun');
+  assert.equal(await page.locator('[data-act=gun]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('[data-act=confirm]').count(), 0);
+  assert.deepEqual(await counters(), before, 'Retry must not retain a target');
 }

@@ -119,6 +119,10 @@ recorded boundaries. Technical details and sequencing belong to the lead.
 
 ## The next session
 
+Row 54 brings the review count to six since row 48. The next
+[whole-game review](workflow/design-review.md) with Daniil is due
+before expansion. Keep the following comparison on paper.
+
 **REL.0 · What can a component change about an attack?** Discuss the
 next [Forge trial](PRD.md#relics-discovery-and-intervention) with Daniil.
 The [first comparison](lab/overnight.md) answered the narrow menu question

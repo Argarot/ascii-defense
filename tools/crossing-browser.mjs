@@ -375,17 +375,24 @@ try {
     await page.waitForFunction(k => globalThis.__crossing.frame.guns[0]?.kind === k, kind);
     assert.equal((await state()).scrap, 180 - cost);
     assert.equal((await state()).guns[0].damage, TOWERS[kind].damage);
+    // One foundation leaves Laser 20 Scrap short of its upgrade. A bare
+    // Laser now costs exactly the starting wallet minus the upgrade.
+    if (kind === 'laser') {
+      await place('base', rough);
+      await page.waitForFunction(() => globalThis.__crossing.frame.foundations.length === 1);
+    }
+    const balance = (await state()).scrap;
     await select(site);
     if (fixed) {
       assert.equal((await state()).guns[0].facing,1);
       await click('aim-2');
       await page.waitForFunction(()=>globalThis.__crossing.frame.guns[0].facing===2);
-      assert.equal((await state()).scrap,180-cost);
+      assert.equal((await state()).scrap, balance);
     }
     assert.equal(await page.locator('.upgrade').count(), branches.length);
     if (branch) {
-      if (cost + 40 > 180) {
-        // Begin a press before kill income makes this branch affordable.
+      if (balance < 40) {
+        // Begin a press before kill or wave income makes this branch affordable.
         // Replacing the inspector during the press loses its pointer-up.
         await click('two');
         await click('launch');
@@ -399,9 +406,9 @@ try {
     const refund = (await state()).guns[0].refund;
     await click('sell');
     await page.waitForFunction(() => globalThis.__crossing.frame.guns.length === 0);
-    const spend = cost + (branch ? 40 : 0);
-    if(spend<=180)assert.equal((await state()).scrap, 180 - spend + refund);
-    else assert((await state()).scrap>=refund);
+    const after = balance - (branch ? 40 : 0);
+    if (after >= 0) assert.equal((await state()).scrap, after + refund);
+    else assert((await state()).scrap >= refund);
     await click('menu');
     await click('retry');
     await page.waitForFunction(() => globalThis.__crossing.frame.scrap === 180);

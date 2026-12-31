@@ -31,7 +31,7 @@ offsets for objects would break that property.
 - **Animation authoring.** Use reusable parts driven by aim, recoil and
   firing cadence, with a few authored poses for distinctive moments. Each
   upgrade choice leaves a visible part on the tower so its full build can
-  be read. A speed relic can change timing without requiring another sprite
+  be read. A speed change can affect timing without requiring another sprite
   sequence. Stone Story RPG is a motion reference.
 
 Keep the deterministic 20 Hz simulation independent of presentation.
@@ -284,7 +284,10 @@ and renderer. The comparisons below record how the playable baseline evolved.
    These are art settings for this island. Foundations work as before.
 
 3. **Tower silhouettes and zoom · D115.** [Gunworks](https://argarot.github.io/ascii-defense/visual-review/works/)
-   uses the real placement and combat recording on island 43. Start
+   is an art archive. It stages decorative links and maps Pump and
+   Cannon events to the old Frost and Missile models on island 43.
+   The following notes describe the original comparison. Use the
+   [playable roster](../PRD.md#design-roster) for live reviews. Start
    at Junction for proportions. The director liked the heavy machinery
    but found the bores enormous against the mountains. Scale the first
    pass to 73.5% before projection. Shorten and narrow the Gunner and
@@ -343,13 +346,12 @@ and renderer. The comparisons below record how the playable baseline evolved.
    highlight neighbouring pads and see every connected tower. Select
    a recipient to see its contributing relics and bonuses.
 
-   The recording includes a genuine overlapping pair. D117 carries the
-   revised presentation into play with the same relic rules. Keep enemy scale
+   D117 brought the original links into play. D136 removed them. Keep enemy scale
    for the next review. Compare larger, vehicle-inspired bodies on
    the same roads before changing spacing or abilities.
 
 6. **Interface and menus.** Revisit lettering with two weapons firing.
-   Check the inspector, manual and Forge. Keep incoming groups by the
+   Check the inspector and manual. Keep incoming groups by the
    flags and timing in the inspector. Preserve the battle view.
 7. **Relief and biomes.** Revisit with geography. Check how distinct
    regional materials and enemy families look against the road.

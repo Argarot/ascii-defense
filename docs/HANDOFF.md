@@ -5,7 +5,10 @@
 
 ## Next session
 
-**First action.** Discuss one earned component that changes how a shot
+**First action.** Six of six rows are complete since the last
+[whole-game review](workflow/design-review.md). Review the current game
+with Daniil before expanding it. Use REL.0 as a paper question for that
+conversation. Discuss one earned component that changes how a shot
 behaves. Show what it buys a committed player and what could occasionally
 make a pivot appealing. Start with [the design roster](PRD.md#design-roster)
 and [the current comparison](ROADMAP.md#the-next-session). Leave out the
@@ -37,7 +40,7 @@ is the recovery point before the cut. [PR #503](https://github.com/Argarot/ascii
 with explicit placement confirmation, shot feedback and menu art.
 It still exposed all three relics and both parked weapons.
 
-The `fix/retire-crossing-relics` change implements D134 and D136.
+[PR #504](https://github.com/Argarot/ascii-defense/pull/504) implements D134 and D136.
 Daniil approved its merge and automatic Pages release after checks. The release owner verifies the [public revision](https://argarot.github.io/ascii-defense/build-info.json)
 against the merged commit and checks that a new battle and a retry expose
 six towers and Foundation. Until then, keep the last verified Pages
