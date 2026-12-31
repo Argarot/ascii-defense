@@ -10,7 +10,8 @@ const chosen = ['0 cannon', '0 laser+rotary', '2 press+press:tesla'];
 
 for await (const line of createInterface({ input: process.stdin })) {
   const r = JSON.parse(line);
-  assert(r.schedule === 'ramp' && r.purse === 60 && r.links === 'haste' && r.waves === 8 &&
+  assert(!('links' in r), 'Use the original study revision for historical trials');
+  assert(r.schedule === 'ramp' && r.purse === 60 && r.waves === 8 &&
     r.strength === 1 && r.signal === 'shield' && r.ammo === 3 && r.wait === 0 && !r.twin);
   assert(r.split === 0 || r.split === 2);
   assert(Number.isInteger(r.seed) && r.seed >= first && r.seed < first + count);

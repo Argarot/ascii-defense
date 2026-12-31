@@ -1,13 +1,14 @@
 import { expect, it } from 'vitest';
-import { BRANCH_COST, TOWERS, generateCellIsland } from '@ascii-defense/engine';
+import { BRANCH_COST, PLAYABLE_TOWERS, TOWERS, generateCellIsland } from '@ascii-defense/engine';
 import { arsenalMap, playArsenal } from '../crossingSweepArsenal';
 import { plans, trial } from './orders';
 
 it('tries every legal first and repeated purchase exactly once, including pure repeats', () => {
   const all = plans();
+  expect(all.map(p => p.id).join(' ')).not.toMatch(/frost|missile|deep|shards|warhead|cluster/);
   const pairs = all.filter(p => p.opening.length <= 1);
-  const legal = Object.entries(TOWERS).flatMap(([kind, tower]) =>
-    [null, ...tower.branches.map(b => b.id)].map(branch => ({ kind, branch })));
+  const legal = PLAYABLE_TOWERS.flatMap(kind =>
+    [null, ...TOWERS[kind].branches.map(b => b.id)].map(branch => ({ kind, branch })));
   const expected = legal.flatMap(a => legal.map(b => JSON.stringify([a, b])));
   const actual = pairs.map(({ opening, repeat }) => JSON.stringify([opening[0] ?? repeat, repeat]));
   expect(actual.sort()).toEqual(expected.sort());
@@ -17,7 +18,7 @@ it('tries every legal first and repeated purchase exactly once, including pure r
 
 it('can insert exactly one cheapest base after the first copy', () => {
   const all = plans();
-  const min = Math.min(...Object.values(TOWERS).map(t => t.cost));
+  const min = Math.min(...PLAYABLE_TOWERS.map(k => TOWERS[k].cost));
   const extra = all.filter(p => p.opening.length > 1);
   const support = extra[0].opening[1];
   expect(support.branch).toBeNull();
@@ -50,14 +51,12 @@ it('records the actual opening and repeat in order across multiple purchases', (
   expect(result.spent).toBe(cap);
 });
 
-it('replays the live arsenal control without relics by default and with links on request', () => {
+it('replays the live arsenal control without relics', () => {
   const map = arsenalMap(generateCellIsland(8));
   const plan = plans().find(p => p.id === 'laser.focus*')!;
-  for (const links of [undefined, true]) {
-    const result = trial(map, plan, 'convoy', Infinity, links);
-    const frame = playArsenal(map, 'laser', 'focus', true, links ?? false, 'convoy');
-    expect(result).toMatchObject({
-      hp: frame.hp, won: frame.phase === 'won', tick: frame.tick, wave: frame.wave, kills: frame.kills,
-    });
-  }
+  const result = trial(map, plan, 'convoy', Infinity);
+  const frame = playArsenal(map, 'laser', 'focus', true, 'convoy');
+  expect(result).toMatchObject({
+    hp: frame.hp, won: frame.phase === 'won', tick: frame.tick, wave: frame.wave, kills: frame.kills,
+  });
 });

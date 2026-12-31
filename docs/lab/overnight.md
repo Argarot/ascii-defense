@@ -1,5 +1,11 @@
 # What earns a place in the Forge?
 
+> **Historical experiment.** The recommendation below predates
+> [D134–135](../ROADMAP.md#decisions). It describes this set of offers.
+> It cannot settle whether a pivot is desirable or establish a balance
+> problem for the next design. Use the [design roster](../PRD.md#design-roster)
+> for new work. The four linked panels preserve their original assumptions.
+
 **Try four finished inventions with one optional follow-up.** Let a player
 mark a trait they want to see again and keep building their first invention
 if the follow-up looks worse. Keep paid specialisations available when
@@ -7,7 +13,7 @@ the offer misses. Test this on paper before building inventory, a second
 currency or an assembly screen.
 
 This is a recommendation for [#493](https://github.com/Argarot/ascii-defense/issues/493).
-The ordinary Forge still previews the three starting relics. The studies
+The old build previewed the three starting relics. The studies
 use the combat and lab rules at [158194b](https://github.com/Argarot/ascii-defense/commit/158194ba98a043165085b6874277dbd3fc8d0e32).
 No balance or discovery change follows automatically.
 
@@ -100,12 +106,13 @@ they missed on cards without missing the rescue. Otherwise start with
 finished offers. This is a proposed screen test. No human timings have
 been measured.
 
-## Reproduce or extend
+## Reproduce the historical study
 
-Run `npm run lab:overnight` from the root, or pass panel names after
+Use [81865dc](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0) for exact reproduction.
+On that revision run `npm run lab:overnight` from the root, or pass panel names after
 `--` to select `recipes`, `adversary`, `upgrades` or `inventions`.
-See the [overnight procedure](../workflow/overnight.md) for evidence
-paths, checkpointing and stopping rules. Each linked report gives
+Logs and a status file go under `out/overnight/`. Use the
+[overnight procedure](../workflow/overnight.md) for new studies. Each linked report gives
 assumptions, counterexamples and commands. These islands are now known
 cases. Confirm a revised strategy on fresh roads before claiming it
 generalises.

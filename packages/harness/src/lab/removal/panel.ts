@@ -9,7 +9,6 @@ export interface Settings {
   train: number;
   test: number;
   cap: number | null;
-  links: boolean;
 }
 
 export interface Panel {
@@ -24,9 +23,9 @@ export interface Row {
   fights: ReturnType<typeof trial>[];
 }
 
-export function checkSettings({ start, train, test, cap, links }: Settings) {
+export function checkSettings({ start, train, test, cap }: Settings) {
   if (![start, train, test].every(Number.isSafeInteger) || start < 0 || train < 1 || test < 1 ||
-    start + train + test > 1000000 || typeof links !== 'boolean' ||
+    start + train + test > 1000000 ||
     (cap !== null && (!Number.isSafeInteger(cap) || cap < 1))) {
     throw Error('Need two nonempty samples, playable island codes and an optional positive spending limit');
   }
@@ -38,7 +37,7 @@ export function measure(seed: number, settings: Settings): Row[] {
   const map = arsenalMap(generateCellIsland(seed));
   return armies.map(army => ({
     seed, army,
-    fights: orders.map(plan => trial(map, plan, army, settings.cap ?? Infinity, settings.links)),
+    fights: orders.map(plan => trial(map, plan, army, settings.cap ?? Infinity)),
   }));
 }
 

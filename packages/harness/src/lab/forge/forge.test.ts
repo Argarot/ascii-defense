@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { Battle, ENEMY, START_SCRAP, WAVE_INCOME, WAVE_TICKS, type TowerKind } from '@ascii-defense/engine';
+import { Battle, ENEMY, PLAYABLE_TOWERS, START_SCRAP, WAVE_INCOME, WAVE_TICKS, type TowerKind } from '@ascii-defense/engine';
 import { routePoint, UNITS } from '../../../../engine/src/crossing/foes';
 import { Battery } from './battery';
 import { board } from './board';
-import { families, options, weapons } from './catalogue';
+import { families, options, weapons, type Weapon } from './catalogue';
 import { encounter, recruit, strike } from './encounter';
 import { recipes, Workshop, type Source } from './parts';
 import { fixed, forgeTrial, salvage } from './trial';
@@ -85,6 +85,29 @@ it('gives every base weapon an independent attack before assembly or upgrades', 
   }
 });
 
+it('keeps archived families out of every Forge input, including deferred or unaffordable orders', () => {
+  expect(PLAYABLE_TOWERS).toEqual(['gun', 'mortar', 'tesla', 'laser', 'cannon', 'pump']);
+  for (const kind of PLAYABLE_TOWERS) expect(families).toContain(kind);
+  const map = board(1), scenario = encounter('convoy', 1, false);
+  const recipe = { casing: 'contact', filling: 'gas' } as const;
+  for (const id of ['frost', 'missile']) {
+    const family = id as Weapon; // Simulate an old JS caller.
+    expect(families).not.toContain(id);
+    const error = 'Unavailable Forge weapon: ' + id;
+    expect(() => forgeTrial(map, scenario, { opening: [family], repeat: [] })).toThrow(error);
+    expect(() => forgeTrial(map, scenario, { opening: ['laser', 'laser'], repeat: [family] })).toThrow(error);
+    expect(() => forgeTrial(map, scenario, { repeat: [] },
+      { specialise: { family, branch: 'deep', kills: 1000 } })).toThrow(error);
+    const salvage = [{ kills: 0, choices: [recipe] }];
+    expect(() => forgeTrial(map, scenario, {
+      repeat: [], salvage, choose: () => ({ make: { family, recipe } }),
+    })).toThrow(error);
+    expect(() => forgeTrial(map, scenario, {
+      repeat: [], salvage, choose: () => ({ make: { family: 'gun', recipe }, next: { repeat: [family] } }),
+    })).toThrow(error);
+  }
+});
+
 describe('matched runs', () => {
   it('keeps choices paired when changing drop timing, independent of the enemy schedule', () => {
     const drops = salvage(8, 1);
@@ -99,22 +122,22 @@ describe('matched runs', () => {
     }
   });
 
-  it('matches a six-purchase stop with two distinct forks in the live engine', () => {
+  it('matches a four-purchase stop with two distinct forks in the live engine', () => {
     const map = board(927000);
     const result = forgeTrial(map, encounter('convoy', 927000, false),
-      { opening: ['tesla', 'frost', 'tesla', 'frost', 'tesla', 'frost'], repeat: [] },
+      { opening: ['tesla', 'gun', 'tesla', 'gun'], repeat: [] },
       { specialise: [
         { family: 'tesla', branch: 'surge', kills: 0 },
-        { family: 'frost', branch: 'shards', kills: 0 },
+        { family: 'gun', branch: 'shatter', kills: 0 },
       ] });
-    expect(result.sites).toHaveLength(6);
+    expect(result.sites).toHaveLength(4);
     const live = new Battle(map.island, 'convoy');
     for (let tick = 0; tick < result.tick; tick++) {
       for (const [i, cell] of result.sites.entries()) {
         const kind = result.kinds[i] as TowerKind;
         if (result.times[i] === tick) expect(live.command({ type: 'build', kind, cell })).toBeNull();
         if (result.upgrades[i] === tick) {
-          const branch = kind === 'tesla' ? 'surge' : 'shards';
+          const branch = kind === 'tesla' ? 'surge' : 'shatter';
           expect(live.command({ type: 'specialise', branch, cell })).toBeNull();
         }
       }
@@ -128,7 +151,7 @@ describe('matched runs', () => {
 
   it('replays the blind shopping list exactly in the live engine', () => {
     const map = board(3), army = 'convoy';
-    const result = forgeTrial(map, encounter(army, 0, false), { repeat: ['tesla', 'cannon', 'frost'] });
+    const result = forgeTrial(map, encounter(army, 0, false), { repeat: ['tesla', 'cannon', 'gun'] });
     const live = new Battle(map.island, army);
     let cursor = 0;
     for (let tick = 0; tick < 7200; tick++) {

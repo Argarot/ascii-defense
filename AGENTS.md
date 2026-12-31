@@ -63,6 +63,25 @@ unless the integrator assigns disjoint files and one owner for Git and tests.
 Serialize overlapping changes or use isolated checkouts. In Cloud, keep
 the existing checkout unless Daniil requests a worktree.
 
+## Preserve decisions across sessions
+
+On a director decision update the [decision record](docs/ROADMAP.md#decisions)
+with scope, reason and what it supersedes. Keep current eligibility and
+reopening conditions in the [design roster](docs/PRD.md#design-roster).
+Update the handoff and any conflicting instructions in the same change.
+Distinguish a confirmed exclusion, a preference for a trial and permission
+to ship. Check the latest explicit direction before following an older issue.
+
+Before assigning research read the roster, include its exclusions in
+every brief and check the actual experiment inputs. A shipped asset
+does not grant design approval. Verify live behaviour separately.
+For an agreed removal, trace every entry point. Replace tests that demand
+the old feature with a rejection test and a surviving action. The release
+owner records the change, evidence and delivery status separately. Treat
+the cut as outstanding until the public revision passes fresh start and retry.
+If a tool silently restores a parked option, change the experiment
+before running it. See [the review procedure](docs/design/system-review.md).
+
 ## Test whether a system belongs
 
 Protect the ASCII identity, satisfying defence, consequential geography,

@@ -18,7 +18,6 @@ export type Population = 'convoy' | 'swarm' | 'raid';
 export type EnemyKind = 'scout' | 'guard' | 'heavy' | 'carrier' | 'courser' | 'hinge' | 'drummer';
 /** Quarter turns clockwise from world east, in radians facing * PI / 2. */
 export type Facing = 0 | 1 | 2 | 3;
-export type Relic = 'haste' | 'power' | 'range';
 export type TowerKind = 'gun' | 'frost' | 'mortar' | 'tesla' | 'missile' | 'laser' | 'cannon' | 'pump';
 export type Branch = 'pierce' | 'shatter' | 'deep' | 'shards' | 'siege' | 'wide'
   | 'relay' | 'surge' | 'warhead' | 'cluster' | 'focus' | 'sweep';
@@ -37,7 +36,6 @@ export interface Gun {
   rate: number; /** shots/s */
   kills: number;
   refund: number;
-  relics: Relic[];
 }
 export interface Walker {
   chilled?: boolean;
@@ -57,8 +55,7 @@ export interface Walker {
   shield: number;
   maxShield: number;
 }
-/** Flight destination moves only for a homing missile. The impact remains
- * visible briefly after the launch tick plus duration, even on a miss. */
+/** The impact remains visible briefly after the launch tick plus duration, even on a miss. */
 export interface Projectile {
   id: number;
   kind: 'mortar' | 'missile';
@@ -76,7 +73,7 @@ export interface Shot {
   from?: number; /** previous Tesla victim */
   endX?: number; /** End of beam or centre of jet front at discharge */
   endY?: number;
-  radius?: number; /** Frost field or Pump reach on the first contact */
+  radius?: number; /** Pump reach on the first contact */
   id: number;
   tick: number;
   cell: number;
@@ -103,7 +100,6 @@ export interface Frame {
   shots: Shot[]; /** recent shots, last ~6 ticks */
   foundations: number[];
   foundationCost: number;
-  relics: Record<Relic, number>; /** -1 available */
   upcoming: string; /** next wave's forecast text */
 }
 export type BattleAction =
@@ -111,5 +107,4 @@ export type BattleAction =
   | { type: 'rotate'; cell: number; facing: Facing }
   | { type: 'foundation' | 'sell'; cell: number }
   | { type: 'specialise'; cell: number; branch: Branch }
-  | { type: 'relic'; cell: number; relic: Relic } // cell=-1 returns to tray
   | { type: 'start' | 'pause' | 'resume' };

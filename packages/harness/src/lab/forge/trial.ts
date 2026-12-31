@@ -4,7 +4,7 @@ import {
 import { recover } from '../../../../engine/src/crossing/foes';
 import { Battery } from './battery';
 import { type Board, type Rank } from './board';
-import { weapons, type Weapon } from './catalogue';
+import { requireWeapon, weapons, type Weapon } from './catalogue';
 import { children, move, recruit, type Encounter, type Unit } from './encounter';
 import { cases, loads, Workshop, type Recipe, type Physics } from './parts';
 
@@ -64,6 +64,13 @@ export function fixed(family: Weapon, recipe: Recipe, kills = 10): Plan {
     choose: () => ({ make: { family, recipe } }) };
 }
 
+// Check even unaffordable options before using an order. An unfinished run
+// cannot establish that a stale fallback or unused discovery was legal.
+function checkOrder({ opening, repeat }: Order) {
+  opening?.forEach(requireWeapon);
+  repeat.forEach(requireWeapon);
+}
+
 export function forgeTrial(map: Board, scenario: Encounter, plan: Plan, rules: Rules = {}) {
   const { island } = map;
   const { arrivals } = scenario;
@@ -80,6 +87,9 @@ export function forgeTrial(map: Board, scenario: Encounter, plan: Plan, rules: R
   const nextId = () => ++id;
   const forks = rules.specialise ? [rules.specialise].flat() : [];
 
+  checkOrder(plan);
+  for (const fork of forks) requireWeapon(fork.family);
+
   function build() {
     const drop = plan.salvage?.[offers];
     if (drop && ('at' in drop ? tick >= drop.at : kills >= drop.kills)) {
@@ -87,6 +97,8 @@ export function forgeTrial(map: Board, scenario: Encounter, plan: Plan, rules: R
       const action = plan.choose?.(drop.choices, learned);
       if (action) {
         const { make, next } = action;
+        requireWeapon(make.family);
+        if (next) checkOrder(next);
         if (!drop.choices.some(r => r.casing === make.recipe.casing && r.filling === make.recipe.filling)) {
           throw new Error('Unavailable parts');
         }

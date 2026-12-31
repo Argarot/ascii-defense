@@ -4,17 +4,18 @@
 
 ## Where the project is today
 
-**2026-12-30 · Phase V.** The director made the eight-weapon battle
-in [PR #478](https://github.com/Argarot/ascii-defense/pull/478) the default
-for now. The [ordinary Pages link](https://argarot.github.io/ascii-defense/)
-starts a fresh island. Use `36a1bc6` to reproduce the [combat lab comparisons](lab/removal.md).
+**2026-12-31 · Phase V.** The [ordinary Pages link](https://argarot.github.io/ascii-defense/)
+starts a fresh island. D134 and D136 retire the three free relics, their
+preview and two weapons from the eight-weapon build of
+[PR #478](https://github.com/Argarot/ascii-defense/pull/478).
+Use `36a1bc6` to reproduce the [combat lab comparisons](lab/removal.md).
 Use the [handoff baseline](HANDOFF.md#verify-before-resuming) for playable
 comparisons and `npm run session` for current release status.
 [Close detail](design/visual-direction.md#camera-and-map-size) now adds a
 third level to the battlefield while preserving the same map and combat.
-The missing detail step is between Fit and 2×. The Forge previews
-three starting links that are parked for design. Earning parts,
-assembly and fitting remain under review.
+The missing detail step is between Fit and 2×. Earning parts,
+assembly and fitting remain under review. Use the [design roster](PRD.md#design-roster)
+for new work. See [the latest decisions](#decisions) before reusing old studies.
 
 In the director's six-weapon playtest the battle stayed fun, tense and
 easy to follow overall. Individual enemies blended together, weapons
@@ -22,8 +23,8 @@ often felt interchangeable and the island mostly changed how efficiently
 the same plan worked. The encounter update
 tests whether different threats and firing zones change the plan itself.
 Each generated island now draws one of three eight-wave populations.
-Eight weapon families, twelve specialisations, three starting relics and
-one difficulty remain available.
+The current rules offer six weapon families, eight specialisations and
+one difficulty. Keep the separate visual studies for art reference.
 
 **Priority.** Build playable content and mechanics in integrated increments.
 Check that each mechanic works, that a player can see its effect and that
@@ -79,7 +80,7 @@ player availability, revision cost and release scope.
 | Sequence | Likely sessions from this point | Prerequisite | What the player gains | Decision before proceeding |
 | --- | ---: | --- | --- | --- |
 | [Island](#island) | Adopted | Cell generator selected | Wider coast and ground access at fit | Revisit exposure alongside terrain and biome interactions |
-| [Combat](#combat) | 6–11 | Three populations and eight weapon families available | Visual review in sections, threat recognition, speed controls, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
+| [Combat](#combat) | 6–11 | Three populations and six weapon families available | Visual review in sections, threat recognition, speed controls, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
 | [Discovery](#discovery) | 3–6 | Compare discovery methods now. Review the selected approach with combat before a build. | Earned discoveries, visible combinations and one intervention | Does a run diverge when a hoped-for offer is missing? |
 | [Full battle and alpha](#full-battle-and-alpha) | 7–12 | Integrated battle review and production approval | Longer encounters, varied populations, complete navigation, teaching, feedback and a reason to retry | Which content and duration merit shipping? |
 | [Continuity](#continuity) | 4–9 if included | Evidence that individual battles hold up | A meaningful next battle, safe persistence and possibly a cycle | What survives, what expires, and is this required at release? |
@@ -118,48 +119,40 @@ recorded boundaries. Technical details and sequencing belong to the lead.
 
 ## The next session
 
-**REL.0 · How should a player discover a build?** [#493](https://github.com/Argarot/ascii-defense/issues/493)
-is a focused design comparison. Start with the [workflow](design/workflow.md)
-and [product direction](PRD.md#relics-discovery-and-intervention).
-The [overnight evidence](lab/overnight.md) covers the comparison below.
-Next, decide whether to test how players understand the same four outcomes
-presented as parts or finished choices. Keep this separate from the
-placement safety and art fixes. No discovery implementation is approved.
+**REL.0 · What can a component change about an attack?** Discuss the
+next [Forge trial](PRD.md#relics-discovery-and-intervention) with Daniil.
+The [first comparison](lab/overnight.md) answered the narrow menu question
+in [#493](https://github.com/Argarot/ascii-defense/issues/493). Its scripted
+hands and historical roster cannot establish how often a player will pivot.
 
-**Question.** Does assembling an invention give the player a meaningful
-choice they lose when they can pick the same finished invention?
-Protect the chance to pursue a build, miss a favourite and discover
-something absurd. Repeating a weapon within a run is welcome. Look for
-different decisions across runs. Keep the family invention and individual
-fitting direction from D122–125 as the starting comparison.
+1. Use the [design roster](PRD.md#design-roster). Sketch the opening with
+   base attacks alone. In the second version, drops supply the upgrade
+   paths. Both omit paid forks and starting gifts. Show where the shot
+   travels, what the enemy does and what the player can see.
+2. Take one committed position through an ordinary offer, a disappointing
+   draw and a rare interaction with another family. Show the next purchase
+   and the value of staying put in each case. Account for money, time,
+   available sites and the investment already on the island.
+3. Try ignoring every drop. A winning committed build can be a success.
+   Find one convincing reason to change course voluntarily. A forced
+   choice between a pivot and certain defeat is weak evidence of appeal.
+   Discuss the trade-off with Daniil before implementation.
 
-1. Give one designer the experience brief without naming a preferred
-   mechanism. Separately develop the strongest assembly case, choosing
-   completed inventions and a version that reuses or replaces paid
-   specialisations. Ask an adversary where every option leads back to
-   the same play. The lead combines and rejects freely, recording reasons.
-2. Walk through the same Convoy opening twice. Hold the threats, available
-   effects, timing and installation costs comparable across designs.
-   In the second run withhold a favourite. Show what the player earned,
-   noticed, made or chose, bought next and pursued by the finish. Include
-   the time away from the battle and one risk of a misleading comparison.
-   Leave starting links out. Use the [existing studies](lab/forge-joint.md)
-   and [catalogue](lab/forge-roster.md) as references only.
-3. Bring one recommendation, the strongest alternative and objection,
-   what each replaces, the cheapest outstanding test and any consequential
-   choice for Daniil. If assembly only adds clicks, recommend dropping
-   it. If it changes the plan, show the exact decision. If the distinction
-   depends on feel, propose an interaction trial. Stop before implementation.
+**Paper example only.** A dropped sleeve lets a Gunner bank the first hit
+on each enemy in a visible brittle shell. The next direct hit breaks it
+and releases the stored shot as a short burst. A second Gunner costs 60
+and can break those shells. At a crowded bend an 80-Scrap Pressure Pump
+could instead drive a brittle target back into the pack before it bursts.
+On a sparse road, with no one behind the target, keep the Gunners. An
+enemy reaching the Core with an intact shell takes the stored hit with it.
+Try this with no Frost tower, no generic slow and no paid fork. Check
+whether a player can predict where the burst will land.
 
-**Later validation.** Retain the [junction strategy](lab/removal.md),
-[late approaches](lab/late-pressure.md), [offer swaps](lab/favourites.md)
-and [timing control](lab/salvage.md) as benchmarks. Use the ones that
-could change the next decision. The junction exploit can challenge a
-candidate with discovery included. Solving it in the current build is
-not a prerequisite. [#489](https://github.com/Argarot/ascii-defense/issues/489)
-blocks new dependencies on challenged control roles only. Recheck
-interactions before production. The [pacing study](lab/forge-pacing.md)
-cannot establish how hands-on assembly feels.
+For a later quantitative test, label deliberately staged offers. To claim
+frequency, sample the actual offer distribution on fresh islands and report
+how often the opportunity arose separately from how often it was taken.
+Use observation for player preference. No release or balance change follows
+from a lab result.
 
 ## Island
 
@@ -171,7 +164,7 @@ and [measurement protocol](lab/cell-islands.md).
 | --- | --- | --- |
 | MAP.1 | Complete. Draw the connected island, roads and terrain cell by cell. | Map identity survives display changes. The generator excludes eastern spawns and tests affordable openings. |
 | MAP.2 | Adopted. Run the new coast into the corners of the field and retire the selector. | [500-seed comparison](lab/arsenal.md) and touch checks. The director accepted this geography for now. |
-| MAP.3 | With MAP.4, recheck foundation openings against ready sites and branches for equal funds. | The strongest rough site beat the best ready coverage on 150 of 500 maps. Measure whether exposure justifies its price before moving it. |
+| MAP.3 | With MAP.4, recheck foundation openings against improving a ready site for equal funds. | The strongest rough site beat the best ready coverage on 150 of 500 maps. Measure whether exposure justifies its price before moving it. |
 | MAP.4 | Revisit exposure and site quality with different formations, terrain interactions and biomes. | Test whether a location weak for Gunner supports another plan. Keep scenic features cosmetic until a player decision calls for change. |
 
 ## Combat
@@ -183,25 +176,23 @@ wave tests the population's main threat. A boss remains future work.
 
 | ID | Depends on | What changes in the next playable fight | Evaluation and fallback |
 | --- | --- | --- | --- |
-| COM.1 | MAP.2 | Complete. Built Gunner, Frost, Mortar, Tesla, Missile and Laser with two branches each. | [Test report](lab/arsenal.md). Compare Deep Chill with another gun on each new formation. |
+| COM.1 | MAP.2 | Complete. Built Gunner, Frost, Mortar, Tesla, Missile and Laser with two branches each. | [Historical test report](lab/arsenal.md). Apply the [design roster](PRD.md#design-roster) to later work. |
 | ENC.1 | COM.1 | Implemented. Show incoming groups on their roads. Entry, road and forecast inspection share an inline view of the schedule. | Without coaching, predict the threatened approach and choose a counter. Match groups to queued spawns, including overlaps. |
 | COM.2 | ENC.1 | Implemented for playtest. A fixed blast, aimed beam and broad hunting area reward different locations. Tesla interrupts groups or concentrates its damage. | Compare free rotation against purchasing another firing position. Try the same opening across all three populations. |
-| ENC.2 | COM.2 | Implemented for playtest. Introduce a behaviour and bring it back in a mixed formation. | Show two plausible responses, including a branch change on an existing family. Keep the geography stable for this comparison. |
-| COM.3 | ENC.2 | Check [base purchases](PRD.md#towers-specialisation-and-experience) at their intended cost and stage. | Demonstrate a useful unassisted action before a branch, a reason to keep it and a poor matchup. Revise or withhold any family whose first useful action costs a second purchase. |
-| COM.4 | COM.3 criteria | Add Cannon and Pressure Pump through [the tower workflow](design/add-tower.md). Keep all twelve paid branches. [#477](https://github.com/Argarot/ascii-defense/issues/477) | Does the Cannon want gaps in traffic? Compare pushing across an existing firing zone with Frost at the same bend. |
+| ENC.2 | COM.2 | Implemented for playtest. Introduce a behaviour and bring it back in a mixed formation. | Show two plausible responses, including a different use for an existing family. Keep the geography stable for this comparison. |
+| COM.3 | ENC.2 | Check [base purchases](PRD.md#towers-specialisation-and-experience) at their intended cost and stage. | Demonstrate a useful unassisted action before any fitting, a reason to keep it and a poor matchup. Revise or withhold any family whose first useful action costs a second purchase. |
+| COM.4 | COM.3 criteria | Shipped Cannon and Pressure Pump through [the tower workflow](design/add-tower.md) alongside the twelve branches available at that point. [#477](https://github.com/Argarot/ascii-defense/issues/477) | Does the Cannon want gaps in traffic? Show when pushing a target back through a firing zone helps. |
 | ART.1 | ENC.2 | D117 brings Arc into play. Check road machines under mixed fire and measure tablet performance before the next model and lettering pass. | Follow one threat under overlapping fire at fit and close zoom. If the action disappears, remove visual competition first. Retain ground picking. |
 | TIME.1 | ENC.1 | Give the player slow, everyday and fast speed during a real purchase. Use the existing replay as a reference. | Record time to notice, select and afford the action. If input consumes the window, fix the controls. Compare identical simulated outcomes at every rate. |
-| ECO.1 | COM.1, ENC.2 | Cap numerical XP from time and kills. Make a newly purchased specialist helpful in a late wave. Show remaining growth, permanent forks and refund. | Compare a veteran, a late addition and a replacement bought from sale. Test kill concentration and parking. Delay extra tiers if one fork is still automatic. |
+| ECO.1 | COM.1, ENC.2 | Cap numerical XP from time and kills. Make a newly purchased specialist helpful in a late wave. Show remaining growth, altered attacks and refund. | Compare a veteran, a late addition and a replacement bought from sale. Test kill concentration and parking. Check that growth leaves room for a late discovery. |
 | TIME.2 | TIME.1, ECO.1 | Show early-call eligibility and bonus. Start a second wave while survivors remain. | Verify the reward tracks time saved and is paid once. Check whether always calling or never calling dominates. Keep the ordinary pause free of gameplay actions. |
 | ENC.3 | ENC.2, ECO.1, TIME.2 | Close each schedule with a boss and escorts that bring back the island's main pressure. Give a readable result and retry. | Compare a concentrated defence, distributed one and late pivot through the finish. If every finale collapses to raw damage, revise escorts and arrival timing. |
 
 ### What earns a place in the roster
 
-**Concepts for review.** The [eight live families](PRD.md#towers-specialisation-and-experience)
-include the base Cannon and Pump. Frost is challenged. Test whether
-committing to a direction can replace universal coverage.
-The proposed branches in this table remain hypotheses. Evaluate each
-unassisted purchase under COM.3 with the branch names hidden.
+**Concepts for review.** Use the [design roster](PRD.md#design-roster)
+for current eligibility. The table includes proposed weapons and possible
+mechanics. Its examples carry no approval for permanent upgrade menus.
 
 | Candidate | Why buy the base and sometimes keep it? | Possible first choices |
 | --- | --- | --- |
@@ -214,38 +205,29 @@ unassisted purchase under COM.3 with the branch names hidden.
 | Tesla | Arcs jump across nearby roads with no second tower. Wider spacing can favour the ordinary jump over a short loop. | Close a circuit for a second strike or form a stun wire with a partner. |
 | Laser | A fixed beam pierces every body on a long straight, even behind a screen. | Focus on one target, split sideways or guide one visibly paired weapon. |
 
-**Reserve.** A Missile Rack that waits for a boss or a Designator fails
-the base test. Require an independent job against a recurring threat
-without erasing the cost of poor placement. Keep ordinary explosions rare
-across the roster. Explosive bullets and death charges are possible finds.
+**Parked.** Frost and Missile Rack are outside normal play and research.
+Only a specific new mechanic can justify a separate reintroduction test.
+See [the conditions](PRD.md#design-roster). Keep ordinary explosions rare.
+Explosive bullets and death charges are possible finds.
 
 The [Crimp calculation](lab/arsenal.md#stamp-press-on-paper) shows why
 vehicle spacing matters. It leaves the base Press untested.
 
-**Upgrade review.** A Minelayer could reserve its stockpile for a heavy
-or spread it across the road to catch runners. Compare a free targeting
-order with a lasting change to the machine. D119's second fork is under
-review because the Forge could take over some of that decision.
-
-**Later validation, after REL.0.** When a playable candidate exists and
-the outcome could change the decision, start without placed relics. Repeat one
-shopping list across all three populations, then permit different branches and site
-choices, then all available tools. Log first breach, Core health, spend,
-exposure and late replacement. Bring back one decision that saves a run
-and a case where repeating it fails. If the fixed list wins everywhere
-without a meaningful trade, compare what the candidate actually changed
-and revisit encounter design alongside it.
+**Later validation.** A player can invest in the same defence to the
+finish. Compare the same offer against keeping that plan, record the cost
+of switching and show what a new mechanic buys. Test a different route or
+spacing if the effect seems universal. Keep losses in the evidence.
 
 ### Dedicated balance work
 
 Keep isolated price and damage tuning out of content sessions unless a
 defect blocks play. Retain the repository gate and functional checks.
-Once several formations, specialisations and discovery interactions are
+Once several formations, weapon roles and discovery interactions are
 playable, schedule separate reviews.
 
 - Compare opening viability, time to recover from a breach and cost of
   changing plan. Test repeated purchases against changing formations on
-  matched maps. Include Deep Chill plus Gunners and late Warhead use.
+  matched maps using the [design roster](PRD.md#design-roster).
 - Revisit after terrain, discovery and broader progression alter those
   choices. Check for dominant sequences and weak alternatives. Use
   playtests to judge feel and simulations to locate reproducible cases.
@@ -261,12 +243,12 @@ to a few predetermined combinations. The rows below are provisional.
 
 | ID | Depends on | Playable checkpoint | What could invalidate it |
 | --- | --- | --- | --- |
-| REL.0 | D132–133 | Compare ways to earn and shape a build on paper. [#493](https://github.com/Argarot/ascii-defense/issues/493) | Assembly adds handling without changing a choice. Consider replacing an existing system instead. |
+| REL.0 | D134–135 | Compare base weapons alone with a build shaped by component drops on paper. [#493](https://github.com/Argarot/ascii-defense/issues/493) | Assembly adds handling without changing a choice. Consider replacing an existing system instead. |
 | REL.1 | REL.0, joint combat review and implementation approval | Earn and preview attacks across families by the chosen method. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. Reject components that copy another purchase. A tiny fixed pool is out of scope. |
-| REL.2 | REL.1 | Change how towers interact. Prototype one exceptional combination with visible eligibility and a natural interaction that works without a recipe. | The player needs the manual to explain every hit, or a missed combination ruins the run. Prefer simpler composition. |
+| REL.2 | REL.1 | Change how towers interact. Prototype one exceptional combination with visible eligibility and a natural interaction that works without a recipe. | Players need the manual to explain each hit, or the same missing part routinely makes decisions irrelevant. Prefer simpler composition. |
 | REL.3 | REL.2 | Vary offers while preserving the same map and schedule. Compare a desired offer, a plausible alternative and a miss. | Unlock dilution, forced rerolls or waiting for a required item. Review opportunity timing and pool size. |
 | ACT.1 | REL.1, stable combat | Try one ability in the chosen system. Compare a local save with a rescue away from the stronghold. Show charge, valid targets and why anything is unavailable. | Repositioning before every cast or firing on cooldown wins automatically. Revisit ownership and targeting before adding abilities. |
-| READ.1 | REL.3, ACT.1 | Follow a crowded build at everyday speed. Inspect a permanent fork, fitted parts and combined effects in the Forge and live. | If the player cannot tell what saved them, fix priority, timing and explanation before growing content. |
+| READ.1 | REL.3, ACT.1 | Follow a crowded build at everyday speed. Inspect an altered attack, fitted parts and combined effects in the Forge and live. | If the player cannot tell what saved them, fix priority, timing and explanation before growing content. |
 
 **System review before wider production.** Reconcile the final interaction
 rules across attack families. Trace each transformation through target
@@ -316,7 +298,7 @@ earn a place.
 | --- | --- | --- |
 | RETURN.1 | Show the consequence of a completed or lost battle in the next island choice. Start with a short linked sequence in memory. | Compare with immediate independent retry. If players feel forced to complete a sequence, preserve the simpler flow. |
 | SAVE.1 | Once something valuable needs protection, save that state locally. Separate preferences, unfinished battle, durable unlocks and temporary sequence. Show safe recovery. | Test reload, two tabs, upgrade, denied storage, interruption and duplicate completion. Approve the support and reset policy before promising retention. |
-| FORGE.1 | Compare the existing learning tool with one lasting unlock that changes a real build. Revisit which responsibilities research and the Forge would share. | Does the new option get used? Can someone switch to an unfamiliar weapon without paying a grind penalty? Avoid a second menu selling the same decision. |
+| FORGE.1 | Compare a proposed learning tool with one lasting unlock that changes a real build. Revisit which responsibilities research and the Forge would share. | Does the new option get used? Can someone switch to an unfamiliar weapon without paying a grind penalty? Avoid a second menu selling the same decision. |
 | CYCLE.1 | If the linked sequence succeeds, try a temporary gain that expires at a visible boundary. Show what persists and what happens on defeat. | A fresh start should change the next plan. Stop if avoiding loss, delaying reset or ignoring the cycle is rational. |
 | BAL.2 | Repeat the full battle comparison with a fresh, partial and mature profile. Audit offer probabilities as the available pool expands. | Look for a tax on experimenting and for veteran builds that ignore geography. Reopen rewards before scaling enemy HP. |
 
@@ -357,9 +339,9 @@ people. A tool passing its own scenario is engineering evidence.
 | Review | Compare | Record | Decision if it fails |
 | --- | --- | --- | --- |
 | Space | Tile and cell distributions, then two openings on one island | Fit area, usable sites, time in range, first breach and dead space | Keep coast and tune roads, or revise composition before more weapons. |
-| Agency | Fixed list, changed branches, then unrestricted purchases across three populations | Threat identified, decision time, remaining HP, spend, outcomes that flipped in either direction | Revise opponent demands or branch behaviour. Do not tune only mean win rate. |
+| Agency | Fixed list, then legal changes to fitting and placement across three populations | Threat identified, decision time, remaining HP, spend, outcomes that flipped in either direction | Look for a new mechanical opportunity that matters in some encounters. |
 | Pivot | Early specialist, late new tower, sold-and-replaced veteran | XP, effective investment, time to contribute and recovery location | Change growth, income or sale cost one at a time. |
-| Discovery | Expected offer, alternative, complete miss | Plan before and after, next purchase, missed synergy, reason to keep playing | Rework pool or prerequisites if missing one piece removes every plan. |
+| Discovery | Expected offer, alternative, complete miss | Plan before and after, next purchase, missed synergy, reason to keep playing | Distinguish a bad draw from repeatedly needing the same piece. |
 | Readability | Muted fight, ordinary and high speed, near and far zoom, phone, tablet and laptop | First cue recognised, mis-taps, overdraw, time until the road clears | Quiet competing effects or improve previews before adding detail. |
 | Retention | Same-island retry versus new island, with and without a persistent reward | Actual voluntary retry, changed decision, quit point, later reliance on favourites | Revisit battle variety if rewards alone drive repetition. |
 
@@ -375,7 +357,7 @@ before tuning. Promote confirmed defects to regression cases. See the
 | --- | --- | --- |
 | Scope grows faster than player decisions | Remove duplicate economic layers, setup menus and recipes. Keep optional worlds and modes parked. | A strong standalone battle and a quick retry. |
 | Islands look different but always play alike | Compare exposure maps and useful firing positions before spending art effort on new biomes. | Distinct opportunities and an intelligible route. |
-| One favourite build wins everywhere | Repeat a counterexample with a different formation and the same money. | Favourite families can survive through changed branches. |
+| One favourite build wins everywhere | Repeat a counterexample with a different formation and the same money. | Commitment can remain rewarding. |
 | Rare builds are spectacular but unreadable | Reduce simultaneous motion and show combined effects on inspection. | Clearly seen threats, intervention and relief. |
 | Content takes longer than planned | Reduce the number of families, regions and modes. Preserve representative encounters and visual finish for those kept. | Complete decisions, access and reliability. |
 | Progression discourages switching | Compare a fresh weapon with an invested favourite. Defer permanent raw power if the gap decides the fight. | Both new and experienced players can experiment. |
@@ -405,7 +387,8 @@ further expansion if the six-entry limit arrives first.
 | ~~51~~ | Challenge systems and remove them in isolation | [Review method](design/system-review.md) · [First results](lab/removal.md) | D131. A fixed purchase order can bypass most of the current battle. |
 | ~~52~~ | From a suggestion to verified delivery | [Workflow](design/workflow.md) · [#492](https://github.com/Argarot/ascii-defense/issues/492) | D132. Confirm a fresh team can act from the tracked brief. |
 | ~~53~~ | Placement safety and battle feedback | [Controls](design/build-one.md) · [Overnight investigation](lab/overnight.md) | Confirm the preview before building. Inspect shots, impacts and menu controls on the same island. |
-| **Earned discovery and combat evolution** | *(NEXT · REL.0)* | [Design question](#the-next-session) · [#493](https://github.com/Argarot/ascii-defense/issues/493) | D133. What does making an invention add over choosing the same finished one? |
+| ~~54~~ | Retire the demonstration features | [#487](https://github.com/Argarot/ascii-defense/issues/487) · [Roster](PRD.md#design-roster) | D134, D136. Six weapons. No relic tray, shortcuts, bonuses or preview. Check fresh start, stale commands, retry and signed-out delivery. |
+| **Earned discovery and combat evolution** | *(NEXT · REL.0)* | [Design question](#the-next-session) · [#493](https://github.com/Argarot/ascii-defense/issues/493) | D134–135. Can a drop change how a tower works enough to tempt a committed player? |
 | **Forge · earned family inventions** | REL.1 | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
 
 ## Active work
@@ -416,7 +399,7 @@ derive release progress from historical issues or the number of hypotheses.
 
 | Plan | Issue | Responsible for the next answer |
 | --- | --- | --- |
-| REL.0 | [#493](https://github.com/Argarot/ascii-defense/issues/493) | Lead to compare discovery methods and recommend what to keep or cut |
+| REL.0 | [#493](https://github.com/Argarot/ascii-defense/issues/493) | Lead to show a component-driven path without fixed specialisations |
 | COM.3 | [#469](https://github.com/Argarot/ascii-defense/issues/469) | Combat design and independent review |
 | ART.1 | [#442](https://github.com/Argarot/ascii-defense/issues/442) | Art and interaction with director review |
 | TIME.1 | [#441](https://github.com/Argarot/ascii-defense/issues/441) | Encounter design and QA |
@@ -441,12 +424,15 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D136 | **Remove the relic system from play.** Overclock, Ember and Prism were an art demonstration. Delete their grants, placement, bonuses, instructions and preview. Preserve the separate art archive. | [#487](https://github.com/Argarot/ascii-defense/issues/487), D128 | Confirmed by Daniil. Supersedes the deferral in D128 and the gameplay portions of D92, D99 and D117. The integration owner must replace old positive tests with absence and surviving-action checks, then verify the deployed build. No compensating bonus or new progression. |
+| D135 | **Let commitment pay.** Losing and poor draws belong in a roguelite. Sometimes a surprising drop should tempt a player away from a good plan. | REL.0, REL.1, ECO.1 | Direction confirmed. Start the next comparison without permanent specialisations. Replacing them with component-driven paths is the leading proposal, pending a design decision. This revises the priorities in D82, D119, D130 and D133. |
+| D134 | **Separate shipped and eligible weapons.** Remove Frost and Missile Rack from normal play. Their presence in D125–126 is historical playtest coverage. | COM.3, REL.0, all design studies | Confirmed by Daniil. The lead may redesign any family around a new role. Test reintroduction separately against the new mechanic without that tower. [Roster and conditions](PRD.md#design-roster) take precedence over the earlier [Frost brief](https://github.com/Argarot/ascii-defense/issues/489). Archived artwork grants no eligibility. |
 | D133 | **Explore earned discovery and combat evolution together.** Compare assembling and choosing inventions before assuming a crafting system. Keep the junction shortcut as a benchmark. | REL.0, COM.3 | Agreed next discussion. Acquisition, assembly, upgrade changes and production remain open. |
 | D132 | **Delegate from intent through delivery.** The lead may decline or park proposals from anyone with reasons, or recommend replacements. One implementation approval covers the agreed scope through its specified destination. | All | Approved. [Workflow](design/workflow.md). Daniil retains consequential decisions and explicit post-playtest sign-off for experimental defaults. |
 | D131 | **Challenge a system before tuning it.** The lead may remove, replace and combine whole systems in reversible experiments. Protect the experience, keep a working baseline and reserve roughly 20–30% of design effort for independent alternatives. | All | Approved. Difficulty regressions can reveal dependencies. Follow the [agreement](../AGENTS.md#test-whether-a-system-belongs). Adoption remains a director decision. |
 | D130 | **Make adaptation to earned parts the main skill.** Enemy composition can bias the offer. Hunting a particular part is secondary. | REL.1 | Direction agreed. Acquisition details and component design are open. |
 | D129 | **Add an intermediate detail level between Fit and 2×.** | ART.1 | Correction to D127. [#488](https://github.com/Argarot/ascii-defense/issues/488) tracks it. Keep the extra close-up for now. |
-| D128 | **Park placed relics.** The three starting gifts were a visual demonstration. Future work assumes no free links. | REL.1 | [#487](https://github.com/Argarot/ascii-defense/issues/487) tracks retirement from ordinary play. They are still live. |
+| D128 | **Park placed relics.** The three starting gifts were a visual demonstration. Future work assumes no free links. | REL.1 | [#487](https://github.com/Argarot/ascii-defense/issues/487) recorded the deferral. D136 retires them. |
 | D127 | **Use one more level of detail across the playable artwork.** Keep ground ownership, roles, silhouettes and simulation unchanged. | ART.1 | Requested. The team chose 3.25× Fit for the highest battlefield density. Readability and device performance remain open. |
 | D126 | **Keep the eight-weapon build as the default game for now.** Open the normal Pages root on a fresh island. Use explicit seeds for comparisons. | COM.4 | Approved. No change to combat values, Frost, specialisations or Forge rules. |
 | D125 | **Build Cannon and Pressure Pump first, then return to the Forge.** Reuse the reserved heavy Gunner art on Cannon, keep existing upgrades and let a specialist team own delivery from the agreed function through Pages. | COM.4, ART.1, REL.1 | Approved for playtest. Both start as base weapons. The team retained Frost for comparison. Replacement, new branches and balance remain open. |

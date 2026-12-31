@@ -2,7 +2,6 @@ import {
   inFootprint, TOWERS, type TowerKind,
   towerStats,
   type Facing,
-  type Frame,
   type Island,
   type Gun,
 } from '@ascii-defense/engine';
@@ -41,8 +40,8 @@ export function roadCount(
 }
 
 // Suggest a useful first direction, then leave rotation entirely to the player.
-export function initialFacing(island: Island, frame: Frame, cell: number, kind: TowerKind) {
-  const stats = towerStats(kind, cell, island.width, frame.relics);
+export function initialFacing(island: Island, cell: number, kind: TowerKind) {
+  const stats = towerStats(kind);
   const hits = directions.map((_, d) => roadCount(island, cell, kind, stats, d as Facing));
   return hits.indexOf(Math.max(...hits)) as Facing;
 }

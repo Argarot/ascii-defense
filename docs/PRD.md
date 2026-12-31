@@ -32,17 +32,20 @@ the next battle is interesting.
 | --- | --- | --- |
 | Interpret the island | Explain why this bend, junction or rough site suits a particular defence. | Put the same guns in the same relative places without looking at routes. |
 | Exploit enemy behaviour | Predict how enemies will help one another and turn that action to the defence's advantage. | Recognising the formation only tells the player which counter to buy. |
-| Commit and adapt | Specialise early, then recover by investing elsewhere at a cost. | The first error decides the run, or selling and rebuilding is always free in practice. |
+| Commit and adapt | Commit early. Sometimes a find makes a different investment worth its cost. | The first error decides the run, or selling and rebuilding is always free in practice. |
 | Create exceptional builds | Let an ordinary weapon outperform an expensive one through positioning and interactions. | The most expensive weapon always carries, or one exact recipe carries every island. |
 | Read pressure and relief | Identify a new threat and see where the response stopped it. | Only the health counter explains a crisis. |
 | Want another attempt | Know a different decision worth testing after a loss or win. | Retry solely for currency, a better starting roll or a required drop. |
 
-**Direction.** Reward commitment within a battle. Filling the island with
-copies of a weapon the player worked to evolve can be a spectacular payoff.
-Judge variety across battles by how the defence wins. If the same evolution,
-placement and tactics solve successive runs, different damage colours or
-tower counts do little for replay value. A familiar family can still offer
-a different game when its new behaviour changes where or why it works.
+**Direction.** Commitment can pay off all the way to victory. A rare find
+can make a different investment irresistible. Look for that opportunity
+across runs, without a quota for switching towers. A familiar weapon can
+play differently when a component changes where, when or how it fires.
+
+Loss is part of roguelite progression. A poor draw can produce a bad run.
+Ask what the player learnt and wants to try next. Investigate repeated
+dead ends, invisible consequences and invalid commands separately. A loss
+alone justifies neither a balance pass nor a guaranteed rescue drop.
 
 ## The whole player journey
 
@@ -51,10 +54,10 @@ a different game when its new behaviour changes where or why it works.
 | Enter | A generated island opens ready for planning. No account or stored profile. | Keep a short path to play. Give distinct activities their own screens. Decide the first screen when a second lasting activity earns a visit. |
 | Survey | See the population and approach paths. Inspect any wave by road, group and arrival time. | Recognise the island’s distinctive threat before an irreversible choice. |
 | Commit | Place, preview, specialise or sell. Launch when ready. | The first meaningful purchase should change where the defence works. |
-| Defend | Continuous waves, construction and relic movement in real time. | Build pressure, permit early calls, offer discoveries, reward a well-timed intervention and teach the final encounter. |
+| Defend | Continuous waves, construction and aiming in real time. | Build pressure, permit early calls, offer discoveries, reward a well-timed intervention and teach the final encounter. |
 | Resolve | A breach or final clearance ends play. Retry or draw a new island. | Explain the decisive wave, purchase and weakness. A win has a clear finish. Endless continuation is parked. |
 | Return | A fresh battle has no previous-run advantages. | Carry a consequence across battles if it improves the next decision. Both victory and defeat advance a future cycle. |
-| Learn and prepare | The field manual and Forge are available without changing battle state. | Keep new interactions inspectable. The Forge can teach a build before it ever owns an unlock. |
+| Learn and prepare | The field manual is available without changing battle state. | Keep new interactions inspectable. The Forge can teach a build before it ever owns an unlock. |
 
 ## Geography and construction
 
@@ -75,8 +78,8 @@ geography and its enemy population. Shuffle generates a new island.
 
 | Terrain | Occupancy | Consequence |
 | --- | --- | --- |
-| Ready | One tower or one placed relic | A strong site may serve several guns better as a link than as another weapon. |
-| Rough | Vacant until a foundation is bought | A foundation permanently opens that site for this battle. A later sale or relic pickup leaves it ready. |
+| Ready | One tower | Keep a good bend for a fixed weapon or cover it immediately. |
+| Rough | Vacant until a foundation is bought | A foundation permanently opens that site for this battle. A later sale leaves it ready. |
 | Road, bridge, entry and Core | Never buildable | The path, arrival order and distance remaining determine exposure. |
 | Water, forest, mountain | Permanent scenery in the current rules | Distinguish coast and landmarks from convertible ground. |
 | Sea outside the coast | No selectable site | A drag or rejected placement must spend nothing. |
@@ -85,14 +88,14 @@ geography and its enemy population. Shuffle generates a new island.
 visual. It changes neither range nor line of sight. Give many positions a
 legal use, with few exceptional for a given plan. Vary land area, starting
 readiness, path geometry and scenic density independently during tuning.
-A mediocre early site may matter to a later formation or relic. Test enemy
+A mediocre early site may matter to a later formation. Test enemy
 populations by biome before adding direct terrain damage rules.
 
 **Acceptance.** Trace every live entry to the Core, check reciprocal
 connections, bounds, merge and an affordable start. A failed roll has a
 bounded retry and a reproducible error. In play, inspect a poor and a strong
-site, including near the screen edge. A foundation must sometimes compete
-with specialisation. If all useful purchases land at the junction, revisit
+site, including near the screen edge. Opening a site should sometimes compete
+with investing in an occupied one. If all useful purchases land at the junction, revisit
 exposure and formation before reducing legal space.
 
 ## Economy and time
@@ -106,9 +109,9 @@ is outside that refund. Opening examples use actual costs.
 | Spend | Remaining | Tactical consequence |
 | --- | ---: | --- |
 | Three ready Gunners | 0 | Cover multiple stretches, wait for kill income before committing a fork. |
-| Frost, Gunner and one fork | 5 | Give one gun more time to fire or invest in breaking shields. |
+| Two Gunners and one fork | 20 | Cover two sites and specialise one for shields or a crowd. |
 | Mortar, Gunner and a foundation | 20 | Open a site three cells from a bend and let the Gunner catch survivors. |
-| Cannon and Frost | 0 | Catch the lead attacker with a charged shot and slow the pack. |
+| Cannon and Gunner | 15 | Catch the lead attacker with a charged shot and finish survivors. |
 
 Kills award Scrap. Each wave after the first pays 20 when launched.
 Rejected actions charge nothing. At zero Core HP the fight ends. Survive
@@ -133,30 +136,27 @@ hypothesis until the reference speed and meaningful decisions are measured.
 
 ## Towers, specialisation and experience
 
-**Live.** The first six families each offer one permanent choice between
+**Live.** The first four families each offer one permanent choice between
 two branches. Cannon and Pressure Pump are base weapons for this playtest.
 Keep any weapon unmodified if preferred. Selling permits
 a new choice at that site. When an attack needs a primary target, it
 normally picks the eligible enemy closest to the Core by remaining road
-distance. Warhead prioritises remaining HP plus shield. Rates below are
-attacks per second before bonuses.
+distance. Rates below are attacks per second.
 The [weapon definitions](../packages/engine/src/crossing/towers.ts) also
-supply the inspector, build costs and Forge.
+supply the inspector, build costs and placement previews.
 
 | Tower | Scrap | Range | Hit × rate | Attack | Choice for 40 Scrap |
 | --- | ---: | ---: | ---: | --- | --- |
 | Gunner | 60 | 4 | 8 × 2 | Single shot | Pierce hits up to two neighbours for half damage. Shatter triples damage to shields. |
-| Frost | 75 | 3 | 4 × 1 | Pulse hits all in reach and slows 40% for 0.7 s | Deep Chill slows 60% for 1 s. Ice Shards doubles damage. |
 | Mortar | 80 | 3 ahead | 16 × 0.625 | Blast a fixed point after 0.7 s, radius 1.25 | Siege doubles damage in radius 0.8. Wide Burst reaches 1.9. |
 | Tesla | 115 | 3.5 | 14 × 1.25 | Double shield damage. Three targets, two-cell jumps, 70% damage retained per jump. | Relay reaches five targets with three-cell jumps and slows 40% for 0.3 s. Surge doubles the first hit and jumps once for half that hit. |
-| Missile | 160 | 3.5–8 | 32 × 0.5 | Track for 0.45 s. Splash deals half damage within one cell. | Warhead hunts the toughest target, doubles the direct hit and loses splash. Cluster extends splash to 1.75. |
 | Laser | 140 | 6 | 12 × 1 | Pierce every enemy within 0.3 cells of a fixed line | Focus triples the hit nearest the Core in the beam. Sweep reaches one cell either side of the line. |
 | Cannon | 105 | 4 | 30 × 1 | Arrives charged. A shot after at least 1.5 game seconds without firing deals 60 damage. | Base only |
 | Pressure Pump | 80 | 3 ahead | 10 × 1 | Hit the entire cone. Push surviving light bodies back half a cell along their own route. | Base only |
 
 Choose site and tool in either order. Selecting or changing a tile only
-previews the placement. Confirm or press Enter for a tower, foundation,
-relic or relic move. Show the pinned coordinate and any Scrap cost. An
+previews the placement. Confirm or press Enter for a tower or
+foundation. Show the pinned coordinate and any Scrap cost. An
 invalid target, menu interruption or panning the site out of view clears
 the pending placement. A drag, pinch or interrupted tap spends nothing.
 
@@ -168,48 +168,59 @@ an enemy inside its blast at impact. A later slow or speed boost can
 change who gets hit.
 
 Cannon can fire ordinary rounds while recharging. Each shot restarts
-the charge timer. Ember boosts both hits. Overclock shortens the firing
-interval while leaving the gap needed to recharge unchanged.
+the charge timer.
 
-The Pump widens by 0.6 cells on either side per cell forward. Prism
-extends the whole cone. Heavy and Carrier take damage but resist the
+The Pump widens by 0.6 cells on either side per cell forward. Heavy and Carrier take damage but resist the
 push. Allow at most one push per enemy per game second across all Pumps.
-A pushed enemy can be hit again immediately. Frost remains live for
-comparison. Its role is challenged. Test buying time with either tower,
-both and neither before relying on a source of universal slow.
+A pushed enemy can be hit again immediately.
 
-The inner ring marks a minimum targeting distance. An explosion may still
-hit enemies inside it. Shells and missiles keep their damage and payload
-at launch, including after a sale. If a missile loses its target it explodes
-at the last tracked position. Slows refresh and the strongest active slow
-applies. Cold changes time in range for every other weapon.
+A Mortar shell retains its payload at launch, including after a sale.
+Slows refresh and the strongest active slow applies.
 
 **Direction.** Every base tower must earn its price on its own. At the
 stage it becomes affordable, name a recurring threat it can handle on a
-suitable site without specialisation, partner, relic, research or terrain
+suitable site without specialisation, partner, research or terrain
 bonus. Compare what gets through with an empty pad, the base tower and
 another use of the same Scrap. Give a reason to keep it unbranched and
 one matchup where you would skip it. A tower need not win a battle alone.
 
-Offer affordable starters and advanced machines. Expand beyond the eight
+Offer affordable starters and advanced machines. Expand beyond the six
 current families when a new way to deliver an attack earns its place.
 Support is a valid destination if it follows from the machinery. Keep
 delivery methods distinct across families. Experience grows numbers.
 
-**Under review.** The earlier plan called for two permanent Scrap choices
-per tower. Compare that plan with a single optional change to the machinery
-and with fitting an invention alone. Hold the invention fixed. What decision
-would a player lose by removing a paid branch? Check the same question when
-the desired parts never appear. The live branches remain in place.
+### Design roster
+
+Use this list for new design briefs, adversarial strategies and simulations.
+The table of live prices above describes what players can use today.
+
+| Subject | Status for new work | When to revisit |
+| --- | --- | --- |
+| Gunner, Cannon, Mortar, Pressure Pump, Tesla, Laser | Start from these six base attacks. Preserve the option to play an ordinary copy. | A new mechanic can be tested on a subset. Name additional experimental weapons explicitly. |
+| Frost and Missile Rack (engine IDs `frost` and `missile`) | Parked outside play. Exclude them and their branches from ordinary studies, controls, examples and recommendations. | Only test a return if a specific new mechanic could give one a compelling job. Compare the new system with and without that tower, keep results separate and seek a decision before restoring it. |
+| Permanent paid specialisations | Still live. Omit all eight in the next Forge comparison. The director favours replacing them with paths shaped by drops. Permanent removal is undecided. | First identify a meaningful decision the new mechanics actually lose. A historical price or win table cannot settle it. |
+| Placed relics and their preview | Removed. No grants, links, commands or relic screen. | Preserve the artwork in the separate gallery. A new feature requires an explicit decision. |
+
+**Reworks are welcome.** The lead can propose and prototype a different
+role for any tower in isolation. Start from a decision missing in the new
+game. Compare the rework against the same system without it. Explain what
+would be lost if it were only a component. A familiar model, a new price
+or higher damage cannot by itself establish a new role.
+
+Functional checks still cover the shipped game. Keep those checks separate
+from judging new designs. Inspect actual generated opponents, starting
+orders, legal follow-ups, drop pools and simulated controls before running.
+An older harness may include parked content even when the first purchase
+looks correct. Use a narrower comparison or a paper example in that case.
 
 | Decision | Constraint | Test |
 | --- | --- | --- |
 | Concentrate or distribute | Support a dominant specialised group and several cooperating positions. | Compare the same expenditure before a junction, at it and after it. |
-| Buy an identity | Each paid branch is usable immediately and permanent on the tower. | Find two encounters where the ordering of branch value reverses. |
+| Shape an attack | A dropped component changes an observable rule. | Show a situation where an ordinary copy remains valuable and another where fitting changes the plan. |
 | Grow a veteran | Combine passive and kill XP with a cap. | Check kill concentration, low-damage support, passive parking and incentives to withhold fire. |
 | Pivot late | A new tower should reach its early levels faster later in the fight. Sale loses XP. | A late specialist can help now. A good early commitment retains value. Compare replacement cost to actual income. |
 
-**Acceptance.** Before reviewing branches, test the base action against
+**Acceptance.** Before fitting a component, test the base action against
 contrasting formations. If its only useful case depends on an upgrade,
 change the base or hold the family back. The [candidate roster](ROADMAP.md#what-earns-a-place-in-the-roster)
 is separate from the live rules.
@@ -261,14 +272,13 @@ effect can be exceptional. Avoid making one named weapon mandatory.
 **Direction.** Give players reasons to allow, prevent or redirect an
 enemy action. Make the cause and the opportunity visible in the fight.
 Compare two battles against the same army through their final waves.
-The same opening is fine if later investment, placement or specialisation
-can change how the defence wins. A universal late build, including one
-support branch that makes every discovery work, is a warning sign.
+A player can keep the same opening and finish. Check whether an unusual
+drop ever makes a different investment attractive enough to change course.
 
 **Acceptance.** Compare all three populations on the same island in the
-lab. Hold starting funds and relic access steady, record actual kill
-income and look for changes to purchase order, location, facing and
-branch. In play, the player should recognise which defence is failing in
+lab when comparing armies. Hold starting funds steady, record actual kill
+income and look for changes to purchase order, location, facing and attack
+behaviour. In play, the player should recognise which defence is failing in
 time to act. A future boss should test the lesson of its island through
 its escorts or behaviour.
 
@@ -281,22 +291,9 @@ unlocks, victory targets and score remain open.
 
 ## Relics, discovery and intervention
 
-**Live.** Three movable relics are available from the start. Each occupies
-one ordinary ready site and affects towers in its eight neighbouring
-cells. Links are visible. Inspect a tower for the combined result. Pickup and
-movement are free and immediate during planning and combat. A failed move
-preserves the previous placement and its bonuses.
-
-| Relic | Effect | Base Gunner with this relic alone |
-| --- | --- | --- |
-| Overclock | +25% fire rate | 2.5 shots/sec |
-| Ember | +50% damage | 12 damage |
-| Prism | +25% range, or +25% blast radius for Mortar at the same fixed point | 5 cells |
-
-All three can affect the same tower. The present set contains one of each.
-It cannot settle the design of duplicates, same-stat stacking or compounded
-bonuses. Earlier discussions favoured allowing extreme combinations when
-there is a real investment.
+**Live.** No relics or free bonuses. Each site holds one tower. The
+field manual covers the controls. The battle has no Forge screen or
+component drops yet. Keep historical art studies separate from play.
 
 **Direction.** Earn discoveries during combat. A tower family remembers
 each invention for the rest of this battle. The player chooses which
@@ -306,20 +303,15 @@ Favour adapting to what enemies yield. Enemy composition can bias the
 parts on offer. Keep precise extraction secondary and uncertain. Timing,
 assembly and installation costs remain open.
 
-**Parked.** The three starting relics demonstrate artwork and links in
-the published game. Retire those grants from ordinary play at integration.
-Keep historical comparisons clearly labelled. New combat and discovery
-work starts without placed relics.
-
 Keep ordinary combat viable without a particular discovery. The first
 playable Forge needs a broad pool with different viable combinations
 across weapon families. A player should be able to pursue, miss and adapt
 several builds. Keep small examples for explaining a rule or checking a
 specific interaction. Do not ship them as the crafting experience.
 
-Protect what makes each weapon worth buying. Check each proposed component
-against base attacks, upgrades and planned families. Drop a component if
-installing it substitutes for buying another weapon or its defining branch.
+Protect what makes each weapon worth buying. A component may replace a
+branch. Check that it preserves the host’s identity and leaves a reason
+to buy a different family.
 For example, a generic lightning jump would give away Tesla's signature.
 
 Early discoveries can change the main weapon. Visible effects
@@ -330,27 +322,21 @@ whether different chains still lead to the same tactics in the final waves.
 A smaller number of exceptional combinations can require known prerequisites.
 Show met and missing conditions. Qualifying makes an outcome possible.
 Offers remain uncertain. An early choice should open several attractive
-directions, with time to use a later offer. Missing the hoped-for effect
-must leave another way to finish. Keep the number of interruptions low.
+directions, with time to use a later offer. Some offers can be misses.
+Let a player decline and stay committed. Keep interruptions scarce.
 
 **Proposal.** A terrain-assisted lab could spend battle Scrap on improving
 poison or chill the defence already applies. A marsh alone grants no poison.
 Compare investing directly in an active effect. Enemy-derived traits,
 weapon links and effects on the road are candidate delivery methods.
 
-**Trial on paper.** Compare assembling an invention with choosing the
-same finished invention at a comparable time and cost. What can a
-player deliberately do differently? Check whether an existing paid
-branch already serves that purpose or could give way to a discovery.
-Keep the base weapon's attack pattern recognisable.
-The director favours assembling an attack from the outside in. Compare
-this with attaching a part to a visible event in an attack replay. A
-preview can explain either approach. Extra slots and conditions are
-hypotheses. Check whether they change a decision and whether players can
-predict the result. Compare the same parts against the same threats.
-Then vary the salvage, including a run missing a favourite part. Check
-what the player chooses to build next and whether the plans still differ
-at the finish. Avoid requiring a recipe manual or a visit for every drop.
+**Trial on paper.** Remove fixed specialisations. Compare base attacks
+with the same weapons evolving through earned components. Start with a
+visible mechanical change, such as where a projectile goes after impact.
+Hold the opening and threat constant. Show a useful improvement to a
+committed plan, a miss and an exceptional offer that makes a pivot worth
+considering after its costs. Keep the option to ignore it. Once the choice
+is interesting, compare ways of assembling and presenting it.
 
 **Active ability direction.** Let an ordinary defence operate on its own.
 An occasional active intervention can turn a breach. Try local and remote
@@ -369,7 +355,7 @@ from an intact one without reading a stat.
 
 | Surface | Current contract | Review before expansion |
 | --- | --- | --- |
-| Battlefield | Arc machinery, connected relics and Meadow terrain share one projected glyph grid. Orthographic tilt, visible sides, cosmetic relief and ground-based picking. | Preserve aligned edges, silhouettes and enemy priority over overhangs. Check at fit and after panning. |
+| Battlefield | Arc machinery and Meadow terrain share one projected glyph grid. Orthographic tilt, visible sides, cosmetic relief and ground-based picking. | Preserve aligned edges, silhouettes and enemy priority over overhangs. Check at fit and after panning. |
 | Motion | Fixed simulation and separate visual interpolation. Offsets across the road affect appearance only. | Target 60 displayed frames/s and at least 30 distinct visible updates/s in motion. Inspect actual slow movement and crowded fights, including low frame rates. |
 | Zoom | Terrain and models gain detail at 2× and 3.25× Fit. The previous level stays playable while the next one loads. Fit restores the whole island. | Preserve scale, heading, selected object and threat cues across detail changes. The same cell and target must remain under the pointer. Camera options and overhead view are open. |
 | HUD | Glyph artwork, headings and borders with responsive monospaced text and native controls. | Review lettering against an all-grid treatment in a real fight. Preserve readable costs and touch targets independently of zoom. |
@@ -379,9 +365,7 @@ from an intact one without reading a stat.
 **Visual hierarchy.** Use the [playable art baseline](design/visual-direction.md#playable-baseline).
 The silhouettes distinguish starter equipment from expensive weapons,
 show where a fixed weapon fires and expose specialisation hardware.
-While starting relics remain live, each must be easy to find without selecting it. Its bonuses
-must be traceable to the recipients. Enemies and hit feedback remain
-legible over the wiring and the quiet parts of an aura.
+Enemies and hit feedback stay legible under overlapping shots.
 
 **Enemy art direction · D112.** Follow the [enemy art guide](design/enemy-art.md).
 Combine the weight and working mechanisms of Siege engines with the forms
@@ -397,9 +381,8 @@ of effects supported by the current build.
 
 ## Screens, learning and recovery
 
-**Live.** Menu opens a separate field manual or Forge. The Forge previews
-any subset of the three real effects on any base tower. Switching towers keeps the chosen links. Leaving resets the
-preview. The player's island, wallet, placements and battle time are untouched.
+**Live.** Menu opens the field manual. Reading it leaves the player's
+island, wallet, placements and battle time untouched.
 Pause, results, retry and new island use the same game state. Reload ends play.
 
 **Proposed release requirements.** Each screen has an exit, a keyboard

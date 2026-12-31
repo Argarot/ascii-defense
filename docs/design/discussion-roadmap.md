@@ -69,8 +69,8 @@ owns the supporting work. Keep the current phase in the [handoff](../HANDOFF.md)
 
 ## Focused review
 
-This was the original scope for Builds 1–2. Placed relics are now parked
-under D128. The [implementation proposal](crossing-plan.md) reports the review.
+This was the original scope for Builds 1–2. D136 removed placed relics
+from play. The [implementation proposal](crossing-plan.md) reports the review.
 The [scope revision](../ROADMAP.md#decisions) brings generation into Build 1
 and defers persistence. D92 adds relics and a complete short battle.
 

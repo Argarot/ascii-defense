@@ -77,11 +77,24 @@ Shipping, passing CI and spending time on art never promote its status.
 The lead owns technical follow-through. The creative director decides
 consequential changes to the player experience.
 
+## Before running a design study
+
+Use the [design roster](../PRD.md#design-roster). Write down the new
+decision, eligible weapons, exclusions and one observation that would
+change the recommendation. Pass those constraints to each specialist.
+Check the actual starting orders, branch selectors, drop pool, adversary
+and fallback orders against them. A filter on the final table is too late.
+
+A reintroduction deserves its own question. Identify what a new mechanic
+makes possible, try the same system without the reworked tower and name
+an alternative using an existing family. Keep the results out of ordinary
+design totals. Check unrestricted shipped content only for functional QA.
+
 ## What to exercise
 
 | Scope | Relevant check |
 | --- | --- |
-| Arsenal, paid branches, links | [Removal suite](../lab/removal.md). Rerun fixed strategies and find substitutes. |
+| Arsenal, paid branches, links | Use the [removal study](../lab/removal.md) for method. Rebuild controls from eligible base attacks. |
 | Control and position | Compare the same weapon without its control effect, and compare buying a better site with improving an existing gun. |
 | Enemies and forecasts | [Late pressure](../lab/late-pressure.md). Change the route or escorts while preserving bounty. Verify that a player can predict the danger. |
 | Forge | [Offer swaps](../lab/favourites.md). Change the hand and try to win both ways with one build. Validate ordinary combat parity before using the speculative model. |

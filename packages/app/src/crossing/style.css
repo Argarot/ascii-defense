@@ -56,8 +56,7 @@ button,
 dialog,
 .seed,
 #message,
-#tip,
-.bench {
+#tip {
   border: solid transparent;
   border-width: 5px 4px;
   border-image: var(--frame-quiet) 5 4 repeat;
@@ -114,8 +113,6 @@ nav,
 .view-buttons,
 h2,
 .stat,
-.benefits,
-.benefits span,
 .featured,
 .backline,
 .forecast-label,
@@ -300,9 +297,6 @@ aside {
   scrollbar-width: thin;
   scrollbar-color: #395971 transparent;
 }
-#tools section + section {
-  margin-top: clamp(12px, 2vh, 25px);
-}
 h2 {
   gap: 12px;
   margin: 0 0 10px;
@@ -404,31 +398,6 @@ small {
 }
 .base small {
   color: #f6cd93;
-}
-.haste small {
-  color: var(--mint);
-}
-.power small {
-  color: #ff9868;
-}
-.range small {
-  color: #c7aaff;
-}
-kbd,
-em {
-  margin-left: auto;
-  font: inherit;
-  font-size: 13px;
-  color: var(--quiet);
-}
-kbd::before {
-  content: '[';
-}
-kbd::after {
-  content: ']';
-}
-em {
-  color: var(--mint);
 }
 .price {
   gap: 5px;
@@ -545,16 +514,6 @@ em {
 .stat b {
   color: var(--paper);
 }
-.benefits {
-  gap: 8px;
-  margin: 10px 0 15px;
-  font-size: 13px;
-  flex-wrap: wrap;
-}
-.benefits span {
-  gap: 4px;
-  color: var(--mint);
-}
 .upgrade {
   flex-wrap: wrap;
   gap: 0;
@@ -620,66 +579,6 @@ dialog[data-screen='manual'] {
   font-size: 13px;
   color: var(--quiet);
 }
-.activities,
-.recipes,
-.wiring,
-.bench {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.activities button {
-  padding: 0 4px;
-}
-dialog[data-screen='menu'] .activities {
-  grid-template-columns: 3fr 2fr;
-}
-dialog[data-screen='forge'] {
-  width: min(536px, 94vw);
-}
-.recipes,
-.wiring {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.recipes button {
-  display: grid;
-  grid-template-rows: 50px 20px auto;
-  justify-items: center;
-  gap: 5px;
-  padding: 10px 0;
-  font-size: 14px;
-}
-.recipes small {
-  font-size: 13px;
-}
-.wiring span {
-  display: grid;
-  justify-items: center;
-  line-height: 30px;
-  font-size: 24px;
-  color: #35526a;
-}
-.wiring .lit,
-.stat b.boost {
-  color: var(--mint);
-}
-.bench {
-  padding: 12px 16px;
-  background: var(--bg);
-  grid-template-columns: 1fr 2fr;
-  align-items: center;
-}
-.bench > div:first-child {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  text-transform: uppercase;
-}
-.bench .stat b {
-  display: inline-block;
-  text-align: right;
-  min-width: 4ch;
-}
 
 @media (max-height: 800px) {
   #app {
@@ -692,16 +591,12 @@ dialog[data-screen='forge'] {
     min-height: 56px;
     padding-block: 2px;
   }
-  #tools section + section {
-    margin-top: 15px;
-  }
   .guidance {
     margin-top: 8px;
   }
   .stat {
     padding: 3px 0;
   }
-  .benefits,
   .featured,
   .backline {
     margin: 0 0 10px;
@@ -763,7 +658,7 @@ dialog[data-screen='forge'] {
   }
   #tools {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     padding: 8px;
     gap: 4px;
   }
@@ -773,7 +668,7 @@ dialog[data-screen='forge'] {
     gap: 4px;
   }
   .arsenal {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
     flex: 2;
     margin: 0;
@@ -781,8 +676,7 @@ dialog[data-screen='forge'] {
   #tools .arsenal .tile {
     min-height: 0;
   }
-  #tools .tile.base,
-  #tools .tile:is(.power, .range, .haste) {
+  #tools .tile.base {
     min-height: 0;
     flex-direction: row;
     text-align: left;
@@ -797,13 +691,8 @@ dialog[data-screen='forge'] {
   #tools .tile.base small {
     display: block;
   }
-  #tools section + section {
-    margin: 0;
-  }
   #tools h2,
   .guidance,
-  kbd,
-  .tile em,
   .tile.gun small,
   .tile.base small {
     display: none;
@@ -886,7 +775,6 @@ dialog[data-screen='forge'] {
     display: none;
   }
   .detail .stats,
-  .detail .benefits,
   .detail p {
     grid-column: 1/-1;
     font-size: 12px;
@@ -917,10 +805,7 @@ dialog[data-screen='forge'] {
     font-size: 12px;
     margin: 0;
   }
-  .detail .secondary:last-child:nth-child(odd) {
-    grid-column: 1/-1;
-  }
-  .detail p + .stat {
+  .detail [data-act='sell'] {
     grid-column: 1/-1;
   }
 }
@@ -989,36 +874,11 @@ dialog[data-screen='forge'] {
   dialog h1 {
     margin: 0 0 10px;
   }
-  dialog[data-screen='forge'] p {
-    margin: 8px 0;
-    font-size: 13px;
-  }
   .manual p {
     font-size: 13px;
     line-height: 1.4;
     gap: 10px;
     margin-block: 6px;
-  }
-  .activities button {
-    font-size: 13px;
-    gap: 4px;
-  }
-  .recipes button {
-    font-size: 12px;
-    gap: 2px;
-    padding-block: 5px;
-  }
-  .recipes small {
-    padding-inline: 3px;
-    font-size: 11px;
-    line-height: 15px;
-  }
-  .bench {
-    padding: 8px;
-    font-size: 12px;
-  }
-  .wiring span {
-    line-height: 22px;
   }
   .tile {
     text-transform: none;
@@ -1032,8 +892,7 @@ dialog[data-screen='forge'] {
     line-height: 14px;
     padding-inline: 2px;
   }
-  .detail .stats,
-  .detail .benefits {
+  .detail .stats {
     font-size: 11px;
   }
 }
@@ -1084,9 +943,6 @@ dialog[data-screen='forge'] {
   h2 {
     margin-bottom: 5px;
   }
-  #tools section + section {
-    margin-top: 6px;
-  }
   #launch {
     min-height: 42px;
   }
@@ -1118,7 +974,6 @@ dialog[data-screen='forge'] {
   .brand,
   .tile small,
   .guidance,
-  .tile kbd,
   .foes {
     display: none;
   }
@@ -1183,28 +1038,8 @@ dialog[data-screen='forge'] {
   #tools .arsenal .price {
     grid-column: 1;
   }
-  #tools .tile:is(.power, .range, .haste) {
-    flex-direction: column;
-    padding: 0;
-    gap: 0;
-  }
-  #tools .tile:is(.power, .range, .haste) .tile-text {
-    text-align: center;
-  }
-  #tools .tile:is(.power, .range, .haste) b {
-    font-size: clamp(10px, 3vw, 12px);
-    line-height: 13px;
-  }
-  #tools .tile:is(.power, .range, .haste) small {
-    line-height: 12px;
-  }
 }
-@media (max-height: 950px) {
-  .guidance {
-    display: none;
-  }
-}
-/* Reserve a fourth weapon row without shrinking tablet touch targets. */
+/* Keep tablet touch targets large enough for a thumb. */
 @media (orientation: landscape) and (max-height: 880px) {
   .tile,
   .arsenal .tile {
@@ -1213,9 +1048,6 @@ dialog[data-screen='forge'] {
   }
   .tile small {
     margin-top: 0;
-  }
-  #tools section + section {
-    margin-top: 10px;
   }
   h2 {
     margin-bottom: 6px;
@@ -1229,9 +1061,6 @@ dialog[data-screen='forge'] {
   }
   .tile small {
     margin-top: 0;
-  }
-  #tools section + section {
-    margin-top: 8px;
   }
   .arsenal .tile {
     padding-block: 1px;
@@ -1352,8 +1181,7 @@ dialog[data-screen='forge'] {
     padding: 1px 0;
   }
   .detail.rotatable .featured,
-  .detail.rotatable .backline,
-  .detail.rotatable .benefits {
+  .detail.rotatable .backline {
     margin: 4px 0;
   }
   .detail.rotatable .secondary {
@@ -1365,9 +1193,6 @@ dialog[data-screen='forge'] {
   }
 }
 @media (max-width: 760px) and (min-height: 601px), (orientation: portrait) {
-  #tools section + section {
-    margin-top: 0;
-  }
   .report .pack {
     min-height: 42px;
     margin-bottom: 1px;
@@ -1467,11 +1292,8 @@ dialog[data-screen='forge'] {
   #tools section.aiming {
     grid-template-columns: 2fr 1fr;
   }
-  #tools .detail :is(.stat, .benefits, p) {
+  #tools .detail :is(.stat, p) {
     line-height: 15px;
-  }
-  #tools .rotatable .benefits img {
-    display: none;
   }
   #tools .rotatable .upgrade {
     min-height: 44px;

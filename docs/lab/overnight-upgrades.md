@@ -1,5 +1,9 @@
 # What should a paid upgrade still do?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 **Keep a reliable answer when an invention misses. Test a single
 specialisation per tower.** On the same two islands, changing the army
 reversed which Missile upgrade won. No other family showed that reversal

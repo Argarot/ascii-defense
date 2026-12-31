@@ -1,5 +1,5 @@
 import {
-  BRANCH_COST, Battle, TICK_HZ, TOWERS, WAVE_TICKS, inFootprint, towerStats,
+  BRANCH_COST, Battle, PLAYABLE_TOWERS, TICK_HZ, TOWERS, WAVE_TICKS, inFootprint, towerStats,
   type BattleAction, type Branch, type Facing, type Island, type Population, type TowerKind,
 } from '@ascii-defense/engine';
 import { sweepLimit } from './crossingSweep';
@@ -10,64 +10,56 @@ interface Site {
   cell: number;
   facing?: Facing;
   score: number;
-  prism: boolean;
 }
 
-/** Precompute the best direction at each ready site, both alone and next
- * to Prism. Count the common approach twice, excluding the Core because
+/** Precompute the best direction at each ready site.
+ * Count the common approach twice, excluding the Core because
  * enemies reaching it have already left play. Ties stay in board order. */
 export function rankSites(island: Island, kind: TowerKind, branch: Branch | null) {
   const { width } = island;
   const road = island.routes.flatMap(route => route.slice(0, -1));
   const sites: Site[] = [];
   const directional = TOWERS[kind].directional;
-  for (const prism of [false, true]) {
-    // One adjacent Prism gives the same geometry at any candidate site.
-    const { range, minRange, radius } = towerStats(kind, 0, width, { power: -1, haste: -1, range: prism ? 1 : -1 }, branch);
-    for (const [cell, terrain] of island.cells.entries()) {
-      if (terrain !== 'ready') continue;
-      const x = cell % width;
-      const y = Math.floor(cell / width);
-      let best = -1;
-      let facing: Facing | undefined;
-      for (const turn of directional ? directions : [undefined]) {
-        let score = 0;
-        for (const target of road) {
-          const dx = target % width - x;
-          const dy = Math.floor(target / width) - y;
-          if (inFootprint(kind, dx, dy, range, minRange, turn, radius)) score++;
-        }
-        if (score > best) {
-          best = score;
-          facing = turn;
-        }
+  const { range, minRange, radius } = towerStats(kind, branch);
+  for (const [cell, terrain] of island.cells.entries()) {
+    if (terrain !== 'ready') continue;
+    const x = cell % width;
+    const y = Math.floor(cell / width);
+    let best = -1;
+    let facing: Facing | undefined;
+    for (const turn of directional ? directions : [undefined]) {
+      let score = 0;
+      for (const target of road) {
+        const dx = target % width - x;
+        const dy = Math.floor(target / width) - y;
+        if (inFootprint(kind, dx, dy, range, minRange, turn, radius)) score++;
       }
-      sites.push({ cell, facing, score: best, prism });
+      if (score > best) {
+        best = score;
+        facing = turn;
+      }
     }
+    sites.push({ cell, facing, score: best });
   }
   return sites.sort((a, b) => b.score - a.score || a.cell - b.cell);
 }
 
 export function arsenalMap(island: Island) {
-  const adjacent = (i: number, j: number) => Math.abs(i % island.width - j % island.width) <= 1 &&
-    Math.abs(Math.floor(i / island.width) - Math.floor(j / island.width)) <= 1;
-  const ready = island.cells.flatMap((c, i) => c === 'ready' ? [i] : []);
-  const fitsThree = new Set(ready.filter(cell => ready.filter(i => i !== cell && adjacent(i, cell)).length >= 3));
   const cache = new Map<string, Site[]>();
   function sites(kind: TowerKind, branch: Branch | null) {
     const key = kind + '/' + branch;
     if (!cache.has(key)) cache.set(key, rankSites(island, kind, branch));
     return cache.get(key)!;
   }
-  return { island, sites, adjacent, fitsThree };
+  return { island, sites };
 }
 
 /** Keep the scripted shopping list identical across populations. Buy the
  * opening weapon even if its specialisation has to wait for kill income. */
 export function playArsenal(map: ReturnType<typeof arsenalMap>, kind: TowerKind, branch: Branch | null,
-  repeat: boolean, link: boolean, population?: Population, budget = Infinity) {
+  repeat: boolean, population?: Population, budget = Infinity) {
   const opener = { kind, branch };
-  return playOrder(map, [opener], link, population, budget, repeat ? opener : { kind: 'gun', branch: null }).frame;
+  return playOrder(map, [opener], population, budget, repeat ? opener : { kind: 'gun', branch: null }).frame;
 }
 
 interface Purchase { kind: TowerKind; branch: Branch | null }
@@ -75,12 +67,16 @@ interface Purchase { kind: TowerKind; branch: Branch | null }
 /** Buy each weapon and its requested branch before advancing. Stop after the
  * last item unless a repeat purchase was specified. Only income changes the
  * timing. Keep the engine's accepted commands for measuring the last spend. */
-export function playOrder(map: ReturnType<typeof arsenalMap>, list: readonly Purchase[], link: boolean,
+export function playOrder(map: ReturnType<typeof arsenalMap>, list: readonly Purchase[],
   population?: Population, budget = Infinity, repeat?: Purchase) {
-  const { island, sites, adjacent, fitsThree } = map;
+  // Validate the entire plan before starting, including unfunded purchases.
+  for (const { kind, branch } of repeat ? [...list, repeat] : list) {
+    if (!PLAYABLE_TOWERS.includes(kind) || (branch !== null && !TOWERS[kind].branches.some(b => b.id === branch)))
+      throw Error('Unavailable order ' + kind + '/' + branch);
+  }
+  const { island, sites } = map;
   const battle = new Battle(island, population);
   const busy = new Set<number>();
-  let prism = -1;
   let index = 0;
   let pending: { cell: number; branch: Branch } | undefined;
   let hpAt6: number | undefined;
@@ -106,12 +102,10 @@ export function playOrder(map: ReturnType<typeof arsenalMap>, list: readonly Pur
       }
       const purchase = list[index] ?? repeat;
       if (!purchase) break;
-      const first = index === 0;
       const { kind: weapon, branch } = purchase;
       if (cash < TOWERS[weapon].cost) break;
       const ranking = sites(weapon, branch);
-      const site = ranking.find(({ cell, prism: boosted }) => !busy.has(cell) &&
-        (first ? link && fitsThree.has(cell) : prism >= 0 && adjacent(cell, prism)) === boosted);
+      const site = ranking.find(({ cell }) => !busy.has(cell));
       if (!site) break;
       const { cell, facing } = site;
       order({ type: 'build', kind: weapon, facing, cell });
@@ -119,17 +113,6 @@ export function playOrder(map: ReturnType<typeof arsenalMap>, list: readonly Pur
       budget -= TOWERS[weapon].cost;
       if (branch !== null) pending = { cell, branch };
       index++;
-      if (first && link) {
-        // Reserve the least valuable adjacent firing positions first.
-        const spare = ranking.filter(s => !s.prism && s.cell !== cell && adjacent(s.cell, cell));
-        for (const relic of ['power', 'haste', 'range'] as const) {
-          const next = spare.pop();
-          if (!next) break;
-          order({ type: 'relic', relic, cell: next.cell });
-          if (relic === 'range') prism = next.cell;
-          busy.add(next.cell);
-        }
-      }
       busy.add(cell);
     }
     if (tick === 0) order({ type: 'start' });

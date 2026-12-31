@@ -23,7 +23,7 @@ function marker(w, p, ready) {
 // Draw just strokes on the terrain. A grid must never recolour a biome.
 export function lines(land, frame, grid, focus) {
   const { world: w, sites, cells } = land;
-  const occupied = new Set([...frame.guns.map((g) => g.cell), ...Object.values(frame.relics)]);
+  const occupied = new Set(frame.guns.map((g) => g.cell));
   for (const p of sites) {
     const selected = p.id === focus;
     const buildable = p.terrain === 'ready' || p.terrain === 'rough';

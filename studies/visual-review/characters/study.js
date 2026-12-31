@@ -53,7 +53,7 @@ const shots = {
   scout: [300, 37],
   guard: [360, 20],
   heavy: [336, 2],
-  carrier: [334, 46],
+  carrier: [334, 43],
   courser: [400, 48],
   drummer: [372, 22],
 };

@@ -1,5 +1,5 @@
 import {
-  Battle, START_SCRAP, TICK_HZ, TOWERS, WAVES, WAVE_INCOME, WAVE_TICKS, inFootprint,
+  Battle, PLAYABLE_TOWERS, START_SCRAP, TICK_HZ, TOWERS, WAVES, WAVE_INCOME, WAVE_TICKS, inFootprint,
   type BattleAction, type Island, type Population, type TowerKind,
 } from '@ascii-defense/engine';
 import { sweepLimit } from '../crossingSweep';
@@ -57,7 +57,7 @@ export function board(island: Island): Board {
     const cached = cache.get(key);
     if (cached) return cached;
     const { range, minRange } = TOWERS[kind];
-    const ordered = map.sites(kind, null).filter(site => !site.prism && site.score > 0);
+    const ordered = map.sites(kind, null).filter(site => site.score > 0);
     if (rank === 'dwell') {
       if (TOWERS[kind].directional || minRange) throw new Error('Dwell needs a solid circle');
       const weighted = ordered.map(site => {
@@ -91,6 +91,7 @@ export function board(island: Island): Board {
  * determine a purchase. The same map always receives the same prefix. */
 export function play(map: Board, policy: Policy, population?: Population) {
   const { opening = [], repeat, rank = 'coverage', seconds = 2, stop = Infinity } = policy;
+  if ([...opening, ...repeat].some(kind => !PLAYABLE_TOWERS.includes(kind))) throw Error('Unavailable tower in policy');
   const interval = seconds * TICK_HZ;
   if (!repeat.length || !Number.isSafeInteger(interval) || interval < 1 || WAVE_TICKS % interval) {
     throw new Error('Need a repeating shopping list and a purchase interval dividing the wave length');

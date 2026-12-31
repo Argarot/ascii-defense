@@ -9,7 +9,7 @@ buildSync({
   stdin: {
     resolveDir: process.cwd(),
     contents: `
-      export { Battle, TOWERS } from '@ascii-defense/engine';
+      export { Battle, PLAYABLE_TOWERS, TOWERS } from '@ascii-defense/engine';
       export * from './packages/harness/src/lab/forge/board.ts';
       export * from './packages/harness/src/lab/forge/catalogue.ts';
       export * from './packages/harness/src/lab/forge/encounter.ts';
@@ -21,7 +21,7 @@ buildSync({
   outfile: 'node_modules/.cache/lab/crossing-forge.mjs',
 });
 
-const { board, Battle, TOWERS, encounter, weapons, soldiers, casings, fillings, forgeTrial, families, fixed, cases, loads, salvage, recipes } =
+const { board, Battle, PLAYABLE_TOWERS, TOWERS, encounter, weapons, soldiers, casings, fillings, forgeTrial, families, fixed, cases, loads, salvage, recipes } =
   await import('../node_modules/.cache/lab/crossing-forge.mjs');
 const [mode = 'pilot', count = '8'] = process.argv.slice(2);
 const n = Number(count);
@@ -29,7 +29,7 @@ if (!Number.isSafeInteger(n) || n < 1) throw new Error('Expected positive count'
 const armies = ['convoy', 'swarm', 'raid'];
 const blind = {
   total: { opening: ['tesla', 'gun'], repeat: ['cannon', 'tesla'], rank: 'total' },
-  trio: { repeat: ['tesla', 'cannon', 'frost'] },
+  trio: { repeat: ['tesla', 'cannon', 'gun'] },
   tesla: { repeat: ['tesla'] }, cannon: { repeat: ['cannon'] },
 };
 const maps = (start, count) => Array.from({ length: count }, (_, i) => board(start + i));
@@ -43,13 +43,13 @@ function roster() {
   for (const [id, effect] of Object.entries(fillings)) console.log(id, effect);
 }
 
-const branches = Object.entries(TOWERS).flatMap(([family, w]) => w.branches.map(({ id: branch }) => ({ family, branch, kills: 10 })));
+const branches = PLAYABLE_TOWERS.flatMap(family => TOWERS[family].branches.map(({ id: branch }) => ({ family, branch, kills: 10 })));
 
 // Replay the exact ordinary placements and times in Battle. Check cash, health,
 // victims and final tick. A matching win alone would miss drift in the model.
 function mirror() {
   const orders = [blind.total, blind.trio, { repeat: ['pump', 'mortar'] },
-    { repeat: ['gun', 'missile', 'laser', 'frost'] }, ...Object.keys(TOWERS).map(kind => ({ repeat: [kind] })),
+    { repeat: ['gun', 'laser'] }, ...PLAYABLE_TOWERS.map(kind => ({ repeat: [kind] })),
     ...branches.map(specialise => ({ repeat: [specialise.family], specialise }))];
   const errors = [];
   let games = 0;
@@ -133,15 +133,15 @@ function screen() {
     }
     console.log(kind, tests.length, tests.slice(-recipes.length).filter(r => r.hp).length, 'wins');
   }
-  writeFileSync('node_modules/.cache/lab/forge-screen.json', JSON.stringify({ tests, bare }));
+  writeFileSync('node_modules/.cache/lab/forge-base-screen.json', JSON.stringify({ tests, bare }));
 }
 
-const study = experiments({ stockFamilies: Object.keys(TOWERS), branches, maps, families, recipes, armies, encounter, salvage, forgeTrial, pressure, route, record, blind });
-const attack = attacks({ families, maps, armies, TOWERS, encounter, forgeTrial, record, pressure, salvage });
+const study = experiments({ stockFamilies: PLAYABLE_TOWERS, branches, maps, families, recipes, armies, encounter, salvage, forgeTrial, pressure, route, record, blind });
+const attack = attacks({ families, maps, armies, stockFamilies: PLAYABLE_TOWERS, encounter, forgeTrial, record, pressure, salvage });
 const commands = {
   roster, pilot, mirror, screen, ...study, ...attack,
   catalogue() {
-    const screen = JSON.parse(readFileSync('node_modules/.cache/lab/forge-screen.json', 'utf8'));
+    const screen = JSON.parse(readFileSync('node_modules/.cache/lab/forge-base-screen.json', 'utf8'));
     catalogue({weapons, soldiers, casings, fillings, TOWERS, screen});
   },
   all() {
@@ -149,7 +149,6 @@ const commands = {
     study.overview();
     study.validate();
     study.holdout(n);
-    study.forks(Math.ceil(n / 2));
     attack.pairs(n);
     study.challenge(n);
   },

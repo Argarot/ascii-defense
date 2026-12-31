@@ -60,7 +60,7 @@ function draw() {
   const tick = first + (time * TICK_HZ) / 1000;
   frame = sample(tick);
   if (!battle)
-    frame = { ...frame, guns: [], enemies: [], shots: [], projectiles: [], foundations: [], relics: {} };
+    frame = { ...frame, guns: [], enemies: [], shots: [], projectiles: [], foundations: [] };
   player.draw(frame, (tick * 1000) / TICK_HZ, 'machine', false, view.scale / view.fit >= 2);
   $('output').textContent = (time / 1000).toFixed(1) + 's';
   scrub.value = time;
@@ -79,7 +79,7 @@ function update() {
   draw();
   const p = view.land.sites[focus];
   const occupied =
-    p && (Object.values(frame.relics).includes(p.id) || frame.guns.some((g) => g.cell === p.id));
+    p && (frame.guns.some((g) => g.cell === p.id));
   $('#tip').textContent = p
     ? `${Math.floor(p.x)}, ${Math.floor(p.y)} · ${occupied ? 'occupied' : p.terrain === 'rough' ? 'needs foundation' : p.terrain}`
     : 'Drag to pan · Tap to inspect';

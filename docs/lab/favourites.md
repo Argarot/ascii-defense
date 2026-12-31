@@ -1,5 +1,9 @@
 # Is a different offer a reason to change weapons?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 **Usually the player can keep a favourite.** In 187 winning hands, 181
 could win with Iris as the recipient. Switching could save six more
 fights. Its effect was clearer in Core damage. Choosing the family as

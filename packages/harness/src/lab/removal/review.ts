@@ -1,7 +1,7 @@
-import { MAX_HP, TOWERS, type TowerKind } from '@ascii-defense/engine';
+import { MAX_HP, PLAYABLE_TOWERS, TOWERS } from '@ascii-defense/engine';
 import { armies, checkPanel, orders, type Panel, type Row } from './panel';
 
-const families = (Object.keys(TOWERS) as TowerKind[]).sort();
+const families = [...PLAYABLE_TOWERS].sort();
 const forks = families.flatMap(k => TOWERS[k].branches.map(b => b.id));
 const cuts = new Set<string>([...families, ...forks, 'upgrades']);
 
@@ -127,9 +127,7 @@ export function report(panel: Panel, extra?: string[]) {
   if (extra) line(extra, true);
   else {
     for (const id of cuts) line([id]);
-    for (const group of [['frost', 'pump'], ['frost', 'relay'], ['frost', 'pump', 'upgrades']]) {
-      if (group.every(id => cuts.has(id))) line(group);
-    }
+    line(['pump', 'upgrades']);
     text.push('', 'Use only the named base weapon, no specialisation.',
       'Repeat | wins/flawless | ' + armies.join(' | ') + ' | first loss');
     for (const { id, repeat } of orders.filter(o => o.opening.length === 0 && !o.repeat.branch)) {

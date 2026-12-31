@@ -79,21 +79,17 @@ the live game. Measure the same fight at Fit and close range.
 
 ## Reading a build
 
-For current mechanics see the [live relic set](../PRD.md#relics-discovery-and-intervention).
-Use the earlier image below to discuss inspection. Imprints, sockets
-and multiple copies of a relic remain outside the current build.
+The following image is an archived inspection study. The
+[playable game](../PRD.md#relics-discovery-and-intervention) has no
+placed relics, sockets or imprints.
 
 ![Centre tower with two speed links, one damage link and a violet imprint](references/relic-inspection.png)
 
 *Example of inspecting a tower. The amounts, colours and tall foundation
 illustrate the discussion. The foundation shown is taller than the current preference.*
 
-Keep active relic connections **always visible** as short ground traces to
-affected occupants. On inspection, highlight exact coverage including empty
-cells and show the sources and combined bonuses. At the receiving end
-the base pins identify individual bonuses even when the machinery
-obscures part of a link. Earlier [stacking ideas](identity-and-relics.md)
-and [imprint capacity](tiles-and-ground.md) have no bearing on this pass.
+The study used ground traces and base pins for linked bonuses.
+Keep these references with the [early ideas](identity-and-relics.md).
 
 ## Separate activity screens
 
@@ -110,21 +106,15 @@ how the parts work together. Foundry remains a reference. D125 assigns
 the earlier heavy Gunner to Cannon. Keep the starter's simpler silhouette.
 
 - **Read the investment.** Short, exposed mechanisms for Gunner and
-  Mortar leave room for the heavy homing rack to feel expensive.
+  Mortar distinguish them from heavier equipment.
   Cannon scans with a visible charge cue and heavier recoil on the opening shot.
   The Pump's fixed nozzle and expanding jet must agree with its triangular guide.
   Pump, Mortar and Laser show their chosen axis while idle. Tracking mounts
-  scan. Tesla and Frost have no privileged direction. A specialisation
+  scan. Tesla has no privileged direction. A specialisation
   changes the working assembly as well as the base.
-- **Find the relic without the inspector.** Preserve the floating
-  crystal, turning lens and flywheel at Fit. Give each a deliberate
-  idle cycle and occasional local crackle. Keep wires connected at
-  rest. A moving or selected relic highlights its recipients. Keep
-  the small coloured indicators visible on the receiving tower.
 - **Read an attack from muzzle to contact.** Use live shots for firing,
-  impact and hit cues. Keep the beam on its axis, arcs bright and
-  missiles visibly steering. Show the Mortar footprint through debris
-  and dust. Frost snow marks reach, while contact ice marks an attack.
+  impact and hit cues. Keep the beam on its axis and arcs bright.
+  Show the Mortar footprint through debris and dust.
   Trace Pierce fragments and laser contacts to the hits the battle
   recorded. Broken shields split away. A kill sheds plating, while a
   leak leaves no wreck. Reduced motion uses brief fixed contact marks.

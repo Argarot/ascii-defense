@@ -10,7 +10,7 @@ Rerun a timeout in isolation before changing any limit.
 | Tooling | `npm run test:tools` for offline script tests. `npm run check` includes these, type checking, lint, assets, generated content and docs. |
 | Code | Run `npm run gate` on the clean baseline and final change. Run a focused regression such as `npx vitest run --project node packages/harness/src/lab/lab.test.ts`. |
 | Towers or combat | Add `npm run test:towers` and [registry and interaction checks](../design/add-tower.md). |
-| Design experiments | Choose the smallest informative comparison. Use `npm run test:design` for the removal suite and [overnight investigations](../workflow/overnight.md) for discovery and adversarial panels. |
+| Design experiments | Check [eligibility](../PRD.md#design-roster) before a comparison. Use `npm run test:design` for the removal suite and [overnight investigations](../workflow/overnight.md) for discovery and adversarial panels. |
 | Playable release | After the gate run `npm run test:devices` for Chromium, then `npm run test:devices:webkit`. Follow [playable QA](../workflow/playtest.md) and [release](../workflow/release.md). |
 
 The local gate runs static and tooling checks, Node tests, Chromium/WebGL

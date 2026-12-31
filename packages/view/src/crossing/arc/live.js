@@ -1,4 +1,3 @@
-import { towerStats } from '@ascii-defense/engine';
 import { poses } from '../traffic';
 import { GH, GW } from '../glyphs';
 import { core, entry } from '../machines';
@@ -34,17 +33,6 @@ function paintLandmarks(land, frame, ms) {
   return mask.patches;
 }
 
-// Previews can change connections, never the snapshot or firing history.
-function preview(frame, width, ghost, move) {
-  if (ghost) return { ...frame, guns: [...frame.guns, ghost] };
-  if (!move) return frame;
-  const relics = { ...frame.relics, [move.key]: move.cell };
-  const guns = frame.guns.map((g) => ({
-    ...g, ...towerStats(g.kind, g.cell, width, relics, g.branch),
-  }));
-  return { ...frame, relics, guns };
-}
-
 // A stride follows movement, so a slowed walker also slows its suspension.
 function strides() {
   let last = new Map();
@@ -78,12 +66,12 @@ export function createArc(base) {
     landmarks(current, frame, ms) {
       landmark = paintLandmarks(current, frame, ms);
     },
-    draw(view, frame, ms, still, detail, focus, ghost, move) {
+    draw(view, frame, ms, still, detail, ghost) {
       const reel = fire.sample(frame);
       const state = {
-        frame: preview(frame, base.map.width, ghost, move),
+        // A placement preview leaves the snapshot and firing history untouched.
+        frame: ghost ? { ...frame, guns: [...frame.guns, ghost] } : frame,
         world: land.world,
-        focus,
         reel,
         landmark,
         shadows: [],

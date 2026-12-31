@@ -14,6 +14,9 @@ Inspect untrusted checkouts before running scripts under the
    next [roadmap](../ROADMAP.md) sections and NEXT row. Check the six-row
    review count and early triggers in [§6](../../CONTRIBUTING.md#6-how-a-session-runs).
    For maintenance work use the task table in AGENTS.
+   Before research check the [design roster](../PRD.md#design-roster)
+   and the latest [decisions](../ROADMAP.md#decisions). A prior playtest,
+   old experiment or pending issue may describe a superseded direction.
 3. Review relevant calls with `gh issue list --label call --state open`
    and read replies. Check commissioned state with `node tools/plan-state.mjs --check`.
    If GitHub is unavailable, report what remains unverified. Use trusted

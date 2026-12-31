@@ -57,9 +57,7 @@ try {
       const order = [
         "tesla",
         "cannon",
-        "frost",
         "gun",
-        "missile",
         "pump",
         "laser",
         "mortar",
@@ -82,27 +80,13 @@ try {
             const kind = order[count % order.length];
             const site = map
               .sites(kind, null)
-              .find((p) => !p.prism && !used.has(p.cell));
+              .find((p) => !used.has(p.cell));
             if (!site) break;
             const { cell, facing } = site;
             send({ type: "build", kind, cell, facing });
             used.add(cell);
             count++;
             cash -= TOWERS[kind].cost;
-            if (count === 1) {
-              const spare = map
-                .sites(kind, null)
-                .filter(
-                  (p) =>
-                    !p.prism && p.cell !== cell && map.adjacent(p.cell, cell),
-                );
-              for (const relic of ["power", "haste", "range"]) {
-                const next = spare.pop();
-                if (!next) break;
-                send({ type: "relic", relic, cell: next.cell });
-                used.add(next.cell);
-              }
-            }
           }
           if (t === 0) send({ type: "start" });
         }

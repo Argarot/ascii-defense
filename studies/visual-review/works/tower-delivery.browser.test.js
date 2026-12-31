@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { Battle, generateCellIsland, TOWERS } from '@ascii-defense/engine';
+import { Battle, generateCellIsland, PLAYABLE_TOWERS, TOWERS } from '@ascii-defense/engine';
 import { arsenalMap } from '../../../packages/harness/src/lab/crossingSweepArsenal';
 import { weapons, toolKeys } from '../../../packages/app/src/crossing/hud';
 import { motifs, minis } from '../../../packages/app/src/crossing/motifs';
@@ -9,11 +9,11 @@ import { liveFire } from '../../../packages/view/src/crossing/arc/live-fire';
 
 // Start with the live registry. A new family must not silently disappear from
 // art, the lab or the build menu, even when it has no paid specialisations.
-const ids = Object.keys(TOWERS);
+const ids = PLAYABLE_TOWERS;
 const map = arsenalMap(generateCellIsland(1));
 
 test('live tower families have distinct art, controls and a base model at both densities', () => {
-  expect([...kinds].sort()).toEqual([...ids].sort());
+  expect(kinds).toEqual(expect.arrayContaining(ids));
   expect(weapons).toEqual(ids);
   for (const set of [motifs, minis]) {
     const stamps = ids.map(kind => set[kind].join(''));
@@ -34,7 +34,7 @@ test('live tower families have distinct art, controls and a base model at both d
 test.each(ids)('%s can be bought, aimed, fired and sold using its live registration', kind => {
   expect(Object.values(toolKeys).filter(key => key === kind)).toHaveLength(1);
   const b = new Battle(map.island);
-  const { cell, facing, score } = map.sites(kind, null).find(s => !s.prism);
+  const { cell, facing, score } = map.sites(kind, null)[0];
   expect(score).toBeGreaterThan(0);
   expect(directional(kind)).toBe(TOWERS[kind].directional);
   expect(facing !== undefined).toBe(TOWERS[kind].directional);

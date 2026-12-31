@@ -30,27 +30,25 @@ for (let seed = start; seed < start + n; seed++) {
       if (!panel) continue;
       const hp = Object.fromEntries(Object.entries(panel).map(([k, v]) => [k, v.frame.hp]));
       rows.push({ seed, army, pairs, hp });
-      if (n === 1) console.log(JSON.stringify({ seed, army, pairs, purchases: panel.pump.inputs,
-        frost: panel.frost.inputs.at(-1), hp }));
+      if (n === 1) console.log(JSON.stringify({ seed, army, pairs, purchases: panel.pump.inputs, hp }));
     }
   }
 }
-const legal = ['empty', 'gun', 'mortar', 'surge', 'frost', 'pump', 'relay'];
+const legal = ['empty', 'gun', 'mortar', 'surge', 'pump', 'relay'];
 function report(sample) {
   const count = predicate => sample.filter(r => predicate(r.hp)).length;
   const wins = Object.fromEntries(Object.keys(sample[0]?.hp ?? {}).map(k => [k, count(h => h[k])]));
   console.log('eligible', sample.length, 'wins', wins);
-  for (const kind of ['frost', 'pump', 'relay']) {
+  for (const kind of ['pump', 'relay']) {
     const damage = kind + 'Damage';
-    const pure = kind === 'frost' ? 'frostSlow' : 'pumpPush';
     const unique = sample.filter(({ hp }) => hp[kind] && !hp[damage] &&
       legal.every(other => other === kind || !hp[other]));
     console.log(kind, {
       fullWinDamageLoss: count(h => h[kind] && !h[damage]),
       fullLossDamageWin: count(h => !h[kind] && h[damage]),
       ...(kind === 'relay' ? {} : {
-        pureRescue: count(h => h[pure] && !h.empty),
-        damageSuffices: count(h => h[kind] && h[damage] && !h[pure] && !h.empty),
+        pureRescue: count(h => h.pumpPush && !h.empty),
+        damageSuffices: count(h => h[kind] && h[damage] && !h.pumpPush && !h.empty),
       }),
       uniqueRescue: unique.length, first: unique[0]?.seed,
     });

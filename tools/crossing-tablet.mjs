@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, webkit, devices } from 'playwright';
 import { preview } from 'vite';
-import { TOWERS } from './crossing-registry.mjs';
+import { PLAYABLE_TOWERS, TOWERS } from './crossing-registry.mjs';
 import { deviceRun } from './device-cases.mjs';
 import { verifyRelease } from './release-info.mjs';
 import { webkitOptions } from './cloud-webkit.mjs';
@@ -99,6 +99,15 @@ async function exercise(page, target, profile, resize, report) {
   };
   const counters = () => page.locator('#island, #cash, #hp, #wave').allTextContents();
   const dialog = page.locator('#dialog[open]');
+  // Compare the public build with the approved cut, independently of the
+  // catalogue. Test hidden buttons too, since keyboard handlers can reach them.
+  const checkRetirements = async () => {
+    const retired = ['forge', 'haste', 'power', 'range', 'frost', 'missile'];
+    const controls = await page.locator('[data-act]').evaluateAll(els => els.map(el => el.dataset.act));
+    assert.deepEqual(controls.filter(id => retired.includes(id)), []);
+    assert.equal(await page.locator('[data-blueprint]').count(), 0);
+    assert.doesNotMatch(await page.locator('#app').innerText(), /\b(relics?|forge|overclock|ember|prism|frost|missile)\b/i);
+  };
 
   // Exercise pointer hit-testing in the production bundle. An armed
   // Mortar safely rejects rough ground and opens a preview on a valid pad.
@@ -213,7 +222,7 @@ async function exercise(page, target, profile, resize, report) {
           !el.contains(center)
         );
         return obscured ? [{
-          control: el.dataset.act || el.dataset.blueprint || el.id || el.tagName,
+          control: el.dataset.act || el.id || el.tagName,
           viewport: [viewport.clientWidth, viewport.clientHeight],
           widths: [el.scrollWidth, el.clientWidth],
           hit: center?.dataset.act || center?.id || center?.tagName || 'none',
@@ -239,7 +248,8 @@ async function exercise(page, target, profile, resize, report) {
   if (!phone) assert((await page.locator('#tools .stamp[data-glyph]:visible').count()) > 0);
   if (!phone && width > height) assert(await page.locator('.wordmark[data-glyph]').isVisible());
   await checkLayout('header, #board, #app button');
-  assert.deepEqual(await page.locator('.arsenal button').evaluateAll(els => els.map(el => el.dataset.act)), Object.keys(TOWERS));
+  assert.deepEqual(await page.locator('.arsenal button').evaluateAll(els => els.map(el => el.dataset.act)), PLAYABLE_TOWERS);
+  await checkRetirements();
   if (!phone) assert.equal(await page.locator('#tools').evaluate(el=>el.scrollHeight-el.clientHeight), 0);
   await tap('forecast');
   await checkLayout('#tools button');
@@ -251,42 +261,14 @@ async function exercise(page, target, profile, resize, report) {
   await tap('cancel');
   await tap('menu');
   await checkLayout('#dialog, #dialog button');
-  await tap('forge');
-  await checkLayout('#dialog, #dialog button');
-  const choices = dialog.locator('button[data-blueprint]');
-  const blueprint = dialog.locator('#blueprint');
-  assert.equal(await choices.count(), 3);
-  for (let step = 0; step < 3; step++) {
-    const choice = choices.nth((step + 1) % 3);
-    if ((await choice.getAttribute('aria-pressed')) === 'true') continue;
-    const old = await blueprint.innerText();
-    await activate(choice);
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
-    assert.equal(await dialog.locator('[data-blueprint][aria-pressed=true]').count(), step + 1);
-    assert.notEqual(await blueprint.innerText(), old);
-  }
-  assert.match(await blueprint.innerText(), /3 linked/);
-  assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2.5', '5']);
-  for (const [kind, def] of Object.entries(TOWERS).slice(1)) {
-    await tap('forward');
-    assert((await blueprint.innerText()).toLowerCase().includes(def.name.toLowerCase()));
-    const stats = await blueprint.locator('.stat b').allTextContents();
-    if (kind === 'frost') assert.deepEqual(stats, ['6', '1.25', '3.75']);
-    if (kind === 'cannon') assert.deepEqual(stats, ['45', '90', '1.25', '5']);
-    if (kind === 'pump') assert.deepEqual(stats, ['15', '1.25', '3.75']);
-    await checkLayout('#dialog, #dialog button');
-  }
-  await tap('forward'); // wrap back to Gunner
-  await activate(choices.first());
-  assert.match(await blueprint.innerText(), /2 linked/);
-  assert.deepEqual(await blueprint.locator('.stat b').allTextContents(), ['12', '2', '5']);
-  await tap('back');
+  await checkRetirements();
   await tap('manual');
   await checkLayout('#dialog, #dialog button');
+  await checkRetirements();
   await tap('back');
   await tap('resume');
   await dialog.waitFor({ state: 'hidden' });
-  assert.deepEqual(await counters(), before, 'The Forge changed battle state');
+  assert.deepEqual(await counters(), before, 'The manual changed battle state');
   if (width === 1180 || width === 820) {
     // Wait for each real sheet in the production bundle. A magnified
     // fallback can look convincing while a worker or one model fails.
@@ -335,5 +317,6 @@ async function exercise(page, target, profile, resize, report) {
   await tap('menu');
   await tap('retry');
   await ready();
+  await checkRetirements();
   assert.deepEqual(await counters(), before, 'Retry should reset the same island');
 }

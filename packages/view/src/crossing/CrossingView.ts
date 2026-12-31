@@ -3,7 +3,6 @@ import {
   type Facing,
   type Frame,
   type Island,
-  type Relic,
   type TowerKind,
 } from '@ascii-defense/engine';
 import { drawForecast, type RoutePreview } from './forecast';
@@ -15,13 +14,12 @@ import { DetailSheets } from './detail';
 import { GW, GH, Sheet } from './glyphs';
 import { Landscape, type Site } from './landscape';
 import { ring } from './projection';
-import { foundation, relicInk } from './machines';
+import { foundation } from './machines';
 
 const { min, max, floor } = Math;
 const clamp = (x: number, a: number, b: number) => min(b, max(a, x));
 const mint = 0x7effdb,
   gold = 0xffdc7d;
-const keys: Relic[] = ['haste', 'power', 'range'];
 
 export class CrossingView extends GlyphCamera {
   private readonly arc: ReturnType<typeof createArc>;
@@ -86,7 +84,6 @@ export class CrossingView extends GlyphCamera {
     hover: number,
     selected: number,
     preview: number,
-    carried?: Relic,
     previewKind?: TowerKind,
     minRange = 0,
     facing: Facing = 0,
@@ -100,7 +97,7 @@ export class CrossingView extends GlyphCamera {
     this.density = choice.density;
     this.land = choice.land;
     const detail = this.density === 3 ? 2 : this.density === 2;
-    const { map, world: w, sites } = this.land;
+    const { world: w, sites } = this.land;
     const still = isReducedMotion(),
       ms = still ? 0 : timeMs;
     // Worker snapshots are immutable. A paused game, result or reduced-
@@ -108,14 +105,13 @@ export class CrossingView extends GlyphCamera {
     // selection, forecast, or the prepared zoom level actually changes.
     if (frame.phase === 'paused' || frame.phase === 'won' || frame.phase === 'lost' ||
         (still && frame.phase === 'planning')) {
-      const inputs = [frame, this.land, still, hover, selected, preview, carried, previewKind,
+      const inputs = [frame, this.land, still, hover, selected, preview, previewKind,
         minRange, facing, radius, routePreview?.wave, routePreview?.lane, building];
       const previous = this.lastStill;
       if (!this.dirty && previous && inputs.every((x, i) => x === previous[i])) return;
       this.lastStill = inputs;
     } else this.lastStill = undefined;
     const anchor = sites[hover] ?? sites[selected];
-    const placed = keys.filter((k) => frame.relics[k] >= 0);
     const viewport = this.viewport();
     w.begin(viewport);
     this.arc.prepare(this.land, frame, building, anchor?.id ?? -1);
@@ -142,7 +138,7 @@ export class CrossingView extends GlyphCamera {
     let guide: { site: Site; facing: Facing } | undefined;
     const model =
       preview > 0 && anchor && previewKind && (selected === anchor.id || TOWERS[previewKind].directional)
-        ? previewGun(previewKind, anchor.id, map.width, frame.relics, facing)
+        ? previewGun(previewKind, anchor.id, facing)
         : undefined;
     if (preview > 0 && anchor) {
       coverage(this.land, anchor, previewKind ?? 'gun', preview, minRange, facing, radius ?? model?.radius);
@@ -160,29 +156,10 @@ export class CrossingView extends GlyphCamera {
       );
       if (inspection.facing !== undefined) guide = { site: p, facing: inspection.facing };
     }
-    const activeRelic =
-      placed.find((k) => frame.relics[k] === hover) ?? placed.find((k) => frame.relics[k] === selected);
-    const origin = preview === -1 ? anchor : activeRelic ? sites[frame.relics[activeRelic]] : undefined;
-    const tint = carried ? relicInk[carried] : activeRelic && preview !== -1 ? relicInk[activeRelic] : mint;
     const vacant =
       anchor &&
       (anchor.terrain === 'ready' || frame.foundations.includes(anchor.id)) &&
-      !frame.guns.some((g) => g.cell === anchor.id) &&
-      !placed.some((k) => frame.relics[k] === anchor.id);
-    const canPlace = preview === -1 && vacant;
-    if (origin) {
-      for (const p of sites) {
-        if (
-          p === origin ||
-          p.terrain === 'void' ||
-          Math.abs(origin.x - p.x) > 1 ||
-          Math.abs(origin.y - p.y) > 1
-        )
-          continue;
-        wash(this.land, p.id, tint, 0.24);
-        this.outline(p, tint, 0.46);
-      }
-    }
+      !frame.guns.some((g) => g.cell === anchor.id);
     if (sites[hover]) wash(this.land, hover, mint, 0.32);
     if (sites[selected]) wash(this.land, selected, gold, 0.27);
 
@@ -198,9 +175,7 @@ export class CrossingView extends GlyphCamera {
     this.arc.draw(
       { ctx, width, height, left, top, scale },
       frame, ms, still, detail,
-      carried ?? activeRelic ?? inspection?.cell ?? -1,
       vacant ? model : undefined,
-      canPlace && carried ? { key: carried, cell: anchor.id } : undefined,
     );
   }
 }

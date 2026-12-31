@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url';
 
 const panels = ['recipes', 'adversary', 'upgrades', 'inventions'];
 const requested = process.argv.slice(2);
-if (requested.some(name => !panels.includes(name))) {
-  console.error('Usage: npm run lab:overnight -- [' + panels.join(' ') + ']');
+if (!requested.length || requested.some(name => !panels.includes(name))) {
+  console.error('Choose an explicit panel after reviewing docs/PRD.md#design-roster.');
+  console.error('Usage: npm run lab:overnight -- <' + panels.join('|') + '> ...');
   process.exitCode = 2;
 } else {
   const cwd = fileURLToPath(new URL('../', import.meta.url));
   const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8' }).stdout?.trim() ?? null;
-  const order = panels.filter(name => !requested.length || requested.includes(name));
+  const order = panels.filter(name => requested.includes(name));
   const root = cwd + 'out/overnight/';
   mkdirSync(root, { recursive: true });
   const dir = mkdtempSync(root + 'run-');

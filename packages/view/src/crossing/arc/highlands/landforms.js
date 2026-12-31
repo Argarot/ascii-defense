@@ -153,7 +153,7 @@ export function reveal(land, grid, focus, frame) {
   const { obscured, world: w } = land;
   if (!obscured) return;
   const occupied = frame && !grid
-    ? new Set([...frame.guns.map((g) => g.cell), ...Object.values(frame.relics), ...frame.foundations])
+    ? new Set([...frame.guns.map((g) => g.cell), ...frame.foundations])
     : null;
   for (const { id, cells, halo } of obscured) {
     if (!grid && focus !== id && !occupied?.has(id)) continue;

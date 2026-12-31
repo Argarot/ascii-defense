@@ -19,7 +19,7 @@ try {
   const before = JSON.stringify(island),
     base = new Landscape(island);
   const frame = sample(first);
-  const busy = new Set([...frame.guns.map((g) => g.cell), ...Object.values(frame.relics)]);
+  const busy = new Set(frame.guns.map((g) => g.cell));
   function check(land, label, paint) {
     const w = land.world;
     const centres = [];

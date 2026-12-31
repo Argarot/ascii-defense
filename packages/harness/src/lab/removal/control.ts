@@ -5,7 +5,7 @@ import type { Enemy } from '../../../../engine/src/crossing/foes';
 import { board, play } from '../brute/policy';
 import { sweepLimit } from '../crossingSweep';
 
-type Cut = 'slow' | 'push' | 'frostHit' | 'pumpHit';
+type Cut = 'slow' | 'push' | 'pumpHit';
 
 /** Test one effect on a fresh instance, never a shared tower definition. */
 export class ControlBattle extends Battle {
@@ -16,13 +16,13 @@ export class ControlBattle extends Battle {
   protected override applyDamage(gun: Gun, enemy: Enemy, damage: number): Shot['hit'] {
     // Even a zero-damage impact interrupts a sprint or shield recovery.
     // Keep the visual contact only and let the movement effect resolve.
-    if ((this.cut === 'frostHit' && gun.kind === 'frost') || (this.cut === 'pumpHit' && gun.kind === 'pump'))
+    if (this.cut === 'pumpHit' && gun.kind === 'pump')
       return enemy.body.shield ? 'shield' : 'hit';
     return super.applyDamage(gun, enemy, damage);
   }
 
   protected override applyControl(gun: Gun, enemy: Enemy): void {
-    if (this.cut === 'slow' && (gun.kind === 'frost' || gun.branch === 'relay')) return;
+    if (this.cut === 'slow' && gun.branch === 'relay') return;
     if (this.cut === 'push' && gun.kind === 'pump') return;
     super.applyControl(gun, enemy);
   }
@@ -39,7 +39,7 @@ export function controlPanel(map: ReturnType<typeof board>, army: Population, pa
   if (last.action.type !== 'build' || last.action.kind !== 'pump') return null;
   const used = pump.frame.guns.slice(0, -1).map(g => g.cell);
 
-  function build(kind: 'frost' | 'gun' | 'mortar'): BattleAction {
+  function build(kind: 'gun' | 'mortar'): BattleAction {
     const site = map.sites(kind, 'balanced').find(s => !used.includes(s.cell));
     if (!site) throw new Error('No site for ' + kind + ' on ' + map.island.seed);
     return { type: 'build', kind, cell: site.cell, facing: site.facing };
@@ -68,12 +68,10 @@ export function controlPanel(map: ReturnType<typeof board>, army: Population, pa
     throw new Error('Unfinished battle on ' + map.island.seed);
   }
 
-  const frost = build('frost');
   const relay: BattleAction = { type: 'specialise', cell: used[0], branch: 'relay' };
   return {
     empty: replay(), gun: replay(build('gun')), mortar: replay(build('mortar')),
     surge: replay({ ...relay, branch: 'surge' }),
-    frost: replay(frost), frostDamage: replay(frost, 'slow'), frostSlow: replay(frost, 'frostHit'),
     pump, pumpDamage: replay(last.action, 'push'), pumpPush: replay(last.action, 'pumpHit'),
     relay: replay(relay), relayDamage: replay(relay, 'slow'),
   };

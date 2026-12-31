@@ -21,13 +21,13 @@ export function junctionMap(island: Island) {
   const distance = (cell: number) =>
     (cell % width - join % width) ** 2 + (Math.floor(cell / width) - Math.floor(join / width)) ** 2;
   const sites = island.cells.flatMap((terrain, cell) =>
-    terrain === 'ready' ? [{ cell, score: -distance(cell), prism: false }] : []);
+    terrain === 'ready' ? [{ cell, score: -distance(cell) }] : []);
   sites.sort((x, y) => y.score - x.score || x.cell - y.cell);
   return { ...arsenalMap(island), sites: () => sites };
 }
 
 export function fight(map: ReturnType<typeof junctionMap>, army: Population, plan: keyof typeof openings) {
-  const { frame, inputs, hpAt6 } = playOrder(map, openings[plan], false, army, Infinity, tesla);
+  const { frame, inputs, hpAt6 } = playOrder(map, openings[plan], army, Infinity, tesla);
   const { guns, phase, wave, tick, hp, maxHp, scrap } = frame;
   const spent = guns.reduce((sum, gun) => sum + price(gun), 0);
   const bounty = scrap + spent - START_SCRAP - (wave - 1) * WAVE_INCOME;

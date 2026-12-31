@@ -27,9 +27,9 @@ subsequent wave if you have no build or inspection active.
   site to move it. Repeated taps spend nothing. **Confirm build** or
   **Enter** commits the purchase. **Cancel** or **Esc** abandons it.
   An invalid site clears the target. After panning it out of view, pick a
-  new site. The same confirmation applies to foundations and relics.
-- You start with 180 Scrap. Gunner catches leaks, Frost slows groups, Tesla chains, and
-  Missile tracks targets outside its orange exclusion ring. See [costs and upgrades](../PRD.md#towers-specialisation-and-experience).
+  new site. The same confirmation applies to foundations.
+- You start with 180 Scrap. Gunner catches leaks and Tesla chains between
+  nearby enemies. See [costs and upgrades](../PRD.md#towers-specialisation-and-experience).
   Rough brown ground needs a **Foundation** first. The first costs 20,
   then each additional foundation costs 10 more. They survive a sale.
 - Cannon arrives charged. A shot deals double damage after a gap of
@@ -46,31 +46,16 @@ subsequent wave if you have no build or inspection active.
   to specialise. For example, a Gunner can choose **Pierce** to hit up to two nearby enemies at half damage, or
   **Shatter** for triple damage against shields. Each choice is permanent
   on its tower. Selling refunds 70% of the investment.
-- Place a relic on its own site. Its links reach every adjacent tower,
-  including diagonals. **Overclock** adds 25% fire rate, **Ember** adds
-  50% damage and **Prism** adds 25% range. Prism increases Mortar blast radius while keeping the aim fixed. All three work together.
-  Select a placed relic to move or pick it up for free, even mid-wave.
 - Launch when ready. Waves start 30 game seconds apart. Kills pay Scrap
   and later waves bring 20 extra each. Build during combat. Pause locks
   purchases. Choose 1× or 2×. Losing the last point of Core health ends
   the battle. Clear the last attackers to win.
 - Drag to pan, scroll or pinch to zoom, and press **F** to fit the map.
-  **1/2** select Gunner or Foundation. **3–7** select Frost through Laser.
-  Use **8** for Cannon and **9** for Pressure Pump. **Q/W/E** select the three relics.
+  **1/2** select Gunner or Foundation. **4** selects Mortar,
+  **5** Tesla, **7** Laser, **8** Cannon and **9** Pressure Pump.
   **Esc** cancels placement. **Space** launches, pauses or resumes.
   Open the menu for a retry or a new map. Reloading ends the run.
   Append `?seed=1` to the game URL to reproduce island 1 on this build.
-
-## Forge preview
-
-Open **Menu → Forge** before launching or from pause. You can also open
-it after a win or loss. Tap any combination of Overclock, Ember and Prism.
-Each lit connection places a relic beside the sample tower. Switch towers with Previous and Next. The values
-compare its base stats with the linked result. Tap again to unlink.
-On Gunner, all three together give 12 damage, 2.5 shots per second and 5 range.
-**Back** returns to the menu or result. The preview resets when reopened.
-Your actual buildings, relics, Scrap and clock stay untouched. The Forge
-doesn't mint, unlock or save items yet.
 
 **Menu → Field manual** covers the controls. Escape moves back one screen.
 In portrait on tablets, the tools sit below the island and keep the same
@@ -81,13 +66,10 @@ height during inspection so looking at a Gunner preserves the camera.
 - Select a build tool to see the site boundaries. A plus marks a free
   pad. A hash marks rough ground that needs a Foundation. Piles and
   hollows follow the same rule, one site at a time.
-- Look for Ember's amber jaws, Prism's violet lens and Overclock's
-  turquoise wheel. Trace a link to the coloured marks on a tower base
-  and select the tower for totals. Select structures at the ground.
 - At twice the fitted size, the terrain and moving parts gain finer
   detail. Zoom past 3.25× Fit for the closest view. While it loads you
   can keep panning, selecting sites or fighting. Select Fit to check the
-  whole route. Snow shows Frost's reach. The slow still applies on hits.
+  whole route.
 
 ## First playtest
 
@@ -121,8 +103,8 @@ next pack without pausing? Use the same island, loadout and wave. Check
 whether the limiting step was spotting the threat, selecting the tower or
 waiting for Scrap. Only the first two directly test time to react.
 
-Separately, does changing islands change where the best Gunner goes? Try
-moving one relic between a single tower and two weaker positions. Drafting,
+Separately, does changing islands change where the best Gunner goes? Compare
+a site covering both roads with a shot at survivors near the Core. Drafting,
 active abilities, XP, more towers, multiple difficulties, permanent progression
 and persistence remain outside Build 1.
 
@@ -150,15 +132,11 @@ Run `npm run gate` with Playwright Chromium installed. Its
 intervals. The original balance bands cover the previous game only.
 
 After building, run `npm run test:devices` and `npm run test:devices:webkit`.
-Both engines exercise purchase, menus, the Forge, launching, pausing and
+Both engines exercise the six-weapon tray, absence of retired controls,
+purchase, menus, launching, pausing and
 retrying on phone, tablet and laptop layouts. For public build checks and
 hardware coverage follow the [playtest procedure](../workflow/playtest.md).
 
-Run `node tools/crossing-arsenal.mjs 160` to compare branches with
-different buying rules. The [measurements](../lab/arsenal.md) describe
-what the script can establish. `node tools/crossing-sweep.mjs 100`
-compares four Gunner plans. Pass `tiles` after the count for the old maps.
-
-Run `node tools/crossing-arsenal.mjs 8 all` to hold island geometry
-constant while changing the population. See [the results and limitations](../lab/arsenal.md).
+For historical comparisons see the [arsenal study](../lab/arsenal.md).
+For new work start from the [design roster](../PRD.md#design-roster).
 Use `node tools/visual-review-browser.mjs` to verify the three art comparisons.

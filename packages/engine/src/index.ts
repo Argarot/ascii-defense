@@ -99,7 +99,7 @@ export * from './crossing/types';
 export { generateIsland } from './crossing/island';
 export { generateCellIsland } from './crossing/cellIsland';
 export {
-  TOWERS, CANNON_MULTIPLIER, CANNON_RECHARGE_SECONDS, PUMP_SPREAD, towerStats, inFootprint,
+  TOWERS, PLAYABLE_TOWERS, CANNON_MULTIPLIER, CANNON_RECHARGE_SECONDS, PUMP_SPREAD, towerStats, inFootprint,
 } from './crossing/towers';
-export { Battle, MAX_HP, START_SCRAP, GUN_COST, BRANCH_COST, WAVE_INCOME, BASE_RANGE, RELIC_BONUS, gunStats } from './crossing/battle';
+export { Battle, MAX_HP, START_SCRAP, GUN_COST, BRANCH_COST, WAVE_INCOME, BASE_RANGE } from './crossing/battle';
 export { ENEMY, WAVES, populationFor, WAVE_TICKS } from './crossing/waves';

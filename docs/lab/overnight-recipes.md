@@ -1,5 +1,9 @@
 # When can a Forge choice actually fire?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 **Check the impact before offering an invention.** A player can put Near
 on a Mortar and make it work, then pay 40 Scrap for Siege and disable
 every Near recipe on that copy. The same warning would be wrong on a

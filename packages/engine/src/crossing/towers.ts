@@ -1,5 +1,5 @@
 import { delta } from './precision';
-import type { Branch, Facing, Relic, TowerKind } from './types';
+import type { Branch, Facing, TowerKind } from './types';
 
 export const CANNON_MULTIPLIER = 2;
 export const CANNON_RECHARGE_SECONDS = 1.5;
@@ -7,7 +7,7 @@ export const CANNON_RECHARGE_SECONDS = 1.5;
 const BLAST_RADIUS = 1.25;
 const SIEGE_RADIUS = 0.8;
 const WIDE_RADIUS = 1.9;
-const blastChange = (radius: number) => `Blast radius ${BLAST_RADIUS} to ${radius} before Prism.`;
+const blastChange = (radius: number) => `Blast radius ${BLAST_RADIUS} to ${radius}.`;
 
 interface TowerDef {
   name: string;
@@ -21,6 +21,12 @@ interface TowerDef {
   description: string;
   branches: readonly { id: Branch; name: string; description: string }[];
 }
+
+// The catalogue also holds retired designs for reference art and isolated studies.
+// Only an explicit entry here may enter an ordinary battle.
+export const PLAYABLE_TOWERS: readonly TowerKind[] = Object.freeze([
+  'gun', 'mortar', 'tesla', 'laser', 'cannon', 'pump',
+]);
 
 export const TOWERS: Record<TowerKind, TowerDef> = {
   gun: {
@@ -126,33 +132,18 @@ export function inFootprint(kind: TowerKind, dx: number, dy: number, range: numb
   return delta(d, minRange * minRange) >= 0 && delta(d, range * range) <= 0;
 }
 
-export const RELIC_BONUS: Record<Relic, number> = { haste: 0.25, power: 0.5, range: 0.25 };
-export const RELICS = Object.keys(RELIC_BONUS) as Relic[];
-
-/** The same rules power the Forge, placement previews and live purchases.
- * Damage here is the ordinary direct hit. Cannon charge, chain falloff,
- * splash and primary target bonuses are resolved per impact. */
-export function towerStats(kind: TowerKind, cell: number, width: number,
-  positions: Record<Relic, number>, branch: Branch | null = null) {
+/** Shared by placement previews and live purchases. Cannon charge, chain
+ * falloff and primary target bonuses are resolved per impact. */
+export function towerStats(kind: TowerKind, branch: Branch | null = null) {
   const base = TOWERS[kind];
-  const relics = RELICS.filter((key) => {
-    const other = positions[key];
-    return other >= 0 && cell !== other && Math.abs(cell % width - other % width) <= 1
-      && Math.abs(Math.floor(cell / width) - Math.floor(other / width)) <= 1;
-  });
-  const factor = (key: Relic) => 1 + (relics.includes(key) ? RELIC_BONUS[key] : 0);
   const double = branch === 'shards' || branch === 'siege' || branch === 'warhead' || branch === 'surge';
-  // Prism enlarges the Mortar footprint without moving its centre off the road.
   let radius: number | undefined;
-  if (kind === 'mortar') {
-    const blast = branch === 'wide' ? WIDE_RADIUS : branch === 'siege' ? SIEGE_RADIUS : BLAST_RADIUS;
-    radius = blast * factor('range');
-  }
+  if (kind === 'mortar') radius = branch === 'wide' ? WIDE_RADIUS : branch === 'siege' ? SIEGE_RADIUS : BLAST_RADIUS;
   if (kind === 'laser') radius = branch === 'sweep' ? 1 : BEAM_HALF_WIDTH;
   return {
     ...(radius === undefined ? {} : { radius }),
-    range: kind === 'mortar' ? base.range : base.range * factor('range'),
-    damage: base.damage * (double ? 2 : 1) * factor('power'),
-    minRange: base.minRange, rate: base.rate * factor('haste'), relics,
+    range: base.range,
+    damage: base.damage * (double ? 2 : 1),
+    minRange: base.minRange, rate: base.rate,
   };
 }

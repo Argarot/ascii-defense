@@ -1,5 +1,9 @@
 # Can I ignore the Forge and buy the same gun?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 **One glance at the forecast was enough for 70 wins in 72 fights.**
 Start with Tesla. If the title says Convoy, buy one Cannon next.
 Buy only Teslas after that. Place everything as close as possible to

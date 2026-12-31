@@ -1,5 +1,9 @@
 # Weapons, enemies and parts in the Forge experiment
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 [Findings and limitations](forge-joint.md) · [Weapons](#weapons) · [Enemies](#enemies) · [Casings](#casings) · [Payloads](#payloads)
 
 Reference for a single offline screen. These are test candidates. Only the first eight weapons and first column of enemies are playable. The numbers describe the sample, not a tier list.

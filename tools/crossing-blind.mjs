@@ -43,7 +43,7 @@ for (let seed = first; seed < first + size; seed++) {
     for (const [name, map] of Object.entries(maps)) {
       const { frame, inputs, waveHp, spent, bounty } = play(map, { repeat, ...policies[name] }, army);
       const { guns, hp, wave, maxHp } = frame;
-      assert(guns.every((g, i) => g.kind === repeat[i % repeat.length] && !g.branch && !g.relics.length));
+      assert(guns.every((g, i) => g.kind === repeat[i % repeat.length] && !g.branch && !('relics' in g)));
       assert(!frame.foundations.length && inputs.length === guns.length + 1);
       row[name] = { hp, wave, full: hp === maxHp, won: hp > 0, spent, bounty, n: guns.length };
       if (size === 1) console.log(row.list, army, name, waveHp.join('/'), spent, bounty,

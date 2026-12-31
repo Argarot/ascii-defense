@@ -5,7 +5,7 @@
 A browser tower defense game on a procedurally generated island. Defend
 the Core on the east edge against eight waves from two entrances.
 
-[Product requirements](docs/PRD.md) · [Roadmap to release](docs/ROADMAP.md) · [Island and weapon tests](docs/lab/arsenal.md)
+[Product requirements](docs/PRD.md) · [Roadmap to release](docs/ROADMAP.md) · [Weapons and costs](docs/PRD.md#towers-specialisation-and-experience)
 
 Every island is generated cell by cell. **Shuffle** draws a new coastline.
 **Retry** keeps the same roads and enemy formations. Try
@@ -21,20 +21,17 @@ The first wave is shared. Select either road to see the differences from wave tw
    **Confirm build** or press **Enter**. Pick another site to move the
    preview or press **Esc** to cancel. Rough ground needs a foundation.
    Aim a Mortar, Laser or Pressure Pump before buying. Rotate for free.
-2. Place a relic beside one or more towers to increase their damage,
-   range or firing speed. Confirm the new site to move it for free during combat.
+2. Choose how to spend the starting 180 Scrap. Three Gunners can cover
+   different roads. A Cannon and a Gunner leave 15 Scrap for later.
 3. Launch the first wave. Try Cannon against spaced attackers or aim a
-   Pressure Pump into a busy bend. The original six towers each offer two
-   permanent specialisations. Tap the base to inspect or upgrade.
+   Pressure Pump into a busy bend. Tap a tower to inspect or sell it.
+   Gunner, Mortar, Tesla and Laser each offer two specialisations.
 
 Drag to pan, scroll or pinch to zoom, and press **F** to fit the island.
 **Space** launches or pauses. Pick **Retry same island** to try another
 strategy. Reloading ends the run. This playtest has no saved progression.
 
-Open **Menu → Forge** to test combinations of the three relics on
-any of the eight towers. Link or unlink them to see how damage, fire rate and range change.
-The preview costs nothing and leaves the island untouched. **Menu → Field
-manual** shows the controls. See the [playable release plan](docs/ROADMAP.md#playable-release-plan)
+Open **Menu → Field manual** for controls. See the [playable release plan](docs/ROADMAP.md#playable-release-plan)
 for upcoming work.
 
 [Compare three visual directions](https://argarot.github.io/ascii-defense/visual-review/)
@@ -53,10 +50,10 @@ follows one idea from discussion to a verified release or retirement.
 
 For an unattended investigation, ask for an overnight pass or use
 [`$overnight`](.agents/skills/overnight/SKILL.md). The
-[discovery report](docs/lab/overnight.md) compares crafting, finished
-inventions, paid upgrades and a player who ignores all three. Reproduce
-the data locally with `npm run lab:overnight`, or run one panel with
-`npm run lab:overnight -- adversary`. The experiments stay outside the game.
+[design roster](docs/PRD.md#design-roster) governs new research.
+The [first discovery report](docs/lab/overnight.md) and its reproduction
+commands use the historical roster at `81865dc`. The experiments stay outside
+the game.
 
 ## Running it
 
@@ -78,9 +75,8 @@ follow [preview a candidate](docs/workflow/playtest.md#preview-a-candidate).
 Stop the preview with Ctrl+C.
 See the [checks](docs/design/build-one.md#checks) for browser playthroughs
 and comparisons across generated islands. Run `npm run test:design` to
-check the [system removal suite](docs/lab/removal.md). Start with
-`node tools/crossing-blind.mjs transfer` to challenge a change with
-the same two purchases on 256 islands.
+check the [system removal suite](docs/lab/removal.md). Choose an explicit panel and
+check the allowed roster before starting a design comparison.
 
 Licensed Apache-2.0. Font: [spleen](https://github.com/fcambus/spleen)
 (BSD-2-Clause).

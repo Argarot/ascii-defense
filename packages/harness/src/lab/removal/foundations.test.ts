@@ -8,8 +8,8 @@ it('keeps the ordinary ready-site control identical to the arsenal script, inclu
   const map = foundationBoard(island);
   const target = map.candidates('laser').ready[0];
   const run = playFoundation(map, 'convoy', 'laser', target, 'stop');
-  const list = (['tesla', 'laser', 'frost'] as const).map(kind => ({ kind, branch: null }));
-  const control = playOrder(arsenalMap(island), list, false, 'convoy');
+  const list = (['tesla', 'laser', 'gun'] as const).map(kind => ({ kind, branch: null }));
+  const control = playOrder(arsenalMap(island), list, 'convoy');
   expect(run.inputs).toEqual(control.inputs);
   expect(run.frame).toEqual(control.frame);
 });
@@ -31,15 +31,15 @@ it('charges for the actual rough ground, then spends on the same branch only wit
   expect(paid.frame.guns[1].cell).toBe(rough[0].cell);
   expect(both.spent).toBe(paid.spent + BRANCH_COST);
   expect(both.spent).toBe(control.spent + map.fee);
-  expect(both.spent).toBe(TOWERS.tesla.cost + TOWERS.gun.cost + TOWERS.frost.cost + map.fee + BRANCH_COST);
+  expect(both.spent).toBe(TOWERS.tesla.cost + TOWERS.gun.cost + TOWERS.gun.cost + map.fee + BRANCH_COST);
   expect(both.inputs.slice(0, -1)).toEqual(paid.inputs);
   const open = play(rough[1], 'repeat');
-  expect(open.frame.guns.slice(3, 6).map(g => g.kind)).toEqual(['tesla', 'cannon', 'frost']);
+  expect(open.frame.guns.slice(3, 6).map(g => g.kind)).toEqual(['tesla', 'cannon', 'gun']);
   expect(open.frame.foundations).toEqual([rough[1].cell]);
   expect(island.cells).toEqual(original);
 });
 
-it('can substitute Cannon and Gunner without buying Frost or Tesla', () => {
+it('can substitute Cannon and Gunner without buying Tesla', () => {
   const map = foundationBoard(generateCellIsland(832400), 'cannon');
   const site = map.candidates('pump').rough[0];
   const { frame } = playFoundation(map, 'swarm', 'pump', site, 'upgrade', 5);

@@ -12,8 +12,8 @@ describe that baseline.
 
 ## Current sequence
 
-The cell generator is standard. Eight weapons share one battle, renderer
-and Forge. The [coastline and opening comparisons](../lab/arsenal.md)
+The cell generator is standard. Six weapons share one battle and renderer.
+The demonstration Forge is retired. The [coastline and opening comparisons](../lab/arsenal.md)
 describe the earlier single schedule. The [current rules](../PRD.md#enemies-and-encounter-design)
 use three populations and seven enemies. Follow the
 [current schedule](../ROADMAP.md#the-next-session). The original review below describes
@@ -184,6 +184,10 @@ required for the visual review. Leave Capacitor parked unless a future
 encounter gives the player control over the explosion.
 
 ## Build 3 · Discover and intervene
+
+> **Historical brief.** The following relic and tower comparisons have
+> been superseded. For new work use the [design roster](../PRD.md#design-roster)
+> and [current Forge comparison](../ROADMAP.md#the-next-session).
 
 **Player outcome.** Make a meaningful mid-battle choice, place a relic,
 see what it affects and use its ability to change a fight.

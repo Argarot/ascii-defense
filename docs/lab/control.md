@@ -1,5 +1,9 @@
 # When does movement save the Core?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 On [Convoy 881003](https://argarot.github.io/ascii-defense/?seed=881003),
 buy Tesla, Cannon, Tesla, Cannon. At 120 seconds aim a Pressure Pump
 south from cell 334. It moves the Guards and Hinges. Heavies resist.

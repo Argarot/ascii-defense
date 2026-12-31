@@ -1,4 +1,4 @@
-import { inFootprint, TICK_HZ, BRANCH_COST, generateCellIsland, RELIC_BONUS, TOWERS, type Island, type Relic } from '@ascii-defense/engine';
+import { inFootprint, TICK_HZ, BRANCH_COST, generateCellIsland, TOWERS, type Island } from '@ascii-defense/engine';
 
 export const spec = {
   gun: { ...TOWERS.gun },
@@ -45,12 +45,11 @@ export function covers(s: Site, kind: Base, x: number, y: number): boolean {
 
 const turns = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
-function rank(island: Island, kind: Base, prism: boolean, lane: number) {
+function rank(island: Island, kind: Base, lane: number) {
   const { width } = island;
   const roads = lane < 0 ? island.routes.flatMap(route => route.slice(0, -1))
     : island.routes[lane].slice(0, Math.ceil(island.routes[lane].length / 2));
-  const radius = kind === 'mortar' ? 1.25 : spec[kind].range;
-  const reach = radius * (prism ? 1 + RELIC_BONUS.range : 1);
+  const reach = kind === 'mortar' ? 1.25 : spec[kind].range;
   const faces = ['gun', 'cannon', 'tesla'].includes(kind) ? [[0, 0]] : turns;
   const list: Site[] = [];
   island.cells.forEach((terrain, cell) => {
@@ -67,60 +66,34 @@ function rank(island: Island, kind: Base, prism: boolean, lane: number) {
   return list.sort((a, b) => b.score - a.score);
 }
 
-export type Links = Relic | 'all' | 'none';
-
 export function board(seed: number) {
   const island = generateCellIsland(seed);
-  const { width } = island;
   const cache = new Map<string, Site[]>();
-  const adjacent = (a: number, b: number) => Math.abs(a % width - b % width) <= 1 &&
-    Math.abs(Math.floor(a / width) - Math.floor(b / width)) <= 1;
-  const pads = island.cells.flatMap((terrain, cell) => terrain === 'ready' ? [cell] : []);
-  const neighbours = new Map(pads.map(cell => [cell, pads.filter(b => b !== cell && adjacent(cell, b))]));
-  function sites(kind: Base, prism: boolean, lane: number) {
-    const key = kind + prism + lane;
-    if (!cache.has(key)) cache.set(key, rank(island, kind, prism, lane));
+  function sites(kind: Base, lane: number) {
+    const key = kind + lane;
+    if (!cache.has(key)) cache.set(key, rank(island, kind, lane));
     return cache.get(key)!;
   }
-  return { island, sites, neighbours };
+  return { island, sites };
 }
 
 export type Board = ReturnType<typeof board>;
-export function deploy(map: Board, plan: Order[], links: Links, split = 0, twin = false) {
+export function deploy(map: Board, plan: Order[], split = 0, twin = false) {
   const busy = new Set<number>();
-  const relics = new Map<Relic, number>();
-  const wanted: Relic[] = links === 'all' ? ['power', 'haste', 'range'] : links === 'none' ? [] : [links];
   const guns = [];
   let arm = 0;
   for (const order of plan) {
     const kind = family(order);
-    const first: boolean = !guns.length;
     const base = kind === 'press' && twin ? { ...spec.press, damage: 24, rate: 2 } : spec[kind];
-    const near = (s: Site) => map.neighbours.get(s.cell)!;
-    const linked = (s: Site, key: Relic) => near(s).includes(relics.get(key) ?? -1);
     const lane: number = guns.length < split ? guns.length % 2 : -1;
-    const pool = map.sites(kind, false, lane);
-    const fits = (s: Site): boolean => !busy.has(s.cell) && (!first || near(s).length >= wanted.length);
-    const prism: Site | undefined = map.sites(kind, true, lane).find(s => fits(s) && (first ? wanted.includes('range') : linked(s, 'range')));
-    const regular: Site | undefined = pool.find(s => fits(s) && (first ? !wanted.includes('range') : !linked(s, 'range')));
-    const site: Site | undefined = !regular || (prism && prism.score > regular.score) ? prism : regular;
+    const site = map.sites(kind, lane).find(s => !busy.has(s.cell));
     if (!site) break;
     busy.add(site.cell);
-    if (first && wanted.length) {
-      const value = (cell: number) => pool.find(s => s.cell === cell)?.score ?? 0;
-      const pads = [...near(site)].sort((a, b) => value(a) - value(b));
-      for (const key of wanted) {
-        const pad = pads.shift()!;
-        relics.set(key, pad);
-        busy.add(pad);
-      }
-    }
-    const bonus = (key: Relic) => 1 + (linked(site, key) ? RELIC_BONUS[key] : 0);
     // Reserve one approach for each patrol, alternating on shared pads.
     const road = map.island.routes[arm].includes(site.anchor) ? arm : 1 - arm;
     if (kind === 'patrol') arm = 1 - road;
     guns.push({ site, road: map.island.routes[road], order, kind, cost: base.cost, extra: order === kind ? 0 : BRANCH_COST,
-      damage: base.damage * bonus('power'), interval: TICK_HZ / (base.rate * bonus('haste')),
+      damage: base.damage, interval: TICK_HZ / base.rate,
       ready: 0, last: -1000, active: false, stock: 0, loadAt: 0, shots: 0 });
   }
   return guns;

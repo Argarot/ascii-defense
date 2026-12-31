@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { TOWERS } from './crossing-registry.mjs';
+import { PLAYABLE_TOWERS, TOWERS } from './crossing-registry.mjs';
 const server = await createServer({
   root: 'packages/app',
   // Keep the battle running if another local edit would trigger a dev reload.
@@ -37,7 +37,18 @@ try {
     await confirm.click();
   };
   const ready = () => page.waitForFunction(() => globalThis.__crossing?.frame?.phase === 'planning');
-  await ready();
+  const checkFreshBattle = async () => {
+    await ready();
+    const frame = await state();
+    assert.equal('relics' in frame, false);
+    assert.deepEqual(frame.guns, []);
+    assert.equal(frame.scrap, 180);
+    for (const key of ['q', 'w', 'e', '3', '6']) {
+      await page.keyboard.press(key);
+      assert.equal(await page.locator('.tile.chosen').count(), 0, 'Retired shortcut ' + key);
+    }
+  };
+  await checkFreshBattle();
   // Deliver both inputs in the same task. Otherwise the worker can post
   // its first frame between clicks and mask a lost pause or resume.
   const burst = (...actions) => page.evaluate((ids) => {
@@ -60,7 +71,7 @@ try {
   assert.equal(await page.locator('#dialog[open]').count(), 0);
   await click('menu');
   await click('retry');
-  await ready();
+  await checkFreshBattle();
   await page.evaluate(() => {
     const { document } = globalThis;
     document.querySelector('#launch').click();
@@ -78,7 +89,7 @@ try {
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => globalThis.document.activeElement.dataset.act), 'later');
   await click('cancel');
-  const { rough, road, cluster: [site, ember, clock, prism] } = await page.evaluate(() => {
+  const { rough, road, cluster: [site, neighbour] } = await page.evaluate(() => {
     const m = globalThis.__crossing.island;
     const ready = m.cells.flatMap((kind, i) => kind === 'ready' ? [i] : []);
     const dx = (i) => i % m.width, dy = (i) => Math.floor(i / m.width);
@@ -86,7 +97,7 @@ try {
     const middle = Math.floor(m.cells.length / 2);
     ready.sort((i, j) => distance(i, middle) - distance(j, middle));
     const cluster = ready.map(i => [i, ...ready.filter(j => distance(i, j) === 1)])
-      .find(group => group.length >= 4);
+      .find(group => group.length >= 2);
     return { rough: m.cells.indexOf('rough'), road: m.routes[0][2], cluster };
   });
   // Find a pair of ready sites within one small movement of each other.
@@ -138,12 +149,12 @@ try {
   await noTarget('Changing tools during a press');
   await select(site);
   const pinnedHint = await page.locator('#tip').textContent();
-  await page.mouse.move(...(await point(ember)));
+  await page.mouse.move(...(await point(neighbour)));
   assert.equal(await page.locator('#tip').textContent(), pinnedHint, 'Hover must not move a preview');
-  for (const key of ['Enter', '3', '=', 'ArrowRight']) {
+  for (const key of ['Enter', '5', '=', 'ArrowRight']) {
     await select(site);
     await confirm.waitFor();
-    await page.mouse.move(...(await point(ember)));
+    await page.mouse.move(...(await point(neighbour)));
     await page.mouse.down();
     await page.keyboard.press(key);
     await page.mouse.up();
@@ -202,29 +213,16 @@ try {
   await page.mouse.up();
   await noTarget('Drag with a tool selected');
   await click('plus');
-  await select(ember);
+  await select(neighbour);
   const previous = await confirm.getAttribute('aria-label');
   await select(site);
   assert.notEqual(await confirm.getAttribute('aria-label'), previous, 'Retarget did not change the site');
   await page.keyboard.press('Enter');
   await page.waitForFunction(id => globalThis.__crossing.frame.guns[0]?.cell === id, site);
   await click('fit');
-  await place('power', ember);
-  await select(ember);
-  await click('move');
-  await select(clock);
-  assert.equal((await state()).relics.power, ember, 'Moving preview must keep original relic bonuses');
-  await confirm.click();
-  await page.waitForFunction(id => globalThis.__crossing.frame.relics.power === id, clock);
-  await select(clock);
-  await click('return');
-  await page.waitForFunction(() => globalThis.__crossing.frame.relics.power === -1);
-  await place('haste', clock);
-  await place('power', ember);
-  await place('range', prism);
-  await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].relics.length === 3);
   const gun = (await state()).guns[0];
-  assert.deepEqual([gun.damage, gun.rate, gun.range], [12, 2.5, 5]);
+  assert.equal('relics' in gun, false);
+  assert.deepEqual([gun.damage, gun.rate, gun.range], [8, 2, 4]);
   await select(site);
   await click('pierce');
   await click('launch');
@@ -360,7 +358,8 @@ try {
     assert.equal(await page.locator('dialog[open]').count(),0);
     await click('cancel');
   }
-  for (const [kind, { cost, directional: fixed, branches }] of Object.entries(TOWERS)) {
+  for (const kind of PLAYABLE_TOWERS) {
+    const { cost, directional: fixed, branches } = TOWERS[kind];
     const branch = branches[0]?.id;
     await select(site);
     await click(kind);
@@ -375,8 +374,7 @@ try {
     await confirm.click();
     await page.waitForFunction(k => globalThis.__crossing.frame.guns[0]?.kind === k, kind);
     assert.equal((await state()).scrap, 180 - cost);
-    await place('power', ember);
-    await page.waitForFunction(() => globalThis.__crossing.frame.guns[0].relics.includes('power'));
+    assert.equal((await state()).guns[0].damage, TOWERS[kind].damage);
     await select(site);
     if (fixed) {
       assert.equal((await state()).guns[0].facing,1);
@@ -414,7 +412,7 @@ try {
   await page.waitForFunction(() => globalThis.__crossing.frame.enemies.length >= 2);
   await click('menu');
   await click('retry');
-  await ready();
+  await checkFreshBattle();
   assert.deepEqual(await island(), sample);
   assert.equal((await state()).scrap, 180);
   await click('menu');

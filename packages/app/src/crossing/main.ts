@@ -5,31 +5,27 @@ import {
   type Island,
   type Frame,
   type Facing,
-  type Relic,
 } from '@ascii-defense/engine';
 import { CrossingView } from '@ascii-defense/view';
 import {
   $,
   shell,
-  desc,
   toolCost,
   inspector,
   refresh,
   refreshGun,
   hint,
   gunAt,
-  slotAt,
   tools,
   toolKeys,
   isTower,
-  weapons,
   type Tool,
 } from './hud';
 import { directional, initialFacing } from './aim';
 import { briefing, type RoadPreview } from './forecast';
 import { BoardGesture } from './gesture';
 import { installFrames } from './icons';
-import { preview, screen, type Screen } from './menus';
+import { screen, type Screen } from './menus';
 import { Motion } from './motion';
 import type { Request, Update } from './protocol';
 import './style.css';
@@ -83,8 +79,6 @@ function freeze() {
   send({ type: 'pause' });
 }
 let currentScreen: Screen = 'menu';
-let bench = 0;
-const linked = new Set<Relic>();
 
 function showDialog(mode: Screen, error = '') {
   interrupt();
@@ -92,18 +86,13 @@ function showDialog(mode: Screen, error = '') {
   dialog.dataset.screen = mode;
   dialog.innerHTML = screen(mode, frame, island ? mapId() : '');
   if (mode === 'error') $('error').textContent = error;
-  if (mode === 'forge') {
-    linked.clear();
-    bench = 0;
-    $('blueprint').innerHTML = preview(linked, weapons[bench]);
-  }
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   dialog.querySelector('button')?.focus({ preventScroll: true });
 }
 
 function back() {
-  if (currentScreen === 'forge' || currentScreen === 'manual') showDialog(done() ? 'end' : 'menu');
+  if (currentScreen === 'manual') showDialog(done() ? 'end' : 'menu');
   else if (frame && !done() && currentScreen !== 'error') resume();
 }
 function start(seed: number) {
@@ -156,7 +145,6 @@ function update() {
     pause.disabled = frame.phase === 'planning';
   }
   const detail = gunAt(frame, selected);
-  const relic = slotAt(frame, selected);
   const key = route
     ? ['road', route.wave, route.lane, route.group].join('/')
     : [
@@ -168,8 +156,6 @@ function update() {
         facing,
         detail?.kind,
         detail?.cell,
-        ...Object.values(frame.relics),
-        relic && frame.guns.length,
       ].join('/');
   if (lastPanel !== key) {
     const next = route ? briefing(frame, route) : inspector(frame, island, selected, tool, facing);
@@ -203,8 +189,7 @@ function render(now: number) {
     const pinned = selected >= 0 && (tool !== null || directional(gunAt(frame, selected)?.kind));
     const target = pinned || hover < 0 ? selected : hover;
     const kind = tool && isTower(tool) ? tool : undefined;
-    const carried = tool && !isTower(tool) && tool !== 'base' ? tool : undefined;
-    const stats = kind && target >= 0 ? towerStats(kind, target, island.width, frame.relics) : undefined;
+    const stats = kind && target >= 0 ? towerStats(kind) : undefined;
     const announce =
       frame.phase === 'planning' ||
       (frame.phase === 'running' && frame.wave < frame.waves && frame.nextIn <= 5 * TICK_HZ);
@@ -213,8 +198,7 @@ function render(now: number) {
       time,
       pinned ? -1 : hover,
       selected,
-      stats?.range ?? (carried ? -1 : 0),
-      carried,
+      stats?.range ?? 0,
       kind,
       stats?.minRange,
       facing,
@@ -289,7 +273,7 @@ function visible(cell: number) {
   return x >= 0 && y >= 0 && x < board.clientWidth && y < board.clientHeight;
 }
 function siteError(id: Tool, cell: number) {
-  if (gunAt(frame, cell) || slotAt(frame, cell)) return 'Site occupied';
+  if (gunAt(frame, cell)) return 'Site occupied';
   const land = island.cells[cell];
   const ready = land === 'ready' || frame.foundations.includes(cell);
   if (id === 'base') return land === 'rough' && !ready ? undefined : 'Choose vacant rough ground';
@@ -304,7 +288,7 @@ function target(id: Tool, cell: number) {
     select(-1, id);
     return notice(error);
   }
-  if (directional(id) && (cell !== selected || tool !== id)) facing = initialFacing(island, frame, cell, id);
+  if (directional(id) && (cell !== selected || tool !== id)) facing = initialFacing(island, cell, id);
   $('message').hidden = true;
   select(cell, id);
 }
@@ -313,7 +297,6 @@ function commit(id: Tool, cell: number) {
   if (frame.scrap < toolCost(id, frame)) return notice('Not enough Scrap');
   if (isTower(id)) send({ type: 'build', cell, kind: id, ...(directional(id) ? { facing } : {}) });
   else if (id === 'base') send({ type: 'foundation', cell });
-  else send({ type: 'relic', relic: id, cell });
   $('message').hidden = true;
   select();
 }
@@ -323,7 +306,7 @@ function choose(id: Tool) {
     return;
   }
   const land = island.cells[selected];
-  if ((land === 'ready' || land === 'rough') && !gunAt(frame, selected) && !slotAt(frame, selected)) {
+  if ((land === 'ready' || land === 'rough') && !gunAt(frame, selected)) {
     target(id, selected);
   } else select(-1, id);
 }
@@ -331,15 +314,9 @@ function command(action: string) {
   if (action === 'shuffle') return start(fresh());
   if (!frame || busy) return;
   if (action === 'back') return back();
-  if (action === 'manual' || action === 'forge') return showDialog(action);
+  if (action === 'manual') return showDialog(action);
   if (action === 'retry') return start(island.seed);
   if (action === 'resume') return resume();
-  if (dialog.open && currentScreen === 'forge' && (action === 'forward' || action === 'previous')) {
-    bench = (bench + (action === 'forward' ? 1 : -1) + weapons.length) % weapons.length;
-    dialog.querySelector('[data-blueprint=range] small')!.textContent = desc('range', weapons[bench]);
-    $('blueprint').innerHTML = preview(linked, weapons[bench]);
-    return;
-  }
   if (dialog.open || done() || clock === 'paused') return;
   if (gesture.active) {
     // A fresh press may be retargeting. Never apply a command to the
@@ -369,7 +346,6 @@ function command(action: string) {
     update();
   }
   if (tools.includes(action as Tool)) return choose(action as Tool);
-  const r = slotAt(frame, selected);
   const tower = gunAt(frame, selected);
   if (action === 'confirm' && tool && selected >= 0) return commit(tool, selected);
   if (action === 'turn' || /^aim-[0-3]$/.test(action)) {
@@ -397,13 +373,7 @@ function command(action: string) {
       showDialog('menu');
       break;
     case 'new':
-      if (
-        clock === 'planning' &&
-        !frame.guns.length &&
-        !frame.foundations.length &&
-        Object.values(frame.relics).every((cell) => cell < 0)
-      )
-        start(fresh());
+      if (clock === 'planning' && !frame.guns.length && !frame.foundations.length) start(fresh());
       else {
         freeze();
         showDialog('new');
@@ -435,13 +405,6 @@ function command(action: string) {
       send({ type: 'sell', cell: selected });
       select();
       break;
-    case 'move':
-      if (r) select(-1, r);
-      break;
-    case 'return':
-      if (r) send({ type: 'relic', cell: -1, relic: r });
-      select();
-      break;
     case 'cancel':
       select();
       break;
@@ -449,14 +412,6 @@ function command(action: string) {
 }
 $('app').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button');
-  const r = b?.dataset.blueprint as Relic | undefined;
-  if (b && r) {
-    if (linked.has(r)) linked.delete(r);
-    else linked.add(r);
-    b.setAttribute('aria-pressed', String(linked.has(r)));
-    $('blueprint').innerHTML = preview(linked, weapons[bench]);
-    return;
-  }
   if (b && !b.disabled) {
     if (e.detail) b.blur();
     const action = b.dataset.act!;
@@ -526,7 +481,7 @@ function cancelGesture() {
   board.classList.remove('moving');
 }
 function clearSite() {
-  if (selected >= 0 && !gunAt(frame, selected) && !slotAt(frame, selected)) select(-1, tool);
+  if (selected >= 0 && !gunAt(frame, selected)) select(-1, tool);
 }
 function interrupt() {
   cancelGesture();

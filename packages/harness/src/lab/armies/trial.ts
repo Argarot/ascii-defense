@@ -1,12 +1,11 @@
 import { ENEMY, MAX_HP, START_SCRAP, TICK_HZ, WAVE_INCOME, WAVE_TICKS, type Population } from '@ascii-defense/engine';
 import { UNITS, advanceEnemies, offspring, recover, spawn, type Enemy } from '../../../../engine/src/crossing/foes';
 import { bounty, formation, type Schedule } from './formations';
-import { deploy, type Board, type Links, type Order } from './positions';
+import { deploy, type Board, type Order } from './positions';
 import { Volley } from './weapons';
 
 export interface Rules {
   schedule: Schedule;
-  links: Links;
   // Potential Scrap per wave. Zero retains the live kill rewards.
   purse: number;
   waves: number;
@@ -23,7 +22,7 @@ export interface Rules {
 
 export function trial(map: Board, population: Population, plan: Order[], rules: Rules) {
   const { island } = map;
-  const guns = deploy(map, plan, rules.links, rules.split, rules.twin);
+  const guns = deploy(map, plan, rules.split, rules.twin);
   const enemies: Enemy[] = [];
   const volley = new Volley(island.width, enemies, rules.ammo);
   const arrivals = Array.from({ length: rules.waves }, (_, w) => {

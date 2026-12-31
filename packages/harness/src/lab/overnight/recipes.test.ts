@@ -1,17 +1,17 @@
 import { expect, it } from 'vitest';
-import { TOWERS } from '@ascii-defense/engine';
 import { families } from '../forge/catalogue';
 import { cases, loads, recipes } from '../forge/parts';
 import { audit, exclusion, hosts, probe, type Host } from './recipes';
 
-it('enumerates actual paid hosts and the hand-proved blocked cells', () => {
-  const branches = Object.values(TOWERS).flatMap(t => t.branches);
-  expect(hosts).toHaveLength(families.length + branches.length);
+it('only audits unbranched families by default and excludes parked weapons', () => {
+  expect(hosts).toEqual(families.map(family => ({ family })));
+  expect(hosts.map(h => h.family)).not.toContain('frost');
+  expect(hosts.map(h => h.family)).not.toContain('missile');
   expect(new Set(hosts.map(h => JSON.stringify(h))).size).toBe(hosts.length);
   expect(recipes).toHaveLength(cases.length * loads.length);
   expect(hosts.flatMap(h => cases.filter(c => exclusion(h, c))
     .map(c => (h.branch ?? h.family) + '/' + c)).sort()).toEqual([
-    'gavel/near', 'hook/far', 'mine/far', 'press/far', 'siege/near', 'toll/grip', 'watch/near',
+    'gavel/near', 'hook/far', 'mine/far', 'press/far', 'toll/grip', 'watch/near',
   ]);
 });
 
@@ -24,15 +24,19 @@ it('compares Repeater Grip to one plain burst, including delayed effects', () =>
   expect(grip.plain).toBe(probe({ family: 'repeater' }, grip.scene, 'contact').remaining);
 });
 
-it('distinguishes a fixed blast from a travelling impact when checking Near', () => {
+it('checks Near against the real Mortar blast and follows unbranched shell impacts', () => {
   const scene = { column: 2, offset: -0.84 };
   const mortar: Host = { family: 'mortar' };
   expect(probe(mortar, scene, 'near', 'dust').activations).toBe(1);
   expect(probe({ ...mortar, branch: 'wide' }, scene, 'near', 'dust').activations).toBe(1);
   expect(probe({ ...mortar, branch: 'siege' }, scene, 'near', 'dust').activations).toBe(0);
-  const missile = probe({ family: 'missile', branch: 'warhead' },
-    { column: 1, path: 'in', offset: -2.75, kind: 'courser', rushing: true }, 'near', 'gas');
-  expect(missile.impact).toBe(89);
+  expect(exclusion({ ...mortar, branch: 'siege' }, 'near')).toBeTruthy();
+  const rows = audit([mortar]);
+  expect(rows.every(row => row.results.length === loads.length)).toBe(true);
+  for (const row of rows) {
+    if (!('scene' in row)) throw Error('Missing Mortar witness for ' + row.casing);
+    expect(row.scene.assistInFlight ?? false).toBe(row.casing === 'double');
+  }
 });
 
 it('pays for redirecting shield damage, even on a fully legal fit', () => {
@@ -55,14 +59,13 @@ it('separates identical direct hits from different kill propagation', () => {
   expect(probe(gun, { ...scene, gaps: [1.2] }, 'contact', 'fuse').cascades).toBe(1);
 });
 
-it('requires a second source of chill, even with Deep Chill or Relay', () => {
-  for (const host of hosts.filter(h => h.family === 'frost' || h.branch === 'relay')) {
-    const alone = probe(host, { column: 2 }, 'ice', 'pitch', 2);
-    expect(alone.volleys).toBe(2);
-    expect(alone.activations).toBe(0);
-    const assisted = probe(host, { column: 2, prepared: true }, 'ice', 'pitch');
-    expect(assisted.activations).toBe(1);
-  }
+it('requires a second source of chill even with Relay', () => {
+  const host: Host = { family: 'tesla', branch: 'relay' };
+  const alone = probe(host, { column: 2 }, 'ice', 'pitch', 2);
+  expect(alone.volleys).toBe(2);
+  expect(alone.activations).toBe(0);
+  const assisted = probe(host, { column: 2, prepared: true }, 'ice', 'pitch');
+  expect(assisted.activations).toBe(1);
 });
 
 it('reveals native actions superseded by the payload or vice versa', () => {
