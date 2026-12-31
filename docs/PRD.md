@@ -332,6 +332,15 @@ poison or chill the defence already applies. A marsh alone grants no poison.
 Compare investing directly in an active effect. Enemy-derived traits,
 weapon links and effects on the road are candidate delivery methods.
 
+**Direction for discovery.** Let generic starters handle the opening.
+Survival on ordinary reinforcements alone should become exceptional.
+Offer different changes across runs. A direction can emerge over several
+drafts. Allow informed choices to produce extraordinary combinations.
+Preserve difficult draws and the possibility of losing. The lead can
+replace any non-pillar rule in trials, including the economy, enemies,
+weapons, abilities, map size and terrain. Use the [four playable rosters](../studies/rosters/README.md)
+to judge which interactions deserve further work.
+
 **Isolated trial.** Omit fixed specialisations. Compare base attacks
 with the same weapons evolving through earned components. Start with a
 visible mechanical change, such as where a projectile goes after impact.

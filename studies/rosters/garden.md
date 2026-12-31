@@ -78,3 +78,24 @@ Run `node --test studies/rosters/garden.test.mjs` from the repository root.
 The seed 1 finale reproduces all 221 captured ticks in a fresh simulation
 and agrees with skipped playback. All frames of that finale were drawn in
 headless Chromium. Human readability and preferences remain untested.
+
+## Rematch with distance-dependent weather
+
+The named export `rematch` keeps every map, army, starter and draft. From wave 2
+on both roads, muddy narrows bring **spray** that halves hits up to 40 pixels
+away. Dry narrows spread **dust** that halves hits beyond 40 pixels. Measure
+from the firing socket or burst centre and round damage down. The opening
+forecast names the weather. The skiff displays its range during combat.
+
+The new rule of thumb starts by the mud. Favor reach, crossfire and opening
+darts in spray. Favor bite bursts and pollen in dust. Seed 4 in spray wins
+untouched with `haven lamp stilts puff fork lamp` and 85 cross-road darts
+in wave 6. Seed 19 in dust wins untouched with
+`haven pips puff pips pips lime`, six cross-road darts and 65 bursts.
+
+One pass over the same 32 tuning pairs gave 12 wins for the first card on
+the same start, 19 for the new rule and 20 for the original exploratory
+fixed list. Both starts still cleared wave 1 untouched on all maps. Plain
+never won. Weather reduced fixed-list wins from 31 to 20, but the list
+still narrowly beat informed play. The pilot offers no evidence that the
+new rule rewards reading the weather more than following a shopping list.

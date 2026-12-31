@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import mill from "./wildcard.mjs";
+import mill, { rematch } from "./wildcard.mjs";
 
 const seeds = Array.from({ length: 32 }, (_, i) => i + 1);
 const dry = [
@@ -106,6 +106,27 @@ test("Ordinary openings work, but five stacks of bearings fall behind", () => {
     const m = wave.frames[0].board.m;
     assert.equal(m.iBase, 7);
     assert.equal(m.pBase, 9);
+  }
+});
+
+test("The rematch teaches paired splash and preserves later shipments and offers", () => {
+  assert.equal(rematch.id, "wildcard2");
+  for (const seed of seeds) {
+    const a = mill.create(seed),
+      b = rematch.create(seed);
+    assert.deepEqual(a.offer([]).choices, b.offer([]).choices);
+    for (const { id } of b.offer([]).choices) {
+      const path = [id];
+      const opening = b.battle(path);
+      assert.equal(opening.spawned, 9);
+      assert.ok(opening.stats.splashes >= 12);
+      assert.ok(opening.kills >= 8 && opening.damage <= 2);
+      while (path.length < 6) {
+        assert.deepEqual(b.offer(path), a.offer(path));
+        path.push(mill.pick(path, a.offer(path)));
+        assert.deepEqual(b.battle(path), a.battle(path));
+      }
+    }
   }
 });
 

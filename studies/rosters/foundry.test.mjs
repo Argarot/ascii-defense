@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import mill from './foundry.mjs';
+import mill, { rematch } from './foundry.mjs';
 
 function plan(seed) {
   const g = mill.create(seed);
@@ -92,4 +92,49 @@ test('idle tongs and survivor feedback give a second route, and a late burst can
   assert.deepEqual(series(3), [1, 0, 1, 4, 4, 29]);
   assert.deepEqual(g.battle(path).stats, { catches: 23, hits: 43, ricochets: 0, relays: 0 });
   assert.deepEqual(plan(20).series().slice(0, 5), [4, 3, 1, 1, 3]);
+});
+
+test('Anchors preserves the deal and opening, then an intact Kite spends a grab without a shot', () => {
+  const original = mill.create(12);
+  const next = rematch.create(12);
+  const path = ['whip', 'plain', 'plain', 'plain'];
+  for (let wave = 0; wave < 6; wave++) {
+    const before = ['whip', 'plain', 'plain', 'plain', 'plain'].slice(0, wave);
+    assert.deepEqual(original.offer(before).choices, next.offer(before).choices);
+    if (wave < 3) {
+      const first = path.slice(0, wave + 1);
+      const { stats, ...result } = next.battle(first);
+      assert.equal(stats.escapes, 0);
+      const baseline = original.battle(first);
+      assert.deepEqual(
+        { ...result, stats },
+        { ...baseline, stats: { ...baseline.stats, escapes: 0 } },
+      );
+    }
+  }
+  const { frames, ...result } = next.battle(path, true);
+  assert.deepEqual({ ...result, frames: [] }, next.battle(path));
+  const previous = frames[176];
+  const tear = frames[177];
+  assert.equal(tear.stats.escapes, 1);
+  assert.equal(tear.stats.catches, previous.stats.catches);
+  const kite = tear.live.find((m) => m.kind === 3);
+  assert.equal(kite.hp, 1);
+  assert.equal(kite.x, tear.sparks.find((s) => s.type === 'escape').x - 100);
+  assert.equal(tear.wait[kite.lane], tear.cycle);
+  assert.equal(result.damage, 10);
+  assert.equal(original.battle(path).damage, 8);
+});
+
+test('the same last purchase can fail against anchors while rerouting wrecks still wins', () => {
+  const { path } = plan(19);
+  const next = rematch.create(19);
+  assert.equal(mill.create(19).battle(path).damage, 0);
+  const last = next.battle(path);
+  const replay = next.battle(path.with(5, 'relay'));
+  assert.equal(last.damage, 11);
+  assert.equal(replay.damage, 0);
+  assert.equal(replay.stats.relays, 18);
+  assert.equal(last.stats.escapes, 4);
+  assert.equal(replay.stats.escapes, last.stats.escapes);
 });

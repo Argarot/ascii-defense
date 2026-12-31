@@ -1,19 +1,24 @@
 # ASCII Defence · Handoff
 
-**Argarot/ascii-defense · Phase V · D136 · REL.0 · component-driven growth under discussion**
+**Argarot/ascii-defense · Phase V · D137 · REL.0 · four playable roster trials**
 [Agreement](../AGENTS.md) · [Workflow](design/workflow.md) · [Single roadmap](ROADMAP.md#the-next-session) · [Product](PRD.md) · [Play](https://argarot.github.io/ascii-defense/)
 
 ## Next session
 
 **First action.** Six of six rows are complete since the last
 [whole-game review](workflow/design-review.md). Review the current game
-with Daniil before expanding it. Bring the [playable Forge comparison](../studies/forge-screen/README.md)
-from `lab/forge-design-evidence` to that review. The lead owns the replay
-and the challenge to the result. Start on island 43 with Menders. Compare
-both purchases with Echo, Imprint and the drop skipped. Echo rescued a
-loss. Changing kill credit erased the switch. A voluntary pivot remains
-unproven. Keep this
-research local. No change to the ordinary game or permission to publish.
+with Daniil before expanding the ordinary game. Open the [four prototypes](https://argarot.github.io/ascii-defense/rosters/)
+and the [paired evidence](lab/rosters.md). Start with a fresh draw before
+showing the recorded solutions. Does the player recognise a useful
+combination by the second or third draft? Compare another draw on the
+same field. Keep the [early two-pad study](../studies/forge-screen/README.md)
+as evidence about kill credit only.
+
+**Authority.** D137 authorises invention across non-core systems. Daniil
+approved a GitHub PR, merge after checks and Pages delivery at `/rosters/`.
+Keep the sources, methods and concise results in the repo. The lead verifies
+the merged revision and uses the trial URL signed out. Check deployment
+status on resume. No roster has been chosen for the main game.
 
 For a request to develop, test or show a run, follow the
 [mechanic comparison](design/system-review.md#before-running-a-design-study).
@@ -27,7 +32,7 @@ turning back a near breach. A rare drop can earn a change of plan.
 A high win rate on a selected hand cannot establish a balance problem.
 
 **Open.** Daniil leans toward dropping permanent specialisations entirely.
-The lead should compare a base-only defence to one evolved through drops.
+The four trials compare ordinary reinforcements with earned changes.
 The lead can explore real reworks of any family in isolation. Require a
 new role before considering a return. The paid branches of the four retained families remain
 playable. Daniil decides on their replacement after the comparison.
@@ -58,7 +63,7 @@ remains unverified. Preserve edits. No private postmortem or chat is needed.
 | --- | --- |
 | This tree | Six weapons, eight paid branches, seven enemy roles and three armies. No relics, Forge preview or earned crafting loop. |
 | Removed | [#487](https://github.com/Argarot/ascii-defense/issues/487) and D136 retire all three relics. D134 parks Frost and Missile Rack. Archived art is separate. Check the game and the actual study inputs. |
-| Research | [D134–136](ROADMAP.md#decisions) govern eligibility. Compare unmodified attacks and earned components. Keep reintroduction studies separate. |
+| Research | [D134–137](ROADMAP.md#decisions) govern eligibility. Compare unmodified attacks and earned components. Keep reintroduction studies separate. |
 | Deferred | [#488](https://github.com/Argarot/ascii-defense/issues/488) is the missing detail step **between Fit and 2×**. Keep 3.25×. [Enemy art](design/enemy-art.md), [controls](design/build-one.md) and [speed](https://github.com/Argarot/ascii-defense/issues/441) remain separate. |
 
 ## How to continue

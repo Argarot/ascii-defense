@@ -137,8 +137,12 @@ function armies(seed) {
   });
 }
 function create(seed, deal = seed) {
+  return makeRun(seed, deal, false);
+}
+function makeRun(seed, deal, rematch) {
   const board = island(seed),
     waves = armies(seed);
+  const weather = board.mud === board.narrow ? 'Spray' : 'Dust';
   const roll = rng(deal, 'garden.parts');
   const drafts = [start.map(({ id, name, desc }) => ({ id, name, desc }))];
   for (let w = 1; w < 6; w++) {
@@ -151,16 +155,28 @@ function create(seed, deal = seed) {
     const w = path.length,
       { enemies, drays, sprats, north } = waves[w];
     const zone = (n) => (n === 3 ? 'outer' : 'inner');
-    const forecast = `${enemies.length - sprats - drays} Musslers, ${sprats} Sprats, ${drays} Drayshells. North ${north} / south ${enemies.length - north}. Roads have ${zone(board.narrow)} narrows and ${zone(board.mud)} mud.`;
+    const army = `${enemies.length - sprats - drays} Musslers, ${sprats} Sprats, ${drays} Drayshells. North ${north} / south ${enemies.length - north}.`;
+    const roads = `Roads have ${zone(board.narrow)} narrows and ${zone(board.mud)} mud.`;
+    const range = weather === 'Spray' ? 'at 40 px or closer' : 'beyond 40 px';
+    const forecast = rematch
+      ? `${army} ${roads} ${weather} from wave 2 halves hits ${range}.`
+      : `${army} ${roads}`;
     return { forecast, choices: drafts[w].map((c) => ({ ...c })) };
   }
   return {
     offer,
-    battle: (path, capture = false) => fight(board, waves[path.length - 1].enemies, path, capture),
+    battle: (path, capture = false) =>
+      fight(
+        board,
+        waves[path.length - 1].enemies,
+        path,
+        capture,
+        rematch && path.length > 1 ? weather : null,
+      ),
   };
 }
 
-function fight(board, army, path, capture) {
+function fight(board, army, path, capture, weather) {
   const sockets = board.sockets;
   const pots = start.find((s) => s.id === path[0]).pots.flatMap((i) => [i, i + N]);
   const rank = Object.fromEntries([...parts, plain].map((p) => [p.id, 0]));
@@ -208,8 +224,14 @@ function fight(board, army, path, capture) {
   }
   // Resolve a kill before germination. Any pollen chain sees its parent
   // victim already dead and every new comb sitting in its occupied socket.
-  function hit(e, amount) {
+  function hit(e, amount, origin) {
     if (e.hp <= 0) return;
+    // Weather compares the real impact distance for every source, including
+    // a burst at the eater's feet. Hits across the channel include its width.
+    if (weather && near(origin, e, 40 ** 2) === (weather === 'Spray')) {
+      amount = Math.floor(amount / 2);
+      effect('guard', e, e, 6);
+    }
     e.hp -= amount;
     e.hit = tick;
     if (e.hp > 0) return;
@@ -228,7 +250,7 @@ function fight(board, army, path, capture) {
   function burst(center, amount, radius, type) {
     effect(type, center, center, 9);
     stats.bursts++;
-    for (const e of alive) if (e.hp > 0 && near(center, e, radius ** 2)) hit(e, amount);
+    for (const e of alive) if (e.hp > 0 && near(center, e, radius ** 2)) hit(e, amount, center);
   }
   function shoot(k) {
     const s = sockets[k],
@@ -241,7 +263,7 @@ function fight(board, army, path, capture) {
         stats.crossfire++;
       }
       effect(comb.fresh && rank.lamp ? 'flash' : 'dart', s, e, 5);
-      hit(e, 2 + (comb.fresh ? 3 * rank.lamp : 0));
+      hit(e, 2 + (comb.fresh ? 3 * rank.lamp : 0), s);
       comb.ready = tick + 10;
       comb.fresh = false;
       if (--count < 1 || crop[k] !== comb) break;
@@ -262,6 +284,7 @@ function fight(board, army, path, capture) {
     frames.push({
       tick,
       board,
+      ...(weather ? { weather } : {}),
       pots,
       tide,
       wave: path.length,
@@ -376,6 +399,39 @@ function pick(path, { forecast, choices }) {
     pips: has('gum') || has('peat') ? 10 : 5,
     puff: has('runner') || has('lime') ? 9 : 4,
   };
+  return choices.reduce((a, b) => (score[a.id] >= score[b.id] ? a : b)).id;
+}
+function pickRematch(path, { forecast, choices }) {
+  if (!path.length) return forecast.includes('outer mud') ? 'reef' : 'haven';
+  const has = (id) => path.includes(id);
+  const [, sprats, drays] = forecast.match(/\d+/g).map(Number);
+  const score = forecast.includes('Spray')
+    ? {
+        stilts: 11,
+        lamp: 10,
+        fork: has('stilts') ? 12 : 5,
+        lime: drays > sprats ? 9 : 7,
+        runner: has('lime') ? 8 : 5,
+        peat: has('lamp') ? 8 : 7,
+        gum: has('stilts') ? 7 : 3,
+        pips: has('peat') ? 8 : 5,
+        puff: has('lime') ? 8 : 6,
+        flush: 4,
+        plain: 4,
+      }
+    : {
+        pips: 11,
+        puff: 10,
+        peat: 8,
+        lime: drays > sprats || has('puff') ? 9 : 6,
+        runner: has('puff') ? 9 : 5,
+        gum: has('pips') ? 8 : 4,
+        lamp: 6,
+        stilts: 3,
+        fork: 3,
+        flush: 5,
+        plain: 4,
+      };
   return choices.reduce((a, b) => (score[a.id] >= score[b.id] ? a : b)).id;
 }
 // The whole map is a character field. The two road centrelines are the same
@@ -519,6 +575,11 @@ function draw(ctx, f) {
   glyph('|_\\\\', bow + 8, deck - 7, '#75a59a', 11, false);
   glyph('\\\\___/', bow, deck, '#568483', 12, false);
   glyph('~    ~', bow + Math.round(3 * Math.cos(tick / 10)), deck + 5, '#21606b', 11, false);
+  if (f.weather) {
+    const spray = f.weather === 'Spray';
+    glyph(f.weather.toUpperCase(), bow, MID + 19, spray ? sky : honey, 12);
+    glyph(spray ? '1/2 <=40px' : '1/2 >40px', bow, MID + 33, cream, 11);
+  }
   const gateHot = f.fx.some((a) => a.type === 'leak');
   for (const lane of [0, 1]) {
     const y = roadY(board, lane, SEA);
@@ -556,6 +617,9 @@ function draw(ctx, f) {
         a.type === 'seed' ? honey : sky,
         12,
       );
+    } else if (a.type === 'guard') {
+      const spray = f.weather === 'Spray';
+      glyph(spray ? '~ ~' : ': :', a.x, a.y - bank(a.y) * (12 + 8 * t), spray ? sky : honey, 11);
     } else if (a.type === 'bite') {
       glyph('><', a.x, a.y - bank(a.y) * (13 + 10 * t), honey, 11);
     } else if (a.type === 'kill') {
@@ -642,7 +706,7 @@ const guide =
   'Travellers eat combs they cross. Fallen m Musslers on + mud and fast > Glass Sprats anywhere sow a comb in the nearest socket, searching left if full. ' +
   'D Drayshells heal 2 per bite, seal their grave (X) and cost 2 core HP. Others cost 1. Protect the lantern on the right.';
 
-export default {
+const orchard = {
   id: 'garden',
   title: 'The Walking Orchard',
   color: '#a7e980',
@@ -652,4 +716,16 @@ export default {
   create,
   pick,
   draw,
+};
+export default orchard;
+
+export const rematch = {
+  ...orchard,
+  id: 'garden2',
+  pitch: 'Read the narrows before you plant and choose where your hardest hits will land.',
+  guide:
+    'From wave 2, muddy narrows bring spray that halves hits within 40 pixels. Dry narrows bring dust that halves hits beyond 40 pixels. This affects both roads. Distances start at the firing socket or burst centre. Round down after halving. ' +
+    guide,
+  create: (seed, deal = seed) => makeRun(seed, deal, true),
+  pick: pickRematch,
 };

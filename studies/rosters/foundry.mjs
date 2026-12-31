@@ -101,6 +101,10 @@ const roster = {
 };
 
 function create(seed, deal = seed) {
+  return mill(seed, deal, false);
+}
+
+function mill(seed, deal, anchored) {
   const island = rng(seed, 'foundry.island');
   const army = rng(seed, 'foundry.convoys');
   const deck = rng(deal, 'foundry.fittings');
@@ -139,7 +143,8 @@ function create(seed, deal = seed) {
     train.sort((a, b) => a.at - b.at);
     const forecast =
       `N${north} S${size + kites - north} | ${count[0]} Nipper, ${count[1]} Needle, ${count[2]} Keel, ${kites} Kite. ` +
-      `${cut === 8 ? 'Narrow' : 'Wide'} cut ${(cut / 20).toFixed(1)}s. ${line === 510 ? 'Early' : 'Late'} bite ${line}/900.`;
+      `${cut === 8 ? 'Narrow' : 'Wide'} cut ${(cut / 20).toFixed(1)}s. ${line === 510 ? 'Early' : 'Late'} bite ${line}/900.` +
+      (anchored && kites ? ' Intact Kites shrug off the first catch.' : '');
     waves.push({ choices, train, forecast });
   }
   function offer(path) {
@@ -150,12 +155,12 @@ function create(seed, deal = seed) {
     if (!path.length || path.some((choice, i) => !waves[i]?.choices.some((c) => c.id === choice))) {
       throw Error('Unavailable Wreck Loom purchase');
     }
-    return resolve(path, waves[path.length - 1].train, cut, line, capture);
+    return resolve(path, waves[path.length - 1].train, cut, line, capture, anchored);
   }
   return { offer, battle };
 }
 
-function resolve(path, train, cut, line, capture) {
+function resolve(path, train, cut, line, capture, anchored) {
   const fit = new Set(path);
   const fitted = capture ? path.slice(1) : [];
   const whip = fit.has('whip');
@@ -166,6 +171,7 @@ function resolve(path, train, cut, line, capture) {
     (fit.has('split') ? 4 : 0) +
     (fit.has('brake') ? 5 : 0);
   const stats = { catches: 0, hits: 0, ricochets: 0, relays: 0 };
+  if (anchored) stats.escapes = 0;
   const frames = [];
   const live = [];
   const wait = [0, 0];
@@ -191,6 +197,13 @@ function resolve(path, train, cut, line, capture) {
   }
   function catchOne(m, source) {
     wait[source] = cycle;
+    if (anchored && m.kind === 3 && m.hp === 2) {
+      stats.escapes++;
+      flash('escape', m.lane, m.x, source);
+      m.hp--;
+      m.x -= 100;
+      return;
+    }
     stats.catches++;
     kills++;
     flash('catch', m.lane, m.x, source);
@@ -387,6 +400,8 @@ const labels = {
 
 function draw(ctx, f) {
   const { tick, cut, bite, whip, wait, sparks, fitted } = f;
+  const anchor = '#efaeff';
+  const anchored = f.stats.escapes !== undefined;
   const channel = cut === 8 ? 7 : 10;
   const at = (x) => Math.round(9 + (x * 84) / 900);
   const rail = (lane, x) => 24 + (lane ? channel : -channel) + Math.round((x - 51) / 40);
@@ -483,6 +498,16 @@ function draw(ctx, f) {
     put(x - 2, 25, '.~====~.', '#275067');
   }
   put(7, 24, cut === 8 ? ' NARROW CUT  0.4s ' : ' WIDE CUT  0.9s ', '#7ab5c8', '#102535');
+  if (anchored && f.wave >= 4) {
+    const torn = sparks.some((s) => s.type === 'escape');
+    put(
+      59,
+      24,
+      torn ? ' # ANCHOR TORN # ' : ` # EMPTY GRABS ${f.stats.escapes} `,
+      torn ? snow : anchor,
+      torn ? '#803362' : ink,
+    );
+  }
 
   // Two feeds terminate at a shared incandescent heart.
   for (let y = rail(0, 95); y <= rail(1, 95); y++) {
@@ -508,8 +533,10 @@ function draw(ctx, f) {
     const dir = lane ? 1 : -1;
     const y = rail(lane, left);
     const mouth = y + 5 * dir;
-    const active = sparks.find((s) => s.type === 'catch' && s.source === lane);
-    const tint = active ? snow : wait[lane] ? '#4cb0bb' : aqua;
+    const active = sparks.find(
+      (s) => (s.type === 'catch' || s.type === 'escape') && s.source === lane,
+    );
+    const tint = active?.type === 'escape' ? anchor : active ? snow : wait[lane] ? '#4cb0bb' : aqua;
     const shell = '#123d4b';
     const rotor = '|/-\\'[Math.floor(tick / (wait[lane] ? 2 : 6)) % 4];
     const power = Math.round(9 * (1 - wait[lane] / f.cycle));
@@ -553,7 +580,8 @@ function draw(ctx, f) {
       stamp(x, y, gait ? '[O]>' : '[o]>', '#fff4dc', bg);
     } else {
       stamp(x, y - 1, m.boost ? '\\^/' : '/A\\', m.boost ? snow : gold, bg);
-      stamp(x, y, hurt ? 'v>' : 'v=>', orange, bg);
+      if (anchored && !hurt) stamp(x, y, '#=>', anchor, '#4d2142');
+      else stamp(x, y, hurt ? 'v>' : 'v=>', orange, bg);
       if (m.boost) put(x - 5, y, '~~~', gold);
     }
   }
@@ -576,7 +604,14 @@ function draw(ctx, f) {
     const x = at(spark.x);
     const y = rail(spark.lane, x);
     const radius = age < 2 ? 1 : age < 4 ? 2 : 3;
-    const hue = spark.type === 'catch' ? aqua : spark.type === 'leak' ? red : gold;
+    const hue =
+      spark.type === 'escape'
+        ? anchor
+        : spark.type === 'catch'
+          ? aqua
+          : spark.type === 'leak'
+            ? red
+            : gold;
     if (age < 3)
       stamp(x, y, spark.type === 'catch' ? '{*}' : '-*+', age ? snow : ink, age === 0 ? hue : ink);
     if (spark.type === 'hit' && age < 4) {
@@ -585,6 +620,7 @@ function draw(ctx, f) {
       put(x, y - radius, '*', snow);
       put(x, y + radius, '*', orange);
     }
+    if (spark.type === 'escape') stamp(x, y, age < 3 ? '#!#' : '<#>', anchor, ink);
     for (const side of [-1, 1]) {
       put(x + side * radius, y - radius, age > 3 ? '.' : side > 0 ? '/' : '\\', hue);
       put(x + side * radius, y + radius, age > 3 ? "'" : side > 0 ? '\\' : '/', hue);
@@ -616,3 +652,17 @@ function draw(ctx, f) {
   ctx.restore();
 }
 export default { id, title, pitch, guide, color, roster, create, draw, pick };
+
+export const rematch = {
+  id: 'foundry2',
+  title: 'Wreck Loom / Anchors',
+  pitch: 'Break the anchor with a shell before the Kite wastes a jaw cycle.',
+  color,
+  guide:
+    guide +
+    '\nFrom wave four, # marks an anchored Kite. The first grab tears off the anchor and knocks the Kite back 100 units with one hull left. The jaw reloads empty. Hit it with a shell first to break the anchor.',
+  roster,
+  create: (seed, deal = seed) => mill(seed, deal, true),
+  draw,
+  pick,
+};

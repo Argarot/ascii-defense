@@ -113,3 +113,21 @@ Replay regressions run with
 `node --test studies/rosters/foundry.test.mjs` from the repository root.
 The combat model is frozen for the independent comparison. Human
 recognition of the catch boost and crossed shells still needs observation.
+
+## Challenger · Wreck Loom / Anchors
+
+The `foundry2` trial changes one rule. From wave four, a Kite at full hull
+anchors itself to the rail. A grab tears it loose and knocks it back 100
+units with one hull left. The jaw reloads empty. A prior shell hit breaks
+the anchor. The same map, waves, deals and buying rule carry over.
+
+On the same 32 pilot seeds the informed rule won 18 runs. Plain won none
+with either starter. The fixed list won 13 with each starter. This is a
+pilot comparison and does not establish how often speed alone wins on
+unseen maps.
+
+Compare `foundry2.19.19.122442` with `foundry2.19.19.122441`. Both enter
+wave six with four HP and waste four grabs. Saw table lets 11 damage
+through. Salvage line recycles 18 wrecks and takes zero damage. For a
+win without recycling, try `foundry2.9.9.221321` and take Long tongs,
+Overwinder, Hot mandrel, Saw table and Slip clutch.

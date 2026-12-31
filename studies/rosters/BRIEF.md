@@ -91,3 +91,21 @@ Count keeping all ten HP as a strict clean run, a proxy for power only.
    foresight its own table. No extrapolation to player preferences.
 5. Stop after these contrasts. Do not tune on the held-out outcomes.
    Correct implementation bugs with a logged retest if needed.
+
+## Second, separate challenge
+
+After reading the first panel, keep those rules and results playable. Try
+one revision each for the automatic Orchard shopping list, the Loom's
+plain wins and a lethal Mill opening. Tidewire remains unchanged. No
+optimisation on the measured maps. Each designer can use the original
+pilots to build their challenger.
+
+Before evaluating, train a new blind order on each revised pilot, then
+freeze it. Run both editions on 24 fresh maps 3001–3024 crossed with
+12 fresh draws 4001–4012. Preserve the road and offers on each pair.
+Score informed, old blind list, newly trained blind list and every
+plain opening. Compare the same informed purchases in both directions
+to separate the effects of changed tactics and rules when possible.
+Stop at one revision. Report regressions. Compare opening survival,
+unmodified wins, informed build success and resistance to fixed buying.
+Keep a variant experimental if it simply kills more builds indiscriminately.

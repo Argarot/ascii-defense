@@ -1,0 +1,454 @@
+{
+  "garden": {
+    "informed": {
+      "wins": 79,
+      "clean": 67,
+      "meanCore": 5.6875,
+      "wonOnlyByInformed": 0,
+      "lostOnlyByInformed": 0
+    },
+    "first": {
+      "wins": 73,
+      "clean": 52,
+      "meanCore": 5,
+      "wonOnlyByInformed": 23,
+      "lostOnlyByInformed": 17
+    },
+    "fixed": {
+      "wins": 112,
+      "clean": 99,
+      "meanCore": 8.546875,
+      "wonOnlyByInformed": 1,
+      "lostOnlyByInformed": 34
+    },
+    "n": 128,
+    "openings": 256,
+    "deadAtStart": 0,
+    "plainAny": 0,
+    "survivePlainByWave": [
+      128,
+      128,
+      112,
+      8,
+      0,
+      0
+    ],
+    "dependsOnTwo": 26,
+    "mixedMaps": 16,
+    "mixedDeals": 6,
+    "flag": true,
+    "example": {
+      "informed": {
+        "code": "garden.1001.2008.133313",
+        "win": true,
+        "hp": 10,
+        "wave": 6
+      },
+      "first": {
+        "code": "garden.1001.2008.1111",
+        "win": false,
+        "hp": 0,
+        "wave": 4
+      },
+      "fixed": {
+        "code": "garden.1001.2008.133123",
+        "win": true,
+        "hp": 10,
+        "wave": 6
+      },
+      "loss": {
+        "code": "garden.1001.2002.1313",
+        "win": false,
+        "hp": 0,
+        "wave": 4
+      },
+      "counter": {
+        "code": "garden.1001.2002.121223",
+        "win": true,
+        "hp": 10,
+        "wave": 6
+      },
+      "redraw": {
+        "code": "garden.1001.2002.1313",
+        "win": false,
+        "hp": 0,
+        "wave": 4
+      },
+      "dependent": [
+        {
+          "wave": 3,
+          "id": "lamp",
+          "code": "garden.1001.2008.13431",
+          "win": false,
+          "hp": 0,
+          "lastWave": 5
+        },
+        {
+          "wave": 4,
+          "id": "lime",
+          "code": "garden.1001.2008.133413",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        },
+        {
+          "wave": 5,
+          "id": "runner",
+          "code": "garden.1001.2008.133343",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        },
+        {
+          "wave": 6,
+          "id": "puff",
+          "code": "garden.1001.2008.133314",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        }
+      ]
+    }
+  },
+  "circuit": {
+    "informed": {
+      "wins": 65,
+      "clean": 7,
+      "meanCore": 2.90625,
+      "wonOnlyByInformed": 0,
+      "lostOnlyByInformed": 0
+    },
+    "first": {
+      "wins": 10,
+      "clean": 1,
+      "meanCore": 0.3984375,
+      "wonOnlyByInformed": 59,
+      "lostOnlyByInformed": 4
+    },
+    "fixed": {
+      "wins": 44,
+      "clean": 2,
+      "meanCore": 1.609375,
+      "wonOnlyByInformed": 39,
+      "lostOnlyByInformed": 18
+    },
+    "n": 128,
+    "openings": 384,
+    "deadAtStart": 0,
+    "plainAny": 0,
+    "survivePlainByWave": [
+      128,
+      128,
+      128,
+      80,
+      16,
+      0
+    ],
+    "dependsOnTwo": 45,
+    "mixedMaps": 16,
+    "mixedDeals": 6,
+    "flag": false,
+    "example": {
+      "informed": {
+        "code": "circuit.1014.2006.333333",
+        "win": true,
+        "hp": 3,
+        "wave": 6
+      },
+      "first": {
+        "code": "circuit.1014.2006.3111",
+        "win": false,
+        "hp": 0,
+        "wave": 4
+      },
+      "fixed": {
+        "code": "circuit.1014.2006.112313",
+        "win": false,
+        "hp": 0,
+        "wave": 6
+      },
+      "loss": {
+        "code": "circuit.1001.2007.2323",
+        "win": false,
+        "hp": 0,
+        "wave": 4
+      },
+      "counter": {
+        "code": "circuit.1001.2007.131131",
+        "win": true,
+        "hp": 2,
+        "wave": 6
+      },
+      "redraw": {
+        "code": "circuit.1014.2001.3121",
+        "win": false,
+        "hp": 0,
+        "wave": 4
+      },
+      "dependent": [
+        {
+          "wave": 2,
+          "id": "split",
+          "code": "circuit.1014.2006.343333",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        },
+        {
+          "wave": 3,
+          "id": "gain",
+          "code": "circuit.1014.2006.3343",
+          "win": false,
+          "hp": 0,
+          "lastWave": 4
+        },
+        {
+          "wave": 4,
+          "id": "reach",
+          "code": "circuit.1014.2006.333433",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        },
+        {
+          "wave": 5,
+          "id": "ground",
+          "code": "circuit.1014.2006.333343",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        },
+        {
+          "wave": 6,
+          "id": "fork",
+          "code": "circuit.1014.2006.333334",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        }
+      ]
+    }
+  },
+  "foundry": {
+    "informed": {
+      "wins": 82,
+      "clean": 11,
+      "meanCore": 3.9375,
+      "wonOnlyByInformed": 0,
+      "lostOnlyByInformed": 0
+    },
+    "first": {
+      "wins": 35,
+      "clean": 6,
+      "meanCore": 1.3828125,
+      "wonOnlyByInformed": 52,
+      "lostOnlyByInformed": 5
+    },
+    "fixed": {
+      "wins": 67,
+      "clean": 12,
+      "meanCore": 3.171875,
+      "wonOnlyByInformed": 29,
+      "lostOnlyByInformed": 14
+    },
+    "n": 128,
+    "openings": 256,
+    "deadAtStart": 0,
+    "plainAny": 24,
+    "survivePlainByWave": [
+      128,
+      128,
+      112,
+      88,
+      48,
+      24
+    ],
+    "dependsOnTwo": 32,
+    "mixedMaps": 12,
+    "mixedDeals": 8,
+    "flag": false,
+    "example": {
+      "informed": {
+        "code": "foundry.1015.2007.222311",
+        "win": true,
+        "hp": 1,
+        "wave": 6
+      },
+      "first": {
+        "code": "foundry.1015.2007.211",
+        "win": false,
+        "hp": 0,
+        "wave": 3
+      },
+      "fixed": {
+        "code": "foundry.1015.2007.132",
+        "win": false,
+        "hp": 0,
+        "wave": 3
+      },
+      "loss": {
+        "code": "foundry.1002.2008.221233",
+        "win": false,
+        "hp": 0,
+        "wave": 6
+      },
+      "counter": {
+        "code": "foundry.1002.2008.111233",
+        "win": true,
+        "hp": 3,
+        "wave": 6
+      },
+      "redraw": {
+        "code": "foundry.1015.2002.22322",
+        "win": false,
+        "hp": 0,
+        "wave": 5
+      },
+      "dependent": [
+        {
+          "wave": 2,
+          "id": "split",
+          "code": "foundry.1015.2007.242",
+          "win": false,
+          "hp": 0,
+          "lastWave": 3
+        },
+        {
+          "wave": 3,
+          "id": "mold",
+          "code": "foundry.1015.2007.224",
+          "win": false,
+          "hp": 0,
+          "lastWave": 3
+        },
+        {
+          "wave": 4,
+          "id": "drive",
+          "code": "foundry.1015.2007.2224",
+          "win": false,
+          "hp": 0,
+          "lastWave": 4
+        },
+        {
+          "wave": 5,
+          "id": "spool",
+          "code": "foundry.1015.2007.22234",
+          "win": false,
+          "hp": 0,
+          "lastWave": 5
+        }
+      ]
+    }
+  },
+  "wildcard": {
+    "informed": {
+      "wins": 91,
+      "clean": 42,
+      "meanCore": 5.578125,
+      "wonOnlyByInformed": 0,
+      "lostOnlyByInformed": 0
+    },
+    "first": {
+      "wins": 0,
+      "clean": 0,
+      "meanCore": 0,
+      "wonOnlyByInformed": 91,
+      "lostOnlyByInformed": 0
+    },
+    "fixed": {
+      "wins": 42,
+      "clean": 12,
+      "meanCore": 2.3984375,
+      "wonOnlyByInformed": 56,
+      "lostOnlyByInformed": 7
+    },
+    "n": 128,
+    "openings": 256,
+    "deadAtStart": 16,
+    "plainAny": 0,
+    "survivePlainByWave": [
+      128,
+      128,
+      128,
+      80,
+      0,
+      0
+    ],
+    "dependsOnTwo": 30,
+    "mixedMaps": 15,
+    "mixedDeals": 8,
+    "flag": false,
+    "example": {
+      "informed": {
+        "code": "wildcard.1010.2005.113131",
+        "win": true,
+        "hp": 6,
+        "wave": 6
+      },
+      "first": {
+        "code": "wildcard.1010.2005.11111",
+        "win": false,
+        "hp": 0,
+        "wave": 5
+      },
+      "fixed": {
+        "code": "wildcard.1010.2005.123414",
+        "win": false,
+        "hp": 0,
+        "wave": 6
+      },
+      "loss": {
+        "code": "wildcard.1001.2002.13234",
+        "win": false,
+        "hp": 0,
+        "wave": 5
+      },
+      "counter": {
+        "code": "wildcard.1001.2002.122413",
+        "win": true,
+        "hp": 10,
+        "wave": 6
+      },
+      "redraw": {
+        "code": "wildcard.1010.2007.1322",
+        "win": false,
+        "hp": 0,
+        "wave": 4
+      },
+      "dependent": [
+        {
+          "wave": 3,
+          "id": "mimeo",
+          "code": "wildcard.1010.2005.11413",
+          "win": false,
+          "hp": 0,
+          "lastWave": 5
+        },
+        {
+          "wave": 4,
+          "id": "multiply",
+          "code": "wildcard.1010.2005.11343",
+          "win": false,
+          "hp": 0,
+          "lastWave": 5
+        },
+        {
+          "wave": 5,
+          "id": "burst",
+          "code": "wildcard.1010.2005.113141",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        },
+        {
+          "wave": 6,
+          "id": "blow",
+          "code": "wildcard.1010.2005.113134",
+          "win": false,
+          "hp": 0,
+          "lastWave": 6
+        }
+      ]
+    }
+  }
+}

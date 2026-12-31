@@ -1,0 +1,154 @@
+{
+  "garden": {
+    "informed": {
+      "code": "garden.1001.2008.133313",
+      "win": true,
+      "hp": 10,
+      "wave": 6
+    },
+    "first": {
+      "code": "garden.1001.2008.1111",
+      "win": false,
+      "hp": 0,
+      "wave": 4
+    },
+    "fixed": {
+      "code": "garden.1001.2008.133123",
+      "win": true,
+      "hp": 10,
+      "wave": 6
+    },
+    "loss": {
+      "code": "garden.1001.2002.1313",
+      "win": false,
+      "hp": 0,
+      "wave": 4
+    },
+    "counter": {
+      "code": "garden.1001.2002.121223",
+      "win": true,
+      "hp": 10,
+      "wave": 6
+    },
+    "redraw": {
+      "code": "garden.1001.2002.1313",
+      "win": false,
+      "hp": 0,
+      "wave": 4
+    }
+  },
+  "circuit": {
+    "informed": {
+      "code": "circuit.1014.2006.333333",
+      "win": true,
+      "hp": 3,
+      "wave": 6
+    },
+    "first": {
+      "code": "circuit.1014.2006.3111",
+      "win": false,
+      "hp": 0,
+      "wave": 4
+    },
+    "fixed": {
+      "code": "circuit.1014.2006.112313",
+      "win": false,
+      "hp": 0,
+      "wave": 6
+    },
+    "loss": {
+      "code": "circuit.1001.2007.2323",
+      "win": false,
+      "hp": 0,
+      "wave": 4
+    },
+    "counter": {
+      "code": "circuit.1001.2007.131131",
+      "win": true,
+      "hp": 2,
+      "wave": 6
+    },
+    "redraw": {
+      "code": "circuit.1014.2001.3121",
+      "win": false,
+      "hp": 0,
+      "wave": 4
+    }
+  },
+  "foundry": {
+    "informed": {
+      "code": "foundry.1015.2007.222311",
+      "win": true,
+      "hp": 1,
+      "wave": 6
+    },
+    "first": {
+      "code": "foundry.1015.2007.211",
+      "win": false,
+      "hp": 0,
+      "wave": 3
+    },
+    "fixed": {
+      "code": "foundry.1015.2007.132",
+      "win": false,
+      "hp": 0,
+      "wave": 3
+    },
+    "loss": {
+      "code": "foundry.1002.2008.221233",
+      "win": false,
+      "hp": 0,
+      "wave": 6
+    },
+    "counter": {
+      "code": "foundry.1002.2008.111233",
+      "win": true,
+      "hp": 3,
+      "wave": 6
+    },
+    "redraw": {
+      "code": "foundry.1015.2002.22322",
+      "win": false,
+      "hp": 0,
+      "wave": 5
+    }
+  },
+  "wildcard": {
+    "informed": {
+      "code": "wildcard.1010.2005.113131",
+      "win": true,
+      "hp": 6,
+      "wave": 6
+    },
+    "first": {
+      "code": "wildcard.1010.2005.11111",
+      "win": false,
+      "hp": 0,
+      "wave": 5
+    },
+    "fixed": {
+      "code": "wildcard.1010.2005.123414",
+      "win": false,
+      "hp": 0,
+      "wave": 6
+    },
+    "loss": {
+      "code": "wildcard.1001.2002.13234",
+      "win": false,
+      "hp": 0,
+      "wave": 5
+    },
+    "counter": {
+      "code": "wildcard.1001.2002.122413",
+      "win": true,
+      "hp": 10,
+      "wave": 6
+    },
+    "redraw": {
+      "code": "wildcard.1010.2007.1322",
+      "win": false,
+      "hp": 0,
+      "wave": 4
+    }
+  }
+}

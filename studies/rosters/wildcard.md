@@ -96,3 +96,14 @@ forecast rule survived with one HP.
 
 Run `node --test studies/rosters/wildcard.test.mjs` at the project root
 to reproduce the pilot comparisons and replay checks.
+
+## Rematch opening
+
+The separate `wildcard2` export named `rematch` replaces the first
+shipment only. Two lone 28 HP sorts show the full direct hit sequence.
+Three pairs of 30 HP quotes need each other's splash to finish the job.
+A 25 HP scout closes the issue, using the first local wax seal or iron
+folio in the original shipment if present. Both starters survived all 32
+pilot maps, with up to two HP lost. The change limits exposure to the
+hazards. It can cost more HP on maps where the original wave was easy.
+The combat rules, offers and later shipments are unchanged.

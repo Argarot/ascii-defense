@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import game from './garden.mjs';
+import game, { rematch } from './garden.mjs';
 
 const orchard = ['reef', 'lamp', 'stilts', 'lime', 'puff', 'lamp'];
-function play(seed, policy) {
-  const run = game.create(seed);
+function play(seed, policy, model = game) {
+  const run = model.create(seed);
   const path = [],
     damage = [];
   let hp = 10;
@@ -130,4 +130,60 @@ test('Pilot compares matched offers and includes the blind counterexample', () =
     [32, 26, 23],
     [32, 31, 29],
   ]);
+});
+
+test('The rematch keeps the same offers and calm opening on all tuning maps', () => {
+  assert.equal(rematch.id, 'garden2');
+  for (let seed = 1; seed <= 32; seed++) {
+    const base = game.create(seed),
+      second = rematch.create(seed),
+      path = [];
+    for (const start of ['reef', 'haven']) {
+      assert.deepEqual(base.battle([start]), second.battle([start]));
+    }
+    while (path.length < 6) {
+      const now = second.offer(path);
+      assert.deepEqual(now.choices, base.offer(path).choices);
+      assert.ok(now.forecast.length <= 150);
+      const id = rematch.pick(path, now);
+      assert.ok(now.choices.some((c) => c.id === id));
+      path.push(id);
+    }
+  }
+});
+
+test('The same long shot at a fresh Mussler loses damage in dust only', () => {
+  for (const [seed, weather, remaining] of [
+    [4, 'Spray', 7],
+    [19, 'Dust', 8],
+  ]) {
+    const run = rematch.create(seed),
+      path = ['reef', 'plain'];
+    assert.ok(run.offer([]).forecast.includes(weather));
+    const replay = run.battle(path, true);
+    assert.deepEqual({ ...replay, frames: [] }, run.battle(path));
+    const first = replay.frames.find((f) => f.fx.some((a) => a.type === 'dart'));
+    const dart = first.fx.find((a) => a.type === 'dart');
+    assert.ok(Math.hypot(dart.x - dart.u, dart.y - dart.v) > 40);
+    assert.equal(first.alive[0].max, 9);
+    assert.equal(first.alive[0].hp, remaining);
+    assert.equal(
+      first.fx.some((a) => a.type === 'guard'),
+      weather === 'Dust',
+    );
+    assert.ok(replay.frames.some((f) => f.fx.some((a) => a.type === 'guard')));
+  }
+});
+
+test('The rematch still allows perfect wins from crossfire and bite bursts', () => {
+  for (const [seed, shots, bursts] of [
+    [4, 85, 35],
+    [19, 6, 65],
+  ]) {
+    const run = play(seed, rematch.pick, rematch);
+    assert.equal(run.hp, 10);
+    const { stats } = rematch.create(seed).battle(run.path);
+    assert.equal(stats.crossfire, shots);
+    assert.equal(stats.bursts, bursts);
+  }
 });

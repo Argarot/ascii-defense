@@ -417,10 +417,33 @@ function resolve(map, cargo, path, capture) {
 }
 
 function create(seed, deal = seed) {
+  return issueRun(seed, deal, false);
+}
+
+// Both layouts do 28 direct damage to a sort. Each quote needs two
+// splashes as well. The two halves of a pair stay 42 px apart on a
+// straight, within the 66 px splash of the other's platen hits.
+function proofRun(original) {
+  const cargo = [
+    { k: 0, hp: 28, t: 0 },
+    { k: 0, hp: 28, t: 18 },
+  ];
+  for (const t of [36, 54, 72]) {
+    cargo.push({ k: 3, hp: 30, t }, { k: 3, hp: 30, t: t + 3 });
+  }
+  // Let one local hazard test the layout after the demonstration.
+  const scout = original.find((u) => u.k === 1 || u.k === 2);
+  cargo.push({ k: scout?.k ?? 0, hp: 25, t: 98 });
+  return cargo;
+}
+
+function issueRun(seed, deal, proof) {
   const map = geography(seed);
   const army = rng(seed, "mill sort");
   const depot = shuffled([...stock], rng(deal, "mill post"));
   const waves = Array.from({ length: 6 }, (_, r) => shipment(army, r));
+  // Draw the entire original manifest before swapping the first issue.
+  if (proof) waves[0] = proofRun(waves[0]);
   const pairs = linksAcross(map)
     .flatMap((other, i) =>
       other > i ? [map.road[i] + "-" + map.road[other]] : [],
@@ -512,7 +535,7 @@ const guide = [
   "A small letter copies a gate after the local one. + adds damage. x adds strikes. Pins and drum each add one strike. A spring can repeat each dry strike. The drum reads gate order, including copies, ignoring bends without binders.",
   '& Orphan sort walks. " Twin quotes come in close pairs. % Wax seals sprint and shed all ink at both bends. # Iron folios resist 3 on each dry P hit. A folio costs 2 core HP, others cost 1.',
 ].join("\n");
-export default {
+const mill = {
   id: "wildcard",
   title: "The Misprint Mill",
   color: "#69e1df",
@@ -523,6 +546,19 @@ export default {
   create,
   draw,
   pick,
+};
+export default mill;
+
+export const rematch = {
+  ...mill,
+  id: "wildcard2",
+  title: "Misprint Mill II",
+  guide:
+    "Watch two lone sorts take all 28 direct damage. The 30 HP quotes need splash from each other. A final scout tests the layout.\n" +
+    guide,
+  create(seed, deal = seed) {
+    return issueRun(seed, deal, true);
+  },
 };
 
 // Paper roads amid little typeset islands. Static shoreline work belongs
