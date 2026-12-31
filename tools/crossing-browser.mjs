@@ -358,10 +358,16 @@ try {
     assert.equal(await page.locator('dialog[open]').count(),0);
     await click('cancel');
   }
+  // A Laser pointed west from the central test pad hits nothing. Give
+  // it a real firing lane so the Core survives to collect wave income.
+  const laserSite = sample.cells.findIndex((terrain, cell) => terrain === 'ready' &&
+    cell % sample.width >= 4 && [1, 2, 3, 4].every(d => sample.routes.some(road => road.includes(cell - d))));
+  assert(laserSite >= 0, 'Need a west-facing straight on island 1');
   for (const kind of PLAYABLE_TOWERS) {
     const { cost, directional: fixed, branches } = TOWERS[kind];
     const branch = branches[0]?.id;
-    await select(site);
+    const pad = kind === 'laser' ? laserSite : site;
+    await select(pad);
     await click(kind);
     // Check the real worker and the same inspector players use.
     if(fixed) {
@@ -382,7 +388,7 @@ try {
       await page.waitForFunction(() => globalThis.__crossing.frame.foundations.length === 1);
     }
     const balance = (await state()).scrap;
-    await select(site);
+    await select(pad);
     if (fixed) {
       assert.equal((await state()).guns[0].facing,1);
       await click('aim-2');
