@@ -75,8 +75,7 @@ function updatePose({ body, route, progress }: Enemy, width: number): void {
   if (body.kind === 'hinge') body.open = onBend(route, progress);
 }
 
-/** The victim owns the cooldown, so overlapping jets and Overclock cannot
- * hold even the slowest movable enemy under Deep Chill in place. */
+/** The victim owns the cooldown so overlapping jets cannot pin it in place. */
 export function pushBack(enemy: Enemy, tick: number, width: number): void {
   const { kind, hp } = enemy.body;
   if (hp <= 0 || kind === 'heavy' || kind === 'carrier' || tick < enemy.bracedUntil) return;

@@ -1,7 +1,6 @@
 import { TICK_HZ as HZ } from '@ascii-defense/engine';
 import { GW, GH, mix } from '../../glyphs';
 import { depth, rise } from '../../projection';
-import { artifact, network, pins, jewels } from './relics';
 import { printRelief } from '../characters/relief';
 import { model, sweep } from './models';
 import { volley, lerp } from './volley';
@@ -139,17 +138,7 @@ export function renderField(view, land, state) {
     time = state.seconds ?? tick / HZ;
   const fx = brushes(state.world, d);
   const weapons = [];
-  const focus = state.focus;
-  network(fx, land, frame, focus, time);
-  for (const k of jewels) {
-    const site = land.sites[frame.relics[k]];
-    if (!site) continue;
-    const [x, y] = fx.screen([site.x, site.y, site.z]);
-    if (outside(x, y)) continue;
-    shadow(fx, [round(x), round(y)], {});
-    const image = artifact(k, time, d);
-    weapons.push({ x, y, image, order: depth(site.x, site.y, site.z) });
-  }
+  state.decorate?.({ fx, land, frame, focus: state.focus, time, outside, shadow, weapons });
   for (const gun of frame.guns) {
     const s = land.sites[gun.cell];
     if (gun.kind === 'frost') frostAura(fx, [s.x, s.y, s.z], gun.range, time, gun.branch);
@@ -158,7 +147,6 @@ export function renderField(view, land, state) {
     const { angle, kick, charge = gun.charged ? 1 : 0 } = live
       ? state.aim(gun, tick, turn)
       : { angle: gun.facing === undefined ? sweep(gun.kind, time) : gun.angle, kick: 0 };
-    pins(fx, s, gun, focus);
     shadow(fx, [round(x), round(y)], gun);
     const image = model(gun.kind, gun.branch, style, angle, kick, time, d, charge);
     weapons.push({ x, y, image, order: depth(s.x, s.y, s.z) });

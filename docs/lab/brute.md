@@ -1,5 +1,9 @@
 # Can one fixed shopping list beat every army?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 **Tesla → Cannon → Frost (TCF)** won 1,014 of 1,024 fresh natural
 matchups on game revision `6d37d5c`. Check funds every two game seconds
 from tick zero. Place each tower where it covers the most road centres

@@ -1,6 +1,6 @@
 /** Run from the repository root. See docs/lab/removal.md.
- * run --train=4 --test=8 --start=821000 [--cap=420] [--links] [--jobs=2] [--out=...]
- * report <file> [--drop=frost,pump,upgrades]
+ * run --train=4 --test=8 --start=821000 [--cap=420] [--jobs=2] [--out=...]
+ * report <file> [--drop=pump,upgrades]
  */
 import { buildSync } from 'esbuild';
 import { execFile } from 'node:child_process';
@@ -28,10 +28,10 @@ if (!isMainThread) {
     train: { type: 'string', default: '4' }, test: { type: 'string', default: '8' },
     start: { type: 'string', default: '821000' }, cap: { type: 'string' },
     out: { type: 'string', default: 'node_modules/.cache/lab/removal.json' },
-    links: { type: 'boolean', default: false }, jobs: { type: 'string', default: '2' },
+    jobs: { type: 'string', default: '2' },
   } });
   const settings = { start: +values.start, train: +values.train, test: +values.test,
-    cap: values.cap === undefined ? null : +values.cap, links: values.links };
+    cap: values.cap === undefined ? null : +values.cap };
   const url = bundle('panel');
   const { checkSettings, checkPanel, orders, armies } = await import(url);
   checkSettings(settings);

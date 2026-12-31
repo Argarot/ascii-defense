@@ -1,5 +1,5 @@
 import {
-  Battle, START_SCRAP, TOWERS, WAVES, WAVE_INCOME, generateCellIsland,
+  Battle, PLAYABLE_TOWERS, START_SCRAP, TOWERS, WAVES, WAVE_INCOME, generateCellIsland,
   type Branch, type Population, type TowerKind,
 } from '@ascii-defense/engine';
 import { arsenalMap, playOrder } from '../crossingSweepArsenal';
@@ -7,7 +7,7 @@ import { price, type Purchase } from '../removal/orders';
 
 const gun: Purchase = { kind: 'gun', branch: null };
 const opening: Purchase[] = [{ kind: 'tesla', branch: null }, gun];
-export const families = (Object.keys(TOWERS) as TowerKind[]).filter(k => TOWERS[k].branches.length);
+export const families = PLAYABLE_TOWERS.filter(k => TOWERS[k].branches.length);
 export const armies = Object.keys(WAVES) as Population[];
 // Include the most expensive pair. This limits total outlay, never grants money.
 export const cap = opening.reduce((sum, p) => sum + price(p), 0) +
@@ -23,7 +23,7 @@ export function compare(map: ReturnType<typeof arsenalMap>, army: Population, ki
     const branch = choice === 'copy' || choice === 'save' ? null : choice;
     const list = [...opening, { kind, branch }];
     if (choice === 'copy') list.push(base);
-    const { frame, inputs, hpAt6 } = playOrder(baseMap, list, false, army, budget, gun);
+    const { frame, inputs, hpAt6 } = playOrder(baseMap, list, army, budget, gun);
     const { hp, guns, tick, wave, scrap, phase } = frame;
     const spent = guns.reduce((sum, p) => sum + price(p), 0);
     if (spent > budget || (hp > 0) !== (phase === 'won')) throw Error('Invalid outcome on ' + map.island.seed);

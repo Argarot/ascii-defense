@@ -69,11 +69,11 @@ function draw() {
   const tick = first + (time * TICK_HZ) / 1000;
   let frame = sample(tick);
   if (!battle)
-    frame = { ...frame, guns: [], shots: [], projectiles: [], enemies: [], relics: {}, foundations: [] };
+    frame = { ...frame, guns: [], shots: [], projectiles: [], enemies: [], foundations: [] };
   scene.draw(frame, (tick * 1000) / TICK_HZ, grid, focus);
   const p = base.sites[focus];
   const occupied =
-    p && (frame.guns.some((g) => g.cell === p.id) || Object.values(frame.relics).includes(p.id));
+    p && (frame.guns.some((g) => g.cell === p.id));
   $('#tip').textContent = p
     ? `${Math.floor(p.x)}, ${Math.floor(p.y)} · ${occupied ? 'occupied' : p.terrain === 'rough' ? 'needs foundation' : p.terrain}`
     : 'Drag to pan · Tap a site to inspect';

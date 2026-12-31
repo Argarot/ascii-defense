@@ -1,9 +1,9 @@
-/** node tools/army-trial.mjs start count schedule purse links group HP split signal population ammo wait press
+/** node tools/army-trial.mjs start count schedule purse group HP split signal population ammo wait press
  * Pure lab. Runs all three populations on each island. Rows are JSONL so
  * they can also be grouped by seed for a matched comparison. */
 import { buildSync } from 'esbuild';
 
-const [start = '0', count = '4', schedule = 'escort', purse = '60', links = 'none',
+const [start = '0', count = '4', schedule = 'escort', purse = '60',
   group = 'short', strength = '1', split = '0', signal = '0', only = 'all', ammo = '3', wait = '0',
   press = 'single'] = process.argv.slice(2);
 const bundled = buildSync({
@@ -63,11 +63,11 @@ const orders = names.map(name => {
   if (opening.length >= 40) throw new Error('Trial order exceeds 40 purchases');
   return Array.from({ length: 40 }, (_, i) => opening[i] ?? repeat[(i - opening.length) % repeat.length]);
 });
-if (process.argv.length > 15 || !['single', 'twin'].includes(press) ||
+if (process.argv.length > 14 || !['single', 'twin'].includes(press) ||
     (only !== 'all' && !armies.includes(only)) || !['0','1','2','shield'].includes(signal) ||
     ![start, count, purse, split, ammo, wait].every(s => Number.isSafeInteger(+s) && +s >= 0) ||
     !+count || !+ammo || !Number.isSafeInteger(+start + +count) ||
-    !['live','march','escort','ramp'].includes(schedule) || !['all','none','range','power','haste'].includes(links) ||
+    !['live','march','escort','ramp'].includes(schedule) ||
     !(+strength > 0 && Number.isFinite(+strength)) || orders.some(p => p.some(x => !all.includes(x)))) {
   throw new Error('Invalid trial arguments');
 }
@@ -75,7 +75,7 @@ for (let seed = +start; seed < +start + +count; seed++) {
   const map = board(seed);
   for (const pop of (only === 'all' ? armies : [only])) for (const [i, plan] of orders.entries()) {
     const budget = single ? plan.reduce((v, w) => v + spec[w].cost, 0) : undefined;
-    const rules = { links, schedule, purse: +purse, waves: single ? 1 : 8, budget, strength: +strength, split: +split,
+    const rules = { schedule, purse: +purse, waves: single ? 1 : 8, budget, strength: +strength, split: +split,
       signal: signal === 'shield' ? signal : +signal, ammo: +ammo, wait: +wait, twin: press === 'twin' };
     const result = trial(map, pop, plan, rules);
     console.log(JSON.stringify({ seed, pop, plan: names[i], ...rules, ...result }));

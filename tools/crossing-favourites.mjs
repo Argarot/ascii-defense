@@ -6,6 +6,7 @@
 import { buildSync } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { PLAYABLE_TOWERS, TOWERS } from './crossing-registry.mjs';
 
 if (process.argv[2] === 'report') {
   report(
@@ -119,7 +120,8 @@ function report(rows) {
   }
   assert.equal(new Set(rows.map((r) => r.seed)).size * armies.length, rows.length);
   console.log('Pressure', k, 'battles', rows.length * families.length * (1 + size * 2));
-  const current = ['gun', 'frost', 'mortar', 'tesla', 'missile', 'laser', 'cannon', 'pump'];
+  const current = PLAYABLE_TOWERS;
+  assert(families.every(f => !Object.hasOwn(TOWERS, f) || current.includes(f)), 'Historical roster, use the matching revision');
   assert(current.every((f) => families.includes(f)));
   console.log('Current', current);
   for (const pool of [families, current]) {

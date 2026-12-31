@@ -8,7 +8,7 @@ import { renderer } from '../highlands/scene';
 import { replay, terrain } from './replay';
 import { kinds, branchAt } from './models';
 import { light } from './metal';
-import { jewels, titles, benefit } from './relics';
+import { studyRelics, jewels, titles, benefit } from './relics';
 import { display } from './gallery';
 import { renderField, sparks } from './render';
 
@@ -38,7 +38,8 @@ const state = {
   style: get('style', ['arc', 'forge']),
   live: !params.has('idle'),
   turn: !params.has('snap'),
-  reel: replay(load, true),
+  reel: replay(load),
+  decorate: studyRelics,
   world: base.world,
   aim: (gun, tick, turn) => state.reel.pose(state.reel, gun, tick, turn),
 };
@@ -241,7 +242,7 @@ function choose(n) {
   const id = branchAt(kind, n);
   if (id) load[kind] = id;
   else delete load[kind];
-  state.reel = replay(load, true);
+  state.reel = replay(load);
   icons();
   update();
 }

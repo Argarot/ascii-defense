@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { MAX_HP, START_SCRAP, TOWERS, WAVE_INCOME, generateCellIsland } from '@ascii-defense/engine';
+import { MAX_HP, PLAYABLE_TOWERS, START_SCRAP, TOWERS, WAVE_INCOME, generateCellIsland } from '@ascii-defense/engine';
 import { board, play } from '../brute/policy';
 import { arsenalMap } from '../crossingSweepArsenal';
 import { armies, checkPanel, orders, type Panel, type Row } from './panel';
@@ -9,7 +9,7 @@ import { compare, forkEffects, legal, report } from './review';
 function sample(): Panel {
   return {
     revision: 'fixture', orderIds: orders.map(p => p.id),
-    settings: { start: 1, train: 1, test: 1, cap: null, links: false },
+    settings: { start: 1, train: 1, test: 1, cap: null },
     rows: [1, 2].flatMap(seed => armies.map(army => ({
       seed, army, fights: orders.map(({ opening, repeat }) => {
         const first = opening[0] ?? repeat;
@@ -26,12 +26,12 @@ function result(row: Row, id: string, hp: number) {
 }
 
 it('rejects invalid cuts and drops intentions, including later or unfunded specialisations', () => {
-  const n = Object.keys(TOWERS).length;
+  const n = PLAYABLE_TOWERS.length;
   expect(legal(['upgrades'])).toHaveLength(n * n + n - 1);
-  expect(legal(['frost', 'surge']).map(i => orders[i].id))
-    .toEqual(orders.map(o => o.id).filter(id => !/frost|surge/.test(id)));
+  expect(legal(['mortar', 'surge']).map(i => orders[i].id))
+    .toEqual(orders.map(o => o.id).filter(id => !/mortar|surge/.test(id)));
   expect(() => legal(['unknown'])).toThrow(/Expected cuts/);
-  expect(() => legal(Object.keys(TOWERS))).toThrow(/No legal/);
+  expect(() => legal([...PLAYABLE_TOWERS])).toThrow(/No legal/);
 });
 
 it('freezes plans on the first island and selects a legal substitute from the same training set', () => {
@@ -56,15 +56,15 @@ it('freezes plans on the first island and selects a legal substitute from the sa
 
 it('reports branch rescues and reversals separately and omits an unfunded fork', () => {
   const { rows } = sample();
-  result(rows[0], 'frost.deep>gun*', 1);
-  result(rows[1], 'frost>gun*', 1);
-  result(rows[2], 'frost.deep>gun*', 1);
-  result(rows[2], 'frost.shards>gun*', 1);
-  const last = result(rows[3], 'frost.deep>gun*', 1);
-  last.buys = [{ kind: 'frost', branch: null }];
-  last.spent = TOWERS.frost.cost;
-  expect(forkEffects(rows).find(x => x.id === 'deep')).toMatchObject({
-    gained: 2, lost: 1, funded: rows.length * Object.keys(TOWERS).length - 1,
+  result(rows[0], 'mortar.siege>gun*', 1);
+  result(rows[1], 'mortar>gun*', 1);
+  result(rows[2], 'mortar.siege>gun*', 1);
+  result(rows[2], 'mortar.wide>gun*', 1);
+  const last = result(rows[3], 'mortar.siege>gun*', 1);
+  last.buys = [{ kind: 'mortar', branch: null }];
+  last.spent = TOWERS.mortar.cost;
+  expect(forkEffects(rows).find(x => x.id === 'siege')).toMatchObject({
+    gained: 2, lost: 1, funded: rows.length * PLAYABLE_TOWERS.length - 1,
     unique: ['1/' + rows[0].army + '/gun'],
   });
 });
@@ -93,7 +93,7 @@ it('can replay every unmodified family in a real battle without relics or upgrad
     const stop = price(order.repeat);
     const fight = trial(map, order, 'convoy', stop);
     expect(fight.buys).toEqual([order.repeat]);
-    expect(fight).toEqual(trial(map, order, 'convoy', stop, false));
+    expect(fight).toEqual(trial(map, order, 'convoy', stop));
   }
 });
 

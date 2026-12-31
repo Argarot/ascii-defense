@@ -1,5 +1,5 @@
 // Candidate mechanisms only. The live content registry and its tuning are untouched.
-import { ENEMY, TOWERS, type EnemyKind } from '@ascii-defense/engine';
+import { ENEMY, PLAYABLE_TOWERS, TOWERS, type EnemyKind, type TowerKind } from '@ascii-defense/engine';
 
 type Shape = 'gun' | 'mortar' | 'pump' | 'laser';
 
@@ -8,12 +8,14 @@ function design(cost: number, range: number, damage: number, rate: number, descr
   return { cost, range, damage, rate, description, shape, minRange, radius };
 }
 
-const current = Object.fromEntries((Object.keys(TOWERS) as (keyof typeof TOWERS)[]).map(kind => {
+// Parked art still has catalogue entries. Only bring playable attacks into the lab.
+type Stock = Exclude<TowerKind, 'frost' | 'missile'>;
+const current = Object.fromEntries(PLAYABLE_TOWERS.map(kind => {
   const w = TOWERS[kind];
   return [kind, design(w.cost, w.range, w.damage, w.rate, w.description,
     kind === 'pump' || kind === 'mortar' || kind === 'laser' ? kind : 'gun', w.minRange,
     kind === 'mortar' ? 1.25 : undefined)];
-})) as Record<keyof typeof TOWERS, ReturnType<typeof design>>;
+})) as Record<Stock, ReturnType<typeof design>>;
 
 export const weapons = {
   ...current,
@@ -45,6 +47,11 @@ export const weapons = {
 
 export type Weapon = keyof typeof weapons;
 export const families = Object.keys(weapons) as Weapon[];
+
+// Orders can also arrive from a JS study or a cache made against an older roster.
+export function requireWeapon(kind: string): asserts kind is Weapon {
+  if (!Object.hasOwn(weapons, kind)) throw new Error('Unavailable Forge weapon: ' + kind);
+}
 
 
 // Each row replaces an existing chassis without changing its route, breach or bounty.

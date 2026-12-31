@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { TOWERS, generateCellIsland, type Island, type Population } from '@ascii-defense/engine';
+import { PLAYABLE_TOWERS, TOWERS, generateCellIsland, type Island, type Population } from '@ascii-defense/engine';
 import { arsenalMap, playArsenal } from '../crossingSweepArsenal';
 import { board, play, type Policy } from './policy';
 import { plans } from './plans';
@@ -9,11 +9,11 @@ it('separates a tangent on the common road from real exposure on one arm', () =>
   const cells: Island['cells'] = Array(81).fill('rough');
   for (const i of routes.flat()) cells[i] = 'road';
   cells[44] = 'core';
-  cells[27] = cells[70] = 'ready';
+  cells[45] = cells[79] = 'ready';
   const map = board({ seed: 1, width: 9, height: 9, routes, entries: [36, 4], cells, core: 44, ports: [] });
-  expect(map.sites('frost', 'balanced')[0].cell).toBe(70); // touches the centre of shared cell 43
-  expect(map.sites('frost', 'dwell')[0].cell).toBe(27); // actual length beats a point
-  expect(map.sites('frost', 'coverage')[0].cell).toBe(27);
+  expect(map.sites('gun', 'balanced')[0].cell).toBe(79); // touches the centre of shared cell 43
+  expect(map.sites('gun', 'dwell')[0].cell).toBe(45); // actual length beats a point
+  expect(map.sites('gun', 'coverage')[0].cell).toBe(45);
 });
 
 it('replays the independent base spam controls against the actual Battle', () => {
@@ -21,12 +21,21 @@ it('replays the independent base spam controls against the actual Battle', () =>
   const map = board(island);
   for (const kind of ['tesla', 'cannon', 'laser'] as const) {
     const result = play(map, { repeat: [kind] }, 'convoy');
-    expect(result.frame).toEqual(playArsenal(arsenalMap(island), kind, null, true, false, 'convoy'));
+    expect(result.frame).toEqual(playArsenal(arsenalMap(island), kind, null, true, 'convoy'));
   }
 });
 
+it('keeps ineligible purchases out of all plans, even a fallback beyond the cap', () => {
+  const map = board(generateCellIsland(8));
+  for (const mode of ['starter', 'exploit', 'pairs', 'triples', 'fours', 'target', 'subsets', 'sensitivity', 'replication', 'solo', 'finalists']) {
+    const pool = Object.values(plans(mode)).flatMap(p => [...(p.opening ?? []), ...p.repeat]);
+    expect(pool.every(kind => PLAYABLE_TOWERS.includes(kind))).toBe(true);
+  }
+  expect(() => play(map, { opening: ['gun'], repeat: ['missile'], stop: 1 })).toThrow(/Unavailable/);
+});
+
 it('runs each ordered list once per screen and tests a worse available site at every purchase', () => {
-  const number = Object.keys(TOWERS).length;
+  const number = PLAYABLE_TOWERS.length;
   expect(Object.keys(plans('pairs'))).toHaveLength(number ** 2);
   expect(Object.keys(plans('triples'))).toHaveLength(number ** 3);
   const map = board(generateCellIsland(8));

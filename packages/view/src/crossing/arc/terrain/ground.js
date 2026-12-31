@@ -241,7 +241,7 @@ export function landscape(base, style, raised = true) {
 
 export function placement(land, frame, focus) {
   const { world: w } = land,
-    busy = new Set([...frame.guns.map((g) => g.cell), ...Object.values(frame.relics)]);
+    busy = new Set(frame.guns.map((g) => g.cell));
   for (const p of land.sites) {
     if (busy.has(p.id) || !['rough', 'ready'].includes(p.terrain)) continue;
     const ready = p.terrain === 'ready' || frame.foundations.includes(p.id);

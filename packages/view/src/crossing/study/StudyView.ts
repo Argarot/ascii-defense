@@ -1,13 +1,12 @@
-import type { Frame, Island, Relic } from '@ascii-defense/engine';
+import type { Island } from '@ascii-defense/engine';
 import { isReducedMotion } from '../../motion';
 import { GlyphCamera } from '../camera';
 import { Landscape, type Site } from '../landscape';
-import { core, entry, foundation, relic, wire } from '../machines';
+import { core, entry, foundation } from '../machines';
 import { depth, type Point } from '../projection';
 import { Traffic } from './Traffic';
+import { keys, relic, wire, type StudyFrame } from './relics';
 import { turret } from './turrets';
-
-const keys: Relic[] = ['haste', 'power', 'range'];
 
 /** Fixed-grid renderer for archived comparisons. These replays draw a
  * recorded battle without live placement, selection or detail switching.
@@ -18,23 +17,26 @@ export class StudyView extends GlyphCamera {
     super(canvas, new Landscape(island));
   }
 
-  render(frame: Frame, timeMs: number) {
+  render(frame: StudyFrame, timeMs: number) {
     this.present(this.compose(frame, timeMs), this.left, this.top);
   }
 
   /** The lettering comparison reads the original sheet before scaling. */
-  compose(frame: Frame, timeMs: number) {
+  compose(frame: StudyFrame, timeMs: number) {
     const { map, world: w, sites } = this.land;
     const still = isReducedMotion(),
       ms = still ? 0 : timeMs;
     w.begin();
     this.land.animate(ms);
     for (const cell of frame.foundations) foundation(w, sites[cell]);
-    for (const gun of frame.guns)
-      for (const key of gun.relics) {
-        const from = sites[frame.relics[key]];
-        if (from) wire(w, from, sites[gun.cell], key, ms);
-      }
+    const { relics } = frame;
+    if (relics) {
+      for (const gun of frame.guns)
+        for (const key of gun.relics ?? []) {
+          const from = sites[relics[key]];
+          if (from) wire(w, from, sites[gun.cell], key, ms);
+        }
+    }
 
     const latest = new Map<number, number>(),
       tips = new Map<number, Point>();
@@ -53,9 +55,11 @@ export class StudyView extends GlyphCamera {
     };
     add(map.core, (p) => core(w, p, frame.hp / frame.maxHp, ms));
     map.entries.forEach((cell, i) => add(cell, (p) => entry(w, p, i, ms)));
-    for (const key of keys) {
-      const cell = frame.relics[key];
-      if (cell >= 0) add(cell, (p) => relic(w, p, key, ms));
+    if (relics) {
+      for (const key of keys) {
+        const cell = relics[key];
+        if (cell >= 0) add(cell, (p) => relic(w, p, key, ms));
+      }
     }
     for (const gun of frame.guns) {
       const age = still ? 100 : Math.max(0, frame.tick - (latest.get(gun.cell) ?? -100));

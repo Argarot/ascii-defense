@@ -1,5 +1,6 @@
 /* global document, addEventListener, requestAnimationFrame, performance */
-import { Battle, generateIsland, TileLibrary } from '@ascii-defense/engine';
+import { Battle, generateIsland, TileLibrary, TOWERS } from '@ascii-defense/engine';
+import { motifs } from '../../packages/app/src/crossing/motifs';
 import tiles from '@ascii-defense/content/assets/tiles/library.json';
 import { StudyView } from '../../packages/view/src/crossing/study/StudyView';
 import { Sheet, mix } from '../../packages/view/src/crossing/glyphs';
@@ -17,7 +18,6 @@ const build = (cell) => act({ type: 'build', cell });
 const spec = (cell, branch) => act({ type: 'specialise', cell, branch });
 build(98);
 build(77);
-[97, 76, 118].forEach((cell, i) => act({ type: 'relic', cell, relic: ['power', 'haste', 'range'][i] }));
 spec(98, 'pierce');
 act({ type: 'start' });
 const queue = [
@@ -111,7 +111,7 @@ function label(i, j, s, c = ice, align = 'start', weight = true) {
   // B keeps headings in the atlas but fits body text into two columns by three rows.
   if (
     !singleGrid &&
-    !['ASCII DEFENCE', 'BUILD', 'RELICS', 'NEXT WAVE', 'BATTLE PAUSED', 'FIELD MANUAL'].includes(s)
+    !['ASCII DEFENCE', 'BUILD', 'ARSENAL', 'NEXT WAVE', 'BATTLE PAUSED', 'FIELD MANUAL'].includes(s)
   ) {
     labels.push([i - Math.round(2 * z * s.length), j, s, c, weight]);
     return;
@@ -211,31 +211,11 @@ function render() {
     amber,
     ';    \u2571\u2500\u2572;  \u2571\u2500   \u2500\u2572;\u2571\u2500   \u25c7   \u2500\u2572;\u2572\u2500       \u2500\u2571;\u2502 \u2572\u2500   \u2500\u2571 \u2502;\u2572\u2500  \u2572\u2500\u2571  \u2500\u2571;  \u2572\u2500   \u2500\u2571;    \u2572\u2500\u2571',
   );
-  sections(63, 'RELICS');
-  row(
-    69,
-    'OVERCLOCK',
-    '+25% fire rate',
-    0,
-    teal,
-    '      \u2571\u2571;     \u2571\u2571;    \u2571\u2571;   \u2571\u2571;  \u2571\u2501\u2501\u2501\u2501\u2501\u2571;      \u2571\u2571;     \u2571\u2571;    \u2571\u2571;   \u2571\u2571',
-  );
-  row(
-    86,
-    'EMBER',
-    '+50% damage',
-    0,
-    flame,
-    '     \u2571\u2572;     \u2502 \u2572;  \u2571\u2572\u2571   \u2572; \u2571       \u2572; \u2502  \u2571\u2572   \u2502; \u2502 \u2571 *\u2572  \u2502; \u2572 \u2572  \u2571  \u2571;  \u2572 \u2572\u2571  \u2571;   \u2500\u2500\u2500\u2500\u2500',
-  );
-  row(
-    103,
-    'PRISM',
-    '+25% range',
-    0,
-    lilac,
-    '     *;   \u2571\u2500 \u2500\u2572;  \u2571 \u2571\u2500\u2572 \u2572; \u2571 \u2571   \u2572 \u2572;\u25c6 \u2502  *  \u2502 \u25c6; \u2572 \u2572   \u2571 \u2571;  \u2572 \u2572\u2500\u2571 \u2571;   \u2572\u2500 \u2500\u2571;     *',
-  );
+  sections(63, 'ARSENAL');
+  for (const [j, kind, colour] of [[69, 'mortar', teal], [86, 'laser', flame], [103, 'tesla', lilac]]) {
+    const tower = TOWERS[kind];
+    row(j, tower.name.toUpperCase(), tower.summary, tower.cost, colour, motifs[kind].join(';'));
+  }
   sections(125, 'NEXT WAVE');
   label(side + 80, 125, pad(frame.wave + 1), aqua, 'end');
   const [first, ...rest] = frame.upcoming.split(' + ');
@@ -279,9 +259,9 @@ function drawMenu(frame) {
   for (const [off, s] of [
     [34, 'Hold the blue Core for ' + frame.waves + ' waves.'],
     [40, 'Attackers enter at the orange flags.'],
-    [51, 'Place a relic beside a Gunner to boost it.'],
-    [57, 'Diagonal neighbours count.'],
-    [68, 'Reposition relics freely during combat.'],
+    [51, 'Select a tower and a site in either order.'],
+    [57, 'Check the preview before you commit.'],
+    [68, 'Confirm to build. Esc cancels the preview.'],
   ]) {
     label(x + 10, y + off, s, pale, 'start', false);
   }

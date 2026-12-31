@@ -1,5 +1,9 @@
 # Does assembling change the next purchase?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 Experimental, headless [Forge](forge-joint.md) comparison for
 [#493](https://github.com/Argarot/ascii-defense/issues/493).
 Iris, Repeater and these inventions are candidates. No live rules changed.

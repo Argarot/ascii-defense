@@ -12,7 +12,8 @@ out of the baseline, including assumptions in older design notes.
 Coordinate specialists under the [working agreement](../../AGENTS.md#collaborate-on-design).
 Use the [playable release plan](../ROADMAP.md#playable-release-plan).
 Use one [product specification](../PRD.md) through release. The Crossing
-is a milestone. The menu and Forge preview already exist. The
+is a milestone. The field manual remains accessible from the menu.
+D136 removed the relic preview. The
 [earlier six-weapon build](../lab/arsenal.md) preserved the tension of
 pushing attackers back, but the director found the towers interchangeable,
 the enemies hard to distinguish and the map mostly a question of efficiency.
@@ -41,11 +42,10 @@ incentives separately. The table below includes prior checks for reuse.
 
 | Section | Question for the director | Bring to the review |
 | --- | --- | --- |
-| Tower artwork and zoom | Can a player read a tower's job, direction and upgrades at rest? | All six weapons at the junction, then Base and both branch models in Lineup. Check the smaller Mortar against the ridge. |
-| Attacks and status | Which weapon hit, and what changed for the target? | Use Next shot and Impact to compare events. Check mixed fire at normal speed and compare Traverse on Gunner and Missile Rack. Keep a shield break and a speed change readable at ordinary speed. |
-| Relics and links | Can a player follow a bonus from its source to each beneficiary? | Overlapping links with quiet idle wiring, placement highlights and inspected totals. Leave parked imprint mechanics out. |
-| Enemy scale | Can a player still distinguish a threat on the bend once it has more mass? | Keep the new weapons and relics fixed. Compare the current enemies with larger machines, including the closest pairs and shield breaks. |
-| Interface and menus | Can players read the battle and understand their next choice on a tablet? | [Lettering options](visual-direction.md#interface-lettering), HUD, road forecasts, inspector, menus, manual and Forge. Keep focus and controls usable in both orientations. |
+| Tower artwork and zoom | Can a player read a tower's job, direction and upgrades at rest? | Compare the six playable weapons at the junction, including both choices on each of the four families with branches. Check the smaller Mortar against the ridge. |
+| Attacks and status | Which weapon hit, and what changed for the target? | Check mixed fire at normal speed. Follow a Gunner shot and a Mortar impact. Keep a shield break and a speed change readable at ordinary speed. |
+| Enemy scale | Can a player still distinguish a threat on the bend once it has more mass? | Keep the weapons fixed. Compare the current enemies with larger machines, including the closest pairs and shield breaks. |
+| Interface and menus | Can players read the battle and understand their next choice on a tablet? | [Lettering options](visual-direction.md#interface-lettering), HUD, road forecasts, inspector, menus and manual. Keep focus and controls usable in both orientations. |
 | Relief and biomes | What makes a region distinct while preserving a readable road? | Revisit with geography. Compare terrain height and material variation. Try different mixes of enemy forms. Leave effects on mechanics for a separate decision. |
 
 At each wrap, name the next session and its decision. A review leaves
@@ -69,20 +69,20 @@ owns the supporting work. Keep the current phase in the [handoff](../HANDOFF.md)
 
 ## Focused review
 
-This was the original scope for Builds 1–2. Placed relics are now parked
-under D128. The [implementation proposal](crossing-plan.md) reports the review.
+This was the original scope for Builds 1–2. D136 removed placed relics
+from play. The [implementation proposal](crossing-plan.md) reports the review.
 The [scope revision](../ROADMAP.md#decisions) brings generation into Build 1
 and defers persistence. D92 adds relics and a complete short battle.
 
 Limit Phases III and IV to what The Crossing needs. Trace placement, a
-wave, combat, a permanent purchase, a relic, a breach and a restart through
+wave, combat, a permanent purchase, a breach and a restart through
 the actual code. Identify what to keep, change and retire. Test assumptions
 about projection, input, simulation, replay, generation and deployment
 against the repository. Bring the strongest technical objection.
 
 Plan three increments with evidence required at each step. Start with
 generated islands, rendering, ground selection and placement. Follow with combat from opening
-to boss. Add relics, compare builds and validate the integrated experience.
+to boss. Compare builds and validate the integrated experience.
 Preserve the normal entry point and the old game on its branch. No separate
 mode. Assess release readiness independently from internal milestones.
 

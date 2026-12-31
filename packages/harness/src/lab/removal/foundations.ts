@@ -14,7 +14,7 @@ export function foundationBoard(island: Island, opener: 'tesla' | 'cannon' = 'te
     ...island, cells: island.cells.map(c => c === 'rough' ? 'ready' : c),
   });
   const sites = (kind: TowerKind, terrain: 'ready' | 'rough'): Site[] => scoring.sites(kind, null)
-    .filter(s => !s.prism && s.score > 0 && island.cells[s.cell] === terrain);
+    .filter(s => s.score > 0 && island.cells[s.cell] === terrain);
   const first = sites(opener, 'ready')[0];
   const fee = new Battle(island).snapshot().foundationCost;
   function candidates(kind: TowerKind, depth = 2): { ready: Site[]; rough: Site[] } {
@@ -39,7 +39,7 @@ export function playFoundation(map: ReturnType<typeof foundationBoard>, army: Po
   };
   const used = new Set<number>();
   const tesla = map.opener === 'tesla';
-  const loop: TowerKind[] = tesla ? ['tesla', 'cannon', 'frost'] : ['cannon', 'pump', 'gun'];
+  const loop: TowerKind[] = tesla ? ['tesla', 'cannon', 'gun'] : ['cannon', 'pump', 'gun'];
   let upgraded = false;
   const interval = 2 * TICK_HZ;
   const limit = sweepLimit(army);

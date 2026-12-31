@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../sim/sim';
 import { SHIELD_REGEN_DELAY } from '../sim/traits';
-import { Battle, BRANCH_COST, GUN_COST, gunStats, MAX_HP, START_SCRAP, WAVE_INCOME } from './battle';
+import { Battle, BRANCH_COST, GUN_COST, MAX_HP, START_SCRAP, WAVE_INCOME } from './battle';
 import { generateCellIsland } from './cellIsland';
-import { inFootprint, TOWERS, towerStats } from './towers';
+import { inFootprint, PLAYABLE_TOWERS, TOWERS, towerStats } from './towers';
 import type { BattleAction, Branch, Island, Terrain, TowerKind } from './types';
 import { ENEMY, populationFor, WAVES, WAVE_TICKS } from './waves';
 
@@ -41,7 +41,6 @@ describe('The Crossing', () => {
     const b = new Battle(island);
     for (const cell of [3, 5, 6, island.core, island.entries[0], -2, 0.5, island.cells.length]) {
       expect(b.command({ type: 'build', cell })).toBeTruthy();
-      expect(b.command({ type: 'relic', relic: 'range', cell })).toBeTruthy();
     }
     expect(b.snapshot().scrap).toBe(START_SCRAP);
     expect(b.inputs).toHaveLength(0);
@@ -62,29 +61,40 @@ describe('The Crossing', () => {
     expect(island).toEqual(coincident());
   });
 
-  it('applies every adjacent relic, including diagonals, without wrapping rows or losing a failed move', () => {
-    const b = new Battle(coincident());
-    const cell = at(10, 3);
-    act(b, { type: 'relic', cell: at(9, 4), relic: 'haste' });
-    act(b, { type: 'relic', cell: at(10, 4), relic: 'power' });
-    act(b, { type: 'relic', cell: at(11, 4), relic: 'range' });
-    const preview = gunStats(cell, width, b.snapshot().relics);
-    act(b, { type: 'build', cell });
-    const placed = b.snapshot();
-    expect(placed.guns[0]).toMatchObject(preview);
-    expect(preview).toEqual({ damage: 12, range: 5, rate: 2.5, relics: ['haste', 'power', 'range'] });
-    expect(b.command({ type: 'build', cell: at(9, 4) })).toBeTruthy();
-    expect(b.command({ type: 'relic', cell, relic: 'power' })).toBeTruthy();
-    expect(b.command({ type: 'relic', cell: at(9, 4), relic: 'power' })).toBeTruthy();
-    expect(b.snapshot()).toEqual(placed);
-    act(b, { type: 'relic', cell: -1, relic: 'range' });
-    act(b, { type: 'relic', cell: at(30, 3), relic: 'power' });
-    act(b, { type: 'build', cell: at(0, 4) });
-    const f = b.snapshot();
-    expect(f.relics.range).toBe(-1);
-    expect(f.guns[0]).toMatchObject({ damage: 8, range: 4, rate: 2.5, relics: ['haste'] });
-    expect(f.guns[1].relics).toEqual([]);
-    expect(f.scrap).toBe(START_SCRAP - GUN_COST * 2);
+  it('starts and retries without free bonuses or retired equipment, even on stale commands', () => {
+    const island = coincident();
+    expect(PLAYABLE_TOWERS).toEqual(['gun', 'mortar', 'tesla', 'laser', 'cannon', 'pump']);
+    const first = new Battle(island);
+    const fresh = first.snapshot();
+    expect(fresh).not.toHaveProperty('relics');
+    expect(fresh).toMatchObject({ scrap: START_SCRAP, guns: [] });
+    const check = (b: Battle) => {
+      expect(b.snapshot()).toEqual(fresh);
+      act(b, { type: 'build', cell: at(10, 3) });
+      for (const phase of ['planning', 'running'] as const) {
+        if (phase === 'running') act(b, { type: 'start' });
+        const before = b.snapshot();
+        const logged = b.inputs.length;
+        for (const relic of ['haste', 'power', 'range']) {
+          for (const cell of [at(10, 4), -1]) {
+            const stale = { type: 'relic', cell, relic };
+            expect(b.command(stale as BattleAction)).toBeTruthy();
+          }
+        }
+        for (const kind of ['frost', 'missile'] as const)
+          expect(b.command({ type: 'build', cell: at(10, 4), kind })).toBe('Unknown tower');
+        expect(b.snapshot()).toEqual(before);
+        expect(b.inputs).toHaveLength(logged);
+      }
+      act(b, { type: 'build', cell: at(10, 4) });
+      for (const gun of b.snapshot().guns) {
+        expect(gun).not.toHaveProperty('relics');
+        expect(gun).toMatchObject({ damage: 8, range: 4, rate: 2 });
+      }
+      return advance(b, 100);
+    };
+    const played = check(first);
+    expect(check(new Battle(island))).toEqual(played);
   });
 
   it('waits for launch, freezes during pause and refuses actions after the Core falls', () => {
@@ -100,7 +110,7 @@ describe('The Crossing', () => {
     const paused = b.snapshot();
     for (const a of [
       { type: 'build', cell: 0 }, { type: 'foundation', cell: 3 },
-      { type: 'relic', cell: 0, relic: 'power' }, { type: 'start' },
+      { type: 'start' },
     ] as const) expect(b.command(a)).toBeTruthy();
     expect(advance(b, WAVE_TICKS)).toEqual(paused);
     act(b, { type: 'resume' });
@@ -179,33 +189,20 @@ describe('The Crossing', () => {
     const island = coincident();
     const play = () => {
       const b = new Battle(island, 'swarm');
-      const add = (x: number, branch: Branch) => {
-        const cell = at(x, 3);
-        act(b, { type: 'build', cell });
-        act(b, { type: 'specialise', cell, branch });
-      };
-      add(5, 'pierce');
-      act(b, { type: 'build', cell: at(6, 3) });
-      act(b, { type: 'relic', cell: at(5, 4), relic: 'power' });
-      act(b, { type: 'relic', cell: at(6, 4), relic: 'haste' });
-      act(b, { type: 'relic', cell: at(4, 4), relic: 'range' });
-      act(b, { type: 'start' });
+      startDefence(b);
       const frames = [advance(b, WAVE_TICKS - 1)];
       expect(frames[0].nextIn).toBe(1);
       expect(frames[0].scrap).toBe(START_SCRAP - 2 * GUN_COST - BRANCH_COST + 12 * 3 + 4 * 5);
       const second = advance(b, 1);
       expect(second.wave).toBe(2);
       expect(second.scrap - frames[0].scrap).toBe(WAVE_INCOME);
-      act(b, { type: 'specialise', cell: at(6, 3), branch: 'shatter' });
       const sites = [4, 7, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20];
       for (let t = 0; t < WAVES.swarm.length * WAVE_TICKS; t += 100) {
         const f = advance(b, 100);
         frames.push(f);
         if (f.phase !== 'running') break;
-        if (sites.length && f.scrap >= GUN_COST + BRANCH_COST) {
-          const site = sites.shift()!;
-          add(site, sites.length % 2 ? 'shatter' : 'pierce');
-        }
+        if (sites.length && f.scrap >= TOWERS.tesla.cost)
+          act(b, { type: 'build', kind: 'tesla', cell: at(sites.shift()!, 3) });
       }
       return { frames: frames.concat(advance(b, WAVE_TICKS)), inputs: b.inputs };
     };
@@ -234,45 +231,40 @@ describe('The Crossing', () => {
   });
 });
 
-// A specialised Missile costs more than the opening budget. Earn the
-// difference in the real opening wave and sell the first two Gunners.
+function startDefence(b: Battle) {
+  act(b, { type: 'build', cell: at(5, 3) });
+  act(b, { type: 'specialise', cell: at(5, 3), branch: 'shatter' });
+  act(b, { type: 'build', cell: at(6, 3) });
+  act(b, { type: 'start' });
+}
+
+// Clear the opening and sell the defenders to isolate the first Carrier.
 function secondWave() {
   const b = new Battle(coincident(), 'swarm');
-  act(b, { type: 'build', cell: at(5, 3) });
-  act(b, { type: 'specialise', cell: at(5, 3), branch: 'pierce' });
-  act(b, { type: 'build', cell: at(6, 3) });
-  act(b, { type: 'relic', cell: at(5, 4), relic: 'power' });
-  act(b, { type: 'relic', cell: at(6, 4), relic: 'haste' });
-  act(b, { type: 'relic', cell: at(4, 4), relic: 'range' });
-  act(b, { type: 'start' });
+  startDefence(b);
   advance(b, WAVE_TICKS);
   for (const cell of [at(5, 3), at(6, 3)]) act(b, { type: 'sell', cell });
-  for (const relic of ['power', 'haste', 'range'] as const) act(b, { type: 'relic', cell: -1, relic });
   return b;
 }
 
 describe('Combat towers', () => {
-  it('validates kinds and branches before spending, then applies relics and the right refund', () => {
+  it('validates kinds and branches before spending, then applies the right refund', () => {
     const cell = at(9, 3);
-    for (const kind of Object.keys(TOWERS) as TowerKind[]) {
+    for (const kind of PLAYABLE_TOWERS) {
       const { cost, branches } = TOWERS[kind];
       for (const branch of [null, ...branches.map(b => b.id)]) {
-        const b = kind === 'missile' ? secondWave() : new Battle(coincident());
+        const b = new Battle(coincident());
         const funds = b.snapshot().scrap;
         const before = b.inputs.length;
         expect(b.command({ type: 'build', cell, kind: 'constructor' as TowerKind })).toBeTruthy();
         act(b, { type: 'build', cell, kind });
-        const wrong = kind === 'gun' ? 'deep' : 'pierce';
+        const wrong = kind === 'gun' ? 'siege' : 'pierce';
         expect(b.command({ type: 'specialise', cell, branch: wrong })).toBeTruthy();
         expect(b.inputs).toHaveLength(before + 1);
         expect(b.snapshot().scrap).toBe(funds - cost);
         if (branch) act(b, { type: 'specialise', cell, branch });
-        act(b, { type: 'relic', cell: at(8, 4), relic: 'haste' });
-        act(b, { type: 'relic', cell: at(9, 4), relic: 'power' });
-        act(b, { type: 'relic', cell: at(10, 4), relic: 'range' });
         const frame = b.snapshot();
-        const preview = towerStats(kind, cell, width, frame.relics, branch);
-        expect(preview.relics).toHaveLength(3);
+        const preview = towerStats(kind, branch);
         expect(frame.guns[0]).toMatchObject({ ...preview, kind, branch });
         const paid = cost + (branch ? BRANCH_COST : 0);
         expect(frame.scrap).toBe(funds - paid);
@@ -282,7 +274,7 @@ describe('Combat towers', () => {
     }
   });
 
-  it('keeps both new weapons branchless and calculates all eight link combinations on the base', () => {
+  it('keeps Cannon and Pump branchless and at base strength', () => {
     const cell = at(9, 3);
     for (const kind of ['cannon', 'pump'] as const) {
       expect(TOWERS[kind].branches).toEqual([]);
@@ -295,45 +287,13 @@ describe('Combat towers', () => {
       if (kind === 'cannon') expect(b.command({ type: 'rotate', cell, facing: 1 })).toBeTruthy();
       expect(b.snapshot()).toEqual(before);
       expect(b.inputs).toHaveLength(1);
-      for (let mask = 0; mask < 8; mask++) {
-        if (mask & 1) act(b, { type: 'relic', relic: 'power', cell: at(8, 4) });
-        if (mask & 2) act(b, { type: 'relic', relic: 'range', cell: at(9, 4) });
-        if (mask & 4) act(b, { type: 'relic', relic: 'haste', cell: at(10, 4) });
-        const frame = b.snapshot();
-        const preview = towerStats(kind, cell, width, frame.relics);
-        expect(preview).toMatchObject({
-          damage: (kind === 'cannon' ? 30 : 10) * (mask & 1 ? 1.5 : 1),
-          range: (kind === 'cannon' ? 4 : 3) * (mask & 2 ? 1.25 : 1),
-          rate: mask & 4 ? 1.25 : 1,
-        });
-        expect(frame.guns[0]).toMatchObject({ ...preview, branch: null });
-        for (const relic of preview.relics) act(b, { type: 'relic', relic, cell: -1 });
-      }
-    }
-  });
-
-  it('chills every target, applies only the strongest slow and restores speed on expiry', () => {
-    const b = new Battle(coincident());
-    act(b, { type: 'build', kind: 'frost', cell: at(0, 2) });
-    act(b, { type: 'build', kind: 'frost', cell: at(1, 0) });
-    act(b, { type: 'start' });
-    const first = advance(b, 1);
-    expect(first.enemies.map(e => [e.hp, e.chilled])).toEqual([[8, true], [12, true]]);
-    expect(first.shots.filter(s => s.radius)).toHaveLength(2);
-    for (const enemy of advance(b, 1).enemies) expect(enemy.x).toBeCloseTo(0.676);
-    const thaw = advance(b, 13).enemies[0];
-    expect(thaw.chilled).toBe(false);
-    expect(advance(b, 1).enemies[0].y - thaw.y).toBeCloseTo(0.11);
-
-    for (const branch of ['deep', 'shards'] as const) {
-      const b = new Battle(coincident());
-      const cell = at(0, 2);
-      act(b, { type: 'build', kind: 'frost', cell });
-      act(b, { type: 'specialise', branch, cell });
-      act(b, { type: 'start' });
-      const enemy = advance(b, 2).enemies[0];
-      expect(enemy.hp).toBe(branch === 'deep' ? 12 : 8);
-      expect(enemy.x).toBeCloseTo(branch === 'deep' ? 0.654 : 0.676);
+      const preview = towerStats(kind);
+      expect(preview).toMatchObject({
+        damage: kind === 'cannon' ? 30 : 10,
+        range: kind === 'cannon' ? 4 : 3,
+        rate: 1,
+      });
+      expect(before.guns[0]).toMatchObject({ ...preview, branch: null });
     }
   });
 
@@ -356,7 +316,7 @@ describe('Combat towers', () => {
     expect(b.command({ type: 'rotate', cell, facing: 3 })).toBeTruthy();
   });
 
-  it('requires a predicted Mortar crossing and commits the shell before a rotation or Prism move', () => {
+  it('requires a predicted Mortar crossing and commits the shell before rotation and specialisation', () => {
     const b = new Battle(coincident());
     const cell = at(1, 0);
     act(b, { type: 'build', cell, kind: 'mortar', facing: 2 });
@@ -366,8 +326,11 @@ describe('Combat towers', () => {
     const shot = advance(b, 1).projectiles[0];
     expect(shot).toMatchObject({ x: 1.5, y: 3.5, radius: 1.25 });
     act(b, { type: 'rotate', cell, facing: 3 });
-    act(b, { type: 'relic', cell: 0, relic: 'range' });
-    expect(b.snapshot().guns[0]).toMatchObject({ facing: 3, angle: 1.5 * Math.PI, radius: 1.5625, range: 3 });
+    act(b, { type: 'specialise', cell, branch: 'wide' });
+    expect(b.snapshot().guns[0]).toMatchObject({ facing: 3, angle: 1.5 * Math.PI, radius: 1.9, range: 3 });
+    act(b, { type: 'pause' });
+    expect(advance(b, 30).projectiles).toEqual([shot]);
+    act(b, { type: 'resume' });
     const before = advance(b, shot.duration - 1);
     expect(before.projectiles).toEqual([shot]);
     expect(before.shots).toEqual([]);
@@ -375,92 +338,33 @@ describe('Combat towers', () => {
     expect(after.shots.map(s => s.target)).toEqual([1, 2, 4, 6]);
   });
 
-  it('fires in anticipation but can miss when a later Frost pulse delays the crossing', () => {
+  it('fires in anticipation but can miss when a later jet delays the crossing', () => {
     const b = new Battle(coincident());
     act(b, { type: 'build', cell: at(0, 2), kind: 'mortar' });
     act(b, { type: 'start' });
     expect(advance(b, 10).projectiles).toHaveLength(0);
     const shot = advance(b, 1).projectiles[0];
     expect(shot).toMatchObject({ x: 3.5, y: 2.5 });
-    act(b, { type: 'build', cell: at(2, 3), kind: 'frost' });
+    act(b, { type: 'build', cell: at(1, 0), kind: 'pump', facing: 1 });
     const delayed = advance(b, shot.duration);
     expect(delayed.enemies[0].x).toBeLessThan(shot.x - shot.radius);
     expect(delayed.shots).toHaveLength(0);
     expect(delayed.kills).toBe(0);
   });
 
-  it('tracks one Missile target beyond acquisition, freezes while paused and splashes only at impact', () => {
-    const b = new Battle(coincident());
-    act(b, { type: 'build', cell: at(2, 0), kind: 'missile' });
-    expect(b.command({ type: 'specialise', cell: at(2, 0), branch: 'warhead' })).toBeTruthy();
-    act(b, { type: 'start' });
-    const shot = advance(b, 1).projectiles[0];
-    expect(shot).toMatchObject({ target: 2, x: 0.61 }); // Scout 1 is inside the blind spot.
-    act(b, { type: 'pause' });
-    expect(advance(b, 30).projectiles).toEqual([shot]);
-    act(b, { type: 'resume' });
-    const before = advance(b, shot.duration - 1);
-    expect(before.shots).toEqual([]);
-    expect(before.projectiles[0].x).toBe(before.enemies[1].x);
-    const impact = advance(b, 1);
-    expect(impact.shots.find(s => s.target === 2)?.hit).toBe('kill');
-    expect(impact.kills).toBeGreaterThan(1);
-    expect(advance(b, 6).projectiles).toHaveLength(0);
-  });
-
-  it('centres simultaneous and delayed Missile splash where the shared target died', () => {
-    const b = new Battle(generateCellIsland(0), 'swarm');
-    act(b, { type: 'build', kind: 'missile', cell: 271 });
-    act(b, { type: 'relic', relic: 'power', cell: 295 });
-    act(b, { type: 'relic', relic: 'haste', cell: 270 });
-    act(b, { type: 'relic', relic: 'range', cell: 294 });
-    act(b, { type: 'start' });
-    for (const [steps, cell] of [[1000, 317], [640, 316], [1080, 318]]) {
-      advance(b, steps);
-      act(b, { type: 'build', kind: 'missile', cell });
-    }
-    const approach = advance(b, 8);
-    expect(approach.projectiles.map(p => p.target)).toEqual([165, 165, 165, 165]);
-    const impact = advance(b, 1);
-    // The Scout now leads a Carrier by 1.07 cells. Resolving the first
-    // kill must not pull the other explosions back by the Scout's 0.11.
-    expect(impact.shots.filter(s => s.target === 165)).toMatchObject([{ hit: 'kill', x: 12.89 }]);
-    expect(impact.projectiles.map(p => p.x)).toEqual([12.89, 12.89, 12.89, 12.89]);
-    expect(impact.enemies.find(e => e.id === 138)).toMatchObject({ x: 11.82, hp: ENEMY.carrier.hp });
-    // The last rack fired one tick later. The Carrier is now inside
-    // the same radius and should take half of the Ember-boosted hit.
-    const late = advance(b, 1);
-    expect(late.projectiles).toEqual(impact.projectiles);
-    expect(late.enemies.find(e => e.id === 138)).toMatchObject({ x: 11.9, hp: ENEMY.carrier.hp - 24 });
-  });
-
-  it('tracks a jet displacement even on launch and stops following a survivor on impact', () => {
-    const b = new Battle(coincident(250), 'swarm');
-    act(b, { type: 'start' });
-    advance(b, 3 * WAVE_TICKS + 9);
-    act(b, { type: 'build', kind: 'missile', cell: 7 });
-    act(b, { type: 'build', kind: 'pump', cell: 1, facing: 1 });
-    const launch = advance(b, 1);
-    expect(launch.shots).toMatchObject([{ kind: 'pump', x: 1.4 }]);
-    expect(launch.projectiles).toMatchObject([{ x: 0.9 }]);
-    const impact = advance(b, launch.projectiles[0].duration);
-    const { target, x, y } = impact.projectiles[0];
-    expect(impact.enemies.find(e => e.id === target)).toMatchObject({ kind: 'drummer', x, y });
-    const after = advance(b, 1);
-    expect(after.projectiles).toEqual(impact.projectiles);
-    expect(after.enemies.find(e => e.id === target)?.y).toBeGreaterThan(y);
-  });
-
-  it('credits a sold Warhead once and releases three live Scouts after the impact volley', () => {
+  it('credits a sold Mortar once and releases three live Scouts after the impact volley', () => {
     const b = secondWave();
-    const cell = at(6, 3);
-    act(b, { type: 'build', cell, kind: 'missile' });
-    act(b, { type: 'relic', cell: at(6, 4), relic: 'power' });
-    act(b, { type: 'specialise', cell, branch: 'warhead' });
+    act(b, { type: 'build', cell: 0, kind: 'cannon' });
+    const carrier = advance(b, 1).enemies[0];
+    expect(carrier).toMatchObject({ kind: 'carrier', hp: 20 });
+    act(b, { type: 'sell', cell: 0 });
+    const cell = at(1, 4);
+    act(b, { type: 'build', cell, kind: 'mortar', facing: 3 });
+    act(b, { type: 'specialise', cell, branch: 'siege' });
     const launch = advance(b, 1);
-    expect(launch.enemies[0].kind).toBe('carrier');
+    expect(launch.projectiles).toHaveLength(1);
     act(b, { type: 'sell', cell });
-    act(b, { type: 'build', cell });
+    act(b, { type: 'build', cell, kind: 'pump', facing: 1 });
     const before = b.snapshot();
     const impact = advance(b, launch.projectiles[0].duration);
     expect(impact.scrap - before.scrap).toBe(ENEMY.carrier.bounty);
@@ -471,28 +375,12 @@ describe('Combat towers', () => {
     expect(advance(b, 1).enemies).toHaveLength(3);
   });
 
-  it('prefers a tougher target behind a Scout only with Warhead', () => {
-    for (const branch of ['cluster', 'warhead'] as const) {
-      const b = secondWave();
-      advance(b, 215);
-      const cell = at(8, 3);
-      act(b, { type: 'build', cell, kind: 'missile' });
-      act(b, { type: 'specialise', cell, branch });
-      const frame = advance(b, 1);
-      const shot = frame.projectiles[0];
-      expect(shot.radius).toBe(branch === 'warhead' ? 0 : 1.75);
-      expect(frame.enemies.find(e => e.id === shot.target)?.kind).toBe(branch === 'warhead' ? 'carrier' : 'scout');
-    }
-  });
-
-  it('labels Mortar branch radii before Prism and scales each one from that radius', () => {
-    const links = { range: -1, haste: -1, power: -1 };
-    const base = towerStats('mortar', 0, width, links);
+  it('labels Mortar branches with their exact blast radii', () => {
+    const base = towerStats('mortar');
     for (const { id, description } of TOWERS.mortar.branches) {
-      const plain = towerStats('mortar', 0, width, links, id);
-      const linked = towerStats('mortar', 0, width, { ...links, range: 1 }, id);
-      expect(description).toContain(base.radius + ' to ' + plain.radius + ' before Prism');
-      expect(linked.radius).toBe(plain.radius! * 1.25);
+      const preview = towerStats('mortar', id);
+      expect(description).toContain(base.radius + ' to ' + preview.radius);
+      expect(preview.range).toBe(base.range);
     }
   });
 
@@ -529,32 +417,27 @@ describe('Combat towers', () => {
     expect(surge.enemies[0].hp).toBe(16 - TOWERS.tesla.damage);
   });
 
-  it('keeps the Overclock cadence when fractional cooldowns add up to a whole tick', () => {
+  it('keeps the base Tesla cadence under continuous fire', () => {
     const b = new Battle(coincident());
     act(b, { type: 'start' });
     advance(b, 99);
     act(b, { type: 'build', kind: 'tesla', cell: at(2, 1) });
-    act(b, { type: 'relic', relic: 'haste', cell: at(1, 0) });
     const volleys: number[] = [];
     for (let t = 100; t <= 165; t++) {
       const frame = advance(b, 1);
       if (frame.shots.some(s => s.tick === t)) volleys.push(t);
     }
-    // Five 12.8-tick intervals take exactly 64 ticks.
-    expect(volleys).toEqual([100, 113, 126, 139, 152, 164]);
+    expect(volleys).toEqual([100, 116, 132, 148, 164]);
   });
 
-  it('starts a fresh cooldown when a Tesla waited a whole tick for a target', () => {
-    const b = new Battle(generateCellIsland(9));
+  it('starts a fresh cooldown after a Tesla waits for a target', () => {
+    const b = new Battle(coincident());
+    act(b, { type: 'build', kind: 'tesla', cell: at(9, 3) });
     act(b, { type: 'start' });
-    advance(b, 140);
-    act(b, { type: 'build', kind: 'tesla', cell: 383 });
-    act(b, { type: 'relic', relic: 'haste', cell: 384 });
-    advance(b, 128);
     const volleys: number[] = [];
-    for (let t = 269; t <= 283; t++)
+    for (let t = 1; t <= 86; t++)
       if (advance(b, 1).shots.some(s => s.tick === t)) volleys.push(t);
-    expect(volleys).toEqual([270, 283]);
+    expect(volleys).toEqual([61, 77]);
   });
 
   it('uses arrival order for equally distant Tesla hops on the western approach', () => {
@@ -635,7 +518,7 @@ describe('Combat towers', () => {
 });
 
 describe('Cannon and Pressure Pump', () => {
-  it('applies armour once to a charged shot and keeps ordinary rounds through Overclock changes', () => {
+  it('applies armour once to a charged shot and once to every ordinary round', () => {
     // A long road keeps the Core intact until the first Heavy enters.
     const b = new Battle(coincident(250), 'convoy');
     act(b, { type: 'start' });
@@ -647,19 +530,16 @@ describe('Cannon and Pressure Pump', () => {
     expect(opening.shots).toHaveLength(1);
     expect(opening.shots[0]).toMatchObject({ target: heavy(opening).id, charged: true });
     expect(heavy(opening).hp).toBe(320 - (60 - 4));
-    act(b, { type: 'relic', cell: 1, relic: 'haste' });
     expect(advance(b, 19).shots).toEqual([]);
     const next = advance(b, 1);
     expect(next.shots[0].charged).toBe(false);
     expect(heavy(next).hp).toBe(264 - (30 - 4));
-    act(b, { type: 'relic', cell: -1, relic: 'haste' });
-    act(b, { type: 'relic', cell: 1, relic: 'power' });
-    const faster = advance(b, 16);
-    expect(faster.shots[0].charged).toBe(false);
-    expect(heavy(faster).hp).toBe(238 - (45 - 4));
+    const third = advance(b, 20);
+    expect(third.shots[0].charged).toBe(false);
+    expect(heavy(third).hp).toBe(238 - (30 - 4));
   });
 
-  it('replays both towers, a turn, a failed purchase and moving links from accepted commands alone', () => {
+  it('replays both towers, a turn and a failed purchase from accepted commands alone', () => {
     const island = coincident();
     const b = new Battle(island);
     const cell = at(4, 4);
@@ -669,11 +549,9 @@ describe('Cannon and Pressure Pump', () => {
     advance(b, 41);
     act(b, { type: 'build', cell, kind: 'pump' });
     act(b, { type: 'rotate', cell, facing: 3 });
-    act(b, { type: 'relic', relic: 'power', cell: at(5, 4) });
     const first = advance(b, 1);
     expect(first.shots.map(s => s.kind)).toEqual(['cannon', 'pump']);
-    expect(first.enemies.find(e => e.id === first.shots[1].target)?.hp).toBe(1);
-    act(b, { type: 'relic', relic: 'power', cell: 1 });
+    expect(first.enemies.find(e => e.id === first.shots[1].target)?.hp).toBe(6);
     const last = advance(b, 100);
     const retry = new Battle(island);
     let cursor = 0;
@@ -696,11 +574,11 @@ describe('Cannon and Pressure Pump', () => {
     expect(advance(b, 30).guns[0].charged).toBe(false);
     act(b, { type: 'resume' });
     expect(advance(b, 1).guns[0].charged).toBe(true);
-    act(b, { type: 'relic', cell: 1, relic: 'power' });
     const guard = advance(b, 9);
-    expect(guard.shots).toMatchObject([{ tick: 80, target: 7, charged: true, hit: 'kill' }]);
-    expect(guard.guns[0]).toMatchObject({ charged: false, damage: 45, kills: 4 });
-    expect(guard.scrap).toBe(START_SCRAP - 105 + 3 * ENEMY.scout.bounty + ENEMY.guard.bounty);
+    expect(guard.shots).toMatchObject([{ tick: 80, target: 7, charged: true, hit: 'break' }]);
+    expect(guard.enemies.find(e => e.id === 7)).toMatchObject({ shield: 0, hp: 4 });
+    expect(guard.guns[0]).toMatchObject({ charged: false, damage: 30, kills: 3 });
+    expect(guard.scrap).toBe(START_SCRAP - 105 + 3 * ENEMY.scout.bounty);
   });
 
   it('includes both sloping sides and the flat front of the jet in every direction', () => {
@@ -723,20 +601,18 @@ describe('Cannon and Pressure Pump', () => {
     const b = new Battle(coincident());
     const cell = at(4, 4);
     act(b, { type: 'build', kind: 'pump', cell, facing: 1 });
-    act(b, { type: 'relic', relic: 'range', cell: at(5, 4) });
     act(b, { type: 'start' });
     expect(advance(b, 50).shots).toEqual([]);
     act(b, { type: 'rotate', cell, facing: 3 });
     const volley = advance(b, 1);
     expect(volley.shots.map(s => s.target)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(volley.shots[0]).toMatchObject({ endX: 4.5, endY: 0.75, radius: 3.75 });
+    expect(volley.shots[0]).toMatchObject({ endX: 4.5, endY: 1.5, radius: 3 });
     expect(volley.shots.slice(1).some(s => s.endX !== undefined || s.radius !== undefined)).toBe(false);
     for (const [i, shot] of volley.shots.entries()) {
       expect(volley.enemies[i]).toMatchObject({ hp: 6, y: shot.y });
       expect(volley.enemies[i].x).toBeCloseTo(shot.x - 0.5);
     }
     act(b, { type: 'rotate', cell, facing: 0 });
-    act(b, { type: 'relic', relic: 'range', cell: -1 });
     expect(b.snapshot().shots).toEqual(volley.shots);
     act(b, { type: 'rotate', cell, facing: 3 });
     expect(advance(b, 19).shots).toEqual([]);
@@ -784,11 +660,11 @@ describe('Cannon and Pressure Pump', () => {
     act(b, { type: 'start' });
     advance(b, 117);
     act(b, { type: 'build', cell: at(2, 0), kind: 'pump', facing: 1 });
-    act(b, { type: 'build', cell: at(2, 4), kind: 'pump', facing: 3 });
-    act(b, { type: 'relic', cell: at(1, 0), relic: 'haste' });
     const guard = (ticks: number) => advance(b, ticks).enemies.find(e => e.id === 7)!;
-    expect(guard(1)).toMatchObject({ x: 2.04, shield: 28 });
-    expect(guard(16)).toMatchObject({ x: 3.32, shield: 18 });
-    expect(guard(4)).toMatchObject({ x: 3.14, shield: 8 });
+    expect(guard(1)).toMatchObject({ x: 2.04, shield: 38 });
+    advance(b, 18);
+    act(b, { type: 'build', cell: at(2, 4), kind: 'pump', facing: 3 });
+    expect(guard(1)).toMatchObject({ x: 3.56, shield: 28 });
+    expect(guard(1)).toMatchObject({ x: 3.14, shield: 18 });
   });
 });

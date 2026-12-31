@@ -20,17 +20,10 @@ describe('placement preview', () => {
     expect(hint(frame, island, island.core, site, tool)).toContain(label);
     expect(button.ariaLabel).toContain(address);
     const cost = toolCost(tool, frame);
-    expect(button.querySelector('.price')?.textContent).toBe(cost ? String(cost) : undefined);
+    expect(cost).toBeGreaterThan(0);
+    expect(button.querySelector('.price')?.textContent).toBe(String(cost));
     expect(!!panel.querySelector('.compass')).toBe(isTower(tool) && TOWERS[tool].directional);
     if (isTower(tool)) expect(panel.querySelector('.aim-status')?.textContent).toContain('road');
-    if (tool === 'range') expect(panel.textContent).toContain('blast radius for Mortar');
-  });
-
-  it('identifies the old and new cell when moving a deployed relic', () => {
-    const moved = { ...frame, relics: { ...frame.relics, power: ready } };
-    const panel = document.createElement('div');
-    panel.innerHTML = inspector(moved, island, island.cells.indexOf('ready', ready + 1), 'power');
-    expect(panel.querySelector('p')?.textContent).toContain('Move from');
-    expect(panel.querySelector('[data-act=confirm]')?.textContent).toBe('Confirm move');
+    expect(panel.textContent).not.toMatch(/relic|overclock|ember|prism|frost|missile/i);
   });
 });

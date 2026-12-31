@@ -1,4 +1,4 @@
-import { TOWERS, type TowerKind } from '@ascii-defense/engine';
+import { PLAYABLE_TOWERS, type TowerKind } from '@ascii-defense/engine';
 import type { Policy } from './policy';
 
 export type Plans = Record<string, Policy>;
@@ -12,43 +12,35 @@ const starter: Plans = {
   TC: { repeat: ['tesla', 'cannon'] },
   CT: { repeat: ['cannon', 'tesla'] },
   CG_T: { opening: ['cannon', 'gun'], repeat: ['tesla'] },
-  CF_T: { opening: ['cannon', 'frost'], repeat: ['tesla'] },
 };
 
-const all = Object.keys(TOWERS) as TowerKind[];
+const all = PLAYABLE_TOWERS;
 
 const exploit: Plans = {
   TT_CT: { opening: ['tesla', 'tesla'], repeat: ['cannon', 'tesla'] },
   TT_C: { opening: ['tesla', 'tesla'], repeat: ['cannon'] },
   TTC: { repeat: ['tesla', 'tesla', 'cannon'] },
-  TFC: { repeat: ['tesla', 'frost', 'cannon'] },
-  TCF: { repeat: ['tesla', 'cannon', 'frost'] },
-  TFC_C: { opening: ['tesla', 'frost'], repeat: ['cannon'] },
   TTT_C: { opening: ['tesla', 'tesla', 'tesla'], repeat: ['cannon'] },
-  TTFC: { repeat: ['tesla', 'tesla', 'frost', 'cannon'] },
 };
 
-const balanced = { ...exploit.TCF, rank: 'balanced' } as const;
+const balanced = { repeat: ['tesla', 'cannon', 'gun'], rank: 'balanced' } as const;
 
-// Seven three-buy lists survived the narrow screen. Include the strongest
-// base spam and pair as controls. Keep placement explicit across comparisons.
+// Compare distinct openers to base spam and pairs. Keep the ranking explicit.
 function finalists(): Plans {
   const policies: Plans = {
-    TCF: balanced, Tesla: solo('tesla'), CF: { repeat: ['cannon', 'frost'] },
-    TCF_path: { ...balanced, rank: 'dwell' },
-    TTFC_path: { ...exploit.TTFC, rank: 'dwell' },
-    TTCF: { repeat: ['tesla', 'tesla', 'cannon', 'frost'], rank: 'balanced' },
+    TCG: balanced, Tesla: solo('tesla'), TC: starter.TC,
+    TCG_path: { ...balanced, rank: 'dwell' },
+    TTCG: { repeat: ['tesla', 'tesla', 'cannon', 'gun'], rank: 'balanced' },
   };
   const triples = cycles(true);
   for (const name of [
-    'cannon+frost+pump', 'cannon+pump+frost', 'pump+cannon+frost',
     'tesla+cannon+pump', 'cannon+gun+pump', 'tesla+pump+cannon',
   ]) policies[name] = triples[name];
   return policies;
 }
 
 function subsets(): Plans {
-  const policies: Plans = { TCF: balanced };
+  const policies: Plans = { TCG: balanced };
   for (let mask = 1; mask < 7; mask++) {
     const repeat = balanced.repeat.filter((_, i) => mask & 1 << i);
     policies[repeat.join('+')] = { repeat, rank: 'balanced' };
@@ -58,7 +50,7 @@ function subsets(): Plans {
 
 function sensitivity(): Plans {
   const policies: Plans = {
-    TCF: balanced,
+    TCG: balanced,
     casual: { ...balanced, seconds: 10, rank: 'merge', stop: 8 },
   };
   for (const rank of ['coverage', 'merge', 'runnerUp', 'dwell'] as const) {
@@ -70,8 +62,8 @@ function sensitivity(): Plans {
 }
 
 function replication(): Plans {
-  const { TCF, dwell, casual, 'stop-10': ten } = sensitivity();
-  return { TCF, dwell, ten, casual };
+  const { TCG, dwell, casual, 'stop-10': ten } = sensitivity();
+  return { TCG, dwell, ten, casual };
 }
 
 function ranks(list: Plans): Plans {
@@ -96,12 +88,12 @@ function cycles(triples: boolean): Plans {
   return policies;
 }
 
-// Concentrate a longer search on the strongest repeatable openers, and
+// Concentrate a longer search on the Cannon and Tesla openers, and
 // allow a cheap Gunner anywhere after the first purchase. Compare exact
 // geometric lengths against the simpler lane-count rule on identical maps.
 function fours(): Plans {
   const policies: Plans = {};
-  const pool = ['gun', 'cannon', 'frost', 'tesla'] as const;
+  const pool = ['gun', 'cannon', 'tesla'] as const;
   for (const rank of ['balanced', 'dwell'] as const) {
     for (const a of ['tesla', 'cannon'] as const) {
       for (const b of pool) for (const c of pool) for (const d of pool) {
@@ -115,7 +107,7 @@ function fours(): Plans {
 
 export function plans(mode: string): Plans {
   switch (mode) {
-    case 'target': return { TCF: balanced };
+    case 'target': return { TCG: balanced };
     case 'finalists': return finalists();
     case 'subsets': return subsets();
     case 'sensitivity': return sensitivity();

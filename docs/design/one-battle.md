@@ -2,8 +2,8 @@
 
 **Design agreed · 2026-12-25 · [D82–D89 and scope decisions D90–D91](../ROADMAP.md#decisions)**
 
-This records Phase II. The placed relic and activation proposals below
-are historical. Use the [current product rules](../PRD.md#relics-discovery-and-intervention)
+This records Phase II. The original roster, fixed fork, recovery, placed relic and
+activation proposals below are historical. Use the [current product rules](../PRD.md#relics-discovery-and-intervention)
 and the [next session](../ROADMAP.md#the-next-session) for discovery.
 
 Design for the player who understands the mechanics, even if they never

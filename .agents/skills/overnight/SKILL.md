@@ -5,7 +5,12 @@ description: Run an unattended ASCII Defence bug hunt, adversarial playtest, des
 
 Act as the integrator. A plain “run overnight” uses the last approved scope in
 the [handoff](../../../docs/HANDOFF.md) and the [roadmap](../../../docs/ROADMAP.md#the-next-session).
-Read [AGENTS](../../../AGENTS.md). Use the [overnight procedure](../../../docs/workflow/overnight.md)
+Read [AGENTS](../../../AGENTS.md) and the [design roster](../../../docs/PRD.md#design-roster).
+Pass the allowed families, excluded systems and specific new mechanic to
+each researcher. Verify their actual selections before running a panel.
+Never default to the historical `lab:overnight` suite. A request for an
+overnight pass is a request to investigate the current design.
+Use the [overnight procedure](../../../docs/workflow/overnight.md)
 to choose a small set of decisions and assign independent specialists, including
 one who tries to win by ignoring the system. Start the investigation now.
 For a requested morning return, arrange one delivery in the user's time zone

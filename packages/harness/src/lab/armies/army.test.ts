@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { Battle, MAX_HP, TICK_HZ, WAVES, WAVE_TICKS, type Relic } from '@ascii-defense/engine';
+import { Battle, MAX_HP, TICK_HZ, WAVES, WAVE_TICKS } from '@ascii-defense/engine';
 import { spawn, UNITS } from '../../../../engine/src/crossing/foes';
 import { armies, bounty, formation } from './formations';
 import { bases, board, deploy, family, type Order } from './positions';
 import { trial } from './trial';
 import { progressOn, Volley } from './weapons';
 
-const solo = { schedule: 'escort', links: 'none', purse: 0, waves: 1, budget: 180 } as const;
+const solo = { schedule: 'escort', purse: 0, waves: 1, budget: 180 } as const;
 
 it('has independent approaches and one shared road even with different path lengths', () => {
   const upper = [1, 6, 11, 12, 13, 14];
@@ -34,10 +34,11 @@ it('never overruns a launch or gives a missed bounty to a later wave', () => {
   expect(trial(map, 'swarm', ['mortar'], { ...solo, purse: 60 }).earned).toBeLessThanOrEqual(60.000001);
 });
 
-it('buys the base first, obeys the budget and never builds on a relic', () => {
+it('buys the base first, obeys the budget and uses distinct ready sites', () => {
   const map = board(3);
   const orders = ['rotary', 'mortar', 'tesla'] as const;
-  const guns = deploy(map, [...orders], 'all');
+  const guns = deploy(map, [...orders]);
+  expect(guns[0]).toMatchObject({ damage: 8, interval: TICK_HZ / 2, site: { reach: 4 } });
   expect(guns[0].active).toBe(false);
   expect(new Set(guns.map(g => g.site.cell)).size).toBe(3);
   expect(guns.every(g => map.island.cells[g.site.cell] === 'ready')).toBe(true);
@@ -51,14 +52,14 @@ it('buys the base first, obeys the budget and never builds on a relic', () => {
 describe('model checks', () => {
   it('can repeat the same purchases after playing a different army', () => {
     const map = board(1);
-    const rules = { ...solo, budget: undefined, waves: 8, links: 'haste' as Relic, purse: 60 };
+    const rules = { ...solo, budget: undefined, waves: 8, purse: 60 };
     const first = trial(map, 'raid', bases, rules);
     trial(map, 'convoy', bases, rules);
     expect(trial(map, 'raid', bases, rules)).toEqual(first);
     expect(first.earned).toBeLessThanOrEqual(480.000001);
   });
 
-  it('matches live Gunner and Tesla opening volleys with identical placements and no relics', () => {
+  it('matches live Gunner and Tesla opening volleys with identical placements', () => {
     for (const seed of [0, 6, 8]) {
       const map = board(seed);
       for (const orders of [['gun', 'gun', 'gun'], ['gun', 'tesla']] as Order[][]) {
@@ -83,7 +84,7 @@ describe('model checks', () => {
 
   it('Crimp exposes only the next direct hit and never strips armour', () => {
     const map = board(0);
-    const [press, gun] = deploy(map, ['crimp', 'gun'], 'none');
+    const [press, gun] = deploy(map, ['crimp', 'gun']);
     press.active = true;
     const route = press.road;
     const e = spawn('heavy', 1, route, map.island.width, 0, route.indexOf(press.site.anchor) * UNITS);
@@ -127,7 +128,7 @@ it('charges each runner only once and pays nothing for killing reinforcements', 
 
 it('resets the Riveter when the Gunner switches targets', () => {
   const map = board(1);
-  const [gun] = deploy(map, ['rivet'], 'none');
+  const [gun] = deploy(map, ['rivet']);
   gun.active = true;
   const create = (id: number) => spawn('heavy', id, gun.road, map.island.width, 0);
   const lead = create(1), next = create(2);
@@ -142,8 +143,8 @@ it('resets the Riveter when the Gunner switches targets', () => {
 
 it('keeps the alternative Press cadence local to that trial', () => {
   const map = board(6000);
-  const [quick] = deploy(map, ['press'], 'none', 0, true);
-  const [single] = deploy(map, ['press'], 'none');
+  const [quick] = deploy(map, ['press'], 0, true);
+  const [single] = deploy(map, ['press']);
   expect([quick.damage, quick.interval]).toEqual([24, 10]);
   expect([single.damage, single.interval]).toEqual([44, 20]);
   expect(quick.site).toEqual(single.site);

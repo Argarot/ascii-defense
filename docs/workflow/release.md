@@ -11,7 +11,10 @@ still requires explicit approval after playtesting.
 2. **Verify.** Run the [applicable checks](../development/testing.md)
    serially. Use `npm run check:docs` for documentation. For code run the
    focused regression and `npm run gate`. For playable releases add the
-   [device checks](playtest.md). Have an independent reviewer challenge
+   [device checks](playtest.md). For approved cuts,
+   compare the [decision record](../ROADMAP.md#decisions) with both test
+   expectations and actual controls. Check rejected old inputs, retained
+   actions, fresh start and retry. Have an independent reviewer challenge
    substantial integrated changes. Recheck corrections on the final revision.
 3. **Publish for review.** Push the branch and verify the remote tip. Open
    a PR using the [checklist](../../.github/pull_request_template.md). Keep
@@ -24,8 +27,9 @@ still requires explicit approval after playtesting.
    Close only issues the merged work answers.
 5. **Verify live changes.** Check Pages for the merged SHA and the deployed
    bundle. Exercise changed behaviour on the exact public URL in a fresh
-   signed-out browser with a cache-busting query. Check the device matrix
-   for playable changes. Give a direct link requiring no account or download
+   signed-out browser with a cache-busting query. For removals,
+   repeat the absence and surviving-action checks there before marking
+   the decision delivered. Check the device matrix for playable changes. Give a direct link requiring no account or download
    for authorised playtests. Distinguish hardware from emulation. For a
    docs-only merge report the verified documentation destination.
 

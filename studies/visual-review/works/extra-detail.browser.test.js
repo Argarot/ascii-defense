@@ -39,7 +39,7 @@ function checkDetail(render, name) {
     c.ch === fine[i].ch && c.bg === fine[i].bg && c.solid === (c.bg !== undefined)), name).toBe(true);
 }
 
-test('each live mount and branch gains close-range engraving without moving the muzzle', () => {
+test('each live and archived mount and branch gains close-range engraving without moving the muzzle', () => {
   expect([false, true, 2].map(actorDensity)).toEqual([2, 4, 6]);
   for (const [kind, gun] of Object.entries(TOWERS)) {
     for (const branch of [null, ...gun.branches.map(b => b.id)]) {

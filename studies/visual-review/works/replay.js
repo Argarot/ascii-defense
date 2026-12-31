@@ -13,8 +13,24 @@ function target(frame, shot) {
   const [x, y] = stance(island, b);
   return [x, y, 0.17];
 }
-export function replay(kit, linked = false) {
-  const { first, last, sample, duration } = loadout(kit, linked);
+// The archived gallery stages props over a recording of current weapons.
+// Pump contacts cue the old ice pulse. Cannon shots cue the old seeker.
+// Neither the props nor their displayed variants enter the battle.
+const at = (x, y) => y * island.width + x;
+const relics = { power: at(10, 11), range: at(11, 12), haste: at(16, 17) };
+const fittings = { mortar: ['power', 'range'], missile: ['haste'] };
+
+export function replay(kit) {
+  const { first, last, sample: recorded, duration } = loadout(kit);
+  function sample(tick) {
+    const frame = recorded(tick);
+    const guns = frame.guns.map((g) => {
+      const kind = g.kind === 'pump' ? 'frost' : g.kind === 'cannon' ? 'missile' : g.kind;
+      return { ...g, kind, branch: kit[kind] ?? null, facing: kind === 'frost' ? undefined : g.facing,
+        relics: fittings[kind] ?? [] };
+    });
+    return { ...frame, guns, relics };
+  }
   const tracks = new Map(),
     events = [],
     flight = new Map();
@@ -24,7 +40,6 @@ export function replay(kit, linked = false) {
     for (const gun of frame.guns) {
       const { cell, kind, angle, branch } = gun;
       const hits = frame.shots.filter((s) => s.tick === tick && s.cell === cell);
-      const shell = kind === 'missile' || kind === 'mortar';
       const path = tracks.get(cell);
       function emit(shot, span) {
         const e = {
@@ -44,16 +59,23 @@ export function replay(kit, linked = false) {
         events.push(e);
         return e;
       }
-      if (shell) {
+      if (kind === 'mortar') {
         for (const q of frame.projectiles)
           if (q.cell === cell) {
             if (q.tick === tick) flight.set(q.id, emit(q, q.duration));
             const e = flight.get(q.id);
             if (!e || tick > q.tick + q.duration) continue;
-            e.positions.push(kind === 'missile' ? target(frame, q) : [q.x, q.y, 0.04]);
+            e.positions.push([q.x, q.y, 0.04]);
             if (tick === q.tick + q.duration)
               for (const h of hits) e.hits.push({ to: target(frame, h), hit: h.hit });
           }
+      } else if (kind === 'missile' && hits.length) {
+        const shot = hits[0];
+        const e = emit(shot, 9);
+        e.radius = branch === 'warhead' ? 0 : branch === 'cluster' ? 1.75 : 1;
+        for (let t = tick; t <= Math.min(last, tick + 9); t++)
+          e.positions.push(target(recorded(t), shot));
+        e.hits.push({ to: e.positions.at(-1), hit: shot.hit });
       } else if (hits.length) {
         const firstHit = hits.find((h) => h.radius || h.endX !== undefined) ?? hits[0];
         const e = emit(firstHit, 0);

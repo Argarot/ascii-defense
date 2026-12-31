@@ -21,7 +21,7 @@ the killing volley. The lab can hold the island fixed and vary only the
 population.
 
 The [weapon catalogue](../packages/engine/src/crossing/towers.ts) feeds
-the engine, placement hints, inspector and Forge. The worker validates
+the engine, placement hints and inspector. The worker validates
 specialisations and owns flight time, impact, chill and kill attribution.
 Mortar, Laser and Pressure Pump use four cardinal bearings. The shared `inFootprint`
 function checks cell centres for previews and continuous positions for
@@ -32,14 +32,14 @@ changing speed settles ticks already due at the old rate and preserves
 the fractional tick remaining. A long suspension drops the backlog.
 
 Follow [tower delivery](design/add-tower.md) when adding a family. The
-build tray, Forge, lab and browser purchase checks use the same registry.
+build tray, purchase validation and browser checks use `PLAYABLE_TOWERS`.
+The larger `TOWERS` catalogue includes parked artwork references. Never
+derive availability by enumerating its keys. The Crossing has no relic
+inventory, placement command, adjacency bonus or link preview.
 An empty branch list is valid. A Cannon's readiness belongs to the gun
 snapshot. Each shot retains its charge state at launch. A Pump volley
 animates one jet even when several enemies are hit. Its displacement
 cooldown belongs to each victim so neighbouring Pumps share the limit.
-A Missile holds its target through the final movement tick. Impact uses
-the last position even if an earlier shot killed that target. Freeze the
-blast centre at impact. Only the coordinates leave the engine in a frame.
 Keep the [offline replay](../tools/crossing-forge.mjs) aligned.
 
 The view draws the snapshots with fractional tick interpolation.
@@ -58,9 +58,9 @@ blocked worker falls back to the same painter on the main thread.
 [Terrain shading](../packages/view/src/crossing/arc/terrain/ground.js)
 holds seven columns for its finite differences. Only the viewport needs
 to restore cached ink before each frame. The [Arc module](../packages/view/src/crossing/arc/live.js)
-composes live towers, relics, road machines and effects. Its typed entry
+composes live towers, road machines and effects. Its typed entry
 accepts snapshots and preview data. Only the study imports its replay.
-Terrain owns picking. Weapon faces, relics and projectiles carry camera
+Terrain owns picking. Weapon faces and projectiles carry camera
 depth through compositing. The Core and entry flags use upright masks at
 their bases. Traffic shadows lie under machinery. Enemy bodies and hit
 indicators have deliberate foreground priority so threats stay readable.

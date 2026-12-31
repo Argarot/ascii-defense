@@ -5,8 +5,8 @@ import { artifact, jewels } from './relics';
 import { island } from '../characters/reel';
 import { Landscape } from '../../../packages/view/src/crossing/landscape';
 
-test('Gunworks shows actual linked sites and projects the beam along the barrel', () => {
-  const reel = replay({}, true);
+test('Gunworks shows staged linked sites and projects the beam along the barrel', () => {
+  const reel = replay({});
   const frame = reel.sample(reel.first);
   for (const k of jewels) {
     expect(frame.guns.some((g) => g.relics.includes(k))).toBe(true);

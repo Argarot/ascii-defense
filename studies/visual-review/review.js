@@ -55,7 +55,7 @@ const studies = {
   towers: {
     title: 'Give zoom a job',
     intro:
-      'Compare a Siege Mortar, a Relay Tesla and a Cluster Missile. With more glyphs in the same space, the barrel, fork and launch tubes can separate.',
+      'Compare a Siege Mortar, a Relay Tesla and an archived Cluster Missile. With more glyphs in the same space, the barrel, fork and launch tubes can separate.',
     a: 'Live method · magnified',
     b: 'Study · 3× denser grid',
     legend:
@@ -195,7 +195,7 @@ function towers(study, t) {
     const tip = turret(
       w,
       site,
-      { kind, branch: ['siege', 'relay', 'cluster'][j], angle: 0, relics: [] },
+      { kind, branch: ['siege', 'relay', 'cluster'][j], angle: 0 },
       50,
       t,
     );

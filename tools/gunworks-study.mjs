@@ -1,5 +1,5 @@
-// Run with node tools/gunworks-study.mjs. Check the art against real
-// shots and the game's glyph atlas without loading the browser UI.
+// Run with node tools/gunworks-study.mjs. Check the archived
+// poses and the game's glyph atlas without loading the browser UI.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 
@@ -60,7 +60,7 @@ try {
       assert.notDeepEqual(a.cells, b.cells);
     }
   }
-  const linked = replay({}, true);
+  const linked = replay({});
   const frame = linked.sample(linked.first);
   for (const key of jewels) assert.ok(frame.guns.some((g) => g.relics.includes(key)), key);
   assert.ok(frame.guns.some((g) => g.relics.length >= 2));

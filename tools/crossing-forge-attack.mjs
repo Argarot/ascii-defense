@@ -2,7 +2,7 @@
 // buying only copies. No starter outside the pair or forecast information.
 import { writeFileSync, readFileSync } from 'node:fs';
 
-const cache = 'node_modules/.cache/lab/forge-pairs.json';
+const cache = 'node_modules/.cache/lab/forge-base-pairs.json';
 const won = row => Number(row.hp > 0);
 const sum = list => list.reduce((a, b) => a + b, 0);
 const wins = list => sum(list.map(won));
@@ -13,8 +13,8 @@ const summarize = list => ({
   n: list.length, wins: wins(list), hp: mean(list.map(r => r.hp)), towers: mean(list.map(r => r.towers)),
 });
 
-export function attacks({ families, maps, armies, TOWERS, encounter, forgeTrial, record, pressure, salvage }) {
-  const retail = pair => pair.every(k => Object.hasOwn(TOWERS, k));
+export function attacks({ families, maps, armies, stockFamilies, encounter, forgeTrial, record, pressure, salvage }) {
+  const retail = pair => pair.every(k => stockFamilies.includes(k));
   const pool = (first, count) => maps(first, count).flatMap(m =>
     armies.map(a => ({ m, s: encounter(a, m.island.seed) })));
 

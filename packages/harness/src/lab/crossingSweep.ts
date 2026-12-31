@@ -1,4 +1,4 @@
-/** Compare four fixed buying rules on the same generated islands.
+/** Compare three fixed buying rules on the same generated islands.
  * node tools/crossing-sweep.mjs [seed count, default 100]
  * These players know the routes, never sell, and never buy foundations.
  */
@@ -8,12 +8,11 @@ import {
 } from '@ascii-defense/engine';
 import tiles from '@ascii-defense/content/assets/tiles/library.json';
 
-interface Plan { name: string; limit?: number; specialise?: boolean; relics?: boolean }
+interface Plan { name: string; limit?: number; specialise?: boolean }
 const plans: Plan[] = [
   { name: 'Three guns then stop', limit: 3 },
   { name: 'Keep buying guns' },
   { name: 'Alternate Pierce and Shatter', specialise: true },
-  { name: 'Alternate with relics', specialise: true, relics: true },
 ];
 
 // Allow the final wave to launch, then give the slowest columns two more
@@ -41,18 +40,6 @@ function play(island: Island, plan: Plan, population?: Population) {
     if (error) throw new Error('Seed ' + island.seed + ', ' + plan.name + ', ' + action.type + ': ' + error);
   }
 
-  function placeRelics() {
-    const { guns } = battle.snapshot();
-    const adjacent = (cell: number) => guns.filter(g => distanceSq(cell, g.cell) <= 2).length;
-    for (const relic of ['power', 'haste', 'range'] as const) {
-      // Prefer a site touching both opening guns, then the best remaining gun site.
-      const cell = sites.find(c => adjacent(c) === 2) ?? sites.find(c => adjacent(c) === 1);
-      if (cell === undefined) break;
-      sites.splice(sites.indexOf(cell), 1);
-      act({ type: 'relic', relic, cell });
-    }
-  }
-
   function buy() {
     for (;;) {
       const { guns, scrap } = battle.snapshot();
@@ -66,7 +53,6 @@ function play(island: Island, plan: Plan, population?: Population) {
       }
       if (!sites.length || scrap < GUN_COST) return;
       act({ type: 'build', cell: sites.shift()! });
-      if (plan.relics && guns.length === 1) placeRelics();
     }
   }
 

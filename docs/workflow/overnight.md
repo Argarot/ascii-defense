@@ -46,14 +46,27 @@ refunds and misleading previews. Then use matched islands across threats,
 including one with a favourite missing. Vary one decision at a time. Reuse
 identical runs and stop a treatment if all choices fail before they diverge.
 
-For the [discovery comparison](../lab/overnight.md), run only the relevant
-panels, for example `npm run lab:overnight -- recipes adversary`. Run
-`npm run lab:overnight` for all four once. On Cloud prefix the command
-with `sh tools/cloud.sh`. Logs and a status manifest go under
-`out/overnight/`. A failed stage leaves earlier evidence intact. Rerun
-only a failed or changed panel. New problems may need different probes.
-These fixed islands are now known regression cases. Reserve fresh ones
-for confirmation after choosing a strategy.
+Before delegating, write a short brief from the [current roster](../PRD.md#design-roster)
+and [latest decisions](../ROADMAP.md#decisions). Include the eligible
+families, exclusions, new behaviour, comparison and stopping rule. Follow
+[the input check](../design/system-review.md#before-running-a-design-study)
+on every plan, including the adversary. If no existing tool matches,
+work through an example or build a small isolated probe within scope.
+
+The [original comparison](../lab/overnight.md) used the roster at
+`81865dc`. Use existing evidence for historical questions. The current
+`npm run lab:overnight` requires an explicit panel. The upgrades and
+adversary panels include paid branches and cannot answer the next
+Forge question. A new trial must implement the proposed behaviour first.
+Choose fresh islands for confirmation.
+
+For the Forge, compare ordinary weapons with the same defence after a
+mechanics-changing drop. Both start without fixed branches. Include a
+useful find, a miss and a tempting pivot. Keep the offer timing and costs
+visible. Let the adversary stay committed. A bad draw or a successful
+one-family build alone does not establish a defect. Separate deliberately
+chosen offers from frequency estimates. Report when a pivot was available,
+what the player would give up and why staying could be attractive.
 
 Record paired wins gained **and** lost, remaining health, timing, spending,
 unaffordable choices and a seed that contradicts the headline. Separate

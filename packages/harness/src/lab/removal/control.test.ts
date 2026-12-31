@@ -10,7 +10,7 @@ const island: Island = {
   cells: ['ready', 'ready', 'ready', 'ready', 'ready', 'road', 'road', 'road', 'road', 'core'],
 };
 
-function volley(battle: Battle, kind: 'pump' | 'frost' | 'tesla') {
+function volley(battle: Battle, kind: 'pump' | 'tesla') {
   expect(battle.command({ type: 'build', kind, cell: 0, facing: 1 })).toBeNull();
   if (kind === 'tesla') expect(battle.command({ type: 'specialise', branch: 'relay', cell: 0 })).toBeNull();
   expect(battle.command({ type: 'start' })).toBeNull();
@@ -21,7 +21,7 @@ function volley(battle: Battle, kind: 'pump' | 'frost' | 'tesla') {
   return frame;
 }
 
-for (const kind of ['pump', 'frost', 'tesla'] as const) {
+for (const kind of ['pump', 'tesla'] as const) {
   it('keeps the ' + kind + ' volley while isolating movement', () => {
     const run = (cut?: ConstructorParameters<typeof ControlBattle>[2]) =>
       volley(new ControlBattle(island, 'raid', cut), kind);
@@ -36,7 +36,7 @@ for (const kind of ['pump', 'frost', 'tesla'] as const) {
       expect(e.x).toBeGreaterThan(live.enemies[i].x);
     }
     if (kind === 'tesla') return;
-    const pure = run(kind === 'pump' ? 'pumpHit' : 'frostHit');
+    const pure = run('pumpHit');
     expect(pure.enemies).toEqual(live.enemies.map(e => ({ ...e, hp: e.maxHp })));
   });
 }
@@ -50,9 +50,9 @@ it('keeps a control-only pulse from counting as a zero-damage hit that stops spr
       return enemy.body.sprinting;
     }
   }
-  const gun = volley(new Battle(island, 'raid'), 'frost').guns[0];
-  expect(new Pulse(island, 'raid', 'frostHit').touch(gun)).toBe(true);
-  expect(new Pulse(island, 'raid', 'slow').touch(gun)).toBe(false);
+  const gun = volley(new Battle(island, 'raid'), 'pump').guns[0];
+  expect(new Pulse(island, 'raid', 'pumpHit').touch(gun)).toBe(true);
+  expect(new Pulse(island, 'raid', 'push').touch(gun)).toBe(false);
 });
 
 it('matches accepted commands through the last purchase, with no later spending or relics', () => {
@@ -66,10 +66,8 @@ it('matches accepted commands through the last purchase, with no later spending 
     if (row === panel.empty) continue;
     expect(row.inputs.slice(0, -1)).toEqual(common);
     expect(row.inputs.at(-1)?.tick).toBe(panel.pump.inputs.at(-1)?.tick);
-    expect(row.frame.relics).toEqual({ haste: -1, power: -1, range: -1 });
+    expect(row.frame).not.toHaveProperty('relics');
   }
-  expect(panel.frostDamage.inputs).toEqual(panel.frost.inputs);
-  expect(panel.frostSlow.inputs).toEqual(panel.frost.inputs);
   expect(panel.pumpDamage.inputs).toEqual(panel.pump.inputs);
   expect(panel.pumpPush.inputs).toEqual(panel.pump.inputs);
   expect(panel.relayDamage.inputs).toEqual(panel.relay.inputs);

@@ -1,8 +1,9 @@
-import { RELIC_BONUS } from '@ascii-defense/engine';
 import { World } from '../../projection';
 import { foundry, light } from './metal';
 import { Stamp } from './stamp';
 
+// Archived Gunworks labels only. The playable renderer never imports this module.
+const displayPercent = { haste: 25, power: 50, range: 25 };
 const { sin, cos, PI, floor, min, max, abs, round } = Math;
 const tau = 2 * PI;
 const polar = (a, r, z) => [r * cos(a), r * sin(a), z];
@@ -12,7 +13,7 @@ const seal = { power: '*', range: '◇', haste: '>' };
 export const titles = { power: 'Ember', range: 'Prism', haste: 'Overclock' };
 export function benefit(k, mortar = false) {
   const stat = k === 'power' ? 'damage' : k === 'haste' ? 'fire rate' : mortar ? 'blast radius' : 'range';
-  return '+' + round(100 * RELIC_BONUS[k]) + '% ' + stat;
+  return '+' + displayPercent[k] + '% ' + stat;
 }
 
 // A low hexagonal socket and three latches distinguish a relic from
@@ -341,4 +342,20 @@ export function pins(fx, s, gun, focus) {
       }
     }
   });
+}
+
+// Only the historical art study supplies this layer. Its old props share
+// the depth pass with the tower models but never enter battle snapshots.
+export function studyRelics({ fx, land, frame, focus, time, outside, shadow, weapons }) {
+  network(fx, land, frame, focus, time);
+  for (const key of jewels) {
+    const site = land.sites[frame.relics[key]];
+    if (!site) continue;
+    const [x, y] = fx.screen([site.x, site.y, site.z]);
+    if (outside(x, y)) continue;
+    shadow(fx, [round(x), round(y)], {});
+    const image = artifact(key, time, fx.d);
+    weapons.push({ x, y, image, order: fx.depth(site.x, site.y, site.z) });
+  }
+  for (const gun of frame.guns) pins(fx, land.sites[gun.cell], gun, focus);
 }

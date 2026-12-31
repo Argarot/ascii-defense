@@ -1,4 +1,4 @@
-import { ENEMY, TOWERS, type Branch, type TowerKind } from '@ascii-defense/engine';
+import { ENEMY, type Branch } from '@ascii-defense/engine';
 import { predict, recover, UNITS } from '../../../../engine/src/crossing/foes';
 import { Battery } from '../forge/battery';
 import { families, type Weapon } from '../forge/catalogue';
@@ -6,11 +6,9 @@ import { move, recruit } from '../forge/encounter';
 import { cases, loads, Workshop, type Casing, type Filling } from '../forge/parts';
 
 export interface Host { family: Weapon; branch?: Branch }
-export const hosts: Host[] = [
-  ...families.map(family => ({ family })),
-  ...(Object.keys(TOWERS) as TowerKind[]).flatMap(family =>
-    TOWERS[family].branches.map(({ id: branch }) => ({ family, branch }))),
-];
+// The default comparison tests base attacks with and without a component.
+// A named compatibility fixture may still request a specific paid branch.
+export const hosts: Host[] = families.map(family => ({ family }));
 
 // Hand-checked bounds on the actual impact, not a check against the
 // preview. Splash, arcs, upstream sweeps and motion can exceed the preview.
@@ -39,7 +37,7 @@ export interface Scene {
   short?: boolean;
   prepared?: boolean;
   rushing?: boolean;
-  frostInFlight?: boolean;
+  assistInFlight?: boolean;
 }
 
 // A straight crossing, or a right angle with its corner due east of the
@@ -59,7 +57,7 @@ function formation(scene: Scene) {
       e.body.hp /= 3;
       e.lastHit = start - 1;
       e.lastDirect = site.cell - 1;
-      e.deepUntil = start + 19;
+      e.chillUntil = start + 19;
     }
     if (scene.rushing) e.boostUntil = start + 20;
     e.progress = Math.round((11 + offset - gap) * UNITS) - predict(e, start - 1, 1);
@@ -82,12 +80,11 @@ export function probe(host: Host, scene: Scene, casing: Casing, filling?: Fillin
   const limit = prior + volleys;
   const units = formation(scene), targets = units.slice();
   const shop = new Workshop(units, {});
-  if (scene.frostInFlight) {
-    // The shell is in the air longer than the Double window. Strike
-    // during flight. Predicting the second Siege shell then sees the chill.
-    const frost = new Battery('frost', { ...site, x: site.x + 2, cell: site.cell + 2 }, start);
-    frost.specialise('deep', start);
-    shop.defer(start + 12, at => frost.fire(shop, at, width));
+  if (scene.assistInFlight) {
+    // Double needs a prior hit within 10 ticks of impact, shorter than the
+    // 14-tick flight. Use a plain Gunner to strike while the shell travels.
+    const helper = new Battery('gun', { ...site, x: site.x + 2, cell: site.cell + 2 }, start);
+    shop.defer(start + 12, at => helper.fire(shop, at, width));
   }
   let impact = -1;
   let stop = start + (volleys > 1 ? 90 : 14);
@@ -103,7 +100,7 @@ export function probe(host: Host, scene: Scene, casing: Casing, filling?: Fillin
       stop = tick + 38;
     }
     if (before < limit && gun.salvo === limit) {
-      const transit = host.family === 'missile' ? 9 : host.family === 'mortar' ? 14 : 0;
+      const transit = host.family === 'mortar' ? 14 : 0;
       stop = tick + transit + 38;
     }
     for (let i = units.length - 1; i >= 0; i--) if (units[i].body.hp <= 0) units.splice(i, 1);
@@ -117,15 +114,12 @@ export function probe(host: Host, scene: Scene, casing: Casing, filling?: Fillin
 }
 
 function* scenes({ family }: Host, casing: Casing): Generator<Scene> {
-  const transit = family === 'mortar' ? 14 : family === 'missile' ? 9 : 0;
+  const transit = family === 'mortar' ? 14 : 0;
   const prepared = ['handoff', 'ice', 'double', 'final'].includes(casing);
   const kind = casing === 'static' || casing === 'glass' ? 'guard' : 'heavy';
   const rushing = casing === 'chase', short = casing === 'reserve';
-  const speed = (ENEMY[kind].speed + (rushing ? 4 : 0)) * (prepared ? 2 : 5);
+  const speed = (ENEMY[kind].speed + (rushing ? 4 : 0)) * (prepared ? 3 : 5);
   const shift = transit * speed / UNITS;
-  if (family === 'missile' && casing === 'near') {
-    yield { column: 1, path: 'in', offset: -2.75, kind: 'courser', rushing: true };
-  }
   if (family === 'crawler' && casing === 'far') {
     yield { column: 1, path: 'in', gaps: [2.5] };
   }
@@ -133,7 +127,7 @@ function* scenes({ family }: Host, casing: Casing): Generator<Scene> {
     yield { column: 1, path: 'in', gaps: [2.4] };
   }
   if (family === 'mortar' && (casing === 'double' || casing === 'grip')) {
-    yield { column: 3, offset: -1.5, frostInFlight: true };
+    yield { column: 3, offset: -1.8, assistInFlight: casing === 'double' };
   }
   for (const column of [3, 2, 1, 4, 5]) {
     const scene = { column, prepared, kind, rushing, short } as const;
@@ -144,7 +138,7 @@ function* scenes({ family }: Host, casing: Casing): Generator<Scene> {
     yield { ...scene, path: 'out', offset: 0.2 - shift };
     if (casing === 'grip') {
       yield { ...scene, gaps, path: 'in', offset: -0.44 - shift };
-      yield { ...scene, gaps, prepared: true, path: 'in', offset: -0.79 - shift * 0.4 };
+      yield { ...scene, gaps, prepared: true, path: 'in', offset: -0.79 - shift * 0.6 };
       yield { ...scene, gaps: [0.25, 0.5, 0.75], path: 'out', offset: -0.06 };
     }
   }

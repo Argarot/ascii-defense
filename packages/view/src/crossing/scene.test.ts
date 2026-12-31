@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Battle, generateCellIsland, inFootprint, TOWERS, towerStats, type TowerKind } from '@ascii-defense/engine';
+import { Battle, generateCellIsland, inFootprint, PLAYABLE_TOWERS, towerStats } from '@ascii-defense/engine';
 import type { EnemyKind, Gun, Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
 import { drawForecast, incomingTypes } from './forecast';
 import { bearing, coverage, previewGun } from './aim';
@@ -131,7 +131,6 @@ describe('Crossing glyph sheet', () => {
       rate: 2,
       kills: 0,
       refund: 30,
-      relics: [],
     };
     for (const branch of [null, 'shatter', 'pierce'] as const) {
       world.begin();
@@ -196,7 +195,7 @@ describe('Crossing crowds', () => {
   });
 });
 
-describe('Weapon silhouettes', () => {
+describe('Archived weapon silhouettes', () => {
   it('gives each family and each permanent fork its own resting art without stealing ground cells', () => {
     const { world, sites } = new Landscape(island);
     const before = world.ground.slice();
@@ -224,7 +223,6 @@ describe('Weapon silhouettes', () => {
           rate: 2,
           kills: 0,
           refund: 42,
-          relics: [],
         };
         for (const angle of [-1.4, 3, 0]) {
           world.begin();
@@ -427,24 +425,22 @@ describe('Directional construction and inspection', () => {
     expect(w.ground).toEqual(owner);
   });
 
-  it('draws the full Pump triangle on each bearing, including the Prism extension', () => {
+  it('draws the full Pump triangle on each bearing', () => {
     const land = new Landscape(island);
     const p = land.sites[12];
     const trace = vi.spyOn(land.world, 'trace');
-    for (const rangeRelic of [-1, 13]) {
-      const { range } = towerStats('pump', 12, island.width, { range: rangeRelic, power: -1, haste: -1 });
-      for (const facing of [0, 1, 2, 3] as const) {
-        land.world.begin();
-        coverage(land, p, 'pump', range, 0, facing);
-        const [vertices] = trace.mock.lastCall!;
-        expect(vertices).toHaveLength(3);
-        const [, left, right] = vertices;
-        expect(Math.hypot(left[0] - right[0], left[1] - right[1])).toBeCloseTo(range * 1.2);
-        for (const [x, y] of [left, right]) {
-          const dx = x - p.x, dy = y - p.y;
-          expect(inFootprint('pump', dx, dy, range, 0, facing)).toBe(true);
-          expect(inFootprint('pump', dx, dy, range - 0.01, 0, facing)).toBe(false);
-        }
+    const { range } = towerStats('pump');
+    for (const facing of [0, 1, 2, 3] as const) {
+      land.world.begin();
+      coverage(land, p, 'pump', range, 0, facing);
+      const [vertices] = trace.mock.lastCall!;
+      expect(vertices).toHaveLength(3);
+      const [, left, right] = vertices;
+      expect(Math.hypot(left[0] - right[0], left[1] - right[1])).toBeCloseTo(range * 1.2);
+      for (const [x, y] of [left, right]) {
+        const dx = x - p.x, dy = y - p.y;
+        expect(inFootprint('pump', dx, dy, range, 0, facing)).toBe(true);
+        expect(inFootprint('pump', dx, dy, range - 0.01, 0, facing)).toBe(false);
       }
     }
   });
@@ -500,9 +496,9 @@ describe('On-road forecast', () => {
 it('shows the purchased direction and initial charge on every preview', () => {
   const map = generateCellIsland(1);
   const cell = map.cells.indexOf('ready');
-  for (const kind of Object.keys(TOWERS) as TowerKind[]) {
+  for (const kind of PLAYABLE_TOWERS) {
     const battle = new Battle(map);
-    const ghost = previewGun(kind, cell, map.width, battle.snapshot().relics, 3);
+    const ghost = previewGun(kind, cell, 3);
     expect(battle.command({ type: 'build', kind, cell, facing: 3 })).toBeNull();
     expect(ghost).toEqual({ ...battle.snapshot().guns[0], refund: 0 });
   }

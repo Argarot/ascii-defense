@@ -7,7 +7,7 @@ buildSync({
   stdin: {
     resolveDir: process.cwd(),
     contents: `
-      export { ENEMY, TOWERS, WAVE_TICKS } from '@ascii-defense/engine';
+      export { ENEMY, PLAYABLE_TOWERS, WAVE_TICKS } from '@ascii-defense/engine';
       export * from './packages/harness/src/lab/forge/board.ts';
       export * from './packages/harness/src/lab/forge/encounter.ts';
       export * from './packages/harness/src/lab/forge/trial.ts';
@@ -17,10 +17,10 @@ buildSync({
   outfile: 'node_modules/.cache/lab/crossing-encounter.mjs',
 });
 
-const { board, ENEMY, TOWERS, encounter, forgeTrial, WAVE_TICKS: wave, covers, salvage } =
+const { board, ENEMY, PLAYABLE_TOWERS, encounter, forgeTrial, WAVE_TICKS: wave, covers, salvage } =
   await import('../node_modules/.cache/lab/crossing-encounter.mjs');
 const armies = ['convoy', 'swarm', 'raid'];
-const order = ['tesla', 'cannon', 'frost'];
+const order = ['tesla', 'cannon', 'pump'];
 const wins = rows => rows.filter(r => r.hp).length;
 const mean = rows => +(rows.reduce((a, b) => a + b, 0) / rows.length).toFixed(2);
 const [mode = 'sweep', count = '8'] = process.argv.slice(2);
@@ -96,11 +96,10 @@ function verify(s, alt) {
 
 const threshold = (s, cleared) => s.arrivals.filter(a => a.wave < cleared)
   .reduce((n, a) => n + (a.kind === 'carrier' ? 4 : 1), 4);
-const deep = kills => ({ family: 'frost', branch: 'deep', kills });
 const compact = r => ({
   hp: r.hp, bounty: r.bounty, made: r.assembled[0], copies: r.fits.length, triggers: r.activations,
   first: r.sites.find((_, i) => r.times[i] >= r.assembled[0]), towers: r.sites.length,
-  order: r.kinds.join(), times: r.times.join(), upgrades: r.upgrades.join(),
+  order: r.kinds.join(), times: r.times.join(),
 });
 
 function summary(rows) {
@@ -123,14 +122,12 @@ function sweep() {
       })) {
         const s = arrange(base, variant);
         if (i < 2) verify(base, s);
-        for (const [id, rules] of [['blind', {}], ['deep', { specialise: deep(10) }]]) {
-          const r = forgeTrial(map, s, { repeat: order }, rules);
-          (rows[[army, name, id].join(' ')] ??= []).push(r);
-        }
+        const r = forgeTrial(map, s, { repeat: order });
+        (rows[[army, name].join(' ')] ??= []).push(r);
       }
     }
   }
-  console.log('army formation plan n wins hp earned');
+  console.log('army formation n wins hp earned');
   for (const [label, sample] of Object.entries(rows)) console.log(label, ...summary(sample));
 }
 
@@ -144,14 +141,14 @@ function value(r) {
 function offer(seed) {
   const [{ choices }] = salvage(seed);
   const recipe = choices.slice().sort((a, b) => value(b) - value(a))[0];
-  // Prefer impact for a crowd payload. Reserve support for marks,
-  // single-target payloads or less reliable conditions.
+  // Pair a charged hit with a crowd payload. Use the Pump's pushback for
+  // marks, single-target payloads or less reliable conditions.
   const useImpact = broad.includes(recipe.filling) && !['pitch', 'beacon'].includes(recipe.filling) &&
     !['spark', 'grip', 'duel', 'static', 'fresh'].includes(recipe.casing);
-  return { choices, recipe, family: useImpact ? 'cannon' : 'frost' };
+  return { choices, recipe, family: useImpact ? 'cannon' : 'pump' };
 }
 
-function play(map, s, parts, { family = parts.family, rank, keep, last, inert, upgrade = true, cleared = 5, fit } = {}) {
+function play(map, s, parts, { family = parts.family, rank, keep, last, inert, cleared = 5, fit } = {}) {
   const kills = threshold(s, cleared);
   const plan = {
     repeat: order, salvage: [{ kills, choices: parts.choices }],
@@ -160,7 +157,7 @@ function play(map, s, parts, { family = parts.family, rank, keep, last, inert, u
       next: keep ? undefined : last ? { opening: [family], repeat: [], rank } : { repeat: [family], rank },
     }),
   };
-  const r = forgeTrial(map, s, plan, { specialise: upgrade ? deep(kills) : undefined, inert, fit });
+  const r = forgeTrial(map, s, plan, { inert, fit });
   if (last) assert(r.times.filter(at => at >= r.assembled[0]).length <= 1);
   return compact(r);
 }
@@ -171,18 +168,16 @@ function sample(map, lane) {
   const rank = lane ? 'b' : 'a';
   const a = offer(seed), b = offer(seed + 100000);
   const run = opts => play(map, s, a, { rank, ...opts });
-  const fixed = (repeat = order, specialise) => compact(forgeTrial(map, s, { repeat }, { specialise }));
+  const fixed = (repeat = order) => compact(forgeTrial(map, s, { repeat }));
   const results = {
     blind: fixed(), cannon: fixed(['cannon']), tesla: fixed(['tesla']),
-    earlyDeep: fixed(order, deep(10)), lateDeep: fixed(order, deep(threshold(s, 5))),
     lens: run({ family: 'lens', rank: 'balanced', inert: true }),
     pendulum: run({ family: 'pendulum', rank: 'balanced', inert: true }),
-    endless: fixed(['tesla', 'pendulum', 'frost'], deep(10)),
+    endless: fixed(['tesla', 'pendulum', 'pump']),
     firstKit: play(map, s, { ...a, recipe: a.choices[0] }, { rank, family: 'cannon' }),
     fixedCannon: run({ rank: 'balanced', family: 'cannon' }),
-    fixedFrost: run({ rank: 'balanced', family: 'frost' }),
-    plain: run({ inert: true, upgrade: false }), inert: run({ inert: true }),
-    noDeep: run({ upgrade: false }), fee: run({ fit: 20 }),
+    fixedPump: run({ rank: 'balanced', family: 'pump' }),
+    inert: run({ inert: true }), fee: run({ fit: 20 }),
     sooner: run({ cleared: 4 }), later: run({ cleared: 6 }),
     balanced: run({ rank: 'balanced' }), total: run({ rank: 'total' }),
     wrong: run({ rank: lane ? 'a' : 'b' }),
@@ -190,7 +185,7 @@ function sample(map, lane) {
   for (const [letter, parts] of Object.entries({ a, b })) {
     for (const keep of [false, true]) {
       const key = letter + (keep ? 'Keep' : '');
-      for (const family of ['cannon', 'frost']) {
+      for (const family of ['cannon', 'pump']) {
         results[key + family] = play(map, s, parts, { rank, keep, family });
       }
       results[key] = results[key + parts.family];
@@ -200,14 +195,12 @@ function sample(map, lane) {
 }
 
 // Search ordinary arsenal loops against the flank. No offer or road info.
-// Frost orders buy Deep Chill at the tenth kill. Also challenge no branch.
 function repeat() {
-  const roster = Object.keys(TOWERS);
+  const roster = PLAYABLE_TOWERS;
   const orders = [];
   for (const a of roster) for (const b of roster) for (const c of roster) {
     const repeat = [a, b, c];
     orders.push({ repeat });
-    if (repeat.includes('frost')) orders.push({ repeat, specialise: deep(10) });
   }
   function stage(plans, start, size, both = false, army = 'convoy') {
     const sample = [];
@@ -218,9 +211,9 @@ function repeat() {
         sample.push({ map, s: arrange(base, { fast: true, tail: true, drums: army === 'convoy', lane }) });
       }
     }
-    return plans.map(({ repeat, specialise }) => {
-      const rows = sample.map(({ map, s }) => forgeTrial(map, s, { repeat }, { specialise }));
-      return { repeat, specialise, wins: wins(rows), hp: mean(rows.map(r => r.hp)) };
+    return plans.map(({ repeat }) => {
+      const rows = sample.map(({ map, s }) => forgeTrial(map, s, { repeat }));
+      return { repeat, wins: wins(rows), hp: mean(rows.map(r => r.hp)) };
     }).sort((a, b) => b.wins - a.wins || b.hp - a.hp);
   }
   const training = stage(orders, 375500, 8);
@@ -231,7 +224,7 @@ function repeat() {
 }
 
 // Deliberately stop buying after one new copy. Exclude a comparison if
-// even the last branch was bought at different times. This isolates the cell.
+// purchase times differ. This isolates the cell.
 function one() {
   const pairs = [];
   for (let i = 0; i < n; i++) {
@@ -247,7 +240,7 @@ function one() {
     pairs.push([...outcomes, seed]);
   }
   const exact = ([x, y]) => x.first !== undefined && y.first !== undefined && x.order === y.order &&
-    x.times === y.times && x.upgrades === y.upgrades && x.first !== y.first;
+    x.times === y.times && x.first !== y.first;
   const roads = pairs.flatMap(([x, y, a, b]) => [[x, y], [a, b]]).filter(exact);
   console.log('matched vs wrong site, identical purchases and times', roads.length, ...flips(
     roads.map(r => r[0]), roads.map(r => r[1])));
@@ -290,13 +283,13 @@ function report(rows) {
       margins.filter(x => x < 0).length, margins.reduce((s, v) => s + v, 0));
   }
   matchedPlans(['a', 'b'], ['acannon', 'bcannon']);
-  matchedPlans(['a', 'b'], ['afrost', 'bfrost']);
+  matchedPlans(['a', 'b'], ['apump', 'bpump']);
   matchedPlans(['a', 'b'], ['aKeepcannon', 'bKeepcannon']);
   matchedPlans(['a'], ['balanced']);
   matchedPlans(['a'], ['pendulum']);
-  for (const family of ['cannon', 'frost']) {
+  for (const family of ['cannon', 'pump']) {
     const group = rows.filter(p => p.a.family === family);
-    const fallback = family === 'cannon' ? 'afrost' : 'acannon';
+    const fallback = family === 'cannon' ? 'apump' : 'acannon';
     console.log(family, 'chosen', ...summary(group.map(p => p.results.a)), 'saved/lost',
       ...flips(group.map(r => r.results.a), group.map(r => r.results[fallback])));
   }
@@ -323,24 +316,20 @@ function holdout() {
     for (const lane of [0, 1]) rows.push(sample(map, lane));
     if ((i + 1) % 32 === 0) console.log(i + 1, 'maps');
   }
-  writeFileSync('node_modules/.cache/lab/encounter.json', JSON.stringify(rows));
+  writeFileSync('node_modules/.cache/lab/encounter-base.json', JSON.stringify(rows));
   report(rows);
 }
 
 // Challenge the exact stopping point as well as unlimited reinvestment.
 // Same board and attackers as the road experiment. No relics or offers.
 function alternate() {
-  const pair = ['tesla', 'frost'];
-  const specialise = [
-    { family: 'tesla', branch: 'surge', kills: 0 },
-    { family: 'frost', branch: 'shards', kills: 0 },
-  ];
+  const pair = ['tesla', 'pump'];
   const stop = { opening: [...pair, ...pair, ...pair], repeat: [] };
   const scores = { ordinary: [], six: [], keepBuying: [] };
   for (let i = 0; i < n; i++) {
     const map = arena(377000 + i);
     const original = encounter('convoy', map.island.seed, false);
-    const play = (s, plan) => forgeTrial(map, s, plan, { specialise }).hp;
+    const play = (s, plan) => forgeTrial(map, s, plan).hp;
     scores.ordinary.push(play(original, stop));
     for (const lane of [0, 1]) {
       const s = arrange(original, { fast: true, tail: true, drums: true, lane });
@@ -357,5 +346,5 @@ else if (mode === 'sweep') sweep();
 else if (mode === 'one') one();
 else if (mode === 'repeat') repeat();
 else if (mode === 'holdout') holdout();
-else if (mode === 'report') report(JSON.parse(readFileSync('node_modules/.cache/lab/encounter.json', 'utf8')));
+else if (mode === 'report') report(JSON.parse(readFileSync('node_modules/.cache/lab/encounter-base.json', 'utf8')));
 else throw new Error('Expected sweep, repeat, holdout, one, alternate or report');

@@ -1,6 +1,6 @@
 import { island, record } from '../battle-reel';
 
-// Same island, towers, relics and camera. Omit the parked family at
+// Same island, towers and camera. Omit the parked family at
 // spawn time so towers never appear to shoot an invisible target.
 const groups = [
   ['scout', 'guard', 'drummer', 'heavy', 'scout', 'carrier', 'courser', 'guard', 'scout'],
@@ -16,5 +16,5 @@ for (const [lane, train] of groups.entries()) {
   }
 }
 export { island };
-export const loadout = (kit, linked) => record(arrivals.slice(), kit, linked);
+export const loadout = (kit = {}) => record(arrivals.slice(), kit, true);
 export const { first, last, sample, duration } = record(arrivals);

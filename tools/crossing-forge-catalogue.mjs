@@ -2,6 +2,10 @@
 // Print to stdout so reruns never overwrite the historical study by accident.
 export function catalogue({ weapons, soldiers, casings, fillings, TOWERS, screen }) {
   const { tests, bare } = screen;
+  const stock = Object.keys(weapons).filter(k => Object.hasOwn(TOWERS, k));
+  const families = Object.keys(weapons).length;
+  const conditions = Object.keys(casings).length;
+  const payloads = Object.keys(fillings).length;
   const by = (field) => Object.groupBy(tests, (t) => t[field]);
   const key = (row) => [row.kind, row.army, row.seed].join('/');
   const control = new Map(bare.map((r) => [key(r), r.hp]));
@@ -23,13 +27,13 @@ export function catalogue({ weapons, soldiers, casings, fillings, TOWERS, screen
     '[Findings and limitations](forge-joint.md) · [Weapons](#weapons) · [Enemies](#enemies) · [Casings](#casings) · [Payloads](#payloads)\n',
   );
   console.log(
-    'Reference for a single offline screen. These are test candidates. Only the first eight weapons and first column of enemies are playable. The numbers describe the sample, not a tier list.\n',
+    'Reference for a single offline screen. Only the first ' + stock.length + ' weapons and first column of enemies are playable. The numbers describe this sample.\n',
   );
   console.log(
     'Each test starts with Tesla and Gunner. Compare the same follow-up order and encounter with and without a guaranteed assembly at kill ten. **Saved** counts defeats that became wins. **Lost** counts wins that became defeats. **Idle** counts battles with no payload release, including early defeats. The sections regroup the same fights. Never add their totals together.\n',
   );
   console.log(
-    '## Weapons\n\nEach weapon received every combination once on rotating encounters. The 24 control encounters per weapon reuse the same opening. Each appears 24 times in the 576 comparisons. A high raw win count leaves few opportunities to save a loss.',
+    '## Weapons\n\nEach weapon received every combination once on rotating encounters. The 24 control encounters per weapon reuse the same opening. Each appears 24 times in the ' + (conditions * payloads) + ' comparisons. A high raw win count leaves few opportunities to save a loss.',
   );
   const per = by('kind');
   table(
@@ -56,7 +60,7 @@ export function catalogue({ weapons, soldiers, casings, fillings, TOWERS, screen
   const groups = by('casing'),
     loads = by('filling');
   console.log(
-    '\n## Casings\n\nA casing controls when to redirect half a hit. Each condition was tried with 24 payloads on 32 families for 768 battles. Check the Idle column for triggers that require an absent enemy or setup.',
+    '\n## Casings\n\nA casing controls when to redirect half a hit. Each condition was tried with ' + payloads + ' payloads on ' + families + ' families for ' + (payloads * families) + ' battles. Check the Idle column for triggers that require an absent enemy or setup.',
   );
   table(
     ['Casing', 'Opens on', 'Charge', 'Saved', 'Lost', 'Idle'],
@@ -67,12 +71,12 @@ export function catalogue({ weapons, soldiers, casings, fillings, TOWERS, screen
       ...changed(groups[id]),
     ]),
   );
-  console.log('\n## Payloads\n\nEach filling was tried with 24 conditions on 32 families for 768 battles.');
+  console.log('\n## Payloads\n\nEach filling was tried with ' + conditions + ' conditions on ' + families + ' families for ' + (conditions * families) + ' battles.');
   table(
     ['Payload', 'Effect', 'Saved', 'Lost', 'Idle'],
     Object.entries(fillings).map(([id, rule]) => [label(id), rule, ...changed(loads[id])]),
   );
   console.log(
-    '\nTo repeat, run `node tools/crossing-forge.mjs screen` followed by `node tools/crossing-forge.mjs catalogue` on one revision. The published screen used the original Missile logic in [the first study](https://github.com/Argarot/ascii-defense/pull/484). Later fixes can change the counts.',
+    '\nTo repeat, run `node tools/crossing-forge.mjs screen` followed by `node tools/crossing-forge.mjs catalogue` on one revision. Earlier screens used a different roster.',
   );
 }

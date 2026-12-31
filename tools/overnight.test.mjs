@@ -12,6 +12,10 @@ test('overnight isolates failures, deduplicates panels and preserves completed e
   const script = join(root, 'tools/overnight.mjs');
   copyFileSync(new URL('./overnight.mjs', import.meta.url), script);
   const run = (...args) => spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
+  const implicit = run();
+  assert.equal(implicit.status, 2);
+  assert.match(implicit.stderr, /design-roster/);
+  assert.deepEqual(readdirSync(root), ['tools']);
   assert.equal(run('adversary', '../other').status, 2);
   const write = (name, code) => writeFileSync(join(root, 'tools/overnight-' + name + '.mjs'), code);
   write('recipes', 'console.error("failed probe"); process.exitCode = 1;');

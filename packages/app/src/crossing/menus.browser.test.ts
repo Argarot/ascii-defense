@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { glyphImage, headingRows } from '@ascii-defense/view';
-import { Battle, BRANCH_COST, generateCellIsland, TOWERS, towerStats, type Relic } from '@ascii-defense/engine';
+import { Battle, BRANCH_COST, generateCellIsland, TOWERS } from '@ascii-defense/engine';
 import { hint, inspector, refreshGun, refreshPrices, toolKeys, tools, weapons } from './hud';
 import { motifs, minis } from './motifs';
 import { actionMotifs } from './actionMotifs';
 import { actionIcon, icon } from './icons';
-import { preview, screen } from './menus';
+import { screen } from './menus';
+
+function expectCurrentContent(panel: HTMLElement) {
+  const names = Array.from(panel.querySelectorAll('[title], [aria-label], [alt]'), (element) =>
+    ['title', 'aria-label', 'alt'].map(attr => element.getAttribute(attr)).join(' '),
+  );
+  expect([panel.textContent, ...names].join(' ')).not.toMatch(/relic|forge|overclock|ember|prism|frost|missile/i);
+  expect(panel.querySelector('[data-act=forge], [data-blueprint]')).toBeNull();
+}
 
 describe('Crossing interface', () => {
   it('supplies a denser glyph drawing of every stamp without resizing its control', async () => {
@@ -32,8 +40,9 @@ describe('Crossing interface', () => {
   it('keeps pictorial menu controls named and keyboard accessible', () => {
     const frame = new Battle(generateCellIsland(1)).snapshot();
     const panel = document.createElement('dialog');
-    for (const mode of ['menu', 'manual', 'forge', 'new', 'end', 'error'] as const) {
+    for (const mode of ['menu', 'manual', 'new', 'end', 'error'] as const) {
       panel.innerHTML = screen(mode, frame, 'C000001');
+      expectCurrentContent(panel);
       expect(panel.querySelector('h1 .lettering')?.getAttribute('alt')).toBeTruthy();
       for (const button of Array.from(panel.querySelectorAll('button'))) {
         expect(button.querySelector('img[alt=""]'), mode).not.toBeNull();
@@ -52,12 +61,18 @@ describe('Crossing interface', () => {
     expect(screen('error', undefined, '')).toContain('Island unavailable');
   });
 
-  it('gives every tool one unique shortcut and a priced or movable tile', () => {
+  it('keeps the retired hotkeys empty and lists only playable choices in the manual and tray', () => {
     const island = generateCellIsland(1);
     const frame = new Battle(island).snapshot();
     const tray = document.createElement('div');
+    expect(toolKeys).toEqual({
+      '1': 'gun', '2': 'base', '4': 'mortar', '5': 'tesla', '7': 'laser', '8': 'cannon', '9': 'pump',
+    });
+    tray.innerHTML = screen('manual', frame, 'C000001');
+    const keys = tray.querySelector('.shortcuts')!.textContent!;
+    expect(keys).toContain('1 Gunner / 2 Foundation / 4 Mortar / 5 Tesla / 7 Laser / 8 Cannon / 9 Pressure Pump');
     tray.innerHTML = inspector(frame, island, -1, null);
-    expect(toolKeys).toMatchObject({ '8': 'cannon', '9': 'pump' });
+    expectCurrentContent(tray);
     expect(new Set(tools).size).toBe(tools.length);
     expect(Array.from(tray.querySelectorAll('.tile'), (b) => b.getAttribute('data-act')).sort())
       .toEqual([...tools].sort());
@@ -93,10 +108,10 @@ describe('Crossing interface', () => {
     check('base', frame.foundationCost);
     panel.innerHTML = inspector(frame, island, cell, 'pump');
     check('confirm', TOWERS.pump.cost);
-    battle.command({ type: 'build', cell, kind: 'missile' });
+    expect(battle.command({ type: 'build', cell, kind: 'laser' })).toBeNull();
     panel.innerHTML = inspector(battle.snapshot(), island, cell, null);
-    check('warhead', BRANCH_COST);
-    check('cluster', BRANCH_COST);
+    check('focus', BRANCH_COST);
+    check('sweep', BRANCH_COST);
   });
 
   it.each(weapons)('only offers available branches and controls for %s', (kind) => {
@@ -108,6 +123,7 @@ describe('Crossing interface', () => {
     const def = TOWERS[kind];
     const panel = document.createElement('div');
     panel.innerHTML = inspector(frame, island, cell, null);
+    expectCurrentContent(panel);
     expect(panel.querySelector('.featured')?.textContent).toContain(def.summary);
     expect(panel.querySelector('[data-act=sell] .price')?.textContent).toBe(String(frame.guns[0].refund));
     expect(panel.querySelectorAll('.compass button')).toHaveLength(def.directional ? 4 : 0);
@@ -128,14 +144,9 @@ describe('Crossing interface', () => {
       for (const branch of def.branches) {
         const battle = new Battle(island);
         expect(battle.command({ type: 'build', cell, kind })).toBeNull();
-        // Missile needs the second wave's income to buy its branch.
-        if (battle.snapshot().scrap < BRANCH_COST) {
-          battle.command({ type: 'start' });
-          const ticks = battle.snapshot().nextIn;
-          for (let tick = 0; tick < ticks; tick++) battle.step();
-        }
         expect(battle.command({ type: 'specialise', cell, branch: branch.id })).toBeNull();
         panel.innerHTML = inspector(battle.snapshot(), island, cell, null);
+        expectCurrentContent(panel);
         const label = panel.querySelector('.featured')!.textContent;
         expect(label).toContain(branch.name);
         expect(label).not.toContain(def.summary);
@@ -144,17 +155,17 @@ describe('Crossing interface', () => {
     }
   });
 
-  it('labels the Mortar Prism link as blast radius in the inspector and tooltip', () => {
+  it('shows the same unmodified Mortar radius before and after purchase', () => {
     const island = generateCellIsland(1);
-    const cell = island.cells.findIndex((t, i) => t === 'ready' && island.cells[i + island.width] === 'ready');
+    const cell = island.cells.indexOf('ready');
     const battle = new Battle(island);
-    expect(battle.command({ type: 'build', cell, kind: 'mortar' })).toBeNull();
-    expect(battle.command({ type: 'relic', cell: cell + island.width, relic: 'range' })).toBeNull();
     const panel = document.createElement('div');
+    panel.innerHTML = inspector(battle.snapshot(), island, cell, 'mortar');
+    expectCurrentContent(panel);
+    expect(panel.textContent).toContain('Blast radius 1.25');
+    expect(battle.command({ type: 'build', cell, kind: 'mortar' })).toBeNull();
     panel.innerHTML = inspector(battle.snapshot(), island, cell, null);
-    const benefit = panel.querySelector<HTMLSpanElement>('.benefits span')!;
-    expect(benefit.textContent).toContain('+25% blast radius');
-    expect(benefit.title).toContain('+25% blast radius');
+    expect(panel.querySelector('.stats')?.textContent).toContain('Blast radius1.25');
   });
 
   it('reports the current Cannon hit on the board and in the inspector', () => {
@@ -187,36 +198,14 @@ describe('Crossing interface', () => {
     }
   });
 
-  it('shows the linked Pump cone, price and active direction before committing', () => {
+  it('shows the Pump cone, price and active direction before committing', () => {
     const island = generateCellIsland(1);
     const frame = new Battle(island).snapshot();
     const cell = island.cells.indexOf('ready');
-    frame.relics.range = cell + island.width;
     const panel = document.createElement('div');
     panel.innerHTML = inspector(frame, island, cell, 'pump', 2);
-    expect(panel.textContent).toContain('cone up to 3.75 cells');
+    expect(panel.textContent).toContain('cone up to 3 cells');
     expect(panel.querySelector('[data-act=aim-2]')?.ariaPressed).toBe('true');
     expect(panel.querySelector('[data-act=confirm] .price')?.textContent).toBe(String(TOWERS.pump.cost));
-  });
-
-  it.each(weapons)('compares every relic combination with live rules for %s', (kind) => {
-    const bench = document.createElement('div');
-    for (let mask = 0; mask < 8; mask++) {
-      const neighbours = {
-        haste: mask & 1 ? 5 : -1,
-        power: mask & 2 ? 3 : -1,
-        range: mask & 4 ? 8 : -1,
-      };
-      const gun = towerStats(kind, 4, 3, neighbours);
-      const linked = new Set<Relic>(gun.relics);
-      bench.innerHTML = preview(linked, kind);
-      expect(bench.querySelectorAll('.lit')).toHaveLength(linked.size);
-      expect(Array.from(bench.querySelectorAll('.stat b'), (el) => Number(el.textContent))).toEqual([
-        gun.damage,
-        ...(kind === 'cannon' ? [gun.damage * 2] : []),
-        gun.rate,
-        kind === 'mortar' ? gun.radius : gun.range,
-      ]);
-    }
   });
 });

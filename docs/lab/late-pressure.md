@@ -1,5 +1,9 @@
 # A late Convoy decision
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 **Headless experiment only.** Try showing a player which approach will
 carry the late column. Following it sometimes rescues a fight. The same
 timing barely troubles Swarm or Raid, and the crowd rewards a different

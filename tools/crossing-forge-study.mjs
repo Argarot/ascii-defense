@@ -2,7 +2,8 @@
 // then comparisons on a third. Only the first bank contributes to estimates.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const home = 'node_modules/.cache/lab/forge-';
+// Keep estimates derived from older rosters out of host selection and controls.
+const home = 'node_modules/.cache/lab/forge-base-';
 const read = stage => JSON.parse(readFileSync(home + stage + '.json', 'utf8'));
 const save = (stage, rows) => writeFileSync(home + stage + '.json', JSON.stringify(rows));
 const sum = rows => rows.reduce((a, b) => a + b, 0);
@@ -94,7 +95,7 @@ export function experiments({ stockFamilies, branches, maps, families, recipes, 
       { casing: 'contact', filling: 'gas' }, { casing: 'contact', filling: 'pitch' },
       { casing: 'contact', filling: 'beacon' }, { casing: 'traffic', filling: 'fuse' },
     ]) {
-      for (const kind of ['gun', 'frost', 'laser', 'pump', 'tesla', 'rattle', 'lens', 'gavel']) {
+      for (const kind of ['gun', 'laser', 'pump', 'tesla', 'rattle', 'lens', 'gavel']) {
         for (const perContact of [false, true]) {
           const plan = route(kind, recipe);
           const rows = pool.map(({ m, scenario }) =>
@@ -355,7 +356,6 @@ export function experiments({ stockFamilies, branches, maps, families, recipes, 
       for (const [id, casing] of [['cold', 'ice'], ['contact', 'contact']]) {
         const kit = route('gun', { casing, filling: 'pitch' });
         run(id, kit);
-        run(id + 'Frost', { ...kit, repeat: ['frost', 'gun', 'gun'] });
       }
       if (scenario.army === 'convoy') {
         for (const kind of ['iris', 'repeater']) {

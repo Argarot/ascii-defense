@@ -1,5 +1,9 @@
 # Default island and weapon comparisons
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 The director found the cell trial usable but too round, asked for more
 terrain on screen and approved adoption. This increment draws each coast
 with a shallow inlet, fits the projected corners and puts controls in a

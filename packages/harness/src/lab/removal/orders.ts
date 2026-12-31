@@ -1,4 +1,4 @@
-import { BRANCH_COST, TOWERS, type Branch, type Population, type TowerKind } from '@ascii-defense/engine';
+import { BRANCH_COST, PLAYABLE_TOWERS, TOWERS, type Branch, type Population, type TowerKind } from '@ascii-defense/engine';
 import { type arsenalMap, playOrder } from '../crossingSweepArsenal';
 
 export interface Purchase { kind: TowerKind; branch: Branch | null }
@@ -16,7 +16,7 @@ function plan(opening: Purchase[], repeat: Purchase): Plan {
 /** Try every ordered pair. A>A* is just A*. Also let each repeat buy
  * the cheapest base once as its second purchase before continuing. */
 export function plans(): Plan[] {
-  const kinds = (Object.keys(TOWERS) as TowerKind[]).sort();
+  const kinds = [...PLAYABLE_TOWERS].sort();
   const choices: Purchase[] = kinds.flatMap(kind => [
     { kind, branch: null }, ...TOWERS[kind].branches.map(({ id }) => ({ kind, branch: id })),
   ]);
@@ -29,8 +29,8 @@ export function plans(): Plan[] {
   return result;
 }
 
-export function trial(map: ReturnType<typeof arsenalMap>, plan: Plan, population: Population, budget: number, links = false) {
-  const { frame } = playOrder(map, plan.opening, links, population, budget, plan.repeat);
+export function trial(map: ReturnType<typeof arsenalMap>, plan: Plan, population: Population, budget: number) {
+  const { frame } = playOrder(map, plan.opening, population, budget, plan.repeat);
   const { hp, phase, tick, wave, kills, guns } = frame;
   // playOrder never sells. Guns retain build order and any unfunded branch stays null.
   const buys = guns.map(({ kind, branch }) => ({ kind, branch }));

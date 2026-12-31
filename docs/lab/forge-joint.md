@@ -1,5 +1,9 @@
 # Can the same shopping list win again?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 [Browse all weapons, enemies and parts](forge-roster.md) ·
 [Blind six-tower defence](commitments.md#can-one-shopping-list-ignore-every-army) ·
 [Favourite weapons](favourites.md) · [Salvage timing](salvage.md) ·

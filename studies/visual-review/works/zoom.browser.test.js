@@ -23,7 +23,7 @@ test('the closest detail loads off-thread, tracks the same sites and can be revi
   const cell = map.core - map.width;
   expect(battle.command({ type: 'foundation', cell })).toBeNull();
   const frame = battle.snapshot();
-  const paint = () => view.render(frame, 500, -1, cell, 3, undefined, 'laser', 0, 1, 0.3, { wave: 4 });
+  const paint = () => view.render(frame, 500, -1, cell, 3, 'laser', 0, 1, 0.3, { wave: 4 });
   try {
     const base = view.project(cell);
     const origin = view.land;
@@ -52,7 +52,7 @@ test('the closest detail loads off-thread, tracks the same sites and can be revi
       const centre = view.project(id);
       view.pan(512 - centre.x, 384 - centre.y);
       for (const facing of [0, 1, 2, 3])
-        view.render(frame, 500, id, cell, 3, undefined, 'laser', 0, facing, 0.3, { wave: 5 });
+        view.render(frame, 500, id, cell, 3, 'laser', 0, facing, 0.3, { wave: 5 });
       expect(view.pick(512, 384)).toBe(id);
     }
     view.reset();

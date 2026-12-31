@@ -1,4 +1,4 @@
-import type { Gun } from '@ascii-defense/engine';
+import type { StudyGun } from './relics';
 import { mix } from '../glyphs';
 import type { Site } from '../landscape';
 import { gunner } from '../machines';
@@ -16,10 +16,10 @@ const ink = 0x091528,
 
 /** Each weapon returns its actual emission point on the same grid as its targets.
  * Retain the Gunner for pre-roster replays. */
-export function turret(w: World, site: Site, gun: Gun, age: number, ms: number): Point {
+export function turret(w: World, site: Site, gun: StudyGun, age: number, ms: number): Point {
   const { x, y, z } = site;
   const { kind, branch, angle } = gun;
-  if (!kind || kind === 'gun') return gunner(w, site, gun, age, gun.relics.length > 0);
+  if (!kind || kind === 'gun') return gunner(w, site, gun, age, !!gun.relics?.length);
 
   const h = z + (branch ? 0.21 : 0.15);
   const kick = exp(-age * 0.64);
@@ -32,7 +32,7 @@ export function turret(w: World, site: Site, gun: Gun, age: number, ms: number):
     h + height,
   ];
   w.prism(x, y, z, 0.37, h - z, deck, kind === 'missile' ? 4 : 8, 0, 0.31);
-  if (gun.relics.length) w.trace(ring(x, y, h, 0.31, 8), white);
+  if (gun.relics?.length) w.trace(ring(x, y, h, 0.31, 8), white);
 
   if (kind === 'frost') {
     // A suspended ice crystal with a crown that opens on discharge.

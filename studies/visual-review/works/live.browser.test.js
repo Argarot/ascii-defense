@@ -1,8 +1,7 @@
 /* global document */
 import { expect, test } from 'vitest';
-import { Battle, generateCellIsland, TICK_HZ, TOWERS } from '@ascii-defense/engine';
+import { Battle, generateCellIsland, PLAYABLE_TOWERS, TICK_HZ, TOWERS } from '@ascii-defense/engine';
 import { loadout, island as junction } from '../characters/reel';
-import { kinds } from './models';
 import { liveFire } from '../../../packages/view/src/crossing/arc/live-fire';
 import { CrossingView } from '../../../packages/view/src/crossing/CrossingView';
 
@@ -33,7 +32,7 @@ function pick(view, cell) {
   return view.pick(x, y);
 }
 
-// Find two legal neighbours by the opening road, without pinning the generator to a layout.
+// Find an affordable pad by the opening road, without pinning the generator to a layout.
 function opening(island) {
   const pads = island.cells.flatMap((kind, i) => (kind === 'ready' || kind === 'rough' ? [i] : []));
   const w = island.width;
@@ -42,39 +41,30 @@ function opening(island) {
     for (const road of lane.slice(0, 6)) {
       for (const cell of pads) {
         if (distance(cell, road) > TOWERS.gun.range - 0.5) continue;
-        const link = pads.find((id) => id !== cell && distance(id, cell) <= Math.SQRT2);
-        if (link !== undefined) return { cell, link };
+        return cell;
       }
     }
   }
-  throw new Error('No connected opening for seed ' + island.seed);
+  throw new Error('No opening for seed ' + island.seed);
 }
 
-test('Arc draws a purchased Gunner, its linked relic and a live volley', () => {
+test('Arc draws a purchased Gunner, its selection and a live volley', () => {
   const island = generateCellIsland(1);
   const battle = new Battle(island);
-  const { cell, link } = opening(island);
+  const cell = opening(island);
   const { view, patch } = battlefield(island);
   const quiet = battlefield(island);
   try {
     view.render(battle.snapshot(), 0, -1, -1, 0);
-    for (const id of [cell, link]) {
-      expect(pick(view, id)).toBe(id);
-      if (island.cells[id] === 'rough') expect(battle.command({ type: 'foundation', cell: id })).toBeNull();
-    }
+    expect(pick(view, cell)).toBe(cell);
+    if (island.cells[cell] === 'rough') expect(battle.command({ type: 'foundation', cell })).toBeNull();
     view.render(battle.snapshot(), 0, -1, -1, 0);
     const empty = patch(cell);
     expect(battle.command({ type: 'build', kind: 'gun', cell })).toBeNull();
     view.render(battle.snapshot(), 0, -1, -1, 0);
     expect(changed(empty, patch(cell))).toBe(true);
-    const unlinked = patch(link);
-    expect(battle.command({ type: 'relic', relic: 'power', cell: link })).toBeNull();
-    const linked = battle.snapshot();
-    expect(linked.guns[0].relics).toContain('power');
-    view.render(linked, 0, -1, -1, 0);
-    expect(changed(unlinked, patch(link))).toBe(true);
     const idle = patch(cell);
-    view.render(linked, 0, -1, pick(view, cell), 0);
+    view.render(battle.snapshot(), 0, -1, pick(view, cell), 0);
     expect(changed(idle, patch(cell))).toBe(true);
 
     expect(battle.command({ type: 'specialise', cell, branch: 'pierce' })).toBeNull();
@@ -121,7 +111,7 @@ test('Arc rotates a directional preview and preserves base picking through camer
     expect(ready.filter((id) => pick(view, id) !== id)).toEqual([]);
     const cell = ready[Math.floor(ready.length / 2)];
     const preview = (facing) => {
-      view.render(empty, 0, cell, -1, TOWERS.mortar.range, undefined, 'mortar', 0, facing);
+      view.render(empty, 0, cell, -1, TOWERS.mortar.range, 'mortar', 0, facing);
       return patch(cell);
     };
     expect(changed(preview(0), preview(1))).toBe(true);
@@ -161,7 +151,7 @@ test('Arc rotates a directional preview and preserves base picking through camer
 }, 30000);
 
 test('Arc follows all six weapons without future frames, including skipped updates and pause', () => {
-  const { first, last, sample } = loadout({}, true);
+  const { first, last, sample } = loadout();
   const fire = liveFire(junction);
   const { view } = battlefield(junction);
   const observed = new Set();
@@ -179,11 +169,11 @@ test('Arc follows all six weapons without future frames, including skipped updat
         observed.add(e.kind);
       }
       if (events.length) shots++;
-      if (tick % 12 === first % 12 || observed.size < 6)
+      if (tick % 12 === first % 12 || observed.size < PLAYABLE_TOWERS.length)
         view.render(frame, (frame.tick * 1000) / TICK_HZ, -1, -1, 0);
     }
     expect(shots).toBeGreaterThan(0);
-    expect([...observed].sort()).toEqual([...kinds].sort());
+    expect([...observed].sort()).toEqual([...PLAYABLE_TOWERS].sort());
     const reset = new Battle(junction).snapshot();
     expect(fire.sample(reset).events).toEqual([]);
     view.render(reset, 0, -1, -1, 0);

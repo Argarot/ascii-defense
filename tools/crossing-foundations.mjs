@@ -22,18 +22,18 @@ buildSync({
   stdin: {
     resolveDir: process.cwd(),
     contents: `
-      export { generateCellIsland, populationFor, TOWERS, WAVES, BRANCH_COST } from '@ascii-defense/engine';
+      export { generateCellIsland, populationFor, PLAYABLE_TOWERS, WAVES, BRANCH_COST } from '@ascii-defense/engine';
       export * from './packages/harness/src/lab/removal/foundations.ts';
     `,
   },
   bundle: true, platform: 'node', format: 'esm', outfile: out,
 });
-const { generateCellIsland, populationFor, TOWERS, WAVES, BRANCH_COST, foundationBoard, playFoundation } =
+const { generateCellIsland, populationFor, PLAYABLE_TOWERS, WAVES, BRANCH_COST, foundationBoard, playFoundation } =
   await import('../' + out);
 
 const rows = [];
-const families = Object.keys(TOWERS)
-  .filter(k => opener !== 'cannon' || (k !== 'tesla' && k !== 'frost'))
+const families = PLAYABLE_TOWERS
+  .filter(k => opener !== 'cannon' || k !== 'tesla')
   .filter(k => !process.env.FAMILY || k === process.env.FAMILY);
 assert(families.length, 'No matching family');
 const armies = Object.keys(WAVES);

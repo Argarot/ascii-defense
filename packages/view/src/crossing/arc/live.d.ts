@@ -1,4 +1,4 @@
-import type { Frame, Gun, Relic } from '@ascii-defense/engine';
+import type { Frame, Gun } from '@ascii-defense/engine';
 import type { Landscape } from '../landscape';
 
 type Camera = {
@@ -22,8 +22,6 @@ export function createArc(base: Landscape): {
     ms: number,
     still: boolean,
     detail: boolean | 2,
-    focus: number | Relic,
     ghost?: Gun,
-    move?: { key: Relic; cell: number },
   ): void;
 };

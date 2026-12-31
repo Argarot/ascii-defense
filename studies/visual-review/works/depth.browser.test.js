@@ -79,10 +79,6 @@ test('occupied pads retain the revealed ground until vacated at all densities', 
     const before = pad();
     const visible = pad(cell);
     expect(visible).not.toEqual(before);
-    expect(battle.command({ type: 'relic', relic: 'power', cell })).toBeNull();
-    expect(pad()).toEqual(visible);
-    expect(battle.command({ type: 'relic', relic: 'power', cell: -1 })).toBeNull();
-    expect(pad()).toEqual(before);
     expect(battle.command({ type: 'build', kind: 'gun', cell })).toBeNull();
     expect(pad()).toEqual(visible);
     expect(battle.command({ type: 'sell', cell })).toBeNull();
@@ -131,7 +127,7 @@ test('open strokes keep black ink, even next to a solid black glyph', () => {
 
 test('each Gunworks weapon assigns world depth to flight and impact glyphs', () => {
   const land = new Landscape(junction);
-  const reel = replay({}, true);
+  const reel = replay({});
   for (const kind of kinds) {
     const e = reel.events.find((event) => event.kind === kind && event.tick >= reel.first);
     const fx = brushes(land.world, 2);

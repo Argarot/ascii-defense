@@ -1,5 +1,9 @@
 # Does opening a rough site save the plan?
 
+> **Historical study.** These results describe the rules at the time.
+> Use [the archived tools](https://github.com/Argarot/ascii-defense/tree/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
+> for the old CLI and the [design roster](../PRD.md#design-roster) for new work.
+
 **Keep the first foundation available for the placement test.** It can unlock
 a firing line that saves a specific build. On these islands it added no
 uncapped wins once we could change the second weapon. There is little

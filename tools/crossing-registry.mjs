@@ -7,4 +7,4 @@ buildSync({
   bundle: true, platform: 'node', format: 'esm',
   outfile: 'node_modules/.cache/lab/crossing-registry.mjs',
 });
-export const { TOWERS } = await import('../node_modules/.cache/lab/crossing-registry.mjs');
+export const { PLAYABLE_TOWERS, TOWERS } = await import('../node_modules/.cache/lab/crossing-registry.mjs');

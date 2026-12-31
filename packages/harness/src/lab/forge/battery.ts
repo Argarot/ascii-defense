@@ -2,7 +2,7 @@ import { inFootprint, TICK_HZ, towerStats, TOWERS, type Branch, type TowerKind }
 import { predict, pushBack, routePoint, UNITS } from '../../../../engine/src/crossing/foes';
 import { DIRECTIONS } from '../../../../engine/src/crossing/towers';
 import type { Site } from './board';
-import { type Weapon, weapons } from './catalogue';
+import { requireWeapon, type Weapon, weapons } from './catalogue';
 import { distance, plate, type Unit } from './encounter';
 import type { Recipe, Workshop } from './parts';
 
@@ -39,6 +39,7 @@ export class Battery {
   readonly cell: number;
 
   constructor(readonly kind: Weapon, readonly site: Site, readonly placed: number) {
+    requireWeapon(kind);
     this.spec = weapons[kind];
     this.x = site.x;
     this.y = site.y;
@@ -52,7 +53,7 @@ export class Battery {
     if (this.branch || !TOWERS[kind]?.branches.some(b => b.id === branch)) throw new Error('Invalid branch');
     this.upgraded = tick;
     this.branch = branch;
-    this.spec = { ...this.spec, ...towerStats(kind, this.cell, 1, { haste: -1, power: -1, range: -1 }, branch) };
+    this.spec = { ...this.spec, ...towerStats(kind, branch) };
   }
 
   private acquire(units: Unit[], tick: number, width: number) {
@@ -76,8 +77,7 @@ export class Battery {
       if (kind === 'toll' && this.victims.has(e.body.id)) continue;
       if (kind === 'pendulum' && (p.y >= site.y) !== (Math.floor((tick - this.placed) / 20) % 2 === 0)) continue;
       this.candidates.push(e);
-      const score = (this.branch === 'warhead' ? e.body.hp + e.body.shield :
-        kind === 'spool' && e.body.id === this.target ? 1 : priority(kind, site, e, tick))
+      const score = (kind === 'spool' && e.body.id === this.target ? 1 : priority(kind, site, e, tick))
         - (tick < e.veiled ? 10000 : 0);
       const left = (e.route.length - 1) * UNITS - e.progress;
       if (score > best || (score === best && left < remaining)) {
@@ -115,25 +115,19 @@ export class Battery {
     }
   }
 
-  private flight(workshop: Workshop, tick: number, lead: Unit, damage: number) {
-    // Capture the assembly at launch. Each shot has its own casing.
+  private flight(workshop: Workshop, tick: number, damage: number) {
+    // Capture the assembly and aim at launch. Each shell has its own casing.
     const { x, y, cell, salvo, recipe } = this;
     const shot = { kind: this.kind, x, y, cell, salvo, recipe, spent: false };
-    const shell = this.kind === 'mortar';
-    const radius = shell ? this.spec.radius! : this.branch === 'warhead' ? 0 : this.branch === 'cluster' ? 1.75 : 1;
-    const axis = DIRECTIONS[this.site.facing];
-    // Freeze the target centre once at impact, including its final
-    // movement when another volley removed it first.
-    const track = (at: number) => {
-      const cx = shell ? x + 3 * axis.dx : lead.body.x;
-      const cy = shell ? y + 3 * axis.dy : lead.body.y;
+    const { dx, dy } = DIRECTIONS[this.site.facing];
+    const { range, radius } = this.spec;
+    const cx = x + range * dx, cy = y + range * dy;
+    workshop.defer(tick + 14, at => {
       for (const e of workshop.units) {
         const gap = (e.body.x - cx) ** 2 + (e.body.y - cy) ** 2;
-        if ((!shell && e === lead) || (radius && gap <= radius ** 2 + 1e-9))
-          workshop.hit(shot, e, at, shell || e === lead ? damage : damage / 2);
+        if (gap <= radius! ** 2 + 1e-9) workshop.hit(shot, e, at, damage);
       }
-    };
-    workshop.defer(tick + (shell ? 14 : 9), track);
+    });
   }
 
   fire(workshop: Workshop, tick: number, width: number) {
@@ -162,15 +156,8 @@ export class Battery {
         break;
       }
       case 'cannon': hit(lead, gap >= 30 ? damage * 2 : damage); break;
-      case 'mortar': case 'missile': this.flight(workshop, tick, lead, damage); break;
+      case 'mortar': this.flight(workshop, tick, damage); break;
       case 'tesla': this.arc(workshop, tick, lead, damage); break;
-      case 'frost':
-        for (const e of candidates) {
-          hit(e);
-          if (this.branch === 'deep') e.deepUntil = tick + 20;
-          else e.chillUntil = Math.max(e.chillUntil, tick + 14);
-        }
-        break;
       case 'laser': case 'pump': {
         const beam = (e: Unit) => {
           hit(e, this.branch === 'focus' && e === lead ? 3 * damage : damage);
