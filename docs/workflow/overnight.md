@@ -51,7 +51,9 @@ and [latest decisions](../ROADMAP.md#decisions). Include the eligible
 families, exclusions, new behaviour, comparison and stopping rule. Follow
 [the input check](../design/system-review.md#before-running-a-design-study)
 on every plan, including the adversary. If no existing tool matches,
-work through an example or build a small isolated probe within scope.
+build a small isolated probe within scope. For roster discovery exercise
+new attacks, threats and components together. A request for test results
+needs a replayable comparison even when the preferred idea fails.
 
 The [original comparison](../lab/overnight.md) used the roster at
 `81865dc`. Use existing evidence for historical questions. The current

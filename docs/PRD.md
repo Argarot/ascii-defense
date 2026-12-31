@@ -196,7 +196,9 @@ The table of live prices above describes what players can use today.
 
 | Subject | Status for new work | When to revisit |
 | --- | --- | --- |
-| Gunner, Cannon, Mortar, Pressure Pump, Tesla, Laser | Start from these six base attacks. Preserve the option to play an ordinary copy. | A new mechanic can be tested on a subset. Name additional experimental weapons explicitly. |
+| Gunner, Cannon, Mortar, Pressure Pump, Tesla, Laser | Available controls. A screen may replace all six. | Justify each inclusion by the decision it tests. Keep an unmodified version of each candidate for comparison. |
+| Experimental families, threats and parts | Design them together around a player decision. The lead owns provisional mechanics and values in isolation. | Compare genuinely different behaviour before asking for adoption. |
+| Hinge | Parked under D110 even though still playable. Exclude from ordinary research including generated armies. | See the [enemy decision](#enemies-and-encounter-design). |
 | Frost and Missile Rack (engine IDs `frost` and `missile`) | Parked outside play. Exclude them and their branches from ordinary studies, controls, examples and recommendations. | Only test a return if a specific new mechanic could give one a compelling job. Compare the new system with and without that tower, keep results separate and seek a decision before restoring it. |
 | Permanent paid specialisations | Still live. Omit all eight in the next Forge comparison. The director favours replacing them with paths shaped by drops. Permanent removal is undecided. | First identify a meaningful decision the new mechanics actually lose. A historical price or win table cannot settle it. |
 | Placed relics and their preview | Removed. No grants, links, commands or relic screen. | Preserve the artwork in the separate gallery. A new feature requires an explicit decision. |
@@ -211,7 +213,7 @@ Functional checks still cover the shipped game. Keep those checks separate
 from judging new designs. Inspect actual generated opponents, starting
 orders, legal follow-ups, drop pools and simulated controls before running.
 An older harness may include parked content even when the first purchase
-looks correct. Use a narrower comparison or a paper example in that case.
+looks correct. Narrow or replace that tool before testing.
 
 | Decision | Constraint | Test |
 | --- | --- | --- |
@@ -330,7 +332,7 @@ poison or chill the defence already applies. A marsh alone grants no poison.
 Compare investing directly in an active effect. Enemy-derived traits,
 weapon links and effects on the road are candidate delivery methods.
 
-**Trial on paper.** Remove fixed specialisations. Compare base attacks
+**Isolated trial.** Omit fixed specialisations. Compare base attacks
 with the same weapons evolving through earned components. Start with a
 visible mechanical change, such as where a projectile goes after impact.
 Hold the opening and threat constant. Show a useful improvement to a

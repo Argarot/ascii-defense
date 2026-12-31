@@ -121,36 +121,22 @@ recorded boundaries. Technical details and sequencing belong to the lead.
 
 Row 54 brings the review count to six since row 48. The next
 [whole-game review](workflow/design-review.md) with Daniil is due
-before expansion. Keep the following comparison on paper.
+before expansion. The lead brings the [isolated trial](../studies/forge-screen/README.md)
+to the review. This is local research. No production change is approved.
 
-**REL.0 · What can a component change about an attack?** Discuss the
-next [Forge trial](PRD.md#relics-discovery-and-intervention) with Daniil.
-The [first comparison](lab/overnight.md) answered the narrow menu question
-in [#493](https://github.com/Argarot/ascii-defense/issues/493). Its scripted
-hands and historical roster cannot establish how often a player will pivot.
+**REL.0 · Does a drop change the next purchase?** [The historical menu study](lab/overnight.md)
+addressed part of [#493](https://github.com/Argarot/ascii-defense/issues/493).
+It cannot answer the new question. Apply the [eligibility rules](PRD.md#design-roster)
+and [comparison procedure](design/system-review.md#before-running-a-design-study).
 
-1. Use the [design roster](PRD.md#design-roster). Sketch the opening with
-   base attacks alone. In the second version, drops supply the upgrade
-   paths. Both omit paid forks and starting gifts. Show where the shot
-   travels, what the enemy does and what the player can see.
-2. Take one committed position through an ordinary offer, a disappointing
-   draw and a rare interaction with another family. Show the next purchase
-   and the value of staying put in each case. Account for money, time,
-   available sites and the investment already on the island.
-3. Try ignoring every drop. A winning committed build can be a success.
-   Find one convincing reason to change course voluntarily. A forced
-   choice between a pivot and certain defeat is weak evidence of appeal.
-   Discuss the trade-off with Daniil before implementation.
-
-**Paper example only.** A dropped sleeve lets a Gunner bank the first hit
-on each enemy in a visible brittle shell. The next direct hit breaks it
-and releases the stored shot as a short burst. A second Gunner costs 60
-and can break those shells. At a crowded bend an 80-Scrap Pressure Pump
-could instead drive a brittle target back into the pack before it bursts.
-On a sparse road, with no one behind the target, keep the Gunners. An
-enemy reaching the Core with an intact shell takes the stored hit with it.
-Try this with no Frost tower, no generic slow and no paid fork. Check
-whether a player can predict where the burst will land.
+1. Screen a new attack, enemy response and component together. Keep branches
+   and starting gifts out. Compare each purchase with and without the part
+   on the same road, at the same price and with the same forecast.
+2. Reproduce the tempting case and the strongest reason to stay committed.
+   Separate a better result from a change in which purchase works. If a
+   switch only rescues a guaranteed loss, voluntary appeal remains open.
+3. Compare assembly to an equally timed finished find only when there is a
+   decision worth exposing. Daniil decides what belongs in the game.
 
 For a later quantitative test, label deliberately staged offers. To claim
 frequency, sample the actual offer distribution on fresh islands and report
@@ -247,7 +233,7 @@ to a few predetermined combinations. The rows below are provisional.
 
 | ID | Depends on | Playable checkpoint | What could invalidate it |
 | --- | --- | --- | --- |
-| REL.0 | D134–135 | Compare base weapons alone with a build shaped by component drops on paper. [#493](https://github.com/Argarot/ascii-defense/issues/493) | Assembly adds handling without changing a choice. Consider replacing an existing system instead. |
+| REL.0 | D134–135 | Test new weapons and threats with and without earned components. [#493](https://github.com/Argarot/ascii-defense/issues/493) | Assembly adds handling without changing a choice. Consider replacing an existing system instead. |
 | REL.1 | REL.0, joint combat review and implementation approval | Earn and preview attacks across families by the chosen method. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. Reject components that copy another purchase. A tiny fixed pool is out of scope. |
 | REL.2 | REL.1 | Change how towers interact. Prototype one exceptional combination with visible eligibility and a natural interaction that works without a recipe. | Players need the manual to explain each hit, or the same missing part routinely makes decisions irrelevant. Prefer simpler composition. |
 | REL.3 | REL.2 | Vary offers while preserving the same map and schedule. Compare a desired offer, a plausible alternative and a miss. | Unlock dilution, forced rerolls or waiting for a required item. Review opportunity timing and pool size. |

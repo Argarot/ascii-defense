@@ -8,6 +8,8 @@ the [handoff](../../../docs/HANDOFF.md) and the [roadmap](../../../docs/ROADMAP.
 Read [AGENTS](../../../AGENTS.md) and the [design roster](../../../docs/PRD.md#design-roster).
 Pass the allowed families, excluded systems and specific new mechanic to
 each researcher. Verify their actual selections before running a panel.
+For discovery, screen new enemy, tower and component behaviours together.
+Return a playable trial with paired outcomes and a replay of a failed prediction.
 Never default to the historical `lab:overnight` suite. A request for an
 overnight pass is a request to investigate the current design.
 Use the [overnight procedure](../../../docs/workflow/overnight.md)

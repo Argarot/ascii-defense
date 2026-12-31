@@ -7,14 +7,19 @@
 
 **First action.** Six of six rows are complete since the last
 [whole-game review](workflow/design-review.md). Review the current game
-with Daniil before expanding it. Use REL.0 as a paper question for that
-conversation. Discuss one earned component that changes how a shot
-behaves. Show what it buys a committed player and what could occasionally
-make a pivot appealing. Start with [the design roster](PRD.md#design-roster)
-and [the current comparison](ROADMAP.md#the-next-session). Leave out the
-old Frost, Missile Rack, starting gifts and fixed branches. The earlier
-briefs in [#489](https://github.com/Argarot/ascii-defense/issues/489) and
-[#493](https://github.com/Argarot/ascii-defense/issues/493) predate D134–136.
+with Daniil before expanding it. Bring the [playable Forge comparison](../studies/forge-screen/README.md)
+from `lab/forge-design-evidence` to that review. The lead owns the replay
+and the challenge to the result. Start on island 43 with Menders. Compare
+both purchases with Echo, Imprint and the drop skipped. Echo rescued a
+loss. Changing kill credit erased the switch. A voluntary pivot remains
+unproven. Keep this
+research local. No change to the ordinary game or permission to publish.
+
+For a request to develop, test or show a run, follow the
+[mechanic comparison](design/system-review.md#before-running-a-design-study).
+The [design roster](PRD.md#design-roster) overrides older briefs in
+[#489](https://github.com/Argarot/ascii-defense/issues/489) and
+[#493](https://github.com/Argarot/ascii-defense/issues/493).
 
 **Decided.** A run can go badly and end in defeat. A player can commit
 and never need to pivot. Protect the pleasure of a new purchase visibly
@@ -34,17 +39,12 @@ For a new pass use [`$overnight`](../.agents/skills/overnight/SKILL.md).
 
 ## Verify before resuming
 
-[81865dc](https://github.com/Argarot/ascii-defense/commit/81865dcb64abc9165a713fe3f6b83f8d4e9558f0)
-is the recovery point before the cut. [PR #503](https://github.com/Argarot/ascii-defense/pull/503)
-[deployed](https://github.com/Argarot/ascii-defense/actions/runs/52940757676)
-with explicit placement confirmation, shot feedback and menu art.
-It still exposed all three relics and both parked weapons.
-
-[PR #504](https://github.com/Argarot/ascii-defense/pull/504) implements D134 and D136.
-Daniil approved its merge and automatic Pages release after checks. The release owner verifies the [public revision](https://argarot.github.io/ascii-defense/build-info.json)
-against the merged commit and checks that a new battle and a retry expose
-six towers and Foundation. Until then, keep the last verified Pages
-revision distinct from this tree. No changes to costs or wave strength.
+[8b26a61](https://github.com/Argarot/ascii-defense/commit/8b26a61f06fe4381059eab24f076de5c263c3e58)
+is the playable baseline after [PR #504](https://github.com/Argarot/ascii-defense/pull/504)
+and its [Pages release](https://github.com/Argarot/ascii-defense/actions/runs/52943618446).
+Fresh start and retry were verified signed out after the cut. The preceding
+[PR #503](https://github.com/Argarot/ascii-defense/pull/503) added
+placement confirmation, shot feedback and menu art.
 The former game stays on `pre-redesign`.
 
 Run `npm run session` for the checkout, current main, latest Pages run,
