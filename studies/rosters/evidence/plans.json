@@ -1,0 +1,87 @@
+{
+  "garden": {
+    "starter": "reef",
+    "priority": [
+      "pips",
+      "lamp",
+      "peat",
+      "puff",
+      "stilts",
+      "gum",
+      "runner",
+      "flush",
+      "plain",
+      "fork",
+      "lime"
+    ]
+  },
+  "circuit": {
+    "starter": "even",
+    "priority": [
+      "fork",
+      "glass",
+      "reach",
+      "southTap",
+      "cell",
+      "northTap",
+      "borer",
+      "ground",
+      "stitch",
+      "push",
+      "bridge",
+      "flash",
+      "salt",
+      "gain",
+      "split",
+      "repeat",
+      "reclaim",
+      "plain"
+    ]
+  },
+  "foundry": {
+    "starter": "wringer",
+    "priority": [
+      "drive",
+      "relay",
+      "pin",
+      "bridge",
+      "mold",
+      "split",
+      "early",
+      "core",
+      "return",
+      "spool",
+      "brake",
+      "run",
+      "stud",
+      "haul",
+      "shock",
+      "plain"
+    ]
+  },
+  "wildcard": {
+    "starter": "quill",
+    "priority": [
+      "prick",
+      "mimeo",
+      "same",
+      "chisel",
+      "mixed",
+      "plain",
+      "etch",
+      "lead",
+      "multiply",
+      "rattle",
+      "carousel",
+      "blow",
+      "burst",
+      "corners",
+      "fleck",
+      "offset",
+      "spring",
+      "tub",
+      "twin",
+      "varnish"
+    ]
+  }
+}

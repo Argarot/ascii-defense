@@ -1,0 +1,1964 @@
+[
+  {
+    "game": "garden",
+    "map": 1001,
+    "deal": 2001,
+    "result": {
+      "map": 1001,
+      "deal": 2001,
+      "lists": 2048,
+      "wins": 115,
+      "clean": 29,
+      "starters": [
+        {
+          "id": "reef",
+          "lists": 1024,
+          "wins": 108,
+          "clean": 29
+        },
+        {
+          "id": "haven",
+          "lists": 1024,
+          "wins": 7,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 1
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 5,
+          "terminal": 3,
+          "forced": 2
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 17,
+          "viable": 8,
+          "terminal": 12,
+          "forced": 6
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 68,
+          "alive": 26,
+          "viable": 13,
+          "terminal": 19,
+          "forced": 4
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 104,
+          "alive": 34,
+          "viable": 34,
+          "terminal": 18,
+          "forced": 0
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 136,
+          "alive": 115,
+          "viable": 115,
+          "terminal": 21,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 2,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "haven",
+          "stilts",
+          "puff",
+          "lime",
+          "runner",
+          "peat"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        "code": "garden.1001.2001.232311"
+      },
+      "loss": {
+        "path": [
+          "haven",
+          "runner",
+          "puff",
+          "lime",
+          "runner",
+          "peat"
+        ],
+        "damage": [
+          0,
+          6,
+          6
+        ],
+        "code": "garden.1001.2001.212"
+      }
+    }
+  },
+  {
+    "game": "garden",
+    "map": 1001,
+    "deal": 2002,
+    "result": {
+      "map": 1001,
+      "deal": 2002,
+      "lists": 2048,
+      "wins": 216,
+      "clean": 45,
+      "starters": [
+        {
+          "id": "reef",
+          "lists": 1024,
+          "wins": 194,
+          "clean": 42
+        },
+        {
+          "id": "haven",
+          "lists": 1024,
+          "wins": 22,
+          "clean": 3
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 1
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 4,
+          "terminal": 4,
+          "forced": 2
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 19,
+          "viable": 8,
+          "terminal": 8,
+          "forced": 1
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 76,
+          "alive": 30,
+          "viable": 24,
+          "terminal": 8,
+          "forced": 6
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 120,
+          "alive": 71,
+          "viable": 69,
+          "terminal": 27,
+          "forced": 4
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 284,
+          "alive": 216,
+          "viable": 216,
+          "terminal": 60,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 2,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "reef",
+          "lamp",
+          "peat",
+          "flush",
+          "stilts",
+          "peat"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "code": "garden.1001.2002.121111"
+      },
+      "loss": {
+        "path": [
+          "reef",
+          "flush",
+          "peat",
+          "flush",
+          "stilts",
+          "peat"
+        ],
+        "damage": [
+          0,
+          2,
+          2,
+          19
+        ],
+        "code": "garden.1001.2002.1111"
+      }
+    }
+  },
+  {
+    "game": "garden",
+    "map": 1002,
+    "deal": 2001,
+    "result": {
+      "map": 1002,
+      "deal": 2001,
+      "lists": 2048,
+      "wins": 662,
+      "clean": 363,
+      "starters": [
+        {
+          "id": "reef",
+          "lists": 1024,
+          "wins": 326,
+          "clean": 170
+        },
+        {
+          "id": "haven",
+          "lists": 1024,
+          "wins": 336,
+          "clean": 193
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 8,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 32,
+          "viable": 28,
+          "terminal": 4,
+          "forced": 3
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 128,
+          "alive": 92,
+          "viable": 79,
+          "terminal": 33,
+          "forced": 21
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 368,
+          "alive": 196,
+          "viable": 196,
+          "terminal": 120,
+          "forced": 7
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 784,
+          "alive": 662,
+          "viable": 662,
+          "terminal": 122,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 3,
+      "earliestLoss": 4,
+      "win": {
+        "path": [
+          "reef",
+          "flush",
+          "peat",
+          "puff",
+          "runner",
+          "peat"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2
+        ],
+        "code": "garden.1002.2001.121111"
+      },
+      "loss": {
+        "path": [
+          "reef",
+          "flush",
+          "plain",
+          "puff",
+          "runner",
+          "peat"
+        ],
+        "damage": [
+          0,
+          0,
+          1,
+          11
+        ],
+        "code": "garden.1002.2001.1241"
+      }
+    }
+  },
+  {
+    "game": "garden",
+    "map": 1002,
+    "deal": 2002,
+    "result": {
+      "map": 1002,
+      "deal": 2002,
+      "lists": 2048,
+      "wins": 522,
+      "clean": 261,
+      "starters": [
+        {
+          "id": "reef",
+          "lists": 1024,
+          "wins": 251,
+          "clean": 120
+        },
+        {
+          "id": "haven",
+          "lists": 1024,
+          "wins": 271,
+          "clean": 141
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 8,
+          "terminal": 0,
+          "forced": 3
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 32,
+          "viable": 19,
+          "terminal": 13,
+          "forced": 4
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 128,
+          "alive": 76,
+          "viable": 55,
+          "terminal": 21,
+          "forced": 8
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 304,
+          "alive": 164,
+          "viable": 163,
+          "terminal": 57,
+          "forced": 16
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 656,
+          "alive": 522,
+          "viable": 522,
+          "terminal": 130,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 3,
+      "earliestLoss": 4,
+      "win": {
+        "path": [
+          "reef",
+          "flush",
+          "puff",
+          "flush",
+          "peat",
+          "lamp"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          5,
+          4,
+          0
+        ],
+        "code": "garden.1002.2002.113122"
+      },
+      "loss": {
+        "path": [
+          "reef",
+          "flush",
+          "peat",
+          "flush",
+          "peat",
+          "lamp"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          12
+        ],
+        "code": "garden.1002.2002.1111"
+      }
+    }
+  },
+  {
+    "game": "circuit",
+    "map": 1001,
+    "deal": 2001,
+    "result": {
+      "map": 1001,
+      "deal": 2001,
+      "lists": 3072,
+      "wins": 92,
+      "clean": 7,
+      "starters": [
+        {
+          "id": "even",
+          "lists": 1024,
+          "wins": 33,
+          "clean": 1
+        },
+        {
+          "id": "north",
+          "lists": 1024,
+          "wins": 59,
+          "clean": 6
+        },
+        {
+          "id": "south",
+          "lists": 1024,
+          "wins": 0,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 3,
+          "reached": 3,
+          "alive": 3,
+          "viable": 2,
+          "terminal": 1,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 12,
+          "reached": 12,
+          "alive": 12,
+          "viable": 5,
+          "terminal": 3,
+          "forced": 2
+        },
+        {
+          "depth": 3,
+          "lists": 48,
+          "reached": 48,
+          "alive": 36,
+          "viable": 11,
+          "terminal": 9,
+          "forced": 7
+        },
+        {
+          "depth": 4,
+          "lists": 192,
+          "reached": 144,
+          "alive": 61,
+          "viable": 20,
+          "terminal": 24,
+          "forced": 7
+        },
+        {
+          "depth": 5,
+          "lists": 768,
+          "reached": 244,
+          "alive": 123,
+          "viable": 45,
+          "terminal": 35,
+          "forced": 23
+        },
+        {
+          "depth": 6,
+          "lists": 3072,
+          "reached": 492,
+          "alive": 92,
+          "viable": 92,
+          "terminal": 88,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 1,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "even",
+          "fork",
+          "stitch",
+          "northTap",
+          "gain",
+          "glass"
+        ],
+        "damage": [
+          0,
+          0,
+          1,
+          6,
+          1,
+          0
+        ],
+        "code": "circuit.1001.2001.121322"
+      },
+      "loss": {
+        "path": [
+          "south",
+          "fork",
+          "stitch",
+          "northTap",
+          "gain",
+          "glass"
+        ],
+        "damage": [
+          1,
+          1,
+          6,
+          10
+        ],
+        "code": "circuit.1001.2001.3213"
+      }
+    }
+  },
+  {
+    "game": "circuit",
+    "map": 1001,
+    "deal": 2002,
+    "result": {
+      "map": 1001,
+      "deal": 2002,
+      "lists": 3072,
+      "wins": 40,
+      "clean": 4,
+      "starters": [
+        {
+          "id": "even",
+          "lists": 1024,
+          "wins": 14,
+          "clean": 0
+        },
+        {
+          "id": "north",
+          "lists": 1024,
+          "wins": 26,
+          "clean": 4
+        },
+        {
+          "id": "south",
+          "lists": 1024,
+          "wins": 0,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 3,
+          "reached": 3,
+          "alive": 3,
+          "viable": 2,
+          "terminal": 1,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 12,
+          "reached": 12,
+          "alive": 12,
+          "viable": 5,
+          "terminal": 3,
+          "forced": 5
+        },
+        {
+          "depth": 3,
+          "lists": 48,
+          "reached": 48,
+          "alive": 39,
+          "viable": 5,
+          "terminal": 15,
+          "forced": 1
+        },
+        {
+          "depth": 4,
+          "lists": 192,
+          "reached": 156,
+          "alive": 44,
+          "viable": 14,
+          "terminal": 6,
+          "forced": 12
+        },
+        {
+          "depth": 5,
+          "lists": 768,
+          "reached": 176,
+          "alive": 26,
+          "viable": 16,
+          "terminal": 40,
+          "forced": 5
+        },
+        {
+          "depth": 6,
+          "lists": 3072,
+          "reached": 104,
+          "alive": 40,
+          "viable": 40,
+          "terminal": 24,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 1,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "even",
+          "split",
+          "fork",
+          "stitch",
+          "glass",
+          "salt"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        "code": "circuit.1001.2002.123231"
+      },
+      "loss": {
+        "path": [
+          "south",
+          "split",
+          "fork",
+          "stitch",
+          "glass",
+          "salt"
+        ],
+        "damage": [
+          1,
+          2,
+          4,
+          12
+        ],
+        "code": "circuit.1001.2002.3232"
+      }
+    }
+  },
+  {
+    "game": "circuit",
+    "map": 1002,
+    "deal": 2001,
+    "result": {
+      "map": 1002,
+      "deal": 2001,
+      "lists": 3072,
+      "wins": 128,
+      "clean": 6,
+      "starters": [
+        {
+          "id": "even",
+          "lists": 1024,
+          "wins": 67,
+          "clean": 4
+        },
+        {
+          "id": "north",
+          "lists": 1024,
+          "wins": 61,
+          "clean": 2
+        },
+        {
+          "id": "south",
+          "lists": 1024,
+          "wins": 0,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 3,
+          "reached": 3,
+          "alive": 3,
+          "viable": 2,
+          "terminal": 1,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 12,
+          "reached": 12,
+          "alive": 12,
+          "viable": 5,
+          "terminal": 3,
+          "forced": 3
+        },
+        {
+          "depth": 3,
+          "lists": 48,
+          "reached": 48,
+          "alive": 32,
+          "viable": 10,
+          "terminal": 10,
+          "forced": 5
+        },
+        {
+          "depth": 4,
+          "lists": 192,
+          "reached": 128,
+          "alive": 52,
+          "viable": 22,
+          "terminal": 18,
+          "forced": 8
+        },
+        {
+          "depth": 5,
+          "lists": 768,
+          "reached": 208,
+          "alive": 108,
+          "viable": 57,
+          "terminal": 31,
+          "forced": 20
+        },
+        {
+          "depth": 6,
+          "lists": 3072,
+          "reached": 432,
+          "alive": 128,
+          "viable": 128,
+          "terminal": 100,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 1,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "even",
+          "fork",
+          "stitch",
+          "northTap",
+          "gain",
+          "glass"
+        ],
+        "damage": [
+          0,
+          0,
+          3,
+          4,
+          2,
+          0
+        ],
+        "code": "circuit.1002.2001.121322"
+      },
+      "loss": {
+        "path": [
+          "south",
+          "fork",
+          "stitch",
+          "northTap",
+          "gain",
+          "glass"
+        ],
+        "damage": [
+          0,
+          0,
+          8,
+          6
+        ],
+        "code": "circuit.1002.2001.3213"
+      }
+    }
+  },
+  {
+    "game": "circuit",
+    "map": 1002,
+    "deal": 2002,
+    "result": {
+      "map": 1002,
+      "deal": 2002,
+      "lists": 3072,
+      "wins": 69,
+      "clean": 0,
+      "starters": [
+        {
+          "id": "even",
+          "lists": 1024,
+          "wins": 32,
+          "clean": 0
+        },
+        {
+          "id": "north",
+          "lists": 1024,
+          "wins": 37,
+          "clean": 0
+        },
+        {
+          "id": "south",
+          "lists": 1024,
+          "wins": 0,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 3,
+          "reached": 3,
+          "alive": 3,
+          "viable": 2,
+          "terminal": 1,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 12,
+          "reached": 12,
+          "alive": 12,
+          "viable": 5,
+          "terminal": 3,
+          "forced": 4
+        },
+        {
+          "depth": 3,
+          "lists": 48,
+          "reached": 48,
+          "alive": 39,
+          "viable": 6,
+          "terminal": 14,
+          "forced": 2
+        },
+        {
+          "depth": 4,
+          "lists": 192,
+          "reached": 156,
+          "alive": 68,
+          "viable": 18,
+          "terminal": 6,
+          "forced": 14
+        },
+        {
+          "depth": 5,
+          "lists": 768,
+          "reached": 272,
+          "alive": 56,
+          "viable": 23,
+          "terminal": 49,
+          "forced": 3
+        },
+        {
+          "depth": 6,
+          "lists": 3072,
+          "reached": 224,
+          "alive": 69,
+          "viable": 69,
+          "terminal": 23,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 1,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "even",
+          "split",
+          "fork",
+          "flash",
+          "glass",
+          "salt"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          2
+        ],
+        "code": "circuit.1002.2002.123131"
+      },
+      "loss": {
+        "path": [
+          "south",
+          "split",
+          "fork",
+          "flash",
+          "glass",
+          "salt"
+        ],
+        "damage": [
+          0,
+          1,
+          4,
+          9
+        ],
+        "code": "circuit.1002.2002.3231"
+      }
+    }
+  },
+  {
+    "game": "foundry",
+    "map": 1001,
+    "deal": 2001,
+    "result": {
+      "map": 1001,
+      "deal": 2001,
+      "lists": 2048,
+      "wins": 1662,
+      "clean": 429,
+      "starters": [
+        {
+          "id": "wringer",
+          "lists": 1024,
+          "wins": 670,
+          "clean": 75
+        },
+        {
+          "id": "whip",
+          "lists": 1024,
+          "wins": 992,
+          "clean": 354
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 8,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 32,
+          "viable": 32,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 128,
+          "alive": 128,
+          "viable": 126,
+          "terminal": 2,
+          "forced": 2
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 512,
+          "alive": 482,
+          "viable": 475,
+          "terminal": 29,
+          "forced": 23
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 1928,
+          "alive": 1662,
+          "viable": 1662,
+          "terminal": 238,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 4,
+      "earliestLoss": 5,
+      "win": {
+        "path": [
+          "wringer",
+          "stud",
+          "bridge",
+          "early",
+          "split",
+          "drive"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          1
+        ],
+        "code": "foundry.1001.2001.113211"
+      },
+      "loss": {
+        "path": [
+          "wringer",
+          "stud",
+          "bridge",
+          "return",
+          "split",
+          "drive"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          8,
+          3
+        ],
+        "code": "foundry.1001.2001.11311"
+      }
+    }
+  },
+  {
+    "game": "foundry",
+    "map": 1001,
+    "deal": 2002,
+    "result": {
+      "map": 1001,
+      "deal": 2002,
+      "lists": 2048,
+      "wins": 1625,
+      "clean": 496,
+      "starters": [
+        {
+          "id": "wringer",
+          "lists": 1024,
+          "wins": 633,
+          "clean": 131
+        },
+        {
+          "id": "whip",
+          "lists": 1024,
+          "wins": 992,
+          "clean": 365
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 8,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 32,
+          "viable": 32,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 128,
+          "alive": 128,
+          "viable": 125,
+          "terminal": 3,
+          "forced": 9
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 512,
+          "alive": 476,
+          "viable": 448,
+          "terminal": 52,
+          "forced": 34
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 1904,
+          "alive": 1625,
+          "viable": 1625,
+          "terminal": 167,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 4,
+      "earliestLoss": 5,
+      "win": {
+        "path": [
+          "wringer",
+          "spool",
+          "run",
+          "pin",
+          "drive",
+          "early"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        "code": "foundry.1001.2002.121122"
+      },
+      "loss": {
+        "path": [
+          "wringer",
+          "spool",
+          "run",
+          "return",
+          "drive",
+          "early"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          9,
+          0,
+          4
+        ],
+        "code": "foundry.1001.2002.121322"
+      }
+    }
+  },
+  {
+    "game": "foundry",
+    "map": 1002,
+    "deal": 2001,
+    "result": {
+      "map": 1002,
+      "deal": 2001,
+      "lists": 2048,
+      "wins": 57,
+      "clean": 1,
+      "starters": [
+        {
+          "id": "wringer",
+          "lists": 1024,
+          "wins": 0,
+          "clean": 0
+        },
+        {
+          "id": "whip",
+          "lists": 1024,
+          "wins": 57,
+          "clean": 1
+        }
+      ],
+      "viableStarters": 1,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 1,
+          "terminal": 1,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 4,
+          "terminal": 0,
+          "forced": 4
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 32,
+          "viable": 4,
+          "terminal": 12,
+          "forced": 0
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 128,
+          "alive": 54,
+          "viable": 15,
+          "terminal": 1,
+          "forced": 3
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 216,
+          "alive": 160,
+          "viable": 34,
+          "terminal": 26,
+          "forced": 22
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 640,
+          "alive": 57,
+          "viable": 57,
+          "terminal": 79,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 1,
+      "earliestLoss": 4,
+      "win": {
+        "path": [
+          "whip",
+          "stud",
+          "bridge",
+          "return",
+          "split",
+          "drive"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          5,
+          2,
+          1
+        ],
+        "code": "foundry.1002.2001.213111"
+      },
+      "loss": {
+        "path": [
+          "wringer",
+          "stud",
+          "bridge",
+          "return",
+          "split",
+          "drive"
+        ],
+        "damage": [
+          0,
+          0,
+          2,
+          19
+        ],
+        "code": "foundry.1002.2001.1131"
+      }
+    }
+  },
+  {
+    "game": "foundry",
+    "map": 1002,
+    "deal": 2002,
+    "result": {
+      "map": 1002,
+      "deal": 2002,
+      "lists": 2048,
+      "wins": 57,
+      "clean": 0,
+      "starters": [
+        {
+          "id": "wringer",
+          "lists": 1024,
+          "wins": 17,
+          "clean": 0
+        },
+        {
+          "id": "whip",
+          "lists": 1024,
+          "wins": 40,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 6,
+          "terminal": 2,
+          "forced": 5
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 32,
+          "viable": 7,
+          "terminal": 17,
+          "forced": 2
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 128,
+          "alive": 58,
+          "viable": 16,
+          "terminal": 12,
+          "forced": 12
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 232,
+          "alive": 157,
+          "viable": 23,
+          "terminal": 41,
+          "forced": 6
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 628,
+          "alive": 57,
+          "viable": 57,
+          "terminal": 35,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 2,
+      "earliestLoss": 4,
+      "win": {
+        "path": [
+          "wringer",
+          "mold",
+          "relay",
+          "split",
+          "drive",
+          "haul"
+        ],
+        "damage": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          5
+        ],
+        "code": "foundry.1002.2002.113221"
+      },
+      "loss": {
+        "path": [
+          "wringer",
+          "stud",
+          "relay",
+          "split",
+          "drive",
+          "haul"
+        ],
+        "damage": [
+          0,
+          0,
+          4,
+          4,
+          1,
+          15
+        ],
+        "code": "foundry.1002.2002.133221"
+      }
+    }
+  },
+  {
+    "game": "wildcard",
+    "map": 1001,
+    "deal": 2001,
+    "result": {
+      "map": 1001,
+      "deal": 2001,
+      "lists": 2048,
+      "wins": 285,
+      "clean": 27,
+      "starters": [
+        {
+          "id": "quill",
+          "lists": 1024,
+          "wins": 175,
+          "clean": 27
+        },
+        {
+          "id": "clamp",
+          "lists": 1024,
+          "wins": 110,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 6,
+          "viable": 6,
+          "terminal": 2,
+          "forced": 0
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 24,
+          "alive": 18,
+          "viable": 17,
+          "terminal": 7,
+          "forced": 8
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 72,
+          "alive": 48,
+          "viable": 30,
+          "terminal": 38,
+          "forced": 5
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 192,
+          "alive": 120,
+          "viable": 94,
+          "terminal": 26,
+          "forced": 22
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 480,
+          "alive": 285,
+          "viable": 285,
+          "terminal": 91,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 2,
+      "earliestLoss": 2,
+      "win": {
+        "path": [
+          "clamp",
+          "mimeo",
+          "etch",
+          "same",
+          "chisel",
+          "multiply"
+        ],
+        "damage": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "code": "wildcard.1001.2001.231111"
+      },
+      "loss": {
+        "path": [
+          "clamp",
+          "tub",
+          "etch",
+          "same",
+          "chisel",
+          "multiply"
+        ],
+        "damage": [
+          2,
+          10
+        ],
+        "code": "wildcard.1001.2001.21"
+      }
+    }
+  },
+  {
+    "game": "wildcard",
+    "map": 1001,
+    "deal": 2002,
+    "result": {
+      "map": 1001,
+      "deal": 2002,
+      "lists": 2048,
+      "wins": 285,
+      "clean": 83,
+      "starters": [
+        {
+          "id": "quill",
+          "lists": 1024,
+          "wins": 151,
+          "clean": 83
+        },
+        {
+          "id": "clamp",
+          "lists": 1024,
+          "wins": 134,
+          "clean": 0
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 7,
+          "viable": 6,
+          "terminal": 2,
+          "forced": 4
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 28,
+          "alive": 15,
+          "viable": 10,
+          "terminal": 14,
+          "forced": 3
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 60,
+          "alive": 34,
+          "viable": 27,
+          "terminal": 13,
+          "forced": 2
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 136,
+          "alive": 97,
+          "viable": 90,
+          "terminal": 18,
+          "forced": 14
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 388,
+          "alive": 285,
+          "viable": 285,
+          "terminal": 75,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 2,
+      "earliestLoss": 2,
+      "win": {
+        "path": [
+          "quill",
+          "twin",
+          "same",
+          "spring",
+          "mimeo",
+          "etch"
+        ],
+        "damage": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "code": "wildcard.1001.2002.112211"
+      },
+      "loss": {
+        "path": [
+          "quill",
+          "rattle",
+          "same",
+          "spring",
+          "mimeo",
+          "etch"
+        ],
+        "damage": [
+          0,
+          9,
+          0,
+          12
+        ],
+        "code": "wildcard.1001.2002.1322"
+      }
+    }
+  },
+  {
+    "game": "wildcard",
+    "map": 1002,
+    "deal": 2001,
+    "result": {
+      "map": 1002,
+      "deal": 2001,
+      "lists": 2048,
+      "wins": 207,
+      "clean": 29,
+      "starters": [
+        {
+          "id": "quill",
+          "lists": 1024,
+          "wins": 93,
+          "clean": 22
+        },
+        {
+          "id": "clamp",
+          "lists": 1024,
+          "wins": 114,
+          "clean": 7
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 6,
+          "terminal": 2,
+          "forced": 4
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 29,
+          "viable": 12,
+          "terminal": 12,
+          "forced": 4
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 116,
+          "alive": 85,
+          "viable": 33,
+          "terminal": 15,
+          "forced": 4
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 340,
+          "alive": 198,
+          "viable": 97,
+          "terminal": 35,
+          "forced": 34
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 792,
+          "alive": 207,
+          "viable": 207,
+          "terminal": 181,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 2,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "quill",
+          "offset",
+          "blow",
+          "mixed",
+          "lead",
+          "burst"
+        ],
+        "damage": [
+          0,
+          3,
+          1,
+          4,
+          1,
+          0
+        ],
+        "code": "wildcard.1002.2001.123332"
+      },
+      "loss": {
+        "path": [
+          "quill",
+          "tub",
+          "blow",
+          "mixed",
+          "lead",
+          "burst"
+        ],
+        "damage": [
+          0,
+          2,
+          1,
+          2,
+          16
+        ],
+        "code": "wildcard.1002.2001.11333"
+      }
+    }
+  },
+  {
+    "game": "wildcard",
+    "map": 1002,
+    "deal": 2002,
+    "result": {
+      "map": 1002,
+      "deal": 2002,
+      "lists": 2048,
+      "wins": 152,
+      "clean": 15,
+      "starters": [
+        {
+          "id": "quill",
+          "lists": 1024,
+          "wins": 81,
+          "clean": 5
+        },
+        {
+          "id": "clamp",
+          "lists": 1024,
+          "wins": 71,
+          "clean": 10
+        }
+      ],
+      "viableStarters": 2,
+      "depths": [
+        {
+          "depth": 1,
+          "lists": 2,
+          "reached": 2,
+          "alive": 2,
+          "viable": 2,
+          "terminal": 0,
+          "forced": 0
+        },
+        {
+          "depth": 2,
+          "lists": 8,
+          "reached": 8,
+          "alive": 8,
+          "viable": 6,
+          "terminal": 2,
+          "forced": 0
+        },
+        {
+          "depth": 3,
+          "lists": 32,
+          "reached": 32,
+          "alive": 23,
+          "viable": 18,
+          "terminal": 6,
+          "forced": 3
+        },
+        {
+          "depth": 4,
+          "lists": 128,
+          "reached": 92,
+          "alive": 49,
+          "viable": 40,
+          "terminal": 32,
+          "forced": 20
+        },
+        {
+          "depth": 5,
+          "lists": 512,
+          "reached": 196,
+          "alive": 98,
+          "viable": 71,
+          "terminal": 89,
+          "forced": 33
+        },
+        {
+          "depth": 6,
+          "lists": 2048,
+          "reached": 392,
+          "alive": 152,
+          "viable": 152,
+          "terminal": 132,
+          "forced": 0
+        }
+      ],
+      "earliestTerminal": 2,
+      "earliestLoss": 3,
+      "win": {
+        "path": [
+          "quill",
+          "twin",
+          "mixed",
+          "multiply",
+          "mimeo",
+          "prick"
+        ],
+        "damage": [
+          0,
+          2,
+          1,
+          2,
+          4,
+          0
+        ],
+        "code": "wildcard.1002.2002.111313"
+      },
+      "loss": {
+        "path": [
+          "quill",
+          "rattle",
+          "mixed",
+          "multiply",
+          "mimeo",
+          "prick"
+        ],
+        "damage": [
+          0,
+          6,
+          6
+        ],
+        "code": "wildcard.1002.2002.131"
+      }
+    }
+  }
+]

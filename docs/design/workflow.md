@@ -11,6 +11,7 @@ finish a brief without the conversation that produced it. Use the current
 | --- | --- | --- |
 | Thought, preference or reference | Interpret the intent. Decline, park, redirect or explore it. Give the reason. | No useful player outcome, a recorded reason to revisit, or a brief worth pursuing. |
 | Design discussion | Compare credible ways to achieve the outcome. Respect a conceptual-only request. | A recommendation and the decision or observation still needed. |
+| Develop, test or show an actual run | Follow the [mechanic comparison](system-review.md#before-running-a-design-study). Supply provisional rules and run the new interactions together. | A playable trial, replayable result and counterexample answer the question or expose a specific limit. |
 | Isolated experiment | State what could change the decision. Remove, replace or combine freely on a recoverable baseline. | The stated question is answered or the method cannot distinguish alternatives. Keep it off the live path. |
 | Explicitly approved implementation | Recover the agreed scope and destination. Fill in engineering details and deliver. | The integrated change and its release have passed the applicable checks, or a genuine exception needs a decision. |
 | Defect, routine maintenance or docs | Reproduce the broken promise or identify the documentation gap. Fix and verify within scope. | The issue is resolved at its source and the relevant checks pass. Skip feature discovery. |
@@ -74,7 +75,7 @@ what it would displace. No vote or weighted score decides the design.
 
 Before a substantial experiment record **the decision, competing explanations,
 the cheapest comparison, how different outcomes change our action and when
-to stop**. If both outcomes lead to the same action, skip it. Escalate
+to stop**. If both outcomes lead to the same action, skip it. For conceptual work, escalate
 from a worked example to a prototype or larger sample only when the cheaper
 evidence leaves a specific uncertainty. Mandatory regression checks protect
 the implementation. They cannot settle design value.

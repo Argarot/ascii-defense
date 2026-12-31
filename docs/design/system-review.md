@@ -85,6 +85,27 @@ change the recommendation. Pass those constraints to each specialist.
 Check the actual starting orders, branch selectors, drop pool, adversary
 and fallback orders against them. A filter on the final table is too late.
 
+**When asked for development, testing or an actual run**, implement the
+interaction in isolation. Keep explicit brainstorming requests conceptual.
+The lead supplies candidate mechanics, provisional numbers and a way to
+play. Start with the decision. The shipped roster and old balance scripts
+are poor defaults for discovering new behaviour. For a joint screen, name
+what each new tower does, how an enemy responds and what a part changes.
+Include a competing mechanism and a repetitive strategy. Verify the actual
+roster before combat and reject unexpected fallbacks.
+
+For a purchase claim, cross both purchases with the part fitted and skipped.
+Match roads, opening, forecast, sites, time and money. A formation may
+already favour one purchase. Keep ties, losses and the best case for
+ignoring the feature. Stop when the comparison answers the question or
+cannot tell the alternatives apart. Report a failed idea plainly.
+
+Return a playable checkpoint and exact replay inputs, the trace of the
+decision, paired outcomes, strongest objection and next action. Label
+scripted drops, hindsight and differences from live combat. If blocked,
+name the missing evidence. A story cannot establish a measured outcome.
+See the [Forge example](../../studies/forge-screen/README.md).
+
 A reintroduction deserves its own question. Identify what a new mechanic
 makes possible, try the same system without the reworked tower and name
 an alternative using an existing family. Keep the results out of ordinary

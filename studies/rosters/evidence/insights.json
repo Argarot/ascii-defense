@@ -1,0 +1,2294 @@
+{
+  "garden": {
+    "informedWins": 79,
+    "earlyDependence": 50,
+    "twoEarly": 20,
+    "needed": [
+      [
+        "lamp",
+        {
+          "count": 26,
+          "early": 18
+        }
+      ],
+      [
+        "puff",
+        {
+          "count": 20,
+          "early": 15
+        }
+      ],
+      [
+        "stilts",
+        {
+          "count": 17,
+          "early": 13
+        }
+      ],
+      [
+        "lime",
+        {
+          "count": 15,
+          "early": 13
+        }
+      ],
+      [
+        "peat",
+        {
+          "count": 13,
+          "early": 10
+        }
+      ],
+      [
+        "pips",
+        {
+          "count": 8,
+          "early": 4
+        }
+      ],
+      [
+        "fork",
+        {
+          "count": 4,
+          "early": 4
+        }
+      ],
+      [
+        "runner",
+        {
+          "count": 4,
+          "early": 0
+        }
+      ]
+    ],
+    "shared": [],
+    "withAlternatives": 4,
+    "byPick": [
+      {
+        "map": 1001,
+        "deal": 2001,
+        "wins": 115,
+        "lists": 2048,
+        "earliest": 2,
+        "byThird": 8,
+        "allThird": 32,
+        "forced": 6
+      },
+      {
+        "map": 1001,
+        "deal": 2002,
+        "wins": 216,
+        "lists": 2048,
+        "earliest": 2,
+        "byThird": 8,
+        "allThird": 32,
+        "forced": 1
+      },
+      {
+        "map": 1002,
+        "deal": 2001,
+        "wins": 662,
+        "lists": 2048,
+        "earliest": 3,
+        "byThird": 28,
+        "allThird": 32,
+        "forced": 3
+      },
+      {
+        "map": 1002,
+        "deal": 2002,
+        "wins": 522,
+        "lists": 2048,
+        "earliest": 3,
+        "byThird": 19,
+        "allThird": 32,
+        "forced": 4
+      }
+    ],
+    "examples": [
+      {
+        "map": 1001,
+        "deal": 2002,
+        "informed": {
+          "game": "garden",
+          "map": 1001,
+          "deal": 2002,
+          "policy": "informed",
+          "code": "garden.1001.2002.1313",
+          "path": [
+            "reef",
+            "peat",
+            "peat",
+            "lime"
+          ],
+          "win": false,
+          "clean": false,
+          "hp": 0,
+          "wave": 4,
+          "damage": 16,
+          "steps": [
+            {
+              "id": "reef",
+              "index": 1,
+              "name": "Outer reef",
+              "forecast": "8 Musslers, 2 Sprats, 0 Drayshells. North 4 / south 6. Roads have outer narrows and outer mud.",
+              "damage": 0,
+              "kills": 10,
+              "spawned": 10,
+              "ticks": 175,
+              "stats": {
+                "planted": 17,
+                "reseeded": 5,
+                "eaten": 1,
+                "crossfire": 5,
+                "bursts": 0
+              },
+              "options": [
+                "reef",
+                "haven"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "peat",
+              "index": 3,
+              "name": "Bog memory",
+              "forecast": "7 Musslers, 2 Sprats, 4 Drayshells. North 5 / south 8. Roads have outer narrows and outer mud.",
+              "damage": 2,
+              "kills": 12,
+              "spawned": 13,
+              "ticks": 198,
+              "stats": {
+                "planted": 35,
+                "reseeded": 8,
+                "eaten": 23,
+                "crossfire": 30,
+                "bursts": 0
+              },
+              "options": [
+                "flush",
+                "lamp",
+                "peat",
+                "plain"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "peat",
+              "index": 1,
+              "name": "Bog memory",
+              "forecast": "9 Musslers, 3 Sprats, 4 Drayshells. North 7 / south 9. Roads have outer narrows and outer mud.",
+              "damage": 2,
+              "kills": 15,
+              "spawned": 16,
+              "ticks": 269,
+              "stats": {
+                "planted": 52,
+                "reseeded": 6,
+                "eaten": 36,
+                "crossfire": 26,
+                "bursts": 0
+              },
+              "options": [
+                "peat",
+                "flush",
+                "puff",
+                "plain"
+              ],
+              "hp": 6
+            },
+            {
+              "id": "lime",
+              "index": 3,
+              "name": "Shell lime",
+              "forecast": "10 Musslers, 3 Sprats, 5 Drayshells. North 8 / south 10. Roads have outer narrows and outer mud.",
+              "damage": 12,
+              "kills": 10,
+              "spawned": 18,
+              "ticks": 310,
+              "stats": {
+                "planted": 65,
+                "reseeded": 10,
+                "eaten": 55,
+                "crossfire": 13,
+                "bursts": 0
+              },
+              "options": [
+                "flush",
+                "stilts",
+                "lime",
+                "plain"
+              ],
+              "hp": 0
+            }
+          ]
+        },
+        "subs": []
+      },
+      {
+        "map": 1001,
+        "deal": 2008,
+        "informed": {
+          "game": "garden",
+          "map": 1001,
+          "deal": 2008,
+          "policy": "informed",
+          "code": "garden.1001.2008.133313",
+          "path": [
+            "reef",
+            "stilts",
+            "lamp",
+            "lime",
+            "runner",
+            "puff"
+          ],
+          "win": true,
+          "clean": true,
+          "hp": 10,
+          "wave": 6,
+          "damage": 0,
+          "steps": [
+            {
+              "id": "reef",
+              "index": 1,
+              "name": "Outer reef",
+              "forecast": "8 Musslers, 2 Sprats, 0 Drayshells. North 4 / south 6. Roads have outer narrows and outer mud.",
+              "damage": 0,
+              "kills": 10,
+              "spawned": 10,
+              "ticks": 175,
+              "stats": {
+                "planted": 17,
+                "reseeded": 5,
+                "eaten": 1,
+                "crossfire": 5,
+                "bursts": 0
+              },
+              "options": [
+                "reef",
+                "haven"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "stilts",
+              "index": 3,
+              "name": "Salt stilts",
+              "forecast": "7 Musslers, 2 Sprats, 4 Drayshells. North 5 / south 8. Roads have outer narrows and outer mud.",
+              "damage": 0,
+              "kills": 13,
+              "spawned": 13,
+              "ticks": 205,
+              "stats": {
+                "planted": 26,
+                "reseeded": 8,
+                "eaten": 10,
+                "crossfire": 35,
+                "bursts": 0
+              },
+              "options": [
+                "fork",
+                "runner",
+                "stilts",
+                "plain"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "lamp",
+              "index": 3,
+              "name": "Flash bulb",
+              "forecast": "9 Musslers, 3 Sprats, 4 Drayshells. North 7 / south 9. Roads have outer narrows and outer mud.",
+              "damage": 0,
+              "kills": 16,
+              "spawned": 16,
+              "ticks": 187,
+              "stats": {
+                "planted": 25,
+                "reseeded": 10,
+                "eaten": 10,
+                "crossfire": 41,
+                "bursts": 0
+              },
+              "options": [
+                "gum",
+                "flush",
+                "lamp",
+                "plain"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "lime",
+              "index": 3,
+              "name": "Shell lime",
+              "forecast": "10 Musslers, 3 Sprats, 5 Drayshells. North 8 / south 10. Roads have outer narrows and outer mud.",
+              "damage": 0,
+              "kills": 18,
+              "spawned": 18,
+              "ticks": 249,
+              "stats": {
+                "planted": 38,
+                "reseeded": 18,
+                "eaten": 27,
+                "crossfire": 22,
+                "bursts": 0
+              },
+              "options": [
+                "pips",
+                "flush",
+                "lime",
+                "plain"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "runner",
+              "index": 1,
+              "name": "Strawberry runner",
+              "forecast": "11 Musslers, 4 Sprats, 6 Drayshells. North 9 / south 12. Roads have outer narrows and outer mud.",
+              "damage": 0,
+              "kills": 21,
+              "spawned": 21,
+              "ticks": 236,
+              "stats": {
+                "planted": 62,
+                "reseeded": 42,
+                "eaten": 44,
+                "crossfire": 52,
+                "bursts": 0
+              },
+              "options": [
+                "runner",
+                "pips",
+                "gum",
+                "plain"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "puff",
+              "index": 3,
+              "name": "Pollen sneeze",
+              "forecast": "14 Musslers, 4 Sprats, 6 Drayshells. North 10 / south 14. Roads have outer narrows and outer mud.",
+              "damage": 0,
+              "kills": 24,
+              "spawned": 24,
+              "ticks": 201,
+              "stats": {
+                "planted": 58,
+                "reseeded": 40,
+                "eaten": 37,
+                "crossfire": 64,
+                "bursts": 58
+              },
+              "options": [
+                "runner",
+                "gum",
+                "puff",
+                "plain"
+              ],
+              "hp": 10
+            }
+          ]
+        },
+        "subs": [
+          {
+            "wave": 2,
+            "id": "stilts",
+            "code": "garden.1001.2008.143313",
+            "win": true,
+            "hp": 3,
+            "lastWave": 6
+          },
+          {
+            "wave": 3,
+            "id": "lamp",
+            "code": "garden.1001.2008.13431",
+            "win": false,
+            "hp": 0,
+            "lastWave": 5
+          },
+          {
+            "wave": 4,
+            "id": "lime",
+            "code": "garden.1001.2008.133413",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          },
+          {
+            "wave": 5,
+            "id": "runner",
+            "code": "garden.1001.2008.133343",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          },
+          {
+            "wave": 6,
+            "id": "puff",
+            "code": "garden.1001.2008.133314",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          }
+        ]
+      }
+    ]
+  },
+  "circuit": {
+    "informedWins": 65,
+    "earlyDependence": 58,
+    "twoEarly": 34,
+    "needed": [
+      [
+        "fork",
+        {
+          "count": 36,
+          "early": 33
+        }
+      ],
+      [
+        "reach",
+        {
+          "count": 27,
+          "early": 26
+        }
+      ],
+      [
+        "salt",
+        {
+          "count": 16,
+          "early": 10
+        }
+      ],
+      [
+        "gain",
+        {
+          "count": 12,
+          "early": 10
+        }
+      ],
+      [
+        "glass",
+        {
+          "count": 11,
+          "early": 4
+        }
+      ],
+      [
+        "cell",
+        {
+          "count": 9,
+          "early": 0
+        }
+      ],
+      [
+        "ground",
+        {
+          "count": 8,
+          "early": 5
+        }
+      ],
+      [
+        "split",
+        {
+          "count": 6,
+          "early": 6
+        }
+      ],
+      [
+        "borer",
+        {
+          "count": 5,
+          "early": 3
+        }
+      ],
+      [
+        "stitch",
+        {
+          "count": 3,
+          "early": 2
+        }
+      ],
+      [
+        "southTap",
+        {
+          "count": 3,
+          "early": 1
+        }
+      ],
+      [
+        "push",
+        {
+          "count": 3,
+          "early": 0
+        }
+      ],
+      [
+        "flash",
+        {
+          "count": 1,
+          "early": 1
+        }
+      ],
+      [
+        "repeat",
+        {
+          "count": 1,
+          "early": 0
+        }
+      ]
+    ],
+    "shared": [],
+    "withAlternatives": 4,
+    "byPick": [
+      {
+        "map": 1001,
+        "deal": 2001,
+        "wins": 92,
+        "lists": 3072,
+        "earliest": 1,
+        "byThird": 11,
+        "allThird": 48,
+        "forced": 7
+      },
+      {
+        "map": 1001,
+        "deal": 2002,
+        "wins": 40,
+        "lists": 3072,
+        "earliest": 1,
+        "byThird": 5,
+        "allThird": 48,
+        "forced": 1
+      },
+      {
+        "map": 1002,
+        "deal": 2001,
+        "wins": 128,
+        "lists": 3072,
+        "earliest": 1,
+        "byThird": 10,
+        "allThird": 48,
+        "forced": 5
+      },
+      {
+        "map": 1002,
+        "deal": 2002,
+        "wins": 69,
+        "lists": 3072,
+        "earliest": 1,
+        "byThird": 6,
+        "allThird": 48,
+        "forced": 2
+      }
+    ],
+    "examples": [
+      {
+        "map": 1001,
+        "deal": 2007,
+        "informed": {
+          "game": "circuit",
+          "map": 1001,
+          "deal": 2007,
+          "policy": "informed",
+          "code": "circuit.1001.2007.2323",
+          "path": [
+            "north",
+            "northTap",
+            "split",
+            "ground"
+          ],
+          "win": false,
+          "clean": false,
+          "hp": 0,
+          "wave": 4,
+          "damage": 10,
+          "steps": [
+            {
+              "id": "north",
+              "index": 2,
+              "name": "North winding",
+              "forecast": "N 6 / S 3  ·  7m 2v 0W 0H  ·  N fast (+25%)  ·  Usual tides N heavy, wireworm shoal",
+              "damage": 0,
+              "kills": 9,
+              "spawned": 9,
+              "ticks": 158,
+              "stats": {
+                "lances": 16,
+                "notes": 0,
+                "stolen": 0,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "even",
+                "north",
+                "south"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "northTap",
+              "index": 3,
+              "name": "North sluice",
+              "forecast": "N 7 / S 5  ·  3m 1v 5W 3H  ·  N fast (+25%)  ·  Usual tides N heavy, wireworm shoal",
+              "damage": 3,
+              "kills": 10,
+              "spawned": 12,
+              "ticks": 264,
+              "stats": {
+                "lances": 20,
+                "notes": 3,
+                "stolen": 2,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "flash",
+                "reclaim",
+                "northTap",
+                "plain"
+              ],
+              "hp": 7
+            },
+            {
+              "id": "split",
+              "index": 2,
+              "name": "Paired rotors",
+              "forecast": "N 9 / S 6  ·  1m 2v 12W 0H  ·  N fast (+25%)  ·  Usual tides N heavy, wireworm shoal",
+              "damage": 5,
+              "kills": 10,
+              "spawned": 15,
+              "ticks": 268,
+              "stats": {
+                "lances": 29,
+                "notes": 7,
+                "stolen": 10,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "glass",
+                "split",
+                "borer",
+                "plain"
+              ],
+              "hp": 2
+            },
+            {
+              "id": "ground",
+              "index": 3,
+              "name": "Copper bait",
+              "forecast": "N 12 / S 5  ·  1m 2v 11W 3H  ·  N fast (+25%)  ·  Usual tides N heavy, wireworm shoal",
+              "damage": 2,
+              "kills": 16,
+              "spawned": 17,
+              "ticks": 265,
+              "stats": {
+                "lances": 31,
+                "notes": 22,
+                "stolen": 0,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "fork",
+                "push",
+                "ground",
+                "plain"
+              ],
+              "hp": 0
+            }
+          ]
+        },
+        "subs": []
+      },
+      {
+        "map": 1014,
+        "deal": 2001,
+        "informed": {
+          "game": "circuit",
+          "map": 1014,
+          "deal": 2001,
+          "policy": "informed",
+          "code": "circuit.1014.2001.3121",
+          "path": [
+            "south",
+            "southTap",
+            "reach",
+            "push"
+          ],
+          "win": false,
+          "clean": false,
+          "hp": 0,
+          "wave": 4,
+          "damage": 11,
+          "steps": [
+            {
+              "id": "south",
+              "index": 3,
+              "name": "South winding",
+              "forecast": "N 3 / S 6  ·  8m 1v 0W 0H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 1,
+              "kills": 8,
+              "spawned": 9,
+              "ticks": 176,
+              "stats": {
+                "lances": 15,
+                "notes": 2,
+                "stolen": 0,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "even",
+                "north",
+                "south"
+              ],
+              "hp": 9
+            },
+            {
+              "id": "southTap",
+              "index": 1,
+              "name": "South sluice",
+              "forecast": "N 3 / S 9  ·  0m 10v 1W 1H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 1,
+              "kills": 11,
+              "spawned": 12,
+              "ticks": 176,
+              "stats": {
+                "lances": 20,
+                "notes": 3,
+                "stolen": 1,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "southTap",
+                "fork",
+                "reclaim",
+                "plain"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "reach",
+              "index": 2,
+              "name": "Sounding board",
+              "forecast": "N 4 / S 11  ·  2m 10v 3W 0H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 2,
+              "kills": 13,
+              "spawned": 15,
+              "ticks": 162,
+              "stats": {
+                "lances": 16,
+                "notes": 16,
+                "stolen": 0,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "stitch",
+                "reach",
+                "ground",
+                "plain"
+              ],
+              "hp": 6
+            },
+            {
+              "id": "push",
+              "index": 1,
+              "name": "Undertow",
+              "forecast": "N 6 / S 11  ·  4m 7v 3W 3H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 7,
+              "kills": 12,
+              "spawned": 17,
+              "ticks": 333,
+              "stats": {
+                "lances": 26,
+                "notes": 24,
+                "stolen": 2,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "push",
+                "salt",
+                "northTap",
+                "plain"
+              ],
+              "hp": 0
+            }
+          ]
+        },
+        "subs": []
+      },
+      {
+        "map": 1014,
+        "deal": 2006,
+        "informed": {
+          "game": "circuit",
+          "map": 1014,
+          "deal": 2006,
+          "policy": "informed",
+          "code": "circuit.1014.2006.333333",
+          "path": [
+            "south",
+            "split",
+            "gain",
+            "reach",
+            "ground",
+            "fork"
+          ],
+          "win": true,
+          "clean": false,
+          "hp": 3,
+          "wave": 6,
+          "damage": 7,
+          "steps": [
+            {
+              "id": "south",
+              "index": 3,
+              "name": "South winding",
+              "forecast": "N 3 / S 6  ·  8m 1v 0W 0H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 1,
+              "kills": 8,
+              "spawned": 9,
+              "ticks": 176,
+              "stats": {
+                "lances": 15,
+                "notes": 2,
+                "stolen": 0,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "even",
+                "north",
+                "south"
+              ],
+              "hp": 9
+            },
+            {
+              "id": "split",
+              "index": 3,
+              "name": "Paired rotors",
+              "forecast": "N 3 / S 9  ·  0m 10v 1W 1H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 0,
+              "kills": 12,
+              "spawned": 12,
+              "ticks": 214,
+              "stats": {
+                "lances": 18,
+                "notes": 6,
+                "stolen": 3,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "stitch",
+                "reclaim",
+                "split",
+                "plain"
+              ],
+              "hp": 9
+            },
+            {
+              "id": "gain",
+              "index": 3,
+              "name": "Overtone",
+              "forecast": "N 4 / S 11  ·  2m 10v 3W 0H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 3,
+              "kills": 12,
+              "spawned": 15,
+              "ticks": 205,
+              "stats": {
+                "lances": 17,
+                "notes": 7,
+                "stolen": 3,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "northTap",
+                "glass",
+                "gain",
+                "plain"
+              ],
+              "hp": 6
+            },
+            {
+              "id": "reach",
+              "index": 3,
+              "name": "Sounding board",
+              "forecast": "N 6 / S 11  ·  4m 7v 3W 3H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 0,
+              "kills": 17,
+              "spawned": 17,
+              "ticks": 259,
+              "stats": {
+                "lances": 25,
+                "notes": 25,
+                "stolen": 1,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "push",
+                "southTap",
+                "reach",
+                "plain"
+              ],
+              "hp": 6
+            },
+            {
+              "id": "ground",
+              "index": 3,
+              "name": "Copper bait",
+              "forecast": "N 8 / S 12  ·  3m 1v 15W 1H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 0,
+              "kills": 20,
+              "spawned": 20,
+              "ticks": 195,
+              "stats": {
+                "lances": 25,
+                "notes": 21,
+                "stolen": 0,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "cell",
+                "flash",
+                "ground",
+                "plain"
+              ],
+              "hp": 6
+            },
+            {
+              "id": "fork",
+              "index": 3,
+              "name": "Twin prongs",
+              "forecast": "N 8 / S 15  ·  2m 13v 2W 6H  ·  S fast (+25%)  ·  Usual tides S heavy, keelfly rush",
+              "damage": 3,
+              "kills": 20,
+              "spawned": 23,
+              "ticks": 268,
+              "stats": {
+                "lances": 28,
+                "notes": 31,
+                "stolen": 0,
+                "repeats": 0,
+                "crossings": 0
+              },
+              "options": [
+                "bridge",
+                "borer",
+                "fork",
+                "plain"
+              ],
+              "hp": 3
+            }
+          ]
+        },
+        "subs": [
+          {
+            "wave": 2,
+            "id": "split",
+            "code": "circuit.1014.2006.343333",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          },
+          {
+            "wave": 3,
+            "id": "gain",
+            "code": "circuit.1014.2006.3343",
+            "win": false,
+            "hp": 0,
+            "lastWave": 4
+          },
+          {
+            "wave": 4,
+            "id": "reach",
+            "code": "circuit.1014.2006.333433",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          },
+          {
+            "wave": 5,
+            "id": "ground",
+            "code": "circuit.1014.2006.333343",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          },
+          {
+            "wave": 6,
+            "id": "fork",
+            "code": "circuit.1014.2006.333334",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          }
+        ]
+      }
+    ]
+  },
+  "foundry": {
+    "informedWins": 82,
+    "earlyDependence": 60,
+    "twoEarly": 22,
+    "needed": [
+      [
+        "bridge",
+        {
+          "count": 35,
+          "early": 31
+        }
+      ],
+      [
+        "drive",
+        {
+          "count": 23,
+          "early": 15
+        }
+      ],
+      [
+        "relay",
+        {
+          "count": 18,
+          "early": 18
+        }
+      ],
+      [
+        "split",
+        {
+          "count": 9,
+          "early": 2
+        }
+      ],
+      [
+        "spool",
+        {
+          "count": 9,
+          "early": 6
+        }
+      ],
+      [
+        "mold",
+        {
+          "count": 5,
+          "early": 4
+        }
+      ],
+      [
+        "core",
+        {
+          "count": 3,
+          "early": 3
+        }
+      ],
+      [
+        "haul",
+        {
+          "count": 3,
+          "early": 3
+        }
+      ],
+      [
+        "early",
+        {
+          "count": 2,
+          "early": 1
+        }
+      ],
+      [
+        "stud",
+        {
+          "count": 2,
+          "early": 2
+        }
+      ],
+      [
+        "pin",
+        {
+          "count": 1,
+          "early": 1
+        }
+      ]
+    ],
+    "shared": [],
+    "withAlternatives": 3,
+    "byPick": [
+      {
+        "map": 1001,
+        "deal": 2001,
+        "wins": 1662,
+        "lists": 2048,
+        "earliest": 4,
+        "byThird": 32,
+        "allThird": 32,
+        "forced": 0
+      },
+      {
+        "map": 1001,
+        "deal": 2002,
+        "wins": 1625,
+        "lists": 2048,
+        "earliest": 4,
+        "byThird": 32,
+        "allThird": 32,
+        "forced": 0
+      },
+      {
+        "map": 1002,
+        "deal": 2001,
+        "wins": 57,
+        "lists": 2048,
+        "earliest": 1,
+        "byThird": 4,
+        "allThird": 32,
+        "forced": 0
+      },
+      {
+        "map": 1002,
+        "deal": 2002,
+        "wins": 57,
+        "lists": 2048,
+        "earliest": 2,
+        "byThird": 7,
+        "allThird": 32,
+        "forced": 2
+      }
+    ],
+    "examples": [
+      {
+        "map": 1002,
+        "deal": 2008,
+        "informed": {
+          "game": "foundry",
+          "map": 1002,
+          "deal": 2008,
+          "policy": "informed",
+          "code": "foundry.1002.2008.221233",
+          "path": [
+            "whip",
+            "bridge",
+            "spool",
+            "pin",
+            "mold",
+            "drive"
+          ],
+          "win": false,
+          "clean": false,
+          "hp": 0,
+          "wave": 6,
+          "damage": 14,
+          "steps": [
+            {
+              "id": "whip",
+              "index": 2,
+              "name": "Whipjack pair",
+              "forecast": "N7 S7 | 3 Nipper, 11 Needle, 0 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 0,
+              "kills": 14,
+              "spawned": 14,
+              "ticks": 192,
+              "stats": {
+                "catches": 7,
+                "hits": 8,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "wringer",
+                "whip"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "bridge",
+              "index": 2,
+              "name": "Long tongs",
+              "forecast": "N9 S7 | 11 Nipper, 5 Needle, 0 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 0,
+              "kills": 16,
+              "spawned": 16,
+              "ticks": 204,
+              "stats": {
+                "catches": 7,
+                "hits": 11,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "relay",
+                "bridge",
+                "split",
+                "plain"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "spool",
+              "index": 1,
+              "name": "Overwinder",
+              "forecast": "N13 S8 | 5 Nipper, 13 Needle, 3 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 1,
+              "kills": 20,
+              "spawned": 21,
+              "ticks": 224,
+              "stats": {
+                "catches": 12,
+                "hits": 10,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "spool",
+                "brake",
+                "haul",
+                "plain"
+              ],
+              "hp": 9
+            },
+            {
+              "id": "pin",
+              "index": 2,
+              "name": "Shoe press",
+              "forecast": "N14 S14 | 3 Nipper, 19 Needle, 4 Keel, 2 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 0,
+              "kills": 28,
+              "spawned": 28,
+              "ticks": 223,
+              "stats": {
+                "catches": 14,
+                "hits": 19,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "return",
+                "pin",
+                "stud",
+                "plain"
+              ],
+              "hp": 9
+            },
+            {
+              "id": "mold",
+              "index": 3,
+              "name": "Second casting",
+              "forecast": "N16 S17 | 6 Nipper, 18 Needle, 5 Keel, 4 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 1,
+              "kills": 32,
+              "spawned": 33,
+              "ticks": 249,
+              "stats": {
+                "catches": 14,
+                "hits": 28,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "run",
+                "shock",
+                "mold",
+                "plain"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "drive",
+              "index": 3,
+              "name": "Slip clutch",
+              "forecast": "N10 S28 | 4 Nipper, 22 Needle, 6 Keel, 6 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 12,
+              "kills": 29,
+              "spawned": 38,
+              "ticks": 237,
+              "stats": {
+                "catches": 19,
+                "hits": 16,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "core",
+                "early",
+                "drive",
+                "plain"
+              ],
+              "hp": 0
+            }
+          ]
+        },
+        "subs": []
+      },
+      {
+        "map": 1015,
+        "deal": 2002,
+        "informed": {
+          "game": "foundry",
+          "map": 1015,
+          "deal": 2002,
+          "policy": "informed",
+          "code": "foundry.1015.2002.22322",
+          "path": [
+            "whip",
+            "spool",
+            "relay",
+            "split",
+            "drive"
+          ],
+          "win": false,
+          "clean": false,
+          "hp": 0,
+          "wave": 5,
+          "damage": 10,
+          "steps": [
+            {
+              "id": "whip",
+              "index": 2,
+              "name": "Whipjack pair",
+              "forecast": "N4 S10 | 7 Nipper, 7 Needle, 0 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 3,
+              "kills": 11,
+              "spawned": 14,
+              "ticks": 220,
+              "stats": {
+                "catches": 6,
+                "hits": 6,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "wringer",
+                "whip"
+              ],
+              "hp": 7
+            },
+            {
+              "id": "spool",
+              "index": 2,
+              "name": "Overwinder",
+              "forecast": "N12 S5 | 3 Nipper, 10 Needle, 4 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 3,
+              "kills": 14,
+              "spawned": 17,
+              "ticks": 236,
+              "stats": {
+                "catches": 9,
+                "hits": 8,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "mold",
+                "spool",
+                "stud",
+                "plain"
+              ],
+              "hp": 4
+            },
+            {
+              "id": "relay",
+              "index": 3,
+              "name": "Salvage line",
+              "forecast": "N6 S16 | 4 Nipper, 16 Needle, 2 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 2,
+              "kills": 20,
+              "spawned": 22,
+              "ticks": 233,
+              "stats": {
+                "catches": 8,
+                "hits": 16,
+                "ricochets": 0,
+                "relays": 12
+              },
+              "options": [
+                "run",
+                "brake",
+                "relay",
+                "plain"
+              ],
+              "hp": 2
+            },
+            {
+              "id": "split",
+              "index": 2,
+              "name": "Saw table",
+              "forecast": "N15 S11 | 3 Nipper, 12 Needle, 9 Keel, 2 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 0,
+              "kills": 26,
+              "spawned": 26,
+              "ticks": 189,
+              "stats": {
+                "catches": 4,
+                "hits": 37,
+                "ricochets": 0,
+                "relays": 22
+              },
+              "options": [
+                "pin",
+                "split",
+                "return",
+                "plain"
+              ],
+              "hp": 2
+            },
+            {
+              "id": "drive",
+              "index": 2,
+              "name": "Slip clutch",
+              "forecast": "N19 S14 | 4 Nipper, 18 Needle, 7 Keel, 4 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 2,
+              "kills": 32,
+              "spawned": 33,
+              "ticks": 237,
+              "stats": {
+                "catches": 6,
+                "hits": 39,
+                "ricochets": 0,
+                "relays": 26
+              },
+              "options": [
+                "shock",
+                "drive",
+                "bridge",
+                "plain"
+              ],
+              "hp": 0
+            }
+          ]
+        },
+        "subs": []
+      },
+      {
+        "map": 1015,
+        "deal": 2007,
+        "informed": {
+          "game": "foundry",
+          "map": 1015,
+          "deal": 2007,
+          "policy": "informed",
+          "code": "foundry.1015.2007.222311",
+          "path": [
+            "whip",
+            "split",
+            "mold",
+            "drive",
+            "spool",
+            "early"
+          ],
+          "win": true,
+          "clean": false,
+          "hp": 1,
+          "wave": 6,
+          "damage": 9,
+          "steps": [
+            {
+              "id": "whip",
+              "index": 2,
+              "name": "Whipjack pair",
+              "forecast": "N4 S10 | 7 Nipper, 7 Needle, 0 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 3,
+              "kills": 11,
+              "spawned": 14,
+              "ticks": 220,
+              "stats": {
+                "catches": 6,
+                "hits": 6,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "wringer",
+                "whip"
+              ],
+              "hp": 7
+            },
+            {
+              "id": "split",
+              "index": 2,
+              "name": "Saw table",
+              "forecast": "N12 S5 | 3 Nipper, 10 Needle, 4 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 3,
+              "kills": 14,
+              "spawned": 17,
+              "ticks": 238,
+              "stats": {
+                "catches": 8,
+                "hits": 13,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "pin",
+                "split",
+                "relay",
+                "plain"
+              ],
+              "hp": 4
+            },
+            {
+              "id": "mold",
+              "index": 2,
+              "name": "Second casting",
+              "forecast": "N6 S16 | 4 Nipper, 16 Needle, 2 Keel, 0 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 2,
+              "kills": 20,
+              "spawned": 22,
+              "ticks": 228,
+              "stats": {
+                "catches": 9,
+                "hits": 23,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "core",
+                "mold",
+                "return",
+                "plain"
+              ],
+              "hp": 2
+            },
+            {
+              "id": "drive",
+              "index": 3,
+              "name": "Slip clutch",
+              "forecast": "N15 S11 | 3 Nipper, 12 Needle, 9 Keel, 2 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 1,
+              "kills": 25,
+              "spawned": 26,
+              "ticks": 245,
+              "stats": {
+                "catches": 12,
+                "hits": 33,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "bridge",
+                "run",
+                "drive",
+                "plain"
+              ],
+              "hp": 1
+            },
+            {
+              "id": "spool",
+              "index": 1,
+              "name": "Overwinder",
+              "forecast": "N19 S14 | 4 Nipper, 18 Needle, 7 Keel, 4 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 0,
+              "kills": 33,
+              "spawned": 33,
+              "ticks": 214,
+              "stats": {
+                "catches": 11,
+                "hits": 41,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "spool",
+                "stud",
+                "shock",
+                "plain"
+              ],
+              "hp": 1
+            },
+            {
+              "id": "early",
+              "index": 1,
+              "name": "Infeed apron",
+              "forecast": "N20 S19 | 5 Nipper, 19 Needle, 9 Keel, 6 Kite. Narrow cut 0.4s. Late bite 678/900.",
+              "damage": 0,
+              "kills": 39,
+              "spawned": 39,
+              "ticks": 217,
+              "stats": {
+                "catches": 14,
+                "hits": 48,
+                "ricochets": 0,
+                "relays": 0
+              },
+              "options": [
+                "early",
+                "haul",
+                "brake",
+                "plain"
+              ],
+              "hp": 1
+            }
+          ]
+        },
+        "subs": [
+          {
+            "wave": 2,
+            "id": "split",
+            "code": "foundry.1015.2007.242",
+            "win": false,
+            "hp": 0,
+            "lastWave": 3
+          },
+          {
+            "wave": 3,
+            "id": "mold",
+            "code": "foundry.1015.2007.224",
+            "win": false,
+            "hp": 0,
+            "lastWave": 3
+          },
+          {
+            "wave": 4,
+            "id": "drive",
+            "code": "foundry.1015.2007.2224",
+            "win": false,
+            "hp": 0,
+            "lastWave": 4
+          },
+          {
+            "wave": 5,
+            "id": "spool",
+            "code": "foundry.1015.2007.22234",
+            "win": false,
+            "hp": 0,
+            "lastWave": 5
+          },
+          {
+            "wave": 6,
+            "id": "early",
+            "code": "foundry.1015.2007.222314",
+            "win": true,
+            "hp": 1,
+            "lastWave": 6
+          }
+        ]
+      }
+    ]
+  },
+  "wildcard": {
+    "informedWins": 91,
+    "earlyDependence": 67,
+    "twoEarly": 25,
+    "needed": [
+      [
+        "mixed",
+        {
+          "count": 22,
+          "early": 22
+        }
+      ],
+      [
+        "mimeo",
+        {
+          "count": 20,
+          "early": 19
+        }
+      ],
+      [
+        "chisel",
+        {
+          "count": 19,
+          "early": 18
+        }
+      ],
+      [
+        "prick",
+        {
+          "count": 10,
+          "early": 10
+        }
+      ],
+      [
+        "offset",
+        {
+          "count": 9,
+          "early": 8
+        }
+      ],
+      [
+        "corners",
+        {
+          "count": 6,
+          "early": 6
+        }
+      ],
+      [
+        "same",
+        {
+          "count": 3,
+          "early": 3
+        }
+      ],
+      [
+        "spring",
+        {
+          "count": 3,
+          "early": 2
+        }
+      ],
+      [
+        "blow",
+        {
+          "count": 3,
+          "early": 0
+        }
+      ],
+      [
+        "varnish",
+        {
+          "count": 2,
+          "early": 0
+        }
+      ],
+      [
+        "twin",
+        {
+          "count": 2,
+          "early": 1
+        }
+      ],
+      [
+        "carousel",
+        {
+          "count": 2,
+          "early": 0
+        }
+      ],
+      [
+        "multiply",
+        {
+          "count": 2,
+          "early": 2
+        }
+      ],
+      [
+        "burst",
+        {
+          "count": 2,
+          "early": 0
+        }
+      ],
+      [
+        "lead",
+        {
+          "count": 1,
+          "early": 1
+        }
+      ]
+    ],
+    "shared": [],
+    "withAlternatives": 4,
+    "byPick": [
+      {
+        "map": 1001,
+        "deal": 2001,
+        "wins": 285,
+        "lists": 2048,
+        "earliest": 2,
+        "byThird": 17,
+        "allThird": 32,
+        "forced": 8
+      },
+      {
+        "map": 1001,
+        "deal": 2002,
+        "wins": 285,
+        "lists": 2048,
+        "earliest": 2,
+        "byThird": 10,
+        "allThird": 32,
+        "forced": 3
+      },
+      {
+        "map": 1002,
+        "deal": 2001,
+        "wins": 207,
+        "lists": 2048,
+        "earliest": 2,
+        "byThird": 12,
+        "allThird": 32,
+        "forced": 4
+      },
+      {
+        "map": 1002,
+        "deal": 2002,
+        "wins": 152,
+        "lists": 2048,
+        "earliest": 2,
+        "byThird": 18,
+        "allThird": 32,
+        "forced": 3
+      }
+    ],
+    "examples": [
+      {
+        "map": 1001,
+        "deal": 2002,
+        "informed": {
+          "game": "wildcard",
+          "map": 1001,
+          "deal": 2002,
+          "policy": "informed",
+          "code": "wildcard.1001.2002.13234",
+          "path": [
+            "quill",
+            "rattle",
+            "same",
+            "multiply",
+            "plain"
+          ],
+          "win": false,
+          "clean": false,
+          "hp": 0,
+          "wave": 5,
+          "damage": 13,
+          "steps": [
+            {
+              "id": "quill",
+              "index": 1,
+              "name": "Centre inkwell",
+              "forecast": "2& 0% 4# 6\"  HP 16-25. Road IP/P?I/IP in travel order. Tight fold at lower bend pairs P-P and I-I.",
+              "damage": 0,
+              "kills": 12,
+              "spawned": 12,
+              "ticks": 220,
+              "stats": {
+                "impressions": 30,
+                "copies": 0,
+                "splashes": 19,
+                "inkSpent": 30
+              },
+              "options": [
+                "quill",
+                "clamp"
+              ],
+              "hp": 10
+            },
+            {
+              "id": "rattle",
+              "index": 3,
+              "name": "Shaking bed",
+              "forecast": "2& 0% 6# 4\"  HP 25-31. Road IP/P?I/IP in travel order. Tight fold at lower bend pairs P-P and I-I.",
+              "damage": 9,
+              "kills": 7,
+              "spawned": 12,
+              "ticks": 244,
+              "stats": {
+                "impressions": 31,
+                "copies": 0,
+                "splashes": 16,
+                "inkSpent": 33
+              },
+              "options": [
+                "twin",
+                "chisel",
+                "rattle",
+                "plain"
+              ],
+              "hp": 1
+            },
+            {
+              "id": "same",
+              "index": 2,
+              "name": "Register pins",
+              "forecast": "3& 4% 3# 2\"  HP 33-38. Road IP/P?I/IP in travel order. Tight fold at lower bend pairs P-P and I-I.",
+              "damage": 0,
+              "kills": 12,
+              "spawned": 12,
+              "ticks": 223,
+              "stats": {
+                "impressions": 42,
+                "copies": 0,
+                "splashes": 23,
+                "inkSpent": 41
+              },
+              "options": [
+                "mixed",
+                "same",
+                "varnish",
+                "plain"
+              ],
+              "hp": 1
+            },
+            {
+              "id": "multiply",
+              "index": 3,
+              "name": "Folding nib",
+              "forecast": "2& 1% 8# 2\"  HP 44-50. Road IP/P?I/IP in travel order. Tight fold at lower bend pairs P-P and I-I.",
+              "damage": 0,
+              "kills": 13,
+              "spawned": 13,
+              "ticks": 245,
+              "stats": {
+                "impressions": 51,
+                "copies": 0,
+                "splashes": 19,
+                "inkSpent": 357
+              },
+              "options": [
+                "lead",
+                "spring",
+                "multiply",
+                "plain"
+              ],
+              "hp": 1
+            },
+            {
+              "id": "plain",
+              "index": 4,
+              "name": "Steel bearings",
+              "forecast": "3& 8% 0# 4\"  HP 57-65. Road IP/P?I/IP in travel order. Tight fold at lower bend pairs P-P and I-I.",
+              "damage": 4,
+              "kills": 11,
+              "spawned": 15,
+              "ticks": 229,
+              "stats": {
+                "impressions": 62,
+                "copies": 0,
+                "splashes": 47,
+                "inkSpent": 194
+              },
+              "options": [
+                "mimeo",
+                "corners",
+                "fleck",
+                "plain"
+              ],
+              "hp": 0
+            }
+          ]
+        },
+        "subs": []
+      },
+      {
+        "map": 1010,
+        "deal": 2005,
+        "informed": {
+          "game": "wildcard",
+          "map": 1010,
+          "deal": 2005,
+          "policy": "informed",
+          "code": "wildcard.1010.2005.113131",
+          "path": [
+            "quill",
+            "mixed",
+            "mimeo",
+            "multiply",
+            "burst",
+            "blow"
+          ],
+          "win": true,
+          "clean": false,
+          "hp": 6,
+          "wave": 6,
+          "damage": 4,
+          "steps": [
+            {
+              "id": "quill",
+              "index": 1,
+              "name": "Centre inkwell",
+              "forecast": "3& 1% 4# 2\"  HP 18-25. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 2,
+              "kills": 9,
+              "spawned": 10,
+              "ticks": 173,
+              "stats": {
+                "impressions": 19,
+                "copies": 0,
+                "splashes": 4,
+                "inkSpent": 38
+              },
+              "options": [
+                "quill",
+                "clamp"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "mixed",
+              "index": 1,
+              "name": "Locking chase",
+              "forecast": "2& 1% 6# 2\"  HP 25-33. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 0,
+              "kills": 11,
+              "spawned": 11,
+              "ticks": 169,
+              "stats": {
+                "impressions": 13,
+                "copies": 0,
+                "splashes": 3,
+                "inkSpent": 42
+              },
+              "options": [
+                "mixed",
+                "same",
+                "etch",
+                "plain"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "mimeo",
+              "index": 3,
+              "name": "Blue carbon",
+              "forecast": "0& 3% 5# 6\"  HP 32-38. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 0,
+              "kills": 14,
+              "spawned": 14,
+              "ticks": 179,
+              "stats": {
+                "impressions": 16,
+                "copies": 31,
+                "splashes": 14,
+                "inkSpent": 75
+              },
+              "options": [
+                "twin",
+                "spring",
+                "mimeo",
+                "plain"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "multiply",
+              "index": 1,
+              "name": "Folding nib",
+              "forecast": "2& 6% 1# 6\"  HP 43-50. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 0,
+              "kills": 15,
+              "spawned": 15,
+              "ticks": 213,
+              "stats": {
+                "impressions": 26,
+                "copies": 36,
+                "splashes": 9,
+                "inkSpent": 330
+              },
+              "options": [
+                "multiply",
+                "offset",
+                "rattle",
+                "plain"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "burst",
+              "index": 3,
+              "name": "Flying type",
+              "forecast": "1& 2% 9# 2\"  HP 57-64. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 1,
+              "kills": 13,
+              "spawned": 14,
+              "ticks": 226,
+              "stats": {
+                "impressions": 12,
+                "copies": 29,
+                "splashes": 4,
+                "inkSpent": 295
+              },
+              "options": [
+                "chisel",
+                "tub",
+                "burst",
+                "plain"
+              ],
+              "hp": 7
+            },
+            {
+              "id": "blow",
+              "index": 1,
+              "name": "Air bellows",
+              "forecast": "2& 10% 0# 4\"  HP 75-83. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 1,
+              "kills": 15,
+              "spawned": 16,
+              "ticks": 205,
+              "stats": {
+                "impressions": 15,
+                "copies": 30,
+                "splashes": 36,
+                "inkSpent": 138
+              },
+              "options": [
+                "blow",
+                "carousel",
+                "fleck",
+                "plain"
+              ],
+              "hp": 6
+            }
+          ]
+        },
+        "subs": [
+          {
+            "wave": 2,
+            "id": "mixed",
+            "code": "wildcard.1010.2005.143131",
+            "win": true,
+            "hp": 2,
+            "lastWave": 6
+          },
+          {
+            "wave": 3,
+            "id": "mimeo",
+            "code": "wildcard.1010.2005.11413",
+            "win": false,
+            "hp": 0,
+            "lastWave": 5
+          },
+          {
+            "wave": 4,
+            "id": "multiply",
+            "code": "wildcard.1010.2005.11343",
+            "win": false,
+            "hp": 0,
+            "lastWave": 5
+          },
+          {
+            "wave": 5,
+            "id": "burst",
+            "code": "wildcard.1010.2005.113141",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          },
+          {
+            "wave": 6,
+            "id": "blow",
+            "code": "wildcard.1010.2005.113134",
+            "win": false,
+            "hp": 0,
+            "lastWave": 6
+          }
+        ]
+      },
+      {
+        "map": 1010,
+        "deal": 2007,
+        "informed": {
+          "game": "wildcard",
+          "map": 1010,
+          "deal": 2007,
+          "policy": "informed",
+          "code": "wildcard.1010.2007.1322",
+          "path": [
+            "quill",
+            "varnish",
+            "etch",
+            "mimeo"
+          ],
+          "win": false,
+          "clean": false,
+          "hp": 0,
+          "wave": 4,
+          "damage": 12,
+          "steps": [
+            {
+              "id": "quill",
+              "index": 1,
+              "name": "Centre inkwell",
+              "forecast": "3& 1% 4# 2\"  HP 18-25. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 2,
+              "kills": 9,
+              "spawned": 10,
+              "ticks": 173,
+              "stats": {
+                "impressions": 19,
+                "copies": 0,
+                "splashes": 4,
+                "inkSpent": 38
+              },
+              "options": [
+                "quill",
+                "clamp"
+              ],
+              "hp": 8
+            },
+            {
+              "id": "varnish",
+              "index": 3,
+              "name": "Permanent ink",
+              "forecast": "2& 1% 6# 2\"  HP 25-33. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 1,
+              "kills": 10,
+              "spawned": 11,
+              "ticks": 203,
+              "stats": {
+                "impressions": 24,
+                "copies": 0,
+                "splashes": 12,
+                "inkSpent": 22
+              },
+              "options": [
+                "corners",
+                "mixed",
+                "varnish",
+                "plain"
+              ],
+              "hp": 7
+            },
+            {
+              "id": "etch",
+              "index": 2,
+              "name": "Copper mordant",
+              "forecast": "0& 3% 5# 6\"  HP 32-38. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 3,
+              "kills": 11,
+              "spawned": 14,
+              "ticks": 213,
+              "stats": {
+                "impressions": 31,
+                "copies": 0,
+                "splashes": 34,
+                "inkSpent": 25
+              },
+              "options": [
+                "burst",
+                "etch",
+                "offset",
+                "plain"
+              ],
+              "hp": 4
+            },
+            {
+              "id": "mimeo",
+              "index": 2,
+              "name": "Blue carbon",
+              "forecast": "2& 6% 1# 6\"  HP 43-50. Road II/I?P/PP in travel order. Tight fold at top bend pairs I-P and I-I.",
+              "damage": 6,
+              "kills": 9,
+              "spawned": 15,
+              "ticks": 221,
+              "stats": {
+                "impressions": 34,
+                "copies": 45,
+                "splashes": 18,
+                "inkSpent": 22
+              },
+              "options": [
+                "fleck",
+                "mimeo",
+                "prick",
+                "plain"
+              ],
+              "hp": 0
+            }
+          ]
+        },
+        "subs": []
+      }
+    ]
+  }
+}

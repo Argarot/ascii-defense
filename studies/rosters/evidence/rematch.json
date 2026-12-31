@@ -1,0 +1,645 @@
+{
+  "garden2": {
+    "n": 288,
+    "scores": {
+      "original": {
+        "wins": 219,
+        "clean": 173,
+        "diedAtStart": 0
+      },
+      "revised": {
+        "wins": 130,
+        "clean": 70,
+        "diedAtStart": 0
+      },
+      "oldBlind": {
+        "wins": 280,
+        "clean": 244,
+        "diedAtStart": 0
+      },
+      "transferred": {
+        "wins": 163,
+        "clean": 92,
+        "diedAtStart": 0
+      },
+      "retrained": {
+        "wins": 141,
+        "clean": 69,
+        "diedAtStart": 0
+      },
+      "originalPicks": {
+        "wins": 55,
+        "clean": 22,
+        "diedAtStart": 0
+      },
+      "revisedPicks": {
+        "wins": 227,
+        "clean": 186,
+        "diedAtStart": 0
+      },
+      "plain-reef": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "standard-reef": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "plain-haven": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "standard-haven": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      }
+    },
+    "originalPlainMaps": [],
+    "revisedPlainMaps": [],
+    "changedRuleOnly": {
+      "gained": 0,
+      "lost": 164
+    },
+    "changedRuleAndPicks": {
+      "gained": 7,
+      "lost": 96
+    },
+    "informedOverRetrained": {
+      "gained": 38,
+      "lost": 49
+    },
+    "plan": {
+      "starter": "reef",
+      "priority": [
+        "lamp",
+        "pips",
+        "peat",
+        "puff",
+        "stilts",
+        "fork",
+        "runner",
+        "lime",
+        "plain",
+        "gum",
+        "flush"
+      ]
+    },
+    "rescued": null,
+    "regression": {
+      "before": {
+        "win": true,
+        "clean": false,
+        "hp": 9,
+        "wave": 6,
+        "code": "garden.3001.4002.124321",
+        "opening": true
+      },
+      "after": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "garden2.3001.4002.1243",
+        "opening": true
+      },
+      "revised": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 3,
+        "code": "garden2.3001.4002.233",
+        "opening": true
+      }
+    },
+    "example": {
+      "map": 3001,
+      "deal": 4005,
+      "original": {
+        "win": true,
+        "clean": true,
+        "hp": 10,
+        "wave": 6,
+        "code": "garden.3001.4005.112121",
+        "opening": true
+      },
+      "revised": {
+        "win": true,
+        "clean": true,
+        "hp": 10,
+        "wave": 6,
+        "code": "garden2.3001.4005.233332",
+        "opening": true
+      },
+      "oldBlind": {
+        "win": true,
+        "clean": true,
+        "hp": 10,
+        "wave": 6,
+        "code": "garden.3001.4005.133121",
+        "opening": true
+      },
+      "transferred": {
+        "win": true,
+        "clean": true,
+        "hp": 10,
+        "wave": 6,
+        "code": "garden2.3001.4005.133121",
+        "opening": true
+      },
+      "retrained": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "garden2.3001.4005.12212",
+        "opening": true
+      },
+      "originalPicks": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 3,
+        "code": "garden2.3001.4005.112",
+        "opening": true
+      },
+      "revisedPicks": {
+        "win": true,
+        "clean": true,
+        "hp": 10,
+        "wave": 6,
+        "code": "garden.3001.4005.233332",
+        "opening": true
+      },
+      "plain-reef": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "garden.3001.4005.1444",
+        "opening": true
+      },
+      "standard-reef": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 3,
+        "code": "garden2.3001.4005.144",
+        "opening": true
+      },
+      "plain-haven": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "garden.3001.4005.2444",
+        "opening": true
+      },
+      "standard-haven": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 3,
+        "code": "garden2.3001.4005.244",
+        "opening": true
+      }
+    }
+  },
+  "foundry2": {
+    "n": 288,
+    "scores": {
+      "original": {
+        "wins": 157,
+        "clean": 23,
+        "diedAtStart": 0
+      },
+      "revised": {
+        "wins": 130,
+        "clean": 23,
+        "diedAtStart": 0
+      },
+      "oldBlind": {
+        "wins": 113,
+        "clean": 11,
+        "diedAtStart": 0
+      },
+      "transferred": {
+        "wins": 82,
+        "clean": 9,
+        "diedAtStart": 0
+      },
+      "retrained": {
+        "wins": 84,
+        "clean": 5,
+        "diedAtStart": 0
+      },
+      "originalPicks": {
+        "wins": 130,
+        "clean": 23,
+        "diedAtStart": 0
+      },
+      "revisedPicks": {
+        "wins": 157,
+        "clean": 23,
+        "diedAtStart": 0
+      },
+      "plain-wringer": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "standard-wringer": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "plain-whip": {
+        "wins": 12,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "standard-whip": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      }
+    },
+    "originalPlainMaps": [
+      3019
+    ],
+    "revisedPlainMaps": [],
+    "changedRuleOnly": {
+      "gained": 0,
+      "lost": 27
+    },
+    "changedRuleAndPicks": {
+      "gained": 0,
+      "lost": 27
+    },
+    "informedOverRetrained": {
+      "gained": 66,
+      "lost": 20
+    },
+    "plan": {
+      "starter": "whip",
+      "priority": [
+        "bridge",
+        "split",
+        "relay",
+        "early",
+        "drive",
+        "return",
+        "plain",
+        "core",
+        "pin",
+        "stud",
+        "run",
+        "shock",
+        "brake",
+        "haul",
+        "mold",
+        "spool"
+      ]
+    },
+    "rescued": null,
+    "regression": {
+      "before": {
+        "win": true,
+        "clean": false,
+        "hp": 1,
+        "wave": 6,
+        "code": "foundry.3002.4009.143143",
+        "opening": true
+      },
+      "after": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "foundry2.3002.4009.14314",
+        "opening": true
+      },
+      "revised": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "foundry2.3002.4009.14314",
+        "opening": true
+      }
+    },
+    "example": {
+      "map": 3001,
+      "deal": 4004,
+      "original": {
+        "win": true,
+        "clean": false,
+        "hp": 7,
+        "wave": 6,
+        "code": "foundry.3001.4004.114233",
+        "opening": true
+      },
+      "revised": {
+        "win": true,
+        "clean": false,
+        "hp": 6,
+        "wave": 6,
+        "code": "foundry2.3001.4004.114233",
+        "opening": true
+      },
+      "oldBlind": {
+        "win": true,
+        "clean": false,
+        "hp": 7,
+        "wave": 6,
+        "code": "foundry.3001.4004.113113",
+        "opening": true
+      },
+      "transferred": {
+        "win": true,
+        "clean": false,
+        "hp": 7,
+        "wave": 6,
+        "code": "foundry2.3001.4004.113113",
+        "opening": true
+      },
+      "retrained": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "foundry2.3001.4004.2132",
+        "opening": true
+      },
+      "originalPicks": {
+        "win": true,
+        "clean": false,
+        "hp": 6,
+        "wave": 6,
+        "code": "foundry2.3001.4004.114233",
+        "opening": true
+      },
+      "revisedPicks": {
+        "win": true,
+        "clean": false,
+        "hp": 7,
+        "wave": 6,
+        "code": "foundry.3001.4004.114233",
+        "opening": true
+      },
+      "plain-wringer": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "foundry.3001.4004.1444",
+        "opening": true
+      },
+      "standard-wringer": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "foundry2.3001.4004.1444",
+        "opening": true
+      },
+      "plain-whip": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "foundry.3001.4004.2444",
+        "opening": true
+      },
+      "standard-whip": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 4,
+        "code": "foundry2.3001.4004.2444",
+        "opening": true
+      }
+    }
+  },
+  "wildcard2": {
+    "n": 288,
+    "scores": {
+      "original": {
+        "wins": 195,
+        "clean": 97,
+        "diedAtStart": 0
+      },
+      "revised": {
+        "wins": 191,
+        "clean": 84,
+        "diedAtStart": 0
+      },
+      "oldBlind": {
+        "wins": 80,
+        "clean": 40,
+        "diedAtStart": 0
+      },
+      "transferred": {
+        "wins": 78,
+        "clean": 19,
+        "diedAtStart": 0
+      },
+      "retrained": {
+        "wins": 175,
+        "clean": 34,
+        "diedAtStart": 0
+      },
+      "originalPicks": {
+        "wins": 192,
+        "clean": 90,
+        "diedAtStart": 0
+      },
+      "revisedPicks": {
+        "wins": 192,
+        "clean": 96,
+        "diedAtStart": 0
+      },
+      "plain-quill": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "standard-quill": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "plain-clamp": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      },
+      "standard-clamp": {
+        "wins": 0,
+        "clean": 0,
+        "diedAtStart": 0
+      }
+    },
+    "originalPlainMaps": [],
+    "revisedPlainMaps": [],
+    "changedRuleOnly": {
+      "gained": 0,
+      "lost": 3
+    },
+    "changedRuleAndPicks": {
+      "gained": 16,
+      "lost": 20
+    },
+    "informedOverRetrained": {
+      "gained": 54,
+      "lost": 38
+    },
+    "plan": {
+      "starter": "clamp",
+      "priority": [
+        "lead",
+        "chisel",
+        "blow",
+        "mimeo",
+        "corners",
+        "offset",
+        "spring",
+        "plain",
+        "rattle",
+        "burst",
+        "tub",
+        "multiply",
+        "carousel",
+        "etch",
+        "fleck",
+        "mixed",
+        "prick",
+        "same",
+        "twin",
+        "varnish"
+      ]
+    },
+    "rescued": null,
+    "regression": {
+      "before": {
+        "win": true,
+        "clean": false,
+        "hp": 2,
+        "wave": 6,
+        "code": "wildcard.3004.4002.141232",
+        "opening": true
+      },
+      "after": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "wildcard2.3004.4002.14123",
+        "opening": true
+      },
+      "revised": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 3,
+        "code": "wildcard2.3004.4002.212",
+        "opening": true
+      }
+    },
+    "example": {
+      "map": 3001,
+      "deal": 4006,
+      "original": {
+        "win": true,
+        "clean": false,
+        "hp": 8,
+        "wave": 6,
+        "code": "wildcard.3001.4006.132121",
+        "opening": true
+      },
+      "revised": {
+        "win": true,
+        "clean": false,
+        "hp": 8,
+        "wave": 6,
+        "code": "wildcard2.3001.4006.222433",
+        "opening": true
+      },
+      "oldBlind": {
+        "win": true,
+        "clean": false,
+        "hp": 8,
+        "wave": 6,
+        "code": "wildcard.3001.4006.132134",
+        "opening": true
+      },
+      "transferred": {
+        "win": true,
+        "clean": false,
+        "hp": 8,
+        "wave": 6,
+        "code": "wildcard2.3001.4006.132134",
+        "opening": true
+      },
+      "retrained": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 6,
+        "code": "wildcard2.3001.4006.224134",
+        "opening": true
+      },
+      "originalPicks": {
+        "win": true,
+        "clean": false,
+        "hp": 8,
+        "wave": 6,
+        "code": "wildcard2.3001.4006.132121",
+        "opening": true
+      },
+      "revisedPicks": {
+        "win": true,
+        "clean": true,
+        "hp": 10,
+        "wave": 6,
+        "code": "wildcard.3001.4006.222433",
+        "opening": true
+      },
+      "plain-quill": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "wildcard.3001.4006.14444",
+        "opening": true
+      },
+      "standard-quill": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "wildcard2.3001.4006.14444",
+        "opening": true
+      },
+      "plain-clamp": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "wildcard.3001.4006.24444",
+        "opening": true
+      },
+      "standard-clamp": {
+        "win": false,
+        "clean": false,
+        "hp": 0,
+        "wave": 5,
+        "code": "wildcard2.3001.4006.24444",
+        "opening": true
+      }
+    }
+  }
+}

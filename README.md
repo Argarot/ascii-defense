@@ -14,6 +14,16 @@ Every island is generated cell by cell. **Shuffle** draws a new coastline.
 [Raid](https://argarot.github.io/ascii-defense/?seed=2) for sprinting attackers.
 The first wave is shared. Select either road to see the differences from wave two.
 
+## Try the experimental rosters
+
+[Play four six-wave prototypes](https://argarot.github.io/ascii-defense/rosters/).
+Grow a defence from fallen enemies, route charges across two roads,
+throw raiders back into the convoy or turn a folded road into a printing
+press. Choose a starter, then earn a new draft after each surviving wave.
+Try another draw on the same island or paste a run code from
+[the experiment report](docs/lab/rosters.md). The
+[playtest guide](studies/rosters/README.md) includes offline play and tests.
+
 ## First battle
 
 1. Follow the A and B flags to the blue Core. Choose a green cell and

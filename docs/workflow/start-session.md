@@ -28,5 +28,6 @@ Inspect untrusted checkouts before running scripts under the
    A scheduled [design review](design-review.md) requires Daniil.
 5. For development run `npm run doctor` (add `-- --offline` for local checks) and follow [testing](../development/testing.md) before implementation.
    Reuse a recent verified baseline only for the same commit and toolchain.
-   Report pre-existing failures separately. Keep reviews conceptual.
+   Report pre-existing failures separately. Keep the scheduled review
+   separate from requests for a working trial or recorded run.
    Use the [delivery workflow](../design/workflow.md) for substantial work.

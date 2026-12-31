@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091416">
+<title>ASCII Defence · Roster trials</title>
+<style>
+:root{color-scheme:dark;--bg:#081113;--surface:#101f21;--edge:#294144;--ink:#edf4e8;--fog:#acc1bc;--accent:#8df3b7;--warm:#ffd290;font:16px/1.42 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 72% -10%,#163031,transparent 65%),var(--bg);min-height:100vh;color:var(--ink)}
+main{margin:auto;max-width:1152px;padding:22px 25px 32px}h1,h2,p,pre{margin:0}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.3px;line-height:1.16;margin:10px 0}
+h2{font-size:25px;line-height:1.15;letter-spacing:-.6px}
+p,small{color:var(--fog);font:normal 15px/1.45 system-ui,sans-serif}
+button,input,select,summary,.tag,.mono,header,footer,b{font:600 14px/1.35 ui-monospace,Consolas,monospace}
+header,footer,.row,.between{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer,.between{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid var(--edge);letter-spacing:1px}
+#logo{display:inline-flex;align-items:center;gap:14px;letter-spacing:1.6px;padding:0;border:none;background:none;color:var(--ink)}
+#logo span{color:var(--accent);white-space:pre;line-height:1;font-size:13px;letter-spacing:0}
+footer{margin-top:22px;border-top:1px solid var(--edge);padding-top:16px;font-size:12px;color:var(--fog)}
+a,summary{color:var(--accent);text-underline-offset:4px}summary{cursor:pointer;padding:8px 0}
+.tag{font-size:12px;letter-spacing:1.4px;color:var(--accent);text-transform:uppercase}
+button,select,input{border:1px solid #385255;background:#13262a;border-radius:6px;color:var(--ink);min-height:42px;padding:10px 13px}
+button,select{cursor:pointer}button:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.48;cursor:auto}button.primary,button.primary:not(:disabled):hover{background:var(--accent);border-color:var(--accent);color:#071816}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+[hidden]{display:none!important}
+.intro{padding:20px 0 22px;align-items:end;gap:14px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card,.pane,.panel{border:1px solid var(--edge);border-radius:9px;background:var(--surface);overflow:hidden}
+.card{display:flex;align-items:center;padding:0;text-align:left}
+.card canvas{display:block;width:48%;aspect-ratio:1.6;object-fit:contain}
+.card .copy{display:grid;gap:7px;padding:16px 15px;flex:1}
+.card strong{font:700 22px/1.08 system-ui,sans-serif;color:var(--ink);letter-spacing:-.5px}
+.card small{font-size:14px}.card:hover .copy{background:#ffffff05}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}form input{flex:1;min-width:180px}
+#replayBox{margin-top:20px;max-width:740px}
+#alert{color:#ffb794}
+#battle{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(340px,1fr);gap:16px;align-items:start}
+.panel{padding:17px;display:grid;gap:12px}
+#screen{display:block;background:#091114;width:100%;aspect-ratio:1.6}
+.hud,.playback{padding:13px 15px}
+#timeline{width:100%;min-height:24px;padding:0;margin:0;accent-color:var(--accent)}
+#pips{display:flex;gap:6px}
+#pips span{height:9px;width:19px;border:1px solid #557577;border-radius:2px}
+#pips .done{background:var(--accent);border-color:var(--accent)}
+#pips .active{background:var(--warm);border-color:var(--warm)}
+#forecast{font-size:15px;color:var(--ink)}
+#choices{display:grid;gap:7px}
+.choice{display:grid;text-align:left;padding:11px 13px;gap:4px}
+.choice[aria-pressed=true]{outline:1px solid var(--accent);border-color:var(--accent);background:#214140}
+.choice span{font-size:15px;color:var(--accent)}
+.choice small{font-size:14px}.choice[aria-pressed=true]:disabled{opacity:1}.choice:disabled{opacity:.68}
+#start{width:100%;font-size:16px;min-height:48px}
+#kit{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+#kit span{font:13px/1.45 ui-monospace,monospace;background:#162d30;border-radius:4px;padding:4px 7px}
+#kit span:last-child{color:var(--accent)}
+.block{margin-top:14px}#variant{margin:0 0 14px;color:var(--accent)}
+#effects p{margin:5px 0 10px}#guide,#data{white-space:pre-wrap;color:var(--fog);font-size:14px;margin-bottom:8px}
+#status{color:var(--warm)}
+#hint,.note{font-size:13px}
+#stats{padding-top:6px;color:var(--fog);font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+#examples button{font-size:13px;padding:7px 10px}
+#code{color:var(--accent);user-select:all;overflow-wrap:anywhere}
+#repro{margin-top:13px;border-top:1px solid var(--edge);padding-top:12px}
+#win{font-size:24px}#catalog .note{max-width:82ch}
+@media(max-width:990px){
+.card{display:block}.card canvas{width:100%}.card .copy{padding:13px}
+#battle{grid-template-columns:minmax(0,1.4fr) minmax(310px,1fr)}
+}
+@media(max-width:770px){
+main{padding:12px}header{padding-bottom:8px}
+#battle{display:flex;flex-direction:column;gap:10px}#left,.panel{width:100%}
+#left{display:contents}.pane{order:1;width:100%}.panel{order:2;padding:12px;gap:9px}.block{order:3;width:100%}
+#cards{gap:10px}.intro{padding:12px 0}.playback,.hud{padding:8px 10px}
+.row,.between{gap:6px}button,select{padding:8px 10px}
+.card strong{font-size:18px}.card small{font-size:13px}
+.tag{font-size:11px}.card .copy{padding:10px}#pips span{width:13px}#release{display:none}
+h2{font-size:21px}#status{font-size:13px}.choice{padding:9px 10px}
+#battleTitle .row button{min-height:36px;font-size:12px}
+}
+@media(max-width:550px){
+#cards{grid-template-columns:1fr}.card{display:flex}.card canvas{width:43%}
+#left .row button,#left .row select{font-size:12px;padding:8px}
+#logo{font-size:13px}.hud{font-size:12px}#pips{gap:4px}
+.card .copy{gap:5px}footer{font-size:12px}
+}
+</style>
+<main>
+<header><button id="logo"><span aria-hidden="true">╥ ╥ ╥
+╠═╬═╣
+╚═╩═╝</span> ASCII DEFENCE</button><span class="tag" id="release">Experimental builds &nbsp; / &nbsp; 01 — 04</span><button id="home" hidden>All trials</button></header>
+<section id="catalog">
+<div class="intro between"><div><div class="tag">Roster trials</div><h1>Four ways to hold the line</h1><p>Choose a starter. Earn one change after each wave. Keep the Core alive through six.</p></div></div>
+<div id="cards"></div>
+<div id="replayBox"><label for="entry" class="tag">Replay a run</label>
+<form id="load"><input id="entry" aria-label="Run code" maxlength="50" placeholder="Paste a run code from the results" autocomplete="off" autocapitalize="off"><button>Load replay</button></form>
+<p id="alert" role="alert"></p></div>
+</section>
+<section id="trial" hidden>
+<div id="battleTitle" class="between intro">
+<div><div class="tag" id="seeds"></div><h2 id="title"></h2></div>
+<div class="row"><button id="edition" hidden></button><button id="retry">Retry</button><button id="redraw">Change draws</button><button id="shuffle">New island</button></div>
+</div>
+<p id="variant" hidden></p><div id="battle">
+<div id="left">
+<section class="pane">
+<div class="between hud mono"><span id="wave"></span><div id="pips" aria-hidden="true"></div><span id="core"></span></div>
+<canvas id="screen" width="1280" height="800" aria-label="Battlefield"></canvas>
+<div class="playback">
+<div class="between"><span class="mono" id="status" role="status"></span><span class="mono" id="time"></span></div>
+<input id="timeline" type="range" min="0" max="1" value="0" aria-label="Last wave replay time" disabled>
+<div class="row"><button id="pause">Pause</button><button id="end">Finish wave</button><select aria-label="Battle speed" id="speed"><option value=".5">½×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select><button id="undo">Rewind pick</button></div>
+</div></section>
+<div class="block">
+<div class="tag">Your build</div><div id="kit"></div>
+<details id="manual"><summary>Field guide</summary><p id="guide"></p></details>
+<details id="log"><summary>Wave results</summary><div id="data"></div></details>
+<div id="repro" class="between"><span class="mono" id="code"></span><button id="copy">Copy run</button></div>
+</div>
+</div>
+<section class="panel">
+<div class="tag" id="stage"></div><div id="win" hidden></div><p id="forecast"></p>
+<details id="parts"><summary>What my build does</summary><div id="effects"></div></details>
+<div id="choices"></div>
+<p id="hint"></p>
+<button id="start" class="primary" disabled>Choose a layout</button>
+<div id="stats"></div>
+<details id="recordings"><summary>Test runs on this roster</summary><div class="row" id="examples"></div><p class="note">Load a recorded build. Follow its picks or choose your own at any wave.</p></details>
+</section>
+</div>
+</section>
+<footer><span>6 waves &nbsp; / &nbsp; 10 Core HP &nbsp; / &nbsp; 5 drafts</span><div class="row">
+<a id="download" href="./index.html" download="ascii-defence-trials.html">Save offline</a>
+<a href="https://github.com/Argarot/ascii-defense/blob/main/docs/lab/rosters.md">Experiment report</a>
+<a href="https://github.com/Argarot/ascii-defense/raw/refs/heads/main/studies/rosters/evidence/results.csv">Results CSV</a>
+</div></footer>
+</main>
+<!--SCRIPT-->
+</html>

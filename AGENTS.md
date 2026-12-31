@@ -53,6 +53,13 @@ released behaviour, opt-in trials, approved plans and proposals. Follow the
 Keep conceptual requests conceptual. A suggestion or praise grants no
 implementation or adoption authority. Check unresolved GitHub calls.
 
+A request to develop or test a mechanic, or to show an actual run, calls
+for executable evidence. Own provisional details in a reversible trial.
+For a new roster screen, design weapons, enemy responses and components
+together. Use the [study procedure](docs/design/system-review.md#before-running-a-design-study).
+Bring a playable comparison, a recorded counterexample and a recommendation.
+State what remains untested. Keep the shipping decision separate.
+
 Before substantial work, recover the outcome, exclusions, biggest risk,
 integration owner, proof and release boundary. Surface missing prerequisites
 early. Bring meaningful alternatives and the strongest objection to Daniil.

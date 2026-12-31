@@ -1,0 +1,104 @@
+{
+  "garden2": {
+    "informed": {
+      "win": true,
+      "clean": true,
+      "hp": 10,
+      "wave": 6,
+      "code": "garden2.3001.4005.233332",
+      "opening": true
+    },
+    "fixed": {
+      "win": false,
+      "clean": false,
+      "hp": 0,
+      "wave": 5,
+      "code": "garden2.3001.4005.12212",
+      "opening": true
+    },
+    "loss": {
+      "win": false,
+      "clean": false,
+      "hp": 0,
+      "wave": 5,
+      "code": "garden2.3003.4002.12233",
+      "opening": true
+    },
+    "counter": {
+      "win": true,
+      "clean": true,
+      "hp": 10,
+      "wave": 6,
+      "code": "garden2.3003.4002.123321",
+      "opening": true
+    }
+  },
+  "foundry2": {
+    "informed": {
+      "win": true,
+      "clean": false,
+      "hp": 6,
+      "wave": 6,
+      "code": "foundry2.3001.4004.114233",
+      "opening": true
+    },
+    "fixed": {
+      "win": false,
+      "clean": false,
+      "hp": 0,
+      "wave": 4,
+      "code": "foundry2.3001.4004.2132",
+      "opening": true
+    },
+    "loss": {
+      "win": false,
+      "clean": false,
+      "hp": 0,
+      "wave": 4,
+      "code": "foundry2.3001.4005.1242",
+      "opening": true
+    },
+    "counter": {
+      "win": true,
+      "clean": false,
+      "hp": 1,
+      "wave": 6,
+      "code": "foundry2.3001.4005.222431",
+      "opening": true
+    }
+  },
+  "wildcard2": {
+    "informed": {
+      "win": true,
+      "clean": false,
+      "hp": 8,
+      "wave": 6,
+      "code": "wildcard2.3001.4006.222433",
+      "opening": true
+    },
+    "fixed": {
+      "win": false,
+      "clean": false,
+      "hp": 0,
+      "wave": 6,
+      "code": "wildcard2.3001.4006.224134",
+      "opening": true
+    },
+    "loss": {
+      "win": false,
+      "clean": false,
+      "hp": 0,
+      "wave": 4,
+      "code": "wildcard2.3003.4009.2231",
+      "opening": true
+    },
+    "counter": {
+      "win": true,
+      "clean": false,
+      "hp": 1,
+      "wave": 6,
+      "code": "wildcard2.3003.4009.241213",
+      "opening": true
+    }
+  }
+}
