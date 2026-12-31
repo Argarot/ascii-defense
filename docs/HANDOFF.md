@@ -15,9 +15,17 @@ remains due before choosing a permanent roster.
 **Authority.** Develop and test new families, enemies, terrain and Forge
 mechanics together. Compare informed play with retrained repetitive play
 and try to break the interactions. Use the [design roster](PRD.md#design-roster).
-The integrator owns game/overnight-forge-workshop, one reviewed PR, merge
-after checks and signed-out verification at the existing Pages root.
-Keep studies and evidence in GitHub. No settings changes.
+Delivery authority covers one Workshop PR, merge after checks and
+signed-out verification at the existing Pages root. Check its actual
+status before resuming. Keep studies and evidence in GitHub. No settings
+changes. Further releases need their own scope.
+
+**Current question.** Try the [wire rescue](https://argarot.github.io/ascii-defense/#try/switchboard)
+and [Lantern convoy](https://argarot.github.io/ascii-defense/#try/lanterns).
+Observe whether a player can explain what a wire did and choose a fitting
+to change. The fixed list won 47/48 with strong supply and 17/48 with
+limited supply in the [matched study](../studies/workshop/lab/stock.md).
+Keep the existing results and test the next specific uncertainty.
 
 **Decided.** A run can go badly and end in defeat. A player can commit
 and never need to pivot. Protect the pleasure of a new purchase visibly

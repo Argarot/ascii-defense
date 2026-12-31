@@ -124,8 +124,9 @@ function recap(score) {
   if (!score) return '';
   const delta = score.base ? ' · Without parts, ' + score.base.hp + ' HP would remain' : '';
   const pulses = score.stats.relay ? ' · ' + score.stats.relay + ' pulses' : '';
+  const wire = score.unwired == null ? '' : '<p>Same parts with wires off · ' + score.unwired + ' HP left</p>';
   return `<div class="recap">
-    <p>Wave ${score.wave} · ${score.lost} HP lost${delta}${pulses}</p>
+    <p>Wave ${score.wave} · ${score.lost} HP lost${delta}${pulses}</p>${wire}
     <p class="${score.leaks ? 'coral' : 'mint'}">${score.leaks ? 'Got through · ' + leaked(score.escaped) : 'No raiders through'}</p>
   </div>`;
 }
@@ -141,6 +142,7 @@ export function debrief(s, score) {
       ${score.base ? `<div class="comparison"><div>With parts<strong>${s.hp} HP</strong></div>
       <div>Base towers<strong>${score.base.hp} HP</strong></div></div>
       <p class="hint">The base comparison replays this wave at the same positions without parts.</p>` : ''}
+      ${score.unwired == null ? '' : '<p class="wire">Same parts with wires off · <strong>' + score.unwired + ' HP</strong></p>'}
       ${readout(score.stats, s.links?.length)}` : ''}
     <div class="group"><button data-do="rewind">Rewind wave</button>
     ${s.config.build ? '<button data-do="next-build">Next build →</button>' : ''}</div>
@@ -423,10 +425,14 @@ export function settings(s) {
       <button data-do="retry">Retry same setup</button>
       <button data-do="island">New island</button>
       <h3>Try a decision</h3>
-      <p>Take over a recorded run at the Forge. This replaces your discovery run.</p>
+      <p>Take over a recorded run at the Forge or before the last wave. This replaces your discovery run.</p>
       <div class="group">
         <button data-do="try" data-id="retort">Retort · Wave 3</button>
         <button data-do="try" data-id="skipper">Skipper · Wave 3</button>
+      </div>
+      <div class="group">
+        <button data-do="try" data-id="switchboard">Kiln wire · Wave 6</button>
+        <button data-do="try" data-id="lanterns">Lanterns · Wave 6</button>
       </div>
       ${LATEST > 1 ? `<label>Rules version <select id="version">${Array.from({ length: LATEST }, (_, i) =>
         `<option value="${i + 1}" ${s.config.version === i + 1 ? 'selected' : ''}>Generation ${i + 1}</option>`).join('')}</select></label>

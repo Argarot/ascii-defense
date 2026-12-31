@@ -1,9 +1,11 @@
 # Can a player recognise a good fit?
 
 The [informed player](player.mjs) takes one turn at a time. It sees both
-roads, the named army, the current enemy kinds, the offer, known parts,
+roads, the army identity from its seed, the current enemy kinds, the offer, known parts,
 current towers, Core HP and Scrap. It never inspects a future draw, spawn
 time or lane, plays out a hypothetical battle, or rewinds a loss.
+The ordinary opening forecast shows Ink runners. This early player
+knows more about the army than that first forecast reveals.
 
 ## Rules
 

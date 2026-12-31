@@ -60,6 +60,7 @@ try {
           assert.equal(page.url().split('#')[0], home);
           if (!dev) await verifyRelease(page);
           await exercise(page, home, !!device.hasTouch, path);
+          if (profile === 'laptop') await examples(page, home);
           assert.deepEqual(errors, []);
           console.log('Passed workshop', smoke ? 'smoke' : 'full', engine.name(), browser.version(), profile, width, height, Date.now() - started, 'ms');
         } catch (error) {
@@ -281,4 +282,35 @@ async function exercise(page, home, touch, path) {
     await page.setViewportSize({ width: height, height: width });
     await layout(page);
   }
+}
+
+async function examples(page, home) {
+  const press = selector => page.locator('[data-do="' + selector + '"]:visible').first().click();
+  // Links on the same page exercise the hash listener as well as decoding.
+  for (const name of ['retort', 'skipper']) {
+    await page.goto(home + '#try/' + name);
+    await page.locator('dialog[open] .cards').waitFor();
+    assert.equal(await page.locator('#scrap').textContent(), '80');
+    await press('close');
+  }
+  const resolve = async hp => {
+    await press('play');
+    await press('finish');
+    await page.locator('.report .wire').waitFor();
+    assert.equal(Number(await page.locator('#hp').innerText()), hp);
+    await layout(page);
+  };
+  await press('settings');
+  await page.locator('[data-do="try"][data-id="switchboard"]').click();
+  await resolve(10);
+  assert.equal(await page.locator('.report .wire strong').innerText(), '0 HP');
+  await page.goto(home + '#try/lanterns');
+  await page.locator('#location').filter({ hasText: '41029' }).waitFor();
+  await resolve(0);
+  assert.equal(await page.locator('.report .wire strong').innerText(), '7 HP');
+  await press('rewind');
+  await press('sites');
+  await page.locator('[data-do="pick-site"][data-id="2"]').click();
+  await page.locator('[data-do="fit"][data-id="escapement-throw"]').click();
+  await resolve(10);
 }

@@ -136,6 +136,9 @@ export function mount(root) {
       const stripped = before.towers.map(t => ({ ...t, parts: [] }));
       result.base = finish(makeBattle({ ...before, towers: stripped }, false));
     }
+    if (before.links?.length) {
+      result.unwired = finish(makeBattle({ ...before, links: [] }, false)).hp;
+    }
     return result;
   }
 
@@ -324,7 +327,7 @@ export function mount(root) {
       case 'settings': return show('Game menu', panels.settings(s));
       case 'try': {
         const checkpoint = decode('#try/' + id);
-        if (!checkpoint?.draft) {
+        if (!checkpoint) {
           dialog.close();
           return toast('This example is unavailable. Your run is unchanged.');
         }

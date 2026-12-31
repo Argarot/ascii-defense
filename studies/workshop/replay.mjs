@@ -94,6 +94,19 @@ const decisions = new Map([
   ['#try/skipper', [17014,17155,'wheel','wheel-rack']],
 ]);
 export function decode(hash) {
+  if (hash === '#try/lanterns') {
+    // Wave six of the paired Switchboard loss. Only record legal player moves.
+    const gear = (site, ...names) => names.map(name => ['fit', site, 'escapement-' + name]);
+    const full = site => [['buy',site,'escapement'], ...gear(site,'throw','fan','pawl')];
+    return replay({ seed: 41029, army: 42029, draw: 43029, mode: 'relay', starter: 'escapement', version: 5 }, [
+      ['buy',7,'escapement'], ['wave'],
+      ['choose',1], ['buy',5,'yoke'], ...gear(7,'pawl'), ['wave'],
+      ['choose',1], ['buy',2,'escapement'], ...gear(2,'throw','pawl'), ...gear(7,'throw'), ['wave'],
+      ['choose',2], ['buy',11,'escapement'], ...gear(2,'fan'), ...gear(7,'fan'), ...gear(11,'throw','fan','pawl'), ['wave'],
+      ['choose',1], ...full(8), ['fit',5,'yoke-fork'], ['wave'],
+      ['choose',-1], ...full(0),
+    ]);
+  }
   if (hash === '#try/switchboard') return replay({ seed: 2, mode: 'relay', starter: 'kiln', version: 4 }, [
     ['buy',8,'kiln'], ['buy',11,'yoke'], ['wave'],
     ['choose',0], ['fit',11,'yoke-fork'], ['wave'],

@@ -41,11 +41,15 @@ still under evaluation.
 - [Retort convoy](https://argarot.github.io/ascii-defense/#try/retort) and
   [Skipper convoy](https://argarot.github.io/ascii-defense/#try/skipper)
   each pause at an offer before wave three. Spend your 80 Scrap on an
-  existing family or an unfamiliar pair. Rewind to try another line.
+  existing family or an unfamiliar pair. Reopen the link to try another line.
 - [Switchboard](https://argarot.github.io/ascii-defense/#try/switchboard)
   opens on the final wave of a recorded run. Watch Extra knot on the Yoke
   fire a signal to Peel die on a separate Kiln. Each wire needs both
   parts fitted on different towers.
+- [Lanterns](https://argarot.github.io/ascii-defense/#try/lanterns)
+  tests the downside of wiring a crowded defence. Launch once, rewind,
+  then take **Long throw** off the Escapement at **site 03** and retry
+  the wave. Compare the result with the same parts and wires switched off.
 
 ## Other playable builds
 

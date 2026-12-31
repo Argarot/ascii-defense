@@ -124,3 +124,15 @@ test('earned Yoke to Kiln link saves a legal final wave and survives replay', ()
   assert.ok(victory.complete);
   assert.deepEqual(decode(encode(victory)),victory);
 });
+
+test('the Lantern convoy punishes a legal wire and one fitting can save the Core', () => {
+  const s = decode('#try/lanterns');
+  const map = island(s.seed);
+  const full = finish(createBattle({ ...s, map }));
+  const off = finish(createBattle({ ...s, map, links: [] }));
+  const oneLess = act(s, ['fit', 2, 'escapement-throw']);
+  const saved = finish(createBattle({ ...oneLess, map }));
+  assert.deepEqual([s.hp, full.hp, off.hp, saved.hp], [13, 0, 7, 10]);
+  assert.deepEqual([full.stats.relay, saved.stats.relay], [21, 21]);
+  assert.deepEqual(decode(encode(oneLess)), oneLess);
+});
