@@ -27,6 +27,7 @@
     "lint": "eslint .",
     "test": "npm run test:node && npm run test:browser",
     "test:design": "vitest run --project node packages/harness/src/lab/removal",
+    "lab:overnight": "node tools/overnight.mjs",
     "lab:design": "node tools/crossing-removal.mjs",
     "test:towers": "vitest run packages/engine/src/crossing packages/app/src/crossing packages/view/src/crossing studies/visual-review/works",
     "balance": "node tools/balance-check.mjs",

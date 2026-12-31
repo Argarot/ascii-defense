@@ -1,4 +1,5 @@
 import { PUMP_SPREAD } from '@ascii-defense/engine';
+import { impact } from './impact';
 
 const { PI, cos, sin, min, max, abs } = Math;
 
@@ -159,7 +160,9 @@ export function jet(fx, { axis: [dx, dy], end, radius, age, from, hits, id }) {
   for (const [i, hit] of hits.entries()) {
     const [x, y] = hit.to;
     const distance = (end[0] - x) * dx + (end[1] - y) * dy;
-    const t = (age - travel * max(0, 1 - distance / radius)) / 0.29;
+    const contact = age - travel * max(0, 1 - distance / radius);
+    impact(fx, hit, contact, id * 47 + i);
+    const t = contact / 0.29;
     if (t < 0 || t > 1) continue;
     if (t < 0.24) mark([x, y, 0.346], '*', foam, hit.hit === 'break' ? 0xb285ff : water);
     if (fx.d === 6 && t < 0.66) {

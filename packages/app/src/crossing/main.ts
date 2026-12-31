@@ -27,6 +27,7 @@ import {
 } from './hud';
 import { directional, initialFacing } from './aim';
 import { briefing, type RoadPreview } from './forecast';
+import { BoardGesture } from './gesture';
 import { installFrames } from './icons';
 import { preview, screen, type Screen } from './menus';
 import { Motion } from './motion';
@@ -36,6 +37,7 @@ import './style.css';
 installFrames();
 $('app').innerHTML = shell();
 const board = $('board') as HTMLCanvasElement;
+const gesture = new BoardGesture();
 const dialog = $('dialog') as HTMLDialogElement;
 let worker: Worker | undefined;
 const send = (data: Request) => worker?.postMessage(data);
@@ -51,6 +53,7 @@ let route: RoadPreview | undefined;
 let selected = -1,
   hover = -1,
   speed: 1 | 2 = 1;
+let opener: MouseEvent | undefined;
 let messageTimer = 0,
   busy = false;
 let lastPanel = '',
@@ -84,7 +87,7 @@ let bench = 0;
 const linked = new Set<Relic>();
 
 function showDialog(mode: Screen, error = '') {
-  cancelGesture();
+  interrupt();
   currentScreen = mode;
   dialog.dataset.screen = mode;
   dialog.innerHTML = screen(mode, frame, island ? mapId() : '');
@@ -186,7 +189,8 @@ function update() {
 }
 function resize() {
   if (!view) return;
-  cancelGesture();
+  if (gesture.active) interrupt();
+  else hover = -1;
   view.resize(board.clientWidth, board.clientHeight);
 }
 new ResizeObserver(resize).observe(board);
@@ -196,7 +200,7 @@ function render(now: number) {
   if (view && !busy) {
     if (frame.phase === 'planning' || frame.phase === 'running') time += delta * speed;
     const sampled = motion.sample(frame, now, speed);
-    const pinned = selected >= 0 && (directional(tool) || directional(gunAt(frame, selected)?.kind));
+    const pinned = selected >= 0 && (tool !== null || directional(gunAt(frame, selected)?.kind));
     const target = pinned || hover < 0 ? selected : hover;
     const kind = tool && isTower(tool) ? tool : undefined;
     const carried = tool && !isTower(tool) && tool !== 'base' ? tool : undefined;
@@ -265,6 +269,7 @@ function receive({ data }: MessageEvent<Update>) {
   update();
 }
 function select(cell = -1, id: Tool | null = null) {
+  opener = undefined;
   selected = cell;
   tool = id;
   const routeWave = route?.wave;
@@ -279,27 +284,38 @@ function select(cell = -1, id: Tool | null = null) {
   $('tools').scrollTop = 0;
   update();
 }
-function place(id: Tool, cell: number, confirm = false) {
-  if (cell < 0) return;
-  if (directional(id) && !confirm) {
-    if (gunAt(frame, cell) || slotAt(frame, cell)) return notice('Site occupied');
-    if (island.cells[cell] !== 'ready' && !frame.foundations.includes(cell))
-      return notice(island.cells[cell] === 'rough' ? 'Build a foundation first' : 'Choose open ground');
-    if (cell !== selected || tool !== id) facing = initialFacing(island, frame, cell, id);
-    select(cell, id);
-    return;
+function visible(cell: number) {
+  const { x, y } = view.project(cell);
+  return x >= 0 && y >= 0 && x < board.clientWidth && y < board.clientHeight;
+}
+function siteError(id: Tool, cell: number) {
+  if (gunAt(frame, cell) || slotAt(frame, cell)) return 'Site occupied';
+  const land = island.cells[cell];
+  const ready = land === 'ready' || frame.foundations.includes(cell);
+  if (id === 'base') return land === 'rough' && !ready ? undefined : 'Choose vacant rough ground';
+  if (!ready) return land === 'rough' ? 'Build a foundation first' : 'Choose open ground';
+}
+// Site-first and tool-first both pin a preview. A failed retarget must
+// remove the old confirm action, including the Enter shortcut.
+function target(id: Tool, cell: number) {
+  if (cell < 0 || !visible(cell)) return select(-1, id);
+  const error = siteError(id, cell);
+  if (error) {
+    select(-1, id);
+    return notice(error);
   }
+  if (directional(id) && (cell !== selected || tool !== id)) facing = initialFacing(island, frame, cell, id);
+  $('message').hidden = true;
+  select(cell, id);
+}
+function commit(id: Tool, cell: number) {
+  if (!visible(cell) || siteError(id, cell)) return select(-1, id);
+  if (frame.scrap < toolCost(id, frame)) return notice('Not enough Scrap');
   if (isTower(id)) send({ type: 'build', cell, kind: id, ...(directional(id) ? { facing } : {}) });
   else if (id === 'base') send({ type: 'foundation', cell });
   else send({ type: 'relic', relic: id, cell });
-  // Keep a rejected tool armed for a second attempt on a legal site.
-  const open = !gunAt(frame, cell) && !slotAt(frame, cell);
-  const ready = island.cells[cell] === 'ready' || frame.foundations.includes(cell);
-  const cost = toolCost(id, frame);
-  if (open && frame.scrap >= cost && (id === 'base' ? island.cells[cell] === 'rough' && !ready : ready)) {
-    $('message').hidden = true;
-    select();
-  }
+  $('message').hidden = true;
+  select();
 }
 function choose(id: Tool) {
   if (tool === id) {
@@ -308,7 +324,7 @@ function choose(id: Tool) {
   }
   const land = island.cells[selected];
   if ((land === 'ready' || land === 'rough') && !gunAt(frame, selected) && !slotAt(frame, selected)) {
-    place(id, selected);
+    target(id, selected);
   } else select(-1, id);
 }
 function command(action: string) {
@@ -324,9 +340,16 @@ function command(action: string) {
     $('blueprint').innerHTML = preview(linked, weapons[bench]);
     return;
   }
-  if (dialog.open || done()) return;
+  if (dialog.open || done() || clock === 'paused') return;
+  if (gesture.active) {
+    // A fresh press may be retargeting. Never apply a command to the
+    // previous ground while the intended replacement is still held.
+    interrupt();
+    if (action === 'confirm') return;
+  }
   if (action === 'forecast') {
     if (route) return select();
+    opener = undefined;
     selected = -1;
     tool = null;
     route = { wave: Math.min(frame.wave, frame.waves - 1), lane: 0 };
@@ -348,7 +371,7 @@ function command(action: string) {
   if (tools.includes(action as Tool)) return choose(action as Tool);
   const r = slotAt(frame, selected);
   const tower = gunAt(frame, selected);
-  if (action === 'confirm' && directional(tool) && selected >= 0) return place(tool, selected, true);
+  if (action === 'confirm' && tool && selected >= 0) return commit(tool, selected);
   if (action === 'turn' || /^aim-[0-3]$/.test(action)) {
     const next = (
       action === 'turn' ? ((tower?.facing ?? facing) + 1) % 4 : Number(action.slice(-1))
@@ -401,14 +424,12 @@ function command(action: string) {
       break;
     case 'fit':
       view.reset();
-      hover = -1;
-      help();
+      cameraChanged();
       break;
     case 'plus':
     case 'minus':
       view.zoom(action === 'plus' ? 1.2 : 1 / 1.2, board.clientWidth / 2, board.clientHeight / 2);
-      hover = -1;
-      help();
+      cameraChanged();
       break;
     case 'sell':
       send({ type: 'sell', cell: selected });
@@ -438,7 +459,16 @@ $('app').addEventListener('click', (e) => {
   }
   if (b && !b.disabled) {
     if (e.detail) b.blur();
-    command(b.dataset.act!);
+    const action = b.dataset.act!;
+    // A second click on a tool can hit the button replacing it. Touch
+    // clicks on different DOM nodes can both have detail === 1.
+    if (action === 'confirm' && opener && e.detail && e.timeStamp - opener.timeStamp < 400 &&
+      Math.hypot(e.clientX - opener.clientX, e.clientY - opener.clientY) < 10) {
+      opener = e;
+      return;
+    }
+    command(action);
+    if (e.detail && action === tool && selected >= 0) opener = e;
   }
 });
 dialog.addEventListener('cancel', (e) => {
@@ -447,23 +477,23 @@ dialog.addEventListener('cancel', (e) => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    cancelGesture();
+    interrupt();
     freeze();
   }
 });
-window.addEventListener('blur', cancelGesture);
+window.addEventListener('blur', interrupt);
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !frame || busy) return;
   // The dialog gives focus to its first action. Native Space activates
   // that button, or a different action when the player tabs to it.
-  if (dialog.open) return;
+  if (dialog.open || clock === 'paused' || done()) return;
   if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
   const k = e.key.toLowerCase();
   const short: Record<string, string> = {
     ...toolKeys,
     f: 'fit',
     r: 'turn',
-    ...(directional(tool) && selected >= 0 && !(e.target instanceof HTMLButtonElement)
+    ...(tool && selected >= 0 && !(e.target instanceof HTMLButtonElement)
       ? { enter: 'confirm' }
       : {}),
     escape: 'cancel',
@@ -477,88 +507,102 @@ window.addEventListener('keydown', (e) => {
     command(short[k]);
   }
   if (k.startsWith('arrow')) {
-    hover = -1;
-    help();
+    if (gesture.active) interrupt();
     view.pan(
       k === 'arrowleft' ? 60 : k === 'arrowright' ? -60 : 0,
       k === 'arrowup' ? 60 : k === 'arrowdown' ? -60 : 0,
     );
+    cameraChanged();
     e.preventDefault();
   }
 });
 
-let drag: { id: number; x: number; y: number; moved: boolean } | undefined;
-const fingers = new Map<number, { x: number; y: number }>();
 function cancelGesture() {
-  drag = undefined;
-  hover = -1;
-  for (const id of fingers.keys()) {
+  for (const id of gesture.ids()) {
+    gesture.cancel(id);
     if (board.hasPointerCapture(id)) board.releasePointerCapture(id);
   }
-  fingers.clear();
+  hover = -1;
   board.classList.remove('moving');
 }
-function pointer(e: MouseEvent) {
-  const rect = board.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+function clearSite() {
+  if (selected >= 0 && !gunAt(frame, selected) && !slotAt(frame, selected)) select(-1, tool);
 }
+function interrupt() {
+  cancelGesture();
+  clearSite();
+  if (frame) help();
+}
+function cameraChanged(nextHover = -1) {
+  hover = nextHover;
+  if (selected >= 0 && !visible(selected)) clearSite();
+  help();
+}
+function pointer(e: MouseEvent) {
+  // The camera uses integer client dimensions. CSS grid can stretch
+  // that canvas to fractional dimensions, especially on narrow screens.
+  const rect = board.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) * board.clientWidth) / rect.width,
+    y: ((e.clientY - rect.top) * board.clientHeight) / rect.height,
+  };
+}
+function interactive() {
+  return view && !busy && !dialog.open && !done() && clock !== 'paused' && !document.hidden;
+}
+document.addEventListener('pointerdown', (e) => {
+  // A gesture spanning the panel and map can start at either end. Drop
+  // the preview before either release can click its Confirm button.
+  if (e.target !== board && (gesture.active || !e.isPrimary)) interrupt();
+});
 board.oncontextmenu = (e) => {
   e.preventDefault();
+  if (!interactive()) return;
   cancelGesture();
   select();
 };
 board.onpointerdown = (e) => {
-  if (e.button !== 0 || busy || !view || dialog.open || done()) return;
+  if (e.button !== 0 || !interactive()) return;
+  if (!e.isPrimary && !gesture.active) interrupt();
   board.setPointerCapture(e.pointerId);
-  fingers.set(e.pointerId, pointer(e));
-  if (drag) {
-    drag.moved = true;
-    return;
-  }
-  drag = { id: e.pointerId, ...pointer(e), moved: false };
-};
-board.onpointermove = (e) => {
-  if (!view || busy) return;
-  const { x, y } = pointer(e);
-  const prev = fingers.get(e.pointerId);
-  if (prev) fingers.set(e.pointerId, { x, y });
-  if (prev && fingers.size > 1) {
-    const other = Array.from(fingers.entries()).find(([id]) => id !== e.pointerId)![1];
-    const span = Math.hypot(prev.x - other.x, prev.y - other.y);
-    if (span > 1)
-      view.zoom(Math.hypot(x - other.x, y - other.y) / span, (prev.x + other.x) / 2, (prev.y + other.y) / 2);
-    view.pan((x - prev.x) / 2, (y - prev.y) / 2);
-    return;
-  }
-  if (drag && drag.id === e.pointerId) {
-    const dx = x - drag.x,
-      dy = y - drag.y;
-    if (drag.moved || Math.hypot(dx, dy) >= 5) {
-      drag = { id: e.pointerId, x, y, moved: true };
-      view.pan(dx, dy);
-      board.classList.add('moving');
-      hover = -1;
-    }
-  } else hover = view.pick(x, y);
+  const p = pointer(e);
+  const cell = view.pick(p.x, p.y);
+  hover = gesture.active ? -1 : cell;
+  gesture.start(e.pointerId, p, cell, e.isPrimary);
   help();
 };
-board.onpointerup = (e) => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const { x, y } = pointer(e);
-  if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 5) {
-    const cell = view.pick(x, y);
-    if (tool && cell >= 0) place(tool, cell);
-    else select(cell === selected ? -1 : cell);
+board.onpointermove = (e) => {
+  if (!interactive()) return;
+  const p = pointer(e);
+  if (!gesture.active) {
+    hover = e.buttons || e.pointerType === 'touch' ? -1 : view.pick(p.x, p.y);
+    help();
+    return;
   }
-  drag = undefined;
-  board.classList.remove('moving');
+  const move = gesture.move(e.pointerId, p);
+  if (!move) return;
+  const { dx, dy, zoom } = move;
+  if (zoom) view.zoom(zoom.factor, zoom.x, zoom.y);
+  view.pan(dx, dy);
+  board.classList.add('moving');
+  cameraChanged();
 };
-board.onlostpointercapture = (e) => {
-  if (!fingers.delete(e.pointerId)) return;
-  drag = undefined;
-  for (const [id, point] of fingers) drag = { id, ...point, moved: true };
-  if (!drag) board.classList.remove('moving');
+function abandonPointer(e: PointerEvent) {
+  // Implicit capture loss also fires after a normal pointerup.
+  if (gesture.cancel(e.pointerId) && !gesture.active) interrupt();
+}
+board.onpointerup = (e) => {
+  if (!gesture.active) return;
+  if (!interactive() || e.button !== 0) return abandonPointer(e);
+  const p = pointer(e);
+  const cell = gesture.end(e.pointerId, p, view.pick(p.x, p.y));
+  if (!gesture.active) board.classList.remove('moving');
+  hover = -1;
+  if (cell === undefined) return help();
+  if (tool) target(tool, cell);
+  else select(cell === selected ? -1 : cell);
 };
+board.onpointercancel = board.onlostpointercapture = abandonPointer;
 board.onpointerleave = () => {
   hover = -1;
   if (frame) help();
@@ -567,11 +611,11 @@ board.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
-    if (!view) return;
+    if (!interactive()) return;
+    if (gesture.active) interrupt();
     const { x, y } = pointer(e);
     view.zoom(Math.exp(-Math.sign(e.deltaY) * 0.12), x, y);
-    hover = view.pick(x, y);
-    help();
+    cameraChanged(view.pick(x, y));
   },
   { passive: false },
 );

@@ -30,6 +30,7 @@ No special prompt or skill installation is required.
 | [`$project-start`](.agents/skills/project-start/SKILL.md) | Start or resume as lead |
 | [`$design-review`](.agents/skills/design-review/SKILL.md) | Compare proposals or review the whole game |
 | [`$playtest`](.agents/skills/playtest/SKILL.md) | Verify a build or observe play |
+| [`$overnight`](.agents/skills/overnight/SKILL.md) | Investigate overnight, try to break systems and prepare a morning brief |
 | [`$triage`](.agents/skills/triage/SKILL.md) | Sort feedback |
 | [`$release`](.agents/skills/release/SKILL.md) | Deliver within approval |
 | [`$wrap`](.agents/skills/wrap/SKILL.md) | Checkpoint or close the day |

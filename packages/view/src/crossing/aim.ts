@@ -1,4 +1,4 @@
-import { inFootprint, PUMP_SPREAD, TOWERS, type Facing, type TowerKind } from '@ascii-defense/engine';
+import { inFootprint, PUMP_SPREAD, TOWERS, towerStats, type Frame, type Gun, type Facing, type TowerKind } from '@ascii-defense/engine';
 import type { Landscape, Site } from './landscape';
 import { letters } from './lettering';
 import { ring, type Point, type World } from './projection';
@@ -6,6 +6,17 @@ import { ring, type Point, type World } from './projection';
 const mint = 0x7effdb,
   chalk = 0xcdfff0,
   gold = 0xffdc7d;
+
+// Display the mount as it will look just after purchase, even when
+// reduced motion disables its idle turn. The preview has no resale value.
+export function previewGun(kind: TowerKind, cell: number, width: number, relics: Frame['relics'], facing: Facing): Gun {
+  return {
+    kind, cell, branch: null, kills: 0, refund: 0,
+    ...towerStats(kind, cell, width, relics),
+    ...(TOWERS[kind].directional ? { facing, angle: facing * Math.PI / 2 } : { angle: Math.PI }),
+    ...(kind === 'cannon' ? { charged: true } : {}),
+  };
+}
 
 export function wash(land: Landscape, cell: number, hue: number, strength: number) {
   const w = land.world;

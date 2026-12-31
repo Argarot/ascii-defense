@@ -10,14 +10,15 @@ Rerun a timeout in isolation before changing any limit.
 | Tooling | `npm run test:tools` for offline script tests. `npm run check` includes these, type checking, lint, assets, generated content and docs. |
 | Code | Run `npm run gate` on the clean baseline and final change. Run a focused regression such as `npx vitest run --project node packages/harness/src/lab/lab.test.ts`. |
 | Towers or combat | Add `npm run test:towers` and [registry and interaction checks](../design/add-tower.md). |
-| Design experiments | Choose the smallest informative comparison. Use `npm run test:design` for the removal suite. |
+| Design experiments | Choose the smallest informative comparison. Use `npm run test:design` for the removal suite and [overnight investigations](../workflow/overnight.md) for discovery and adversarial panels. |
 | Playable release | After the gate run `npm run test:devices` for Chromium, then `npm run test:devices:webkit`. Follow [playable QA](../workflow/playtest.md) and [release](../workflow/release.md). |
 
 The local gate runs static and tooling checks, Node tests, Chromium/WebGL
 tests, `npm run test:interactions`, production and study builds, then the
 legacy balance bands. The bands cover the previous game. The interaction
 suite exercises the development build in Chromium. It checks narrow phone
-windows, pinch without buying a tower, rotation, focus, pause on page hide
+windows, explicit placement confirmation, boundary taps, stale selection,
+pinch without buying a tower, rotation, focus, pause on page hide
 and worker recovery. Treat frame timings as diagnostics. Run the device
 checks separately against the built site.
 

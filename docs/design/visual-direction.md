@@ -125,6 +125,9 @@ the earlier heavy Gunner to Cannon. Keep the starter's simpler silhouette.
   impact and hit cues. Keep the beam on its axis, arcs bright and
   missiles visibly steering. Show the Mortar footprint through debris
   and dust. Frost snow marks reach, while contact ice marks an attack.
+  Trace Pierce fragments and laser contacts to the hits the battle
+  recorded. Broken shields split away. A kill sheds plating, while a
+  leak leaves no wreck. Reduced motion uses brief fixed contact marks.
   Never delay a shot for an animation.
 - **Let terrain recede.** Generated Meadow islands use joined, low
   rubble with occasional pits, grouped mountains and gentler coastal

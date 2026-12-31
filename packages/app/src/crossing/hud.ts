@@ -15,7 +15,7 @@ import {
 } from '@ascii-defense/engine';
 import { compass, directional, roadCount } from './aim';
 import { overview } from './forecast';
-import { icon, lettering } from './icons';
+import { actionIcon, icon, lettering } from './icons';
 
 export const relicNames = { haste: 'Overclock', power: 'Ember', range: 'Prism' };
 const effects = { haste: 'fire rate', power: 'damage', range: 'range' };
@@ -65,11 +65,12 @@ const money = (n: number, scrap?: number) => {
 };
 export const button = (action: string, label: string, text: string, cls = '') =>
   `<button data-act="${action}" aria-label="${label}" title="${label}" class="${cls}">${text}</button>`;
-const back = () => button('cancel', 'Back to build menu (Esc)', '[x]', 'close-btn');
+const back = () => button('cancel', 'Back to build menu (Esc)', actionIcon('close'), 'close-btn');
 const cap = (s: string, note = '') => `<h2>${lettering(s)}${note}</h2>`;
 export const desc = (r: Relic, kind?: TowerKind) =>
   '+' + Math.round(RELIC_BONUS[r] * 100) + '% ' + (kind === 'mortar' && r === 'range' ? 'blast radius' : effects[r]);
-const tip = (r: Relic, kind?: TowerKind) => desc(r, kind) + ' for adjacent towers';
+const tip = (r: Relic, kind?: TowerKind) =>
+  desc(r, kind) + ' for adjacent towers' + (!kind && r === 'range' ? ' (blast radius for Mortar)' : '');
 export function shell() {
   return `
   <header>
@@ -81,18 +82,18 @@ export function shell() {
       <div class="counter">${icon('wave')}<div><label>Wave</label><strong id="wave"></strong></div></div>
     </div>
     <nav>
-      <div class="speed">${button('pause', 'Pause (Space)', '<span aria-hidden="true">||</span>')}${button('one', 'Normal speed', '1x')}${button('two', 'Double speed', '2x')}</div>
-      ${button('menu', 'Game menu', 'Menu', 'square')}
+      <div class="speed">${button('pause', 'Pause (Space)', actionIcon('pause'))}${button('one', 'Normal speed', '1x')}${button('two', 'Double speed', '2x')}</div>
+      ${button('menu', 'Game menu', actionIcon('menu') + 'Menu', 'square')}
     </nav>
   </header>
   <section id="field">
-    <canvas id="board" aria-label="Island. Drag to pan. Scroll to zoom. Click a cell to inspect or place."></canvas>
+    <canvas id="board" aria-label="Island. Drag to pan. Scroll to zoom. Select a cell to inspect or preview. Confirm or press Enter to place."></canvas>
     <div class="map-dock"><div class="map-label"><span class="seed">${icon('flag')}<span id="island">SURVEYING</span></span>
-      ${button('new', 'New island', 'Shuffle', 'map-action')}
+      ${button('new', 'New island', actionIcon('shuffle') + 'Shuffle', 'map-action')}
     </div>
     <div id="tip" role="status"></div>
     <div class="view-buttons">
-      ${button('minus', 'Zoom out', '-')}${button('plus', 'Zoom in', '+')}${button('fit', 'Fit island (F)', 'Fit')}
+      ${button('minus', 'Zoom out', actionIcon('minus'))}${button('plus', 'Zoom in', actionIcon('plus'))}${button('fit', 'Fit island (F)', actionIcon('fit') + 'Fit')}
     </div>
     </div><div id="message" role="alert" hidden></div>
   </section>
@@ -127,29 +128,45 @@ export function inspector(
         : tip(id);
     const key = Object.keys(toolKeys)[tools.indexOf(id)].toUpperCase();
     return `<button class="tile ${id} ${active ? 'chosen' : ''}" data-act="${id}" aria-label="${nameOf(id)}" title="${help} (${key})" aria-pressed="${active}">
-      <span class="badge">${icon(id)}</span>
+      <span class="badge">${icon(id)}${icon(id, true)}</span>
       <span class="tile-text"><b>${id === 'pump' ? 'Pump' : nameOf(id)}</b><small>${effect}</small></span>
       ${cost ? money(cost, frame.scrap) : deployed ? '<em>Move</em>' : '<kbd>' + key + '</kbd>'}</button>`;
   }
   function section(title: string, body: string) {
-    return `<section class="detail ${directional(tool) ? 'aiming' : ''} ${gun?.facing !== undefined ? 'rotatable' : ''}"><div class="backline">${cap(title)}${back()}</div>${body}</section>`;
+    return `<section class="detail ${tool && selected >= 0 ? 'aiming' : ''} ${gun?.facing !== undefined ? 'rotatable' : ''}"><div class="backline">${cap(title)}${back()}</div>${body}</section>`;
   }
-  if (directional(tool) && selected >= 0) {
-    const def = TOWERS[tool];
-    const stats = towerStats(tool, selected, island.width, frame.relics);
-    const count = roadCount(island, selected, tool, stats, facing);
-    const shape =
-      tool === 'mortar'
-        ? 'Impact 3 cells ahead. Blast radius ' + Number(stats.radius?.toFixed(2)) + '.'
-        : tool === 'pump'
-          ? 'Hits the whole cone up to ' + stats.range + ' cells ahead. Pushes light enemies back.'
-          : 'Pierces along a fixed line for ' + stats.range + ' cells.';
+  if (tool && selected >= 0 && !gun && !relic) {
+    const site = coordinate(island, selected);
+    const cost = toolCost(tool, frame);
+    const name = nameOf(tool);
+    const moving = tool !== 'base' && !isTower(tool) && frame.relics[tool] >= 0;
+    const verb = cost ? 'build' : moving ? 'move' : 'placement';
+    let details: string;
+    if (isTower(tool)) {
+      const stats = towerStats(tool, selected, island.width, frame.relics);
+      const count = roadCount(island, selected, tool, stats, facing);
+      const shape =
+        tool === 'mortar'
+          ? 'Impact 3 cells ahead. Blast radius ' + Number(stats.radius?.toFixed(2)) + '.'
+          : tool === 'pump'
+            ? 'Pushes light enemies back in a cone up to ' + stats.range + ' cells ahead.'
+            : tool === 'laser'
+              ? 'Pierces along a fixed line for ' + stats.range + ' cells.'
+              : TOWERS[tool].summary + ' · Range ' + reach(stats) + '.';
+      details = `<p>${shape} Tap another site to move the preview.</p>
+        ${directional(tool) ? compass(facing) : ''}
+        <div class="aim-status ${count ? '' : 'warning'}">${count ? count + ' road ' + (count === 1 ? 'centre' : 'centres') + ' covered' : 'No road centre in range'}</div>`;
+    } else if (tool === 'base') {
+      details = '<p>Make this rough cell buildable. The tower costs extra.</p>';
+    } else {
+      const from = moving ? 'Move from ' + coordinate(island, frame.relics[tool]) + '. ' : '';
+      details = `<p>${from}${tip(tool)}. Free to move.</p>`;
+    }
     return section(
-      'Aim',
-      `<div class="featured">${icon(tool)}<strong>${def.name} / ${coordinate(island, selected)}</strong></div>
-      <p>${shape} Tap another site to move the preview.</p>${compass(facing)}
-      <div class="aim-status ${count ? '' : 'warning'}">${count ? count + ' road ' + (count === 1 ? 'centre' : 'centres') + ' covered' : 'No road centre in aim'}</div>
-      ${button('confirm', 'Build ' + def.name, 'Build ' + def.name + money(def.cost, frame.scrap), 'primary commit')}
+      directional(tool) ? 'Aim' : 'Preview',
+      `<div class="featured">${icon(tool)}<strong>${name} / ${site}</strong></div>
+      ${details}
+      ${button('confirm', 'Confirm ' + verb + ' of ' + name + ' at ' + site + (cost ? ' for ' + cost + ' Scrap' : ''), 'Confirm ' + verb + (cost ? money(cost, frame.scrap) : ''), 'primary commit')}
       ${button('cancel', 'Cancel placement', 'Cancel', 'secondary abandon')}`,
     );
   }
@@ -159,7 +176,7 @@ export function inspector(
     return section(
       'Relic',
       `<div class="featured">${icon(relic)}<strong>${nameOf(relic)}</strong></div>
-      <p>${tip(relic)}. Covers all eight neighbouring cells, including diagonals.${relic === 'range' ? ' Mortar gains blast radius instead of reach.' : ''}</p>
+      <p>${tip(relic)}. Covers all eight neighbouring cells, including diagonals.</p>
       <div class="stat"><span>Linked towers</span><b>${linked}</b></div>
       ${button('move', 'Move relic', 'Move relic', 'primary')}
       ${button('return', 'Pick up relic', 'Pick up', 'secondary')}`,
@@ -240,6 +257,10 @@ function coordinate(island: Island, cell: number) {
 }
 
 export function hint(frame: Frame, island: Island, hover: number, selected: number, tool: Tool | null) {
+  if (tool && selected >= 0) {
+    const target = nameOf(tool) + ' / ' + coordinate(island, selected);
+    return target + (directional(tool) ? ' · R to rotate · Enter to confirm' : ' · Confirm or press Enter');
+  }
   const cell = hover >= 0 ? hover : selected;
   const r = slotAt(frame, cell);
   const gun = gunAt(frame, cell);
@@ -247,14 +268,6 @@ export function hint(frame: Frame, island: Island, hover: number, selected: numb
   const terrain = island.cells[cell];
   const ready = base || terrain === 'ready';
   const coords = cell < 0 ? '' : coordinate(island, cell) + ' \u00b7 ';
-  if (directional(tool) && selected >= 0)
-    return (
-      'Aim ' +
-      nameOf(tool) +
-      ' / ' +
-      coordinate(island, selected) +
-      ' \u00b7 Rotate with R or pick a direction'
-    );
   if (tool) {
     const verb = 'Place ' + nameOf(tool);
     if (cell < 0)
@@ -286,7 +299,7 @@ export function hint(frame: Frame, island: Island, hover: number, selected: numb
   if (r) return coords + relicNames[r] + ' \u00b7 ' + desc(r);
   if (cell < 0)
     return frame.phase === 'planning'
-      ? 'Tap green to build or a road to scout.'
+      ? 'Tap green to preview or a road to scout.'
       : 'Drag to pan \u00b7 Pinch or scroll to zoom';
   if (terrain === 'bridge' || (terrain === 'road' && !island.entries.includes(cell)))
     return coords + 'Tap road for incoming enemies';
@@ -321,7 +334,7 @@ export function refresh(frame: Frame) {
   if (forecast.innerHTML !== upcoming) forecast.innerHTML = upcoming;
   action.classList.toggle('progress', !setup);
   action.innerHTML = setup
-    ? '&gt;&gt; Launch wave'
+    ? actionIcon('launch') + 'Launch wave'
     : next > frame.waves
       ? 'Defend the Core'
       : frame.remaining + ' left \u00b7 Next in ' + time + 's';

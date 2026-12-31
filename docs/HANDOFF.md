@@ -1,20 +1,24 @@
 # ASCII Defence · Handoff
 
-**Argarot/ascii-defense · Phase V · D133 · REL.0 · design only**
+**Argarot/ascii-defense · Phase V · D133 · REL.0 · discovery study and playable fixes**
 [Agreement](../AGENTS.md) · [Workflow](design/workflow.md) · [Single roadmap](ROADMAP.md#the-next-session) · [Product](PRD.md) · [Play](https://argarot.github.io/ascii-defense/)
 
 ## Next session
 
-**First action.** Brief independent designers on how a player who knows
-the rules can earn, pursue and improvise a different build in each battle.
-Give one a [blind brief](design/workflow.md#2-explore-independently-and-select-evidence)
-without suggesting the Forge. Follow the
-[comparison and stopping point](ROADMAP.md#the-next-session) in
-[#493](https://github.com/Argarot/ascii-defense/issues/493).
-Bring Daniil a worked example of assembling versus choosing the same
-finished invention, what could come out of the game and a recommendation.
-No design has won. No implementation, roster cut, balance pass or default
-change is authorised. Do not begin with a simulation.
+**First action.** Review the [overnight comparison](lab/overnight.md)
+with Daniil. Decide whether to try finished offers against a parts layout
+in a small observed test for [#493](https://github.com/Argarot/ascii-defense/issues/493).
+The independent brief, same-opening examples and repetitive strategy
+challenge have been done. Do not repeat the panel to settle a question
+about player attention. No discovery system, roster cut, price or balance
+change has been adopted.
+
+**Delivery.** The overnight work branches from `158194b` on
+`game/overnight-discovery-and-controls`. The lead owns verification and
+publication for review. Check the PR before assuming any release. The
+playable changes cover explicit placement confirmation, combat cues,
+terrain, menu sprites and worker clock validation. For another unattended
+pass use [`$overnight`](../.agents/skills/overnight/SKILL.md).
 
 **What to preserve.** A near breach followed by a purchase that visibly
 pushes enemies back. A surprising discovery can make a basic weapon

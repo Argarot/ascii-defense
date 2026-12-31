@@ -3,22 +3,42 @@ import { glyphImage, headingRows } from '@ascii-defense/view';
 import { Battle, BRANCH_COST, generateCellIsland, TOWERS, towerStats, type Relic } from '@ascii-defense/engine';
 import { hint, inspector, refreshGun, refreshPrices, toolKeys, tools, weapons } from './hud';
 import { motifs, minis } from './motifs';
-import { icon } from './icons';
+import { actionMotifs } from './actionMotifs';
+import { actionIcon, icon } from './icons';
 import { preview, screen } from './menus';
 
 describe('Crossing interface', () => {
   it('supplies a denser glyph drawing of every stamp without resizing its control', async () => {
     const marker = document.createElement('div');
-    for (const name of Object.keys(motifs) as (keyof typeof motifs)[]) {
-      for (const compact of [true, false]) {
-        marker.innerHTML = icon(name, compact);
-        const base = marker.querySelector('img')!;
-        expect(base.srcset, name).toMatch(/ 2x$/);
-        const dense = new Image();
-        dense.src = base.srcset.slice(0, -3);
-        await dense.decode();
-        expect(dense.naturalWidth, name).toBe(base.width * 2);
-        expect(dense.naturalHeight, name).toBe(base.height * 2);
+    const stamps = Object.keys(motifs) as (keyof typeof motifs)[];
+    const actions = Object.keys(actionMotifs) as (keyof typeof actionMotifs)[];
+    marker.innerHTML =
+      stamps.map((name) => icon(name) + icon(name, true)).join('') + actions.map(actionIcon).join('');
+    const images = marker.querySelectorAll('img');
+    expect(images).toHaveLength(stamps.length * 2 + actions.length);
+    for (const base of Array.from(images)) {
+      const name = base.dataset.glyph;
+      expect(base.alt, name).toBe('');
+      const srcset = base.srcset || base.closest('picture')!.querySelector('source')!.srcset;
+      expect(srcset, name).toMatch(/ 2x$/);
+      const dense = new Image();
+      dense.src = srcset.slice(0, -3);
+      await dense.decode();
+      expect(dense.naturalWidth, name).toBe(base.width * 2);
+      expect(dense.naturalHeight, name).toBe(base.height * 2);
+    }
+  });
+
+  it('keeps pictorial menu controls named and keyboard accessible', () => {
+    const frame = new Battle(generateCellIsland(1)).snapshot();
+    const panel = document.createElement('dialog');
+    for (const mode of ['menu', 'manual', 'forge', 'new', 'end', 'error'] as const) {
+      panel.innerHTML = screen(mode, frame, 'C000001');
+      expect(panel.querySelector('h1 .lettering')?.getAttribute('alt')).toBeTruthy();
+      for (const button of Array.from(panel.querySelectorAll('button'))) {
+        expect(button.querySelector('img[alt=""]'), mode).not.toBeNull();
+        expect(button.textContent?.trim(), mode).toBeTruthy();
+        expect(button.tabIndex, mode).toBe(0);
       }
     }
   });

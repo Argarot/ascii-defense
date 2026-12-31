@@ -94,6 +94,12 @@ export function liveFire(island) {
       const [u, v] = stance(island, { ...body, x, y });
       return [u, v, 0.17];
     }
+    // A killing blow has already removed its victim from the snapshot.
+    // Keep just the family for the broken plating, never the body itself.
+    function contact(shot, to = target(shot)) {
+      const victim = bodies.get(shot.target) ?? walkers.get(shot.target);
+      return { to, hit: shot.hit, victim: victim?.kind };
+    }
 
     function launch(s) {
       const { kind, cell, id, tick: fired, duration = 0 } = s;
@@ -145,6 +151,9 @@ export function liveFire(island) {
       const record = active.get(q.id) ?? launch(q);
       const step = min(q.duration, max(0, now - q.tick));
       if (step <= record.step) continue;
+      // The missile meets the visible hull, but its pressure wave is
+      // centred on the engine's unshifted ground position at impact.
+      if (step === q.duration) record.event.blast = [q.x, q.y];
       let to;
       if (q.kind === 'mortar') to = [q.x, q.y, 0.04];
       else if (bodies.has(q.target) || walkers.has(q.target)) {
@@ -162,9 +171,10 @@ export function liveFire(island) {
       const first = hits.find((h) => h.radius !== undefined || h.endX !== undefined) ?? hits[0];
       if (shell(first.kind) || active.has(first.id)) continue;
       const { event } = launch(first);
+      if (first.kind === 'laser') event.primary = hits.indexOf(first);
       const points = new Map(hits.map((s) => [s.target, target(s)]));
       for (const h of hits)
-        event.hits.push({ to: points.get(h.target), start: points.get(h.from), hit: h.hit });
+        event.hits.push({ ...contact(h, points.get(h.target)), start: points.get(h.from) });
       event.positions[0] = first.kind === 'laser' || first.kind === 'pump'
         ? [first.endX, first.endY, 0.19]
         : points.get(first.target);
@@ -178,7 +188,7 @@ export function liveFire(island) {
       }
       if (shell(event.kind) && !event.hits.length) {
         const hits = groups.get(burst(event.kind, event.cell, impact));
-        if (hits) event.hits = hits.map((h) => ({ to: target(h), hit: h.hit }));
+        if (hits) event.hits = hits.map((h) => contact(h));
       }
       events.push(event);
     }

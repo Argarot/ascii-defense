@@ -7,27 +7,28 @@ import {
   type Relic,
 } from '@ascii-defense/engine';
 import { button, desc, relicNames, relics } from './hud';
-import { lettering, icon } from './icons';
+import { actionIcon, lettering, icon } from './icons';
 
 export type Screen = 'menu' | 'manual' | 'forge' | 'new' | 'end' | 'error';
-const back = () => button('back', 'Back', '&lt; Back', 'secondary');
-const retry = () => button('retry', 'Retry same island', 'Retry same island', 'secondary');
-const shuffle = () => button('shuffle', 'Start a new island', 'New island', 'secondary');
+const back = () => button('back', 'Back', actionIcon('previous') + 'Back', 'secondary');
+const retry = () => button('retry', 'Retry same island', actionIcon('retry') + 'Retry same island', 'secondary');
+const shuffle = () => button('shuffle', 'Start a new island', actionIcon('shuffle') + 'New island', 'secondary');
 const forge = () => button('forge', 'Forge', icon('forge', true) + 'Forge', 'secondary');
-function panel(title: string, content: string) {
-  return `<h1 id="headline">${lettering(title)}</h1>${content}`;
+function panel(title: string, emblem: string, content: string) {
+  return `<h1 id="headline">${emblem}${lettering(title)}</h1>${content}`;
 }
 
 export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
-  if (mode === 'error' || !frame) return panel('Island unavailable', '<p id="error"></p>' + shuffle());
+  if (mode === 'error' || !frame) return panel('Island unavailable', icon('foe'), '<p id="error"></p>' + shuffle());
   const run = `<div class="kicker">Island ${seed}<span>Wave ${frame.wave} / ${frame.waves}</span></div>`;
   if (mode === 'new')
     return (
       run +
       panel(
         'Leave this island',
+        icon('flag'),
         '<p>Starting a new island will end this battle.</p>' +
-          button('resume', 'Stay here', 'Stay here', 'primary') +
+          button('resume', 'Stay here', icon('keep', true) + 'Stay here', 'primary') +
           shuffle(),
       )
     );
@@ -36,6 +37,7 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
       run +
       panel(
         frame.phase === 'won' ? 'Core defended' : 'Core breached',
+        frame.phase === 'won' ? icon('keep') : icon('foe'),
         `<p>${frame.kills} defeated \u00b7 ${frame.hp} Core HP</p>` + retry() + shuffle() + forge(),
       )
     );
@@ -44,11 +46,13 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
       run +
       panel(
         'Field manual',
+        actionIcon('manual'),
         `
     <div class="manual">
       <p>${icon('flag')}<span>Defend the blue Core for ${frame.waves} waves. Tap a road to see groups and arrival times from wave start.</span></p>
-      <p>${icon('gun', true)}<span>Build on green. Foundations open rough ground. Tap a tower to sell or pick one permanent upgrade if offered.</span></p>
-      <p>${icon('mortar', true)}<span>Aim Mortar, Laser or Pressure Pump before buying. Rotate freely. Missile cannot lock inside the orange ring.</span></p>
+      <p>${icon('gun', true)}<span>Choose a tool and site in either order. Tap Confirm or press Enter to build, place or move a relic. Invalid ground clears the target.</span></p>
+      <p>${icon('base', true)}<span>Build on green. Foundations open rough ground. Tap a tower to sell or pick one permanent upgrade if offered.</span></p>
+      <p>${icon('mortar', true)}<span>Aim Mortar, Laser or Pressure Pump before confirming. Rotate freely. Missile cannot lock inside the orange ring.</span></p>
       <p>${icon('cannon', true)}<span><b>8 Cannon.</b> ${TOWERS.cannon.description}</span></p>
       <p>${icon('pump', true)}<span><b>9 Pressure Pump.</b> ${TOWERS.pump.description}</span></p>
       <p>${icon('range', true)}<span>Place a relic beside your towers. Diagonals count. Move freely in combat. Prism expands the Mortar blast.</span></p>
@@ -61,6 +65,7 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
   if (mode === 'forge')
     return panel(
       'Relic Forge',
+      icon('forge'),
       `
     <p>Tap relics to compare their effects on each tower. Your island stays unchanged.</p>
     <div class="recipes">${relics
@@ -70,7 +75,7 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
       )
       .join('')}</div>
     <div id="blueprint" aria-live="polite"></div>
-    <div class="activities">${button('previous', 'Previous tower', '&lt; Previous', 'secondary')}${button('forward', 'Next tower', 'Next &gt;', 'secondary')}</div>` +
+    <div class="activities">${button('previous', 'Previous tower', actionIcon('previous') + 'Previous', 'secondary')}${button('forward', 'Next tower', 'Next' + actionIcon('next'), 'secondary')}</div>` +
         back(),
     );
   const planning = frame.phase === 'planning';
@@ -78,9 +83,10 @@ export function screen(mode: Screen, frame: Frame | undefined, seed: string) {
     run +
     panel(
       planning ? 'ASCII Defence' : 'Paused',
-      button('resume', 'Return to game', planning ? 'Back to island' : 'Resume', 'primary') +
+      planning ? icon('keep') : actionIcon('pause'),
+      button('resume', 'Return to game', planning ? icon('flag') + 'Back to island' : actionIcon('resume') + 'Resume', 'primary') +
         '<div class="activities">' +
-        button('manual', 'Field manual', icon('flag', true) + 'Field manual', 'secondary') +
+        button('manual', 'Field manual', actionIcon('manual') + 'Field manual', 'secondary') +
         forge() +
         '</div>' +
         retry() +

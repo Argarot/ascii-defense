@@ -137,26 +137,52 @@ export function relic(w: World, { x, y, z, id }: Site, key: Relic, t: number) {
   }
 }
 
+// Follow the forecast's amber and blue approaches. The letters are sewn
+// into the still part of the cloth, clear of the moving fly.
+const pennants = [
+  {
+    cloth: 0xff983a, hem: 0xe65f2d, fold: 0xf5822f, field: 0xffc56d, dye: 0x35190d,
+    deck: 0x693827, plank: 0x853f2a, seam: 0xc6793f, rim: 0xffb45a,
+    letters: [
+      [' xx ', 'x  x', 'xxxx', 'x  x', 'x  x'],
+      ['  xx  ', ' xxxx ', 'xx  xx', 'xx  xx', 'xxxxxx', 'xxxxxx', 'xx  xx', 'xx  xx', 'xx  xx'],
+      ['   xxx   ', '  xxxxx  ', '  xx xx  ', ' xx   xx ', ' xx   xx ', ' xx   xx ',
+        'xxxxxxxxx', 'xxxxxxxxx', 'xx     xx', 'xx     xx', 'xx     xx', 'xx     xx'],
+    ],
+  },
+  {
+    cloth: 0x57ceec, hem: 0x1785ae, fold: 0x3ab3d8, field: 0x9cefff, dye: 0x08273d,
+    deck: 0x183e58, plank: 0x235775, seam: 0x3486a0, rim: 0x85eaff,
+    letters: [
+      ['xxx ', 'x  x', 'xxx ', 'x  x', 'xxx '],
+      ['xxxxx ', 'xxxxxx', 'xx  xx', 'xx  xx', 'xxxxx ', 'xx  xx', 'xx  xx', 'xxxxxx', 'xxxxx '],
+      ['xxxxxxx  ', 'xxxxxxxx ', 'xx    xxx', 'xx     xx', 'xx    xx ', 'xxxxxxx  ',
+        'xxxxxxxx ', 'xx    xxx', 'xx     xx', 'xx    xxx', 'xxxxxxxx ', 'xxxxxxx  '],
+    ],
+  },
+];
+
 export function entry(w: World, { x, y, z }: Site, index: number, t: number, density = 1) {
   const [a, b] = w.screen([x, y, z]);
   const i = floor(a),
     j = floor(b);
   const wave = Math.round(0.55 * sin(t * 0.005 + index));
-  w.plate(x, y, z, 0.417, 0x853f2a, 0xffb45a);
-  if (density >= 3) {
+  const flag = pennants[index];
+  w.plate(x, y, z, 0.417, flag.plank, flag.rim);
+  if (density >= 2) {
     // A bolted loading bay with a raised collar on the flagstaff.
-    w.plate(x, y, z, 0.378, 0x693827, 0xc6793f);
-    for (let row = -3; row <= 3; row++) {
-      const b = y + row * 0.1;
-      w.line([x - 0.34, b, z], [x + 0.34, b, z], 0x8e5733);
-      for (const dx of [-0.334, 0.334]) w.token([x + dx, b, z], 'o', gold, 0x482821);
+    w.plate(x, y, z, 0.378, flag.deck, flag.seam);
+    for (let row = -density; row <= density; row++) {
+      const b = y + row * 0.3 / density;
+      w.line([x - 0.34, b, z], [x + 0.34, b, z], flag.plank);
+      for (const dx of [-0.334, 0.334]) w.token([x + dx, b, z], 'o', flag.rim, flag.dye);
     }
     w.prism(x - 0.09, y + 0.04, z, 0.1, 0.115, iron, 8);
     w.token([x - 0.09, y + 0.04, z + 0.11], 'O', gold, ink);
   }
   for (const d of [-1, 1]) {
-    w.put(i + 3 * d * density, j, d > 0 ? '<' : '>', gold, ink);
-    w.put(i + 4 * d * density, j, d > 0 ? '<' : '>', 0xef9652);
+    w.put(i + 3 * d * density, j, d > 0 ? '<' : '>', flag.field, ink);
+    w.put(i + 4 * d * density, j, d > 0 ? '<' : '>', flag.rim);
   }
   // Like the projected plate, keep the flag the same world size when
   // the glyph pitch halves. The finer sheet also smooths the fork.
@@ -179,27 +205,19 @@ export function entry(w: World, { x, y, z }: Site, index: number, t: number, den
     const size = 6 * density - notch;
     for (let k = 0; k < size; k++) {
       const fold = density >= 3 && u > 11 && sin(0.41 * u - 0.09 * k - t * 0.004 + index);
-      const bg = fold && fold > 0.15 ? 0xf5822f : 0xff983a;
+      const bg = fold && fold > 0.15 ? flag.fold : flag.cloth;
       const ch = k === 0 ? '─' : fold && fold > 0.91 ? '/' : density >= 3 && k === size - 2 ? '╍' : ' ';
-      w.put(i + u - density, start + k, ch, 0xffdd7e, k === size - 1 ? 0xe65f2d : bg);
+      w.put(i + u - density, start + k, ch, flag.field, k === size - 1 ? flag.hem : bg);
     }
   }
   // Use one glyph background per dot so the two flags can also be read
   // when the entire island is fitted into a small viewport.
-  if (density >= 3) {
-    const banner = index === 0
-      ? ['   ┏━┓   ', '  ╱┃ ┃╲  ', ' ╱ ┃ ┃ ╲ ', '┏━━┛ ┗━━┓', '┃  ┏━┓  ┃', '┃  ┃ ┃  ┃', '┗━━┛ ┗━━┛']
-      : ['┏━━━━━━╮ ', '┃  ┏━┓ ┃ ', '┃  ┗━┛ ╰╮', '┃   ━╸  ┃', '┃  ┏━┓  ┃', '┃  ┗━┛ ╭╯', '┗━━━━━━╯ '];
-    for (const [r, row] of banner.entries())
-      for (const [col, ch] of [...row].entries())
-        w.put(i + col, top + 4 + r, ch, 0x492516, 0xffb950);
-    return;
-  }
-  const letter = index === 0 ? [2, 5, 7, 5, 5] : [6, 5, 6, 5, 6];
-  for (let r = 0; r < 5 * density; r++)
-    for (let col = 0; col < 3 * density; col++) {
-      const lit = letter[floor(r / density)] & (4 >> floor(col / density));
-      w.put(i + col, top + r, ' ', ink, lit ? 0x35190d : 0xffbc5d);
+  const letter = flag.letters[density - 1];
+  const first = top + floor((6 * density - letter.length) / 2);
+  for (const [r, row] of letter.entries())
+    for (let col = 0; col < row.length; col++) {
+      const edge = first === top && r === 0;
+      w.put(i + col, first + r, edge ? '⎺' : ' ', flag.field, row[col] === 'x' ? flag.dye : flag.field);
     }
 }
 
@@ -282,7 +300,9 @@ export function core(w: World, { x, y, z }: Site, health: number, ms: number, de
   // The tower's luminous health segments extinguish as the Core falls.
   const [u, v] = w.screen([x, y + 0.4, z + 0.22]);
   const start = floor(u) - floor(2.5 * density);
-  for (let i = 0; i < 5 * density; i++)
-    w.put(start + i, floor(v), density === 3 ? (i % 3 === 2 ? '│' : '━') : '─',
-      floor(i / density) < min(5, health * 5) ? glow : 0x385782, ink);
+  for (let i = 0; i < 5 * density; i++) {
+    const on = floor(i / density) < min(5, health * 5);
+    const bar = i % density === density - 1 ? '╸' : '━';
+    w.put(start + i, floor(v), on ? bar : '·', on ? glow : 0x6382a0, ink);
+  }
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { inFootprint, towerStats } from '@ascii-defense/engine';
+import { Battle, generateCellIsland, inFootprint, TOWERS, towerStats, type TowerKind } from '@ascii-defense/engine';
 import type { EnemyKind, Gun, Island, Projectile, Shot, Walker } from '@ascii-defense/engine';
 import { drawForecast, incomingTypes } from './forecast';
-import { bearing, coverage } from './aim';
+import { bearing, coverage, previewGun } from './aim';
 import { atlas, mix, Sheet, strokes } from './glyphs';
 import { Landscape } from './landscape';
 import { portraitSheet, poses, stance } from './traffic';
@@ -495,4 +495,15 @@ describe('On-road forecast', () => {
     drawForecast(land, 'convoy', { wave: 99 }, clip, 0);
     expect(road(7)).toBe(common);
   });
+});
+
+it('shows the purchased direction and initial charge on every preview', () => {
+  const map = generateCellIsland(1);
+  const cell = map.cells.indexOf('ready');
+  for (const kind of Object.keys(TOWERS) as TowerKind[]) {
+    const battle = new Battle(map);
+    const ghost = previewGun(kind, cell, map.width, battle.snapshot().relics, 3);
+    expect(battle.command({ type: 'build', kind, cell, facing: 3 })).toBeNull();
+    expect(ghost).toEqual({ ...battle.snapshot().guns[0], refund: 0 });
+  }
 });

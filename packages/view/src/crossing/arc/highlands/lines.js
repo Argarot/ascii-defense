@@ -1,5 +1,25 @@
 import { mix } from '../../glyphs';
 
+function marker(w, p, ready) {
+  const [x, y] = w.screen([p.x, p.y, p.z]).map(Math.floor);
+  const k = x + w.cols * y;
+  // Pale meadow and sunlit scree swallow a white stroke. Change the
+  // foreground alone so the original ground remains visible in the grid.
+  const bg = w.words[k * 3 + 2];
+  const light = ((bg >> 16) * 3 + ((bg >> 8) & 255) * 6 + (bg & 255)) / 10;
+  const ink = ready ? (light > 122 ? 0x061d24 : 0xffffff) : (light > 108 ? 0x271609 : 0xffdf94);
+  w.put(x, y, ready ? '+' : '#', ink);
+  if (ready && w.density < 2) return;
+  // Bracket sites that need a foundation. Give the cross longer arms
+  // on the denser sheets where a single stroke would disappear.
+  for (const sign of [-1, 1]) {
+    if (w.ground[k + sign] === p.id)
+      w.put(x + sign, y, ready ? (sign < 0 ? '╶' : '╴') : (sign < 0 ? '[' : ']'), ink);
+    if (ready && w.ground[k + sign * w.cols] === p.id)
+      w.put(x, y + sign, sign < 0 ? '╷' : '╵', ink);
+  }
+}
+
 // Draw just strokes on the terrain. A grid must never recolour a biome.
 export function lines(land, frame, grid, focus) {
   const { world: w, sites, cells } = land;
@@ -24,8 +44,7 @@ export function lines(land, frame, grid, focus) {
     }
     if (grid && buildable && !occupied.has(p.id)) {
       const ready = p.terrain === 'ready' || frame.foundations.includes(p.id);
-      const [u, v] = w.screen([p.x, p.y, p.z]).map(Math.floor);
-      w.put(u, v, ready ? '+' : '#', ready ? 0xffffff : 0xffdf94);
+      marker(w, p, ready);
     }
   }
 }

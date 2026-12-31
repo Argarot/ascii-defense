@@ -1,3 +1,5 @@
+import { impact } from './impact';
+
 const { sin, cos, PI, min, hypot } = Math;
 const offset = ([x, y, z], angle, r, h) => [x + cos(angle) * r, y + sin(angle) * r, z + h];
 const ice = [0xdcffff, 0x8eeafb, 0x55bfcf, 0x4989a3];
@@ -55,6 +57,7 @@ function frost(fx, event) {
     const [x, y] = hits[i].to;
     const seed = id * 137 + i * 23;
     const t = age - 0.035 * random(seed + 8);
+    impact(fx, hits[i], t, seed);
     if (t < 0) continue;
     const duration = (branch === 'deep' ? 0.44 : 0.35) + 0.09 * random(seed);
     const u = t / duration;
@@ -177,11 +180,12 @@ function tesla(fx, { hits, from, age, id, branch }) {
     const t = age - 0.044 * i;
     const seed = id * 89 + i * 19;
     channel(fx, i ? start : from, to, seed, t, i, branch === 'surge' && !i);
+    impact(fx, hits[i], t - 0.04, seed);
     const u = (t - 0.04) / 0.24;
     if (u < 0 || u >= 1) continue;
     const flare = hit === 'shield' || hit === 'break' ? 0x91e2ff : 0xf6d6ff;
     if (u < 0.29) mark(to, '*', 0xfff8ef, 0xc381ff);
-    for (let j = 0; j < (hit === 'break' ? 6 : 3); j++) {
+    for (let j = 0; j < 3; j++) {
       const a = (random(seed + j + 10) + j) * 2.08;
       const pos = offset(to, a, (0.38 + 0.18 * random(seed + j + 14)) * u, 0.46 * sin(PI * u));
       if (fx.d === 6 && u < 0.565) {
