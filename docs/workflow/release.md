@@ -1,8 +1,10 @@
 # Release and recovery
 
 Stop at the agreed destination. A review grants no publication authority.
-One approval covers the agreed delivery stages. Making a trial the default
-still requires explicit approval after playtesting.
+One approval covers the agreed delivery stages. [D138](../ROADMAP.md#decisions)
+authorises the [Workshop](../lab/workshop.md) as a reversible playtest at the
+Pages root. Adopting a trial permanently requires Daniil's explicit approval
+after playtesting.
 
 1. **Prepare.** Check repository, remote, base and branch before committing.
    Use a focused branch. Never commit or push directly to main. Inspect

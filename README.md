@@ -1,53 +1,69 @@
 # ASCII Defence
 
-[**Play on GitHub Pages**](https://argarot.github.io/ascii-defense/) · [Try island 1](https://argarot.github.io/ascii-defense/?seed=1) · [Controls and playtest guide](docs/design/build-one.md)
+[**Play current build**](https://argarot.github.io/ascii-defense/) · [Workshop findings and replays](docs/lab/workshop.md) · [Play The Crossing](https://argarot.github.io/ascii-defense/?classic=1)
 
-A browser tower defense game on a procedurally generated island. Defend
-the Core on the east edge against eight waves from two entrances.
+Two roads cross an ASCII island. Keep the raiders away from the Core on
+the east edge. The **Forge Workshop** lets you try a weapon combination
+immediately, then see what you can build from the parts you actually find.
 
-[Product requirements](docs/PRD.md) · [Roadmap to release](docs/ROADMAP.md) · [Weapons and costs](docs/PRD.md#towers-specialisation-and-experience)
+## Try the Workshop
 
-Every island is generated cell by cell. **Shuffle** draws a new coastline.
-**Retry** keeps the same roads and enemy formations. Try
-[Convoy](https://argarot.github.io/ascii-defense/?seed=1) for armoured columns,
-[Swarm](https://argarot.github.io/ascii-defense/?seed=4) for Carriers or
-[Raid](https://argarot.github.io/ascii-defense/?seed=2) for sprinting attackers.
-The first wave is shared. Select either road to see the differences from wave two.
+1. Press **Test build**. Watch the Foldgates move raiders across the
+   island. A returning raider cuts through enemies between the gates.
+   Check the result against the same towers with their parts removed.
+2. Choose **Rewind wave** and change a fitting. Try **All 20 builds**
+   to see another pair on the same island. **Load demo island** takes
+   you to a field selected to show the interaction.
+3. Select a numbered site to preview a tower and its range. **Confirm
+   build** spends Scrap. Use the arrow keys on the island to cycle sites.
+   **Escape** cancels. **Share** copies a link to your decisions so far.
+   A fight in progress reopens just before its launch.
 
-## Try the experimental rosters
+## Start a Discovery run
 
-[Play four six-wave prototypes](https://argarot.github.io/ascii-defense/rosters/).
-Grow a defence from fallen enemies, route charges across two roads,
-throw raiders back into the convoy or turn a folded road into a printing
-press. Choose a starter, then earn a new draft after each surviving wave.
-Try another draw on the same island or paste a run code from
-[the experiment report](docs/lab/rosters.md). The
-[playtest guide](studies/rosters/README.md) includes offline play and tests.
+Choose **Discovery run** to start with 100 Scrap and a 15 HP Core.
+Build two towers or bank the second purchase. Towers cost 50 Scrap,
+sell for 35, and each of the first five surviving waves pays 40.
+Choose a discovery or skip it. Select a compatible tower and fit up to
+three parts. All later copies can use those designs until the run ends.
 
-## First battle
+Use **Change** beside Forge rules to try Direct fit, Assembly, Salvage,
+Evolution, Shared plans or Switchboard. Changing rules starts a fresh attempt.
+The menu also lets you switch generations, retry the same setup or
+generate a new island. The workshop is a playtest. Its ten new weapons,
+forty components, sixteen enemy behaviours and six ground effects are
+still under evaluation.
 
-1. Follow the A and B flags to the blue Core. Choose a green cell and
-   a tower in either order. Check its preview, cell and cost, then tap
-   **Confirm build** or press **Enter**. Pick another site to move the
-   preview or press **Esc** to cancel. Rough ground needs a foundation.
-   Aim a Mortar, Laser or Pressure Pump before buying. Rotate for free.
-2. Choose how to spend the starting 180 Scrap. Three Gunners can cover
-   different roads. A Cannon and a Gunner leave 15 Scrap for later.
-3. Launch the first wave. Try Cannon against spaced attackers or aim a
-   Pressure Pump into a busy bend. Tap a tower to inspect or sell it.
-   Gunner, Mortar, Tesla and Laser each offer two specialisations.
+[Product requirements](docs/PRD.md) · [Roadmap and decisions](docs/ROADMAP.md) · [Compare all twenty builds](studies/workshop/evidence/pairs-v3.md)
 
-Drag to pan, scroll or pinch to zoom, and press **F** to fit the island.
-**Space** launches or pauses. Pick **Retry same island** to try another
-strategy. Reloading ends the run. This playtest has no saved progression.
+### Try a turning point
 
-Open **Menu → Field manual** for controls. See the [playable release plan](docs/ROADMAP.md#playable-release-plan)
-for upcoming work.
+- [Retort convoy](https://argarot.github.io/ascii-defense/#try/retort) and
+  [Skipper convoy](https://argarot.github.io/ascii-defense/#try/skipper)
+  each pause at an offer before wave three. Spend your 80 Scrap on an
+  existing family or an unfamiliar pair. Reopen the link to try another line.
+- [Switchboard](https://argarot.github.io/ascii-defense/#try/switchboard)
+  opens on the final wave of a recorded run. Watch Extra knot on the Yoke
+  fire a signal to Peel die on a separate Kiln. Each wire needs both
+  parts fitted on different towers.
+- [Lanterns](https://argarot.github.io/ascii-defense/#try/lanterns)
+  tests the downside of wiring a crowded defence. Launch once, rewind,
+  then take **Long throw** off the Escapement at **site 03** and retry
+  the wave. Compare the result with the same parts and wires switched off.
 
-[Compare three visual directions](https://argarot.github.io/ascii-defense/visual-review/)
-using the live glyph renderer. Those examples are separate from the battle.
+## Other playable builds
 
-The previous game, Tile Smith and their documentation are preserved on
+[The Crossing](https://argarot.github.io/ascii-defense/?classic=1) keeps the
+earlier eight-wave battle, six weapons and paid upgrades. Seeded links
+such as [island 1](https://argarot.github.io/ascii-defense/?seed=1) still
+open that battle. See the [controls](docs/design/build-one.md).
+
+[Four earlier roster trials](https://argarot.github.io/ascii-defense/rosters/)
+explore growing a defence from fallen enemies, routing charge, throwing
+raiders and folding roads. See the [experiment report](docs/lab/rosters.md)
+and [guide](studies/rosters/README.md). The
+[art comparisons](https://argarot.github.io/ascii-defense/visual-review/)
+use the live glyph renderer. Tile Smith and the previous game remain on
 [`pre-redesign`](https://github.com/Argarot/ascii-defense/tree/pre-redesign).
 
 ## Working on the game
@@ -79,6 +95,11 @@ with `npm run doctor`. Run `npm run build` then `npm run preview` to try the
 same `/ascii-defense/` path as GitHub Pages. See [local and Cloud setup](docs/development/setup.md),
 [verification](docs/development/testing.md) and [repository settings](docs/development/github.md).
 
+Run `npm run test:workshop` to check combat, offers and replay. After a
+build, `npm run test:workshop:browser` checks the live controls locally
+in Chromium and WebKit. See [the methods](docs/lab/workshop.md) for
+reproducing the design comparisons outside CI.
+
 Run `npm run candidate` to build and verify a local playtest on island 1.
 For phones, tablets and Windows or Mac laptops on the same trusted Wi-Fi,
 follow [preview a candidate](docs/workflow/playtest.md#preview-a-candidate).
@@ -88,5 +109,5 @@ and comparisons across generated islands. Run `npm run test:design` to
 check the [system removal suite](docs/lab/removal.md). Choose an explicit panel and
 check the allowed roster before starting a design comparison.
 
-Licensed Apache-2.0. Font: [spleen](https://github.com/fcambus/spleen)
+Licensed Apache-2.0. Typeface [Spleen](https://github.com/fcambus/spleen)
 (BSD-2-Clause).

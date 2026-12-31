@@ -1,0 +1,23 @@
+// Selected encounters where both parts trigger. These are demonstrations, not an unbiased sample.
+export const demos = {
+  wheel1: { seed: 8003, army: 8105 },
+  wheel2: { seed: 8003, army: 8101 },
+  toss1: { seed: 8002, army: 8101 },
+  toss2: { seed: 8002, army: 8101 },
+  kiln1: { seed: 8003, army: 8105 },
+  kiln2: { seed: 8005, army: 8105 },
+  escapement1: { seed: 8003, army: 8105 },
+  escapement2: { seed: 8003, army: 8102 },
+  morel1: { seed: 8006, army: 8105 },
+  morel2: { seed: 8004, army: 8105 },
+  retort1: { seed: 8008, army: 8107 },
+  retort2: { seed: 8007, army: 8105 },
+  dynamo1: { seed: 8002, army: 8105 },
+  dynamo2: { seed: 8003, army: 8105 },
+  yoke1: { seed: 8007, army: 8105 },
+  yoke2: { seed: 8007, army: 8105 },
+  fold1: { seed: 8002, army: 8105 },
+  fold2: { seed: 8005, army: 8105 },
+  wager1: { seed: 8004, army: 8102 },
+  wager2: { seed: 8001, army: 8105 },
+};

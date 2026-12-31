@@ -1,0 +1,180 @@
+{
+  "version": 4,
+  "mode": "harvest",
+  "count": 96,
+  "base": 20000,
+  "policy": {
+    "starter": "escapement",
+    "placement": "fork",
+    "priority": [
+      "escapement-throw",
+      "escapement-fan",
+      "escapement-pawl",
+      "escapement-echo"
+    ]
+  },
+  "stats": {
+    "read": {
+      "wins": 72,
+      "clean": 49,
+      "hp": 936,
+      "scrap": 28500,
+      "w2": 96,
+      "w4": 96,
+      "activePair": 81,
+      "mixed": 93,
+      "mapsSplit": 11
+    },
+    "plain": {
+      "wins": 12,
+      "clean": 0,
+      "hp": 104,
+      "scrap": 25600,
+      "w2": 96,
+      "w4": 92,
+      "activePair": 0,
+      "mixed": 88,
+      "mapsSplit": 0
+    },
+    "list": {
+      "wins": 62,
+      "clean": 34,
+      "hp": 711,
+      "scrap": 28200,
+      "w2": 96,
+      "w4": 96,
+      "activePair": 39,
+      "mixed": 0,
+      "mapsSplit": 16
+    },
+    "bareList": {
+      "wins": 12,
+      "clean": 12,
+      "hp": 180,
+      "scrap": 26200,
+      "w2": 96,
+      "w4": 96,
+      "activePair": 0,
+      "mixed": 0,
+      "mapsSplit": 0
+    },
+    "random": {
+      "wins": 38,
+      "clean": 16,
+      "hp": 428,
+      "scrap": 27450,
+      "w2": 96,
+      "w4": 95,
+      "activePair": 36,
+      "mixed": 90,
+      "mapsSplit": 13
+    },
+    "first": {
+      "wins": 49,
+      "clean": 16,
+      "hp": 522,
+      "scrap": 27650,
+      "w2": 96,
+      "w4": 96,
+      "activePair": 88,
+      "mixed": 96,
+      "mapsSplit": 11
+    },
+    "early": {
+      "wins": 65,
+      "clean": 35,
+      "hp": 784,
+      "scrap": 28450,
+      "w2": 96,
+      "w4": 96,
+      "activePair": 72,
+      "mixed": 93,
+      "mapsSplit": 13
+    },
+    "late": {
+      "wins": 59,
+      "clean": 27,
+      "hp": 670,
+      "scrap": 27850,
+      "w2": 96,
+      "w4": 96,
+      "activePair": 85,
+      "mixed": 96,
+      "mapsSplit": 15
+    },
+    "manifest": {
+      "wins": 89,
+      "clean": 67,
+      "hp": 1246,
+      "scrap": 28700,
+      "w2": 96,
+      "w4": 96,
+      "activePair": 96,
+      "mixed": 57,
+      "mapsSplit": 6
+    }
+  },
+  "paired": {
+    "plain": {
+      "gained": 60,
+      "lost": 0,
+      "hpUp": 72,
+      "hpDown": 0,
+      "witness": 1
+    },
+    "list": {
+      "gained": 23,
+      "lost": 13,
+      "hpUp": 44,
+      "hpDown": 23,
+      "witness": 1,
+      "counter": 2
+    },
+    "bareList": {
+      "gained": 60,
+      "lost": 0,
+      "hpUp": 60,
+      "hpDown": 1,
+      "witness": 1
+    },
+    "random": {
+      "gained": 35,
+      "lost": 1,
+      "hpUp": 53,
+      "hpDown": 3,
+      "witness": 1,
+      "counter": 5
+    },
+    "first": {
+      "gained": 27,
+      "lost": 4,
+      "hpUp": 54,
+      "hpDown": 9,
+      "witness": 1,
+      "counter": 5
+    },
+    "early": {
+      "gained": 7,
+      "lost": 0,
+      "hpUp": 21,
+      "hpDown": 3,
+      "witness": 3
+    },
+    "late": {
+      "gained": 17,
+      "lost": 4,
+      "hpUp": 38,
+      "hpDown": 10,
+      "witness": 1,
+      "counter": 12
+    },
+    "manifest": {
+      "gained": 2,
+      "lost": 19,
+      "hpUp": 15,
+      "hpDown": 38,
+      "witness": 4,
+      "counter": 2
+    }
+  }
+}

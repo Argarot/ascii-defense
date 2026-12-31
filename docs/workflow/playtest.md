@@ -16,7 +16,10 @@ playable delivery cover the matrix below. No single device sets the design.
 ## Preview a candidate
 
 After [setup](../development/setup.md), choose one command at the repository
-root. Each builds the production site and prints a link to island 1.
+root. Each builds the production site and prints a link to The Crossing
+on island 1. Remove the `seed` parameter and keep `cb` to test the
+[Forge Workshop](../lab/workshop.md) at the same site root. Check both
+paths and the menu link to `?classic=1`.
 
 - **On this machine** run `npm run candidate`. In Cloud use
   `sh tools/cloud.sh npm run candidate`. The link stays on that machine.
@@ -36,7 +39,13 @@ not publish anything. Follow [release](release.md) for public playtests.
 
 ## Automated evidence
 
-Use the [test guide](../development/testing.md). The gate includes
+Use the [test guide](../development/testing.md). After building, run
+`node tools/workshop-browser.mjs` to check the default workshop on laptop,
+phone and tablet layouts in Chromium and WebKit. After deployment repeat
+with `node tools/workshop-browser.mjs https://argarot.github.io/ascii-defense/`.
+In Cloud prefix the commands with `sh tools/cloud.sh`.
+
+For The Crossing the gate includes
 `npm run test:interactions` for pinch, rotation and interruption in
 development Chromium. Run `npm run test:devices`
 (Chromium), then `npm run test:devices:webkit` (WebKit) after the production
@@ -47,6 +56,10 @@ Use real hardware for device claims. Document any missing release evidence.
 
 ## Manual checks
 
+- **Test the Workshop.** Launch a prepared build, rewind the wave, change
+  a part and compare the result. Open a shared link in a fresh profile.
+  In Discovery, cancel a placement, buy a tower, earn and fit a part,
+  then retry. Check the same actions with touch and keyboard.
 - **Complete a decision.** On the same seed inspect a threat, select a
   coastal site, preview and cancel, build, launch, inspect, pause and retry.
   Exercise the changed path in a crowded fight. Verify a rejected purchase

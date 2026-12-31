@@ -1,0 +1,330 @@
+{
+  "n": 64,
+  "plan": {
+    "starter": "escapement",
+    "placement": "fork",
+    "priority": [
+      "escapement-throw",
+      "escapement-fan",
+      "escapement-pawl",
+      "escapement-echo"
+    ]
+  },
+  "stats": {
+    "direct": {
+      "early": {
+        "w2": 64,
+        "won": 53,
+        "clean": 34,
+        "kits": 45,
+        "pulses": 0
+      },
+      "confirmed": {
+        "w2": 64,
+        "won": 50,
+        "clean": 37,
+        "kits": 64,
+        "pulses": 0
+      },
+      "engineer": {
+        "w2": 64,
+        "won": 55,
+        "clean": 42,
+        "kits": 58,
+        "pulses": 0
+      },
+      "plain": {
+        "w2": 64,
+        "won": 13,
+        "clean": 8,
+        "kits": 0,
+        "pulses": 0
+      },
+      "trained": {
+        "w2": 64,
+        "won": 43,
+        "clean": 31,
+        "kits": 34,
+        "pulses": 0
+      },
+      "second": {
+        "gained": 3,
+        "lost": 6,
+        "up": 8,
+        "down": 7
+      },
+      "board": {
+        "gained": 9,
+        "lost": 4,
+        "up": 16,
+        "down": 9
+      }
+    },
+    "assembly": {
+      "early": {
+        "w2": 64,
+        "won": 54,
+        "clean": 35,
+        "kits": 45,
+        "pulses": 0
+      },
+      "confirmed": {
+        "w2": 64,
+        "won": 51,
+        "clean": 38,
+        "kits": 63,
+        "pulses": 0
+      },
+      "engineer": {
+        "w2": 64,
+        "won": 55,
+        "clean": 41,
+        "kits": 58,
+        "pulses": 0
+      },
+      "plain": {
+        "w2": 64,
+        "won": 13,
+        "clean": 8,
+        "kits": 0,
+        "pulses": 0
+      },
+      "second": {
+        "gained": 3,
+        "lost": 6,
+        "up": 8,
+        "down": 7
+      },
+      "board": {
+        "gained": 8,
+        "lost": 4,
+        "up": 17,
+        "down": 10
+      }
+    },
+    "harvest": {
+      "early": {
+        "w2": 64,
+        "won": 52,
+        "clean": 32,
+        "kits": 45,
+        "pulses": 0
+      },
+      "confirmed": {
+        "w2": 64,
+        "won": 49,
+        "clean": 37,
+        "kits": 62,
+        "pulses": 0
+      },
+      "engineer": {
+        "w2": 64,
+        "won": 53,
+        "clean": 44,
+        "kits": 58,
+        "pulses": 0
+      },
+      "plain": {
+        "w2": 64,
+        "won": 13,
+        "clean": 8,
+        "kits": 0,
+        "pulses": 0
+      },
+      "second": {
+        "gained": 2,
+        "lost": 5,
+        "up": 8,
+        "down": 6
+      },
+      "board": {
+        "gained": 7,
+        "lost": 3,
+        "up": 14,
+        "down": 6
+      }
+    },
+    "evolution": {
+      "early": {
+        "w2": 64,
+        "won": 53,
+        "clean": 33,
+        "kits": 45,
+        "pulses": 0
+      },
+      "confirmed": {
+        "w2": 64,
+        "won": 50,
+        "clean": 36,
+        "kits": 64,
+        "pulses": 0
+      },
+      "engineer": {
+        "w2": 64,
+        "won": 55,
+        "clean": 42,
+        "kits": 58,
+        "pulses": 0
+      },
+      "plain": {
+        "w2": 64,
+        "won": 13,
+        "clean": 8,
+        "kits": 0,
+        "pulses": 0
+      },
+      "second": {
+        "gained": 3,
+        "lost": 6,
+        "up": 8,
+        "down": 7
+      },
+      "board": {
+        "gained": 9,
+        "lost": 4,
+        "up": 16,
+        "down": 8
+      }
+    },
+    "relay": {
+      "early": {
+        "w2": 64,
+        "won": 54,
+        "clean": 37,
+        "kits": 45,
+        "pulses": 49,
+        "vsDirect": {
+          "gained": 2,
+          "lost": 1,
+          "up": 11,
+          "down": 5
+        }
+      },
+      "confirmed": {
+        "w2": 64,
+        "won": 56,
+        "clean": 39,
+        "kits": 64,
+        "pulses": 62,
+        "vsDirect": {
+          "gained": 6,
+          "lost": 0,
+          "up": 17,
+          "down": 2
+        }
+      },
+      "engineer": {
+        "w2": 64,
+        "won": 59,
+        "clean": 48,
+        "kits": 58,
+        "pulses": 61,
+        "vsDirect": {
+          "gained": 5,
+          "lost": 1,
+          "up": 15,
+          "down": 3
+        }
+      },
+      "plain": {
+        "w2": 64,
+        "won": 13,
+        "clean": 8,
+        "kits": 0,
+        "pulses": 0
+      },
+      "second": {
+        "gained": 6,
+        "lost": 4,
+        "up": 11,
+        "down": 6
+      },
+      "board": {
+        "gained": 6,
+        "lost": 3,
+        "up": 19,
+        "down": 6
+      }
+    },
+    "shared": {
+      "early": {
+        "w2": 64,
+        "won": 54,
+        "clean": 35,
+        "kits": 45,
+        "pulses": 0
+      },
+      "confirmed": {
+        "w2": 64,
+        "won": 53,
+        "clean": 38,
+        "kits": 64,
+        "pulses": 0
+      },
+      "engineer": {
+        "w2": 64,
+        "won": 60,
+        "clean": 43,
+        "kits": 58,
+        "pulses": 0
+      },
+      "plain": {
+        "w2": 64,
+        "won": 13,
+        "clean": 8,
+        "kits": 0,
+        "pulses": 0
+      },
+      "second": {
+        "gained": 3,
+        "lost": 4,
+        "up": 9,
+        "down": 6
+      },
+      "board": {
+        "gained": 9,
+        "lost": 2,
+        "up": 19,
+        "down": 10
+      }
+    }
+  },
+  "cases": {
+    "early": {
+      "off": {
+        "hp": 0,
+        "pulses": 0,
+        "code": "#forge1.W3sic2VlZCI6NDEwMzAsImFybXkiOjQyMDMwLCJkcmF3Ijo0MzAzMCwibW9kZSI6ImRpcmVjdCIsInN0YXJ0ZXIiOiJlc2NhcGVtZW50IiwiYnVpbGQiOiIiLCJ2ZXJzaW9uIjo1fSxbWyJidXkiLDgsImVzY2FwZW1lbnQiXSxbIndhdmUiXSxbImNob29zZSIsMF0sWyJidXkiLDcsImVzY2FwZW1lbnQiXSxbImZpdCIsOCwiZXNjYXBlbWVudC1wYXdsIl0sWyJmaXQiLDcsImVzY2FwZW1lbnQtcGF3bCJdLFsid2F2ZSJdLFsiY2hvb3NlIiwwXSxbImJ1eSIsMTAsImVzY2FwZW1lbnQiXSxbImZpdCIsOCwiZXNjYXBlbWVudC10aHJvdyJdLFsiZml0Iiw3LCJlc2NhcGVtZW50LXRocm93Il0sWyJmaXQiLDEwLCJlc2NhcGVtZW50LXBhd2wiXSxbImZpdCIsMTAsImVzY2FwZW1lbnQtdGhyb3ciXSxbIndhdmUiXSxbImNob29zZSIsMl0sWyJidXkiLDMsImVzY2FwZW1lbnQiXSxbImZpdCIsOCwiZXNjYXBlbWVudC1mYW4iXSxbImZpdCIsNywiZXNjYXBlbWVudC1mYW4iXSxbImZpdCIsMTAsImVzY2FwZW1lbnQtZmFuIl0sWyJmaXQiLDMsImVzY2FwZW1lbnQtcGF3bCJdLFsiZml0IiwzLCJlc2NhcGVtZW50LXRocm93Il0sWyJmaXQiLDMsImVzY2FwZW1lbnQtZmFuIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLC0xXSxbImJ1eSIsMiwiZXNjYXBlbWVudCJdLFsiZml0IiwyLCJlc2NhcGVtZW50LXBhd2wiXSxbImZpdCIsMiwiZXNjYXBlbWVudC10aHJvdyJdLFsiZml0IiwyLCJlc2NhcGVtZW50LWZhbiJdLFsid2F2ZSJdLFsiY2hvb3NlIiwtMV0sWyJidXkiLDExLCJlc2NhcGVtZW50Il0sWyJmaXQiLDExLCJlc2NhcGVtZW50LXBhd2wiXSxbImZpdCIsMTEsImVzY2FwZW1lbnQtdGhyb3ciXSxbImZpdCIsMTEsImVzY2FwZW1lbnQtZmFuIl0sWyJ3YXZlIl1dXQ"
+      },
+      "on": {
+        "hp": 3,
+        "pulses": 50,
+        "code": "#forge1.W3sic2VlZCI6NDEwMzAsImFybXkiOjQyMDMwLCJkcmF3Ijo0MzAzMCwibW9kZSI6InJlbGF5Iiwic3RhcnRlciI6ImVzY2FwZW1lbnQiLCJidWlsZCI6IiIsInZlcnNpb24iOjV9LFtbImJ1eSIsOCwiZXNjYXBlbWVudCJdLFsid2F2ZSJdLFsiY2hvb3NlIiwwXSxbImJ1eSIsNywiZXNjYXBlbWVudCJdLFsiZml0Iiw4LCJlc2NhcGVtZW50LXBhd2wiXSxbImZpdCIsNywiZXNjYXBlbWVudC1wYXdsIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLDBdLFsiYnV5IiwxMCwiZXNjYXBlbWVudCJdLFsiZml0Iiw4LCJlc2NhcGVtZW50LXRocm93Il0sWyJmaXQiLDcsImVzY2FwZW1lbnQtdGhyb3ciXSxbImZpdCIsMTAsImVzY2FwZW1lbnQtcGF3bCJdLFsiZml0IiwxMCwiZXNjYXBlbWVudC10aHJvdyJdLFsid2F2ZSJdLFsiY2hvb3NlIiwyXSxbImJ1eSIsMywiZXNjYXBlbWVudCJdLFsiZml0Iiw4LCJlc2NhcGVtZW50LWZhbiJdLFsiZml0Iiw3LCJlc2NhcGVtZW50LWZhbiJdLFsiZml0IiwxMCwiZXNjYXBlbWVudC1mYW4iXSxbImZpdCIsMywiZXNjYXBlbWVudC1wYXdsIl0sWyJmaXQiLDMsImVzY2FwZW1lbnQtdGhyb3ciXSxbImZpdCIsMywiZXNjYXBlbWVudC1mYW4iXSxbIndhdmUiXSxbImNob29zZSIsLTFdLFsiYnV5IiwyLCJlc2NhcGVtZW50Il0sWyJmaXQiLDIsImVzY2FwZW1lbnQtcGF3bCJdLFsiZml0IiwyLCJlc2NhcGVtZW50LXRocm93Il0sWyJmaXQiLDIsImVzY2FwZW1lbnQtZmFuIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLC0xXSxbImJ1eSIsMTEsImVzY2FwZW1lbnQiXSxbImZpdCIsMTEsImVzY2FwZW1lbnQtcGF3bCJdLFsiZml0IiwxMSwiZXNjYXBlbWVudC10aHJvdyJdLFsiZml0IiwxMSwiZXNjYXBlbWVudC1mYW4iXSxbIndhdmUiXV1d"
+      }
+    },
+    "confirmed": {
+      "off": {
+        "hp": 0,
+        "pulses": 0,
+        "code": "#forge1.W3sic2VlZCI6NDEwMTQsImFybXkiOjQyMDE0LCJkcmF3Ijo0MzAxNCwibW9kZSI6ImRpcmVjdCIsInN0YXJ0ZXIiOiJlc2NhcGVtZW50IiwiYnVpbGQiOiIiLCJ2ZXJzaW9uIjo1fSxbWyJidXkiLDgsImVzY2FwZW1lbnQiXSxbIndhdmUiXSxbImNob29zZSIsMl0sWyJidXkiLDUsImVzY2FwZW1lbnQiXSxbImZpdCIsOCwiZXNjYXBlbWVudC1lY2hvIl0sWyJmaXQiLDUsImVzY2FwZW1lbnQtZWNobyJdLFsid2F2ZSJdLFsiY2hvb3NlIiwtMV0sWyJidXkiLDksIm1vcmVsIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLDJdLFsiYnV5IiwxMCwibW9yZWwiXSxbImZpdCIsOSwibW9yZWwtZm9yayJdLFsiZml0IiwxMCwibW9yZWwtZm9yayJdLFsid2F2ZSJdLFsiY2hvb3NlIiwxXSxbImJ1eSIsMTEsIm1vcmVsIl0sWyJmaXQiLDksIm1vcmVsLXJvb3QiXSxbImZpdCIsMTAsIm1vcmVsLXJvb3QiXSxbImZpdCIsMTEsIm1vcmVsLWZvcmsiXSxbImZpdCIsMTEsIm1vcmVsLXJvb3QiXSxbIndhdmUiXSxbImNob29zZSIsMV0sWyJidXkiLDYsIm1vcmVsIl0sWyJmaXQiLDksIm1vcmVsLXR3aW5lIl0sWyJmaXQiLDEwLCJtb3JlbC10d2luZSJdLFsiZml0IiwxMSwibW9yZWwtdHdpbmUiXSxbImZpdCIsNiwibW9yZWwtZm9yayJdLFsiZml0Iiw2LCJtb3JlbC1yb290Il0sWyJmaXQiLDYsIm1vcmVsLXR3aW5lIl0sWyJ3YXZlIl1dXQ"
+      },
+      "on": {
+        "hp": 7,
+        "pulses": 52,
+        "code": "#forge1.W3sic2VlZCI6NDEwMTQsImFybXkiOjQyMDE0LCJkcmF3Ijo0MzAxNCwibW9kZSI6InJlbGF5Iiwic3RhcnRlciI6ImVzY2FwZW1lbnQiLCJidWlsZCI6IiIsInZlcnNpb24iOjV9LFtbImJ1eSIsOCwiZXNjYXBlbWVudCJdLFsid2F2ZSJdLFsiY2hvb3NlIiwyXSxbImJ1eSIsNSwiZXNjYXBlbWVudCJdLFsiZml0Iiw4LCJlc2NhcGVtZW50LWVjaG8iXSxbImZpdCIsNSwiZXNjYXBlbWVudC1lY2hvIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLC0xXSxbImJ1eSIsOSwibW9yZWwiXSxbIndhdmUiXSxbImNob29zZSIsMl0sWyJidXkiLDEwLCJtb3JlbCJdLFsiZml0Iiw5LCJtb3JlbC1mb3JrIl0sWyJmaXQiLDEwLCJtb3JlbC1mb3JrIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLDFdLFsiYnV5IiwxMSwibW9yZWwiXSxbImZpdCIsOSwibW9yZWwtcm9vdCJdLFsiZml0IiwxMCwibW9yZWwtcm9vdCJdLFsiZml0IiwxMSwibW9yZWwtZm9yayJdLFsiZml0IiwxMSwibW9yZWwtcm9vdCJdLFsid2F2ZSJdLFsiY2hvb3NlIiwxXSxbImJ1eSIsNiwibW9yZWwiXSxbImZpdCIsOSwibW9yZWwtdHdpbmUiXSxbImZpdCIsMTAsIm1vcmVsLXR3aW5lIl0sWyJmaXQiLDExLCJtb3JlbC10d2luZSJdLFsiZml0Iiw2LCJtb3JlbC1mb3JrIl0sWyJmaXQiLDYsIm1vcmVsLXJvb3QiXSxbImZpdCIsNiwibW9yZWwtdHdpbmUiXSxbIndhdmUiXV1d"
+      }
+    },
+    "engineer": {
+      "off": {
+        "hp": 0,
+        "pulses": 0,
+        "code": "#forge1.W3sic2VlZCI6NDEwMDMsImFybXkiOjQyMDAzLCJkcmF3Ijo0MzAwMywibW9kZSI6ImRpcmVjdCIsInN0YXJ0ZXIiOiJlc2NhcGVtZW50IiwiYnVpbGQiOiIiLCJ2ZXJzaW9uIjo1fSxbWyJidXkiLDcsImVzY2FwZW1lbnQiXSxbIndhdmUiXSxbImNob29zZSIsMF0sWyJidXkiLDQsImVzY2FwZW1lbnQiXSxbImZpdCIsNCwiZXNjYXBlbWVudC1mYW4iXSxbImZpdCIsNywiZXNjYXBlbWVudC1mYW4iXSxbIndhdmUiXSxbImNob29zZSIsMl0sWyJidXkiLDMsIndoZWVsIl0sWyJmaXQiLDMsIndoZWVsLXJldHVybiJdLFsid2F2ZSJdLFsiY2hvb3NlIiwwXSxbImJ1eSIsMCwieW9rZSJdLFsiZml0IiwwLCJ5b2tlLWZvcmsiXSxbIndhdmUiXSxbImNob29zZSIsLTFdLFsiYnV5Iiw2LCJ5b2tlIl0sWyJmaXQiLDYsInlva2UtZm9yayJdLFsid2F2ZSJdLFsiY2hvb3NlIiwtMV0sWyJidXkiLDgsInlva2UiXSxbImZpdCIsOCwieW9rZS1mb3JrIl0sWyJ3YXZlIl1dXQ"
+      },
+      "on": {
+        "hp": 1,
+        "pulses": 3,
+        "code": "#forge1.W3sic2VlZCI6NDEwMDMsImFybXkiOjQyMDAzLCJkcmF3Ijo0MzAwMywibW9kZSI6InJlbGF5Iiwic3RhcnRlciI6ImVzY2FwZW1lbnQiLCJidWlsZCI6IiIsInZlcnNpb24iOjV9LFtbImJ1eSIsNywiZXNjYXBlbWVudCJdLFsid2F2ZSJdLFsiY2hvb3NlIiwwXSxbImJ1eSIsNCwiZXNjYXBlbWVudCJdLFsiZml0Iiw0LCJlc2NhcGVtZW50LWZhbiJdLFsiZml0Iiw3LCJlc2NhcGVtZW50LWZhbiJdLFsid2F2ZSJdLFsiY2hvb3NlIiwyXSxbImJ1eSIsMywid2hlZWwiXSxbImZpdCIsMywid2hlZWwtcmV0dXJuIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLDBdLFsiYnV5IiwwLCJ5b2tlIl0sWyJmaXQiLDAsInlva2UtZm9yayJdLFsid2F2ZSJdLFsiY2hvb3NlIiwtMV0sWyJidXkiLDYsInlva2UiXSxbImZpdCIsNiwieW9rZS1mb3JrIl0sWyJ3YXZlIl0sWyJjaG9vc2UiLC0xXSxbImJ1eSIsOCwieW9rZSJdLFsiZml0Iiw4LCJ5b2tlLWZvcmsiXSxbIndhdmUiXV1d"
+      }
+    }
+  }
+}
