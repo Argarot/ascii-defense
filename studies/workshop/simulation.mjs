@@ -4,20 +4,22 @@ import { family } from './catalog.mjs';
 import { point, applyTerrain } from './islands.mjs';
 import { foes, formation, health, onTick, onDeath, onHit } from './enemies.mjs';
 
+const pressure = [1, 1.2, 1.6, 2.05, 2.55, 3.1];
 const kinds = new Map(foes.map(f => [f.id, f]));
 const squared = (a, b) => (a.x-b.x)**2 + (a.y-b.y)**2;
 const dist = (a, b) => Math.sqrt(squared(a, b));
 const first = (a, b) => b.p - a.p || a.id - b.id;
 const alive = e => e.hp > 0 && !e.leaked;
 
-export function createBattle({ map, army, wave, towers, hp = 15, visual = true, version = 1 }) {
-  const positions = towers.map((tower, id) => ({
+export function createBattle({ map, army, wave, towers, hp = 15, visual = true, config, version = config?.version ?? 1 }) {
+  const threatVersion = config?.build ? 1 : version;
+  const positions = [...towers].sort((a, b) => a.site - b.site).map((tower, id) => ({
     ...tower, ...map.sites[tower.site], id, ready: 0, memory: {},
   }));
   return {
-    map, army, wave, towers: positions, hp, visual, version, tick: 0, done: false,
+    map, army, wave, threatVersion, towers: positions, hp, visual, version, tick: 0, done: false,
     enemies: [], events: [], kills: 0, leaks: 0, stats: {}, defeated: {},
-    queue: formation(army, wave), cursor: 0, later: new Map(),
+    queue: formation(army, wave, threatVersion), cursor: 0, later: new Map(),
   };
 }
 
@@ -68,7 +70,7 @@ export function step(b) {
   b.events.length = 0;
   while (b.cursor < b.queue.length && b.queue[b.cursor].at <= b.tick) {
     const { lane, kind } = b.queue[b.cursor++];
-    const maxHp = health(kind, b.wave);
+    const maxHp = Math.round(health(kind, b.wave) * (b.threatVersion >= 2 ? pressure[b.wave - 1] : 1));
     const e = { id: b.cursor, kind, hp: maxHp, maxHp, speed: kinds.get(kind).speed,
       slowUntil: 0, tags: {}, leaked: false };
     move(b, e, lane, 0);

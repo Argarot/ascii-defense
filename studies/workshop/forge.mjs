@@ -3,7 +3,7 @@
 import { families, parts, family, part, builds } from './catalog.mjs';
 import { island } from './islands.mjs';
 import { foes } from './enemies.mjs';
-import { shuffle } from './rng.mjs';
+import { rng, shuffle } from './rng.mjs';
 
 export const PRICE = 50;
 export const REFUND = 35;
@@ -18,6 +18,7 @@ export const modes = [
 ];
 
 export function ruleText(version) {
+  if (version >= 3) return 'One part per family is missing. Incoming pairs replace regular local offers once.';
   return version >= 2
     ? 'One part per family is missing this run. Picks 2 and 4 favour new towers.'
     : 'All parts are in the draw. Offers favour your towers.';
@@ -76,10 +77,10 @@ const sources = {
   leech: 'wager', cell: 'dynamo', anvil: 'kiln', winch: 'toss',
 };
 
-function salvage(s, pool, prefer, defeated, active, limit) {
+function salvage(s, pool, prefer, defeated, active, limit, cargo) {
   const wrecks = shuffle(foes.filter(f => defeated[f.id] > 0), s.draw, 'salvage/' + s.wave);
-  if (!wrecks.length) return [];
-  const cards = [];
+  const cards = cargo ? [cargo.card] : [];
+  if (!wrecks.length) return cards;
   let local = 0;
   for (const f of wrecks) {
     const host = sources[f.id];
@@ -92,9 +93,9 @@ function salvage(s, pool, prefer, defeated, active, limit) {
       description: 'Recovered from ' + defeated[f.id] + ' × ' + f.name + '.',
       parts: [p.id],
     });
-    if (cards.length === 3) break;
+    if (cards.length === (cargo ? 4 : 3)) break;
   }
-  const recut = prefer.find(p => (!active.has(p.family) || local < limit) &&
+  const recut = prefer.find(p => (!active.has(p.family) || (!cargo?.divert && local < limit)) &&
     !cards.some(c => c.parts.includes(p.id)));
   if (recut) cards.push({
     name: 'Recut · ' + family(recut.family).name,
@@ -145,6 +146,27 @@ function evolve(s, stats, available) {
   return cards;
 }
 
+// The first boat diverts routine supplies. A second can bring a windfall
+// without closing the local market. Both dates are fixed before any purchases.
+function shipment(s, active, available) {
+  if ((s.config?.version ?? 1) < 3 || s.config?.build || s.wave < 3) return;
+  const [first, last] = shuffle([3, 4, 5, 6], s.draw, 'shipping-dates').slice(0, 2).sort();
+  const divert = s.wave === first;
+  if (!divert && (s.wave !== last || rng(s.draw, 'second-ship')() >= 0.5)) return;
+  const pair = shuffle(builds, s.draw, 'cargo/' + s.wave)
+    .find(b => !active.has(b.family) && b.parts.every(id => available.has(id)));
+  if (!pair) return;
+  const cost = 'Build ' + family(pair.family).name + ' for ' + PRICE + ' Scrap to fit both free parts.';
+  return {
+    divert,
+    card: {
+      name: 'Cargo · ' + pair.name,
+      description: cost + (divert ? ' Replaces regular local offers.' : ''),
+      parts: [...pair.parts],
+    },
+  };
+}
+
 function drawCards(s, battle) {
   const active = new Set(s.towers.map(t => t.family));
   if (!active.size) active.add(s.starter);
@@ -152,12 +174,13 @@ function drawCards(s, battle) {
   const pool = shuffle(parts.filter(p => !s.known.includes(p.id)), s.draw, 'parts/' + s.wave)
     .filter(p => !missing.has(p.id));
   const inDraw = new Set(pool.map(p => p.id));
+  const cargo = shipment(s, active, inDraw);
   const local = pool.filter(p => active.has(p.family));
-  const other = pool.filter(p => !active.has(p.family));
+  const other = pool.filter(p => !active.has(p.family) && !cargo?.card.parts.includes(p.id));
   // Drafts happen before waves 2–6. Count a shared blueprint as one offer.
   const limit = missing.size ? (s.wave % 2 ? 1 : 2) : Infinity;
   if (s.mode === 'harvest') {
-    return salvage(s, pool, [...local, ...other], battle.defeated ?? {}, active, limit);
+    return salvage(s, pool, [...local, ...other], battle.defeated ?? {}, active, limit, cargo);
   }
 
   const choices = s.mode === 'evolution' ? evolve(s, battle.stats ?? {}, inDraw).slice(0, limit) : [];
@@ -168,8 +191,10 @@ function drawCards(s, battle) {
   // Leave one opening for a change of plan even if the board has several hosts.
   // Never make someone choose between a part and the same part plus a bonus.
   const available = local.filter(p => !choices.some(c => !c.delayed && c.parts.includes(p.id)));
-  const slots = Math.max(0, Math.min(limit, 2) - choices.length);
-  const singles = [...available.slice(0, slots), ...other, ...available.slice(slots, limit)];
+  const localLimit = cargo?.divert ? 0 : limit;
+  const slots = Math.max(0, Math.min(localLimit, 2) - choices.length);
+  if (cargo) choices.push(cargo.card);
+  const singles = [...available.slice(0, slots), ...other, ...available.slice(slots, localLimit)];
   for (const p of singles.slice(0, Math.max(0, 3 - choices.length))) {
     choices.push({
       name: family(p.family).name,

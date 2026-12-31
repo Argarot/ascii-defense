@@ -34,6 +34,16 @@ export const foes = [
 const byId = new Map(foes.map(f => [f.id, f]));
 const live = e => e.hp > 0 && !e.leaked;
 
+export function foeDescription(id, version = 1, wave = 6) {
+  if (id === 'lantern' && version >= 3 && wave >= 3) {
+    return 'Hit it before tile 14 or it gains armour and shields twice as far on the other road.';
+  }
+  if (id === 'lantern' && version >= 2 && wave >= 3) {
+    return 'Shields the opposite rank from bursts. Push one side back to break the link.';
+  }
+  return byId.get(id).description;
+}
+
 const armies = [
   // [name, pair, later escorts, size of one marching group on each road]
   ['Ink runners', ['spool', 'dye'], ['shuttle', 'nacre'], 3],
@@ -57,7 +67,7 @@ export function health(kind, wave) {
   return Math.round(byId.get(kind).hp * scaling[wave - 1]);
 }
 
-export function formation(army, wave) {
+export function formation(army, wave, version = 1) {
   const index = (army >>> 0) % armies.length;
   const [, pair, escort, pack] = armies[index];
   const count = counts[wave - 1];
@@ -89,8 +99,41 @@ export function formation(army, wave) {
     const kind = bringEscort ? escort[wave === 3 ? 0 : Math.floor(i / 3) % 2] : pair[role];
     orders.push({ at, lane, kind });
   }
-  return orders;
+  return version >= 2 && wave >= 3 ? pincer(orders, wave, firstRoad) : orders;
 }
+
+// The feint draws fire on one bank. Faster engines then set out late to meet
+// their Lantern at tile 18, near the last bends. Pushing just one side or
+// knocking out the Lantern upstream opens a gap in the screen.
+function pincer(orders, wave, firstRoad) {
+  const groups = [2, 3, 3, 4][wave - 3];
+  const interval = [124, 72, 62, 62][wave - 3];
+  const result = [];
+  // Times are relative to the Lantern passing tile 18. One rank leads as
+  // bait, then a screened column and an increasingly spread-out tail follow.
+  const offsets = [-34, -11, 0, 11, 0, 23, 31, 44, 53, 65];
+  for (let group = 0; group < groups; group++) {
+    const a = Math.floor(orders.length * group / groups);
+    const b = Math.floor(orders.length * (group + 1) / groups);
+    const bank = (firstRoad + group) % 2;
+    for (let seat = 0; seat < b - a; seat++) {
+      const kind = seat === 4 ? 'lantern' : orders[a + seat].kind;
+      const side = [0, 4, 5, 7, 9].includes(seat) ? 1 - bank : bank;
+      const lane = kind === 'shuttle' ? 1 - side : side;
+      const at = group * interval + offsets[seat] - Math.round(18 / byId.get(kind).speed);
+      result.push({ at, lane, kind });
+    }
+  }
+  result.sort((a, b) => a.at - b.at);
+  const start = result[0].at;
+  for (const order of result) order.at -= start;
+  return result;
+}
+
+const screened = (c, generation = 2) => (c.b.threatVersion ?? c.b.version) >= generation && c.b.wave >= 3;
+const across = (lamp, ally) => lamp.lane !== ally.lane &&
+  Math.abs(lamp.p - ally.p) <= (lamp.tags.charged ? 2.8 : 1.4);
+const chargeColor = '#fff386';
 
 function cue(c, type, e, to = e) {
   const { glyph, color } = byId.get(e.kind);
@@ -160,6 +203,19 @@ export function onTick(c, e) {
       }
       break;
     }
+    case 'lantern':
+      if (screened(c, 3) && e.p >= 14 && !tags.primed) {
+        tags.primed = true;
+        if (e.hp === e.maxHp) {
+          tags.charged = Math.ceil(e.maxHp / 2);
+          c.fx('ring', e, e, '+', chargeColor);
+        }
+      }
+      if (screened(c) && c.b.visual && c.tick % 20 === 0) {
+        const partner = c.enemies.find(x => live(x) && across(e, x));
+        if (partner) cue(c, 'link', e, partner);
+      }
+      break;
     case 'anvil':
       if (tags.lastP >= e.p + .5) {
         tags.spent = true;
@@ -202,11 +258,28 @@ export function onHit(c, e, damage) {
       }
       break;
   }
-  const guard = c.enemies.find(x => live(x) && x.kind === 'lantern' && x.lane !== e.lane &&
-    Math.abs(x.p - e.p) <= 1.4);
+  let guard;
+  for (const other of c.enemies) {
+    if (other.kind !== 'lantern' || !live(other) || !across(other, e)) continue;
+    guard = other;
+    if (other.tags.charged) break;
+  }
   if (guard) {
     damage = Math.ceil(damage * 2 / 3);
+    if (screened(c)) {
+      const rapid = tags.guardedUntil > c.tick;
+      const limit = Math.ceil(e.maxHp / (rapid ? 10 : 2));
+      damage = Math.min(damage, guard.tags.charged ? Math.ceil(limit / 2) : limit);
+      tags.guardedUntil = c.tick + 6;
+      if (rapid) c.fx('ring', e, e, ']', byId.get('lantern').color);
+    }
     cue(c, 'link', guard, e);
+  }
+  if (e.kind === 'lantern' && tags.charged) {
+    const absorbed = Math.min(tags.charged, damage);
+    tags.charged -= absorbed;
+    damage -= absorbed;
+    c.fx(tags.charged ? 'ring' : 'burst', e, e, ']', chargeColor);
   }
   return damage;
 }

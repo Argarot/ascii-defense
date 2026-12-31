@@ -4,7 +4,7 @@ import { initial, buy, sell, fit, choose, advance } from './forge.mjs';
 import { createBattle, finish } from './simulation.mjs';
 import { island } from './islands.mjs';
 
-export const LATEST = 1;
+export const LATEST = 3;
 const prefix = '#forge1.';
 const invalid = () => { throw new Error('Invalid workshop replay'); };
 const validSeed = n => Number.isInteger(n) && n > 0 && n <= 999999;
@@ -19,9 +19,13 @@ function showcase(s, build) {
   });
   const [first] = scores.sort((a,b) => b.score-a.score);
   const second = scores.slice(1).find(t => Math.hypot(first.x-t.x, first.y-t.y) <= 6) ?? scores[1];
+  const partner = s.config.version >= 2 && build.family === 'dynamo' ? 'wheel' : build.family;
   return {
     ...s, known: parts.map(p => p.id), wave: 5, scrap: 300,
-    towers: [first, second].map(({site}) => ({site, family: build.family, parts: [...build.parts]})),
+    towers: [
+      { site: first.site, family: build.family, parts: [...build.parts] },
+      { site: second.site, family: partner, parts: partner === build.family ? [...build.parts] : [] },
+    ],
   };
 }
 
@@ -42,8 +46,8 @@ function apply(s, action, battle) {
     case 'sell': return sell(s, site);
     case 'fit': return fit(s, site, id);
     case 'choose': return choose(s, site);
-    case 'clear': return s.config.build ? { ...s, towers: s.towers.map(t => ({...t, parts: []})) } : s;
-    case 'reset': return s.config.build ? { ...s, towers: [], scrap: 400 } : s;
+    case 'clear': return s.config.build && s.towers.some(t => t.parts.length) ? { ...s, towers: s.towers.map(t => ({...t, parts: []})) } : s;
+    case 'reset': return s.config.build && (s.towers.length || s.scrap !== 400) ? { ...s, towers: [], scrap: 400 } : s;
     case 'wave': {
       if (s.draft) return s;
       const b = battle ?? finish(createBattle({ ...s, map: island(s.seed), visual: false, version: s.config.version }));

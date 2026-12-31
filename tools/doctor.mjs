@@ -59,7 +59,7 @@ async function checkVite() {
       optimizeDeps: { noDiscovery: true, include: [] } });
     await server.listen();
     const response = await fetch(server.resolvedUrls.local[0], { signal: AbortSignal.timeout(5000) });
-    report(response.ok && (await response.text()).includes('/src/crossing/main.ts'), 'Vite serves The Crossing');
+    report(response.ok && (await response.text()).includes('/src/entry.mjs'), 'Vite serves the workshop entry');
   } finally {
     await server?.close();
     rmSync(cacheDir, { recursive: true, force: true });

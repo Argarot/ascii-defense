@@ -138,7 +138,7 @@ function compare(gun, offset, seed, army, sites) {
 }
 
 test('v1 long throws make the skid plate pay for the extra reach', () => {
-  assert.deepEqual(compare(toss, 0, 7005, 6, [8, 6]), [3, 3, 3, 15]);
+  assert.deepEqual(compare(toss, 0, 7005, 6, [8, 6]), [3, 4, 3, 15]);
 });
 
 test('v1 slowing a crowd can help a fuse or leave the next shot worse off', () => {

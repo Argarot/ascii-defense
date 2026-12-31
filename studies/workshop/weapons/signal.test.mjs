@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { families } from './signal.mjs';
+import { island } from '../islands.mjs';
+import { createBattle, finish } from '../simulation.mjs';
 
 const [dynamo, yoke] = families;
 
-function range(weapon, parts) {
-  const t = { x: 0, y: 0, site: 0, memory: {} };
+function range(weapon, parts, version = 1) {
+  const t = { family: weapon.id, x: 0, y: 0, site: 0, memory: {} };
   const effects = [], delayed = [], marks = [];
   const c = {
-    tick: 0, towers: [t], enemies: [],
+    b: { version }, tick: 0, towers: [t], enemies: [],
     has: id => parts.some(i => weapon.parts[i].id === id),
     fx: type => effects.push(type),
     mark: id => marks.push(id),
@@ -132,6 +134,41 @@ test('Bloodhound and Old debts can use an injured enemy beyond normal range', ()
   assert.deepEqual(paired([2, 3]), [51, 80, 46]);
 });
 
+test('Third-generation Old debts collects pre-hit partner wounds and shares later damage both ways', () => {
+  function linked(version) {
+    const { c, shoot, enemy, settle } = range(yoke, [3], version);
+    const a = enemy(1, 0, 77), b = enemy(3, 1, 74);
+    shoot(a);
+    c.hit(a, 2);
+    c.hit(b, 4);
+    settle();
+    return [a.hp, b.hp];
+  }
+  // The partner used to take 3 old + 11 opening + 2 new. Only the 2 new now cross back.
+  assert.deepEqual(linked(2), [54, 54]);
+  assert.deepEqual(linked(3), [54, 68]);
+});
+
+test('Old debts needs an injured partner. Bloodhound can supply one from outside the crossing', () => {
+  function linked(parts) {
+    const { shoot, enemy, settle, marks } = range(yoke, parts, 3);
+    const a = enemy(1, 0, 60), b = enemy(3, 1), injured = enemy(8, 1, 65);
+    shoot(a);
+    settle();
+    return [a.hp, b.hp, injured.hp, marks];
+  }
+  assert.deepEqual(linked([3]), [49, 80, 65, []]);
+  assert.deepEqual(linked([2, 3]), [34, 80, 65, ['yoke-scent', 'yoke-ledger']]);
+});
+
+test('Extra knot cannot spread old wounds from one partner to another', () => {
+  const { shoot, enemy, settle } = range(yoke, [0, 3], 3);
+  const a = enemy(1, 0), b = enemy(2, 1, 70), rear = enemy(4, 0, 71);
+  shoot(a);
+  settle();
+  assert.deepEqual([a.hp, b.hp, rear.hp], [51, 70, 71]);
+});
+
 test('A leaked foe leaves the link without passing on wounds or triggering Recoil cord', () => {
   const { shoot, enemy, settle, c, marks } = range(yoke, [1, 3]);
   const a = enemy(1, 0), b = enemy(2, 1, 60);
@@ -141,4 +178,71 @@ test('A leaked foe leaves the link without passing on wounds or triggering Recoi
   settle();
   assert.deepEqual([a.hp, a.p, b.hp], [69, 11, 60]);
   assert.deepEqual(marks, []);
+});
+
+test('Two identical Dynamos stop feeding extra charge in generation two', () => {
+  function start(version, family) {
+    const { c, shoot, enemy, marks } = range(dynamo, [0, 1], version);
+    const a = enemy(1, 0);
+    c.towers.push({ site: 1, family, x: 3, y: 0, ready: 32 });
+    shoot(a);
+    c.tick = 12;
+    shoot(a);
+    return [a.hp, c.towers[1].ready, marks.length];
+  }
+  assert.deepEqual(start(1, 'dynamo'), [60, 24, 3]);
+  assert.deepEqual(start(2, 'dynamo'), [68, 32, 0]);
+  assert.deepEqual(start(2, 'yoke'), [60, 24, 3]);
+});
+
+test('Generation two routes relay to a fresh target and never hits the overlap twice', () => {
+  function volley(version) {
+    const { c, t, shoot, enemy } = range(dynamo, [2], version);
+    const a = enemy(1, 0), b = enemy(2, 0), d = enemy(3, 0);
+    t.memory.charge = 2;
+    c.towers.push({ site: 1, family: 'yoke', x: 2, y: 0 });
+    shoot(a);
+    return [a.hp, b.hp, d.hp];
+  }
+  assert.deepEqual(volley(1), [58, 64, 80]);
+  assert.deepEqual(volley(2), [66, 72, 72]);
+});
+
+test('Yoke counterexample on two Wellsprings. Both parts together disrupt lane switching', () => {
+  const map = island(2);
+  const compare = parts => {
+    const towers = [
+      { family: 'yoke', site: 8, parts: parts.map(index => yoke.parts[index].id) },
+      { family: 'yoke', site: 11, parts: [] },
+    ];
+    const b = finish(createBattle({ map, army: 5, wave: 5, towers, version: 1, visual: false }));
+    return [b.leaks, b.stats['terrain-spring']];
+  };
+  assert.deepEqual([[], [0], [1], [0, 1]].map(compare), [[2, 22], [0, 22], [0, 22], [8, 14]]);
+});
+
+test('A mixed Dynamo and Yoke keep the overload payoff against Switchyard', () => {
+  // Force the workshop sandbox to face the sixth wave with enough HP to count every breach.
+  const map = island(1);
+  const compare = parts => {
+    const towers = [
+      { family: 'dynamo', site: 6, parts: parts.map(index => dynamo.parts[index].id) },
+      { family: 'yoke', site: 11, parts: [] },
+    ];
+    const config = { version: 2, build: 'dynamo1' };
+    return finish(createBattle({ map, army: 3, wave: 6, towers, hp: 100, config, visual: false })).leaks;
+  };
+  assert.deepEqual([[], [0], [1], [0, 1]].map(compare), [21, 17, 21, 0]);
+});
+
+test('Bloodhound saves nine HP with third-generation Old debts in the sandbox', () => {
+  const map = island(8501);
+  const compare = parts => {
+    const towers = [6, 3].map(site => ({
+      family: 'yoke', site, parts: parts.map(index => yoke.parts[index].id),
+    }));
+    const config = { version: 3, build: 'yoke2' };
+    return finish(createBattle({ map, army: 8606, wave: 5, towers, config, visual: false })).hp;
+  };
+  assert.deepEqual([[], [2], [3], [2, 3]].map(compare), [0, 0, 6, 15]);
 });

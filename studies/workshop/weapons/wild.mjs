@@ -82,6 +82,7 @@ const morel = {
 
 // Solvent coats the road. A later catalyst must land close enough to ignite it.
 // A single dose is spent once, even if a death and two sparks coincide.
+// V3 can replay that blast on the spent trail without rearming it.
 function ignite(c, pool) {
   pool.spent = true;
   c.fx('ring', pool, pool, '*', amber);
@@ -119,6 +120,7 @@ function watch(c, pool, host) {
   if (host.hp <= 0 && c.has('retort-vent')) {
     c.mark('retort-vent');
     ignite(c, pool);
+    if (pool.trail && c.b.version >= 3) c.later(10, next => ignite(next, pool));
     return;
   }
   if ((pool.until - c.tick) % 8 === 4) c.fx('trail', pool, pool, '~', amber);
@@ -159,8 +161,12 @@ const retort = {
   parts: [
     { id: 'retort-fork', name: 'Twin spout', description: 'Coat the leader on the other approach in range with solvent too.' },
     { id: 'retort-arc', name: 'Pilot light', description: 'Sparks also fire at the leader on the other approach in range.' },
-    { id: 'retort-glue', name: 'Mordant', description: 'Solvent rides its victim. From version 2 it leaves a flammable trail.' },
-    { id: 'retort-vent', name: 'Rupture seal', description: 'A coated enemy dying ignites its unspent pool even without a spark.' },
+    { id: 'retort-glue', name: 'Mordant',
+      legacyDescription: 'Solvent rides its victim instead of staying on the road.',
+      description: 'Solvent rides its victim and leaves a flammable trail.' },
+    { id: 'retort-vent', name: 'Rupture seal',
+      description: 'A coated enemy dying ignites its unspent pool even without a spark.',
+      description3: 'Death ignites unspent solvent. With Mordant, the trail flares again 0.5s later.' },
   ],
   builds: [
     { name: 'Double boiler', tip: 'Cover both roads. Ignite two stains at the merge to catch both fronts twice.' },
