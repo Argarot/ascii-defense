@@ -11,12 +11,15 @@ import { offers, modes } from '../forge.mjs';
 import { createBattle, finish } from '../simulation.mjs';
 import { starter, informed } from './player.mjs';
 import { blind, train } from './rival.mjs';
+import { manifest } from './manifest.mjs';
 import { shuffle } from '../rng.mjs';
 
-const strategies = ['read', 'plain', 'list', 'bareList', 'random', 'first', 'early', 'late'];
+const originals = ['read', 'plain', 'list', 'bareList', 'random', 'first', 'early', 'late'];
 const schedule = (i, base) => ({
   seed: base + 1 + Math.floor(i/4), army: base + 401 + Math.floor(i/4),
-  draw: base + 801 + i%4,
+  // Cross the same four draws on development. On the separate confirmation
+  // set, give every attempt a different manifest to test transfer.
+  draw: base + 801 + (base === 12000 ? i%4 : i),
 });
 function apply(s, command) {
   const next = act(s, command);
@@ -25,17 +28,18 @@ function apply(s, command) {
 }
 
 export function attempt(config, strategy, policy) {
+  const consult = strategy === 'manifest';
   const fixed = strategy === 'list' || strategy === 'bareList';
   const map = island(config.seed);
   const plan = strategy === 'bareList' ? { ...policy, priority: [] } : policy;
-  let s = start({ ...config, starter: fixed ? plan.starter : starter(config) });
+  let s = start({ ...config, starter: consult ? 'escapement' : fixed ? plan.starter : starter(config) });
   const health = [], used = new Set(), outcomes = [];
   const seen = new Set();
   let spent = 0, pairs = 0;
   while (!s.complete) {
     assert.ok(s.wave <= 6);
     const draft = s.wave - 1;
-    if (s.draft && !fixed) {
+    if (s.draft && !fixed && !consult) {
       const hand = offers(s);
       for (const card of hand) for (const id of card.parts) {
         assert.ok(part(id)); seen.add(id);
@@ -49,7 +53,7 @@ export function attempt(config, strategy, policy) {
       }
     }
     const before = s.scrap;
-    s = (fixed ? blind(s, plan) : informed(s)).reduce(apply,s);
+    s = (consult ? manifest(s) : fixed ? blind(s, plan) : informed(s)).reduce(apply,s);
     spent += before - s.scrap;
     for (const t of s.towers) {
       assert.ok(family(t.family) && t.parts.every(id => s.known.includes(id)));
@@ -91,6 +95,7 @@ function summarise(rows, key) {
 }
 
 export function panel(version, mode, base, count, policy) {
+  const strategies = version === 4 && base !== 12000 ? [...originals, 'manifest'] : originals;
   const rows = [], examples = {};
   // Cache the finished no-draft control when only the draw varies.
   const control = new Map();

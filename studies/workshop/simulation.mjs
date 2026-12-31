@@ -1,5 +1,6 @@
 // Deterministic combat shared by the real-time board, instant replays and the lab.
 // Only the drawing event list is optional. All times are ticks at 20 Hz.
+import { transmit } from './relay.mjs';
 import { family } from './catalog.mjs';
 import { point, applyTerrain } from './islands.mjs';
 import { foes, formation, health, onTick, onDeath, onHit } from './enemies.mjs';
@@ -11,14 +12,14 @@ const dist = (a, b) => Math.sqrt(squared(a, b));
 const first = (a, b) => b.p - a.p || a.id - b.id;
 const alive = e => e.hp > 0 && !e.leaked;
 
-export function createBattle({ map, army, wave, towers, hp = 15, visual = true, config, version = config?.version ?? 1 }) {
+export function createBattle({ map, army, wave, towers, links = [], hp = 15, visual = true, config, version = config?.version ?? 1 }) {
   const threatVersion = config?.build ? 1 : version;
   const positions = [...towers].sort((a, b) => a.site - b.site).map((tower, id) => ({
     ...tower, ...map.sites[tower.site], id, ready: 0, memory: {},
   }));
   return {
-    map, army, wave, threatVersion, towers: positions, hp, visual, version, tick: 0, done: false,
-    enemies: [], events: [], kills: 0, leaks: 0, stats: {}, defeated: {},
+    map, army, wave, threatVersion, towers: positions, links, hp, visual, version, tick: 0, done: false,
+    enemies: [], events: [], kills: 0, leaks: 0, stats: {}, defeated: {}, escaped: {},
     queue: formation(army, wave, threatVersion), cursor: 0, later: new Map(),
   };
 }
@@ -36,7 +37,10 @@ function context(b, owner) {
   const c = {
     b, tick: b.tick, enemies: b.enemies, towers: b.towers, dist,
     has: id => !!owner?.parts.includes(id),
-    mark(id) { b.stats[id] = (b.stats[id] ?? 0) + 1; },
+    mark(id) {
+      b.stats[id] = (b.stats[id] ?? 0) + 1;
+      if (owner && b.links.length) transmit(c, owner, id);
+    },
     fx(type, from, to, glyph = '*', color = '#ffd495') {
       if (b.visual) b.events.push({ type, x: from.x, y: from.y, tx: to.x, ty: to.y, glyph, color, tick: b.tick });
     },
@@ -91,6 +95,7 @@ export function step(b) {
       e.leaked = true;
       b.hp = Math.max(0, b.hp - 1);
       b.leaks++;
+      b.escaped[e.kind] = (b.escaped[e.kind] ?? 0) + 1;
       c.fx('ring', e, e, '!', '#ff685e');
     }
   }

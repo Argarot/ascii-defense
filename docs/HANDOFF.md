@@ -25,10 +25,10 @@ turning back a near breach. A rare drop can earn a change of plan.
 A high win rate on a selected hand cannot establish a balance problem.
 
 **Open.** Daniil leans toward dropping permanent specialisations entirely.
-The four trials compare ordinary reinforcements with earned changes.
+The Workshop tests earned changes without fixed upgrade branches.
 The lead can explore real reworks of any family in isolation. Require a
 new role before considering a return. The paid branches of the four retained families remain
-playable. Daniil decides on their replacement after the comparison.
+playable in The Crossing. Daniil decides on their replacement after the comparison.
 
 **Earlier evidence.** [The overnight study](lab/overnight.md) used a
 historical roster and scripted offers. Retain the traces and interaction
@@ -37,13 +37,12 @@ For a new pass use [`$overnight`](../.agents/skills/overnight/SKILL.md).
 
 ## Verify before resuming
 
-[8b26a61](https://github.com/Argarot/ascii-defense/commit/8b26a61f06fe4381059eab24f076de5c263c3e58)
-is the playable baseline after [PR #504](https://github.com/Argarot/ascii-defense/pull/504)
-and its [Pages release](https://github.com/Argarot/ascii-defense/actions/runs/52943618446).
-Fresh start and retry were verified signed out after the cut. The preceding
-[PR #503](https://github.com/Argarot/ascii-defense/pull/503) added
-placement confirmation, shot feedback and menu art.
-The former game stays on `pre-redesign`.
+[01aa7ef](https://github.com/Argarot/ascii-defense/commit/01aa7ef75870bbd87e704e4547292636f0357c99)
+is the recovery baseline after [PR #505](https://github.com/Argarot/ascii-defense/pull/505)
+and its [Pages release](https://github.com/Argarot/ascii-defense/actions/runs/53012061540).
+[PR #504](https://github.com/Argarot/ascii-defense/pull/504) removed the
+parked weapons and relics from The Crossing. Keep their exclusion in
+both experiences and review each default separately.
 
 Run `npm run session` for the checkout, current main, latest Pages run,
 last successful Pages revision, PRs and issues. The deployed build can
@@ -54,9 +53,10 @@ remains unverified. Preserve edits. No private postmortem or chat is needed.
 
 | State | Consequence for the next team |
 | --- | --- |
-| This tree | Six weapons, eight paid branches, seven enemy roles and three armies. No relics, Forge preview or earned crafting loop. |
+| Workshop | Default playtest with 20 prepared pairs, individual fitting and six-wave Discovery runs. See the [evidence](lab/workshop.md). |
+| The Crossing | Six weapons, eight paid branches, seven enemy roles and three armies. No relics, Forge preview or earned crafting loop. |
 | Removed | [#487](https://github.com/Argarot/ascii-defense/issues/487) and D136 retire all three relics. D134 parks Frost and Missile Rack. Archived art is separate. Check the game and the actual study inputs. |
-| Research | [D134–137](ROADMAP.md#decisions) govern eligibility. Compare unmodified attacks and earned components. Keep reintroduction studies separate. |
+| Research | [D134–138](ROADMAP.md#decisions) govern eligibility. Compare unmodified attacks and earned components. Keep reintroduction studies separate. |
 | Deferred | [#488](https://github.com/Argarot/ascii-defense/issues/488) is the missing detail step **between Fit and 2×**. Keep 3.25×. [Enemy art](design/enemy-art.md), [controls](design/build-one.md) and [speed](https://github.com/Argarot/ascii-defense/issues/441) remain separate. |
 
 ## How to continue

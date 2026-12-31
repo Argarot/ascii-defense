@@ -3,8 +3,9 @@ import { family, families, parts, builds } from './catalog.mjs';
 import { initial, buy, sell, fit, choose, advance } from './forge.mjs';
 import { createBattle, finish } from './simulation.mjs';
 import { island } from './islands.mjs';
+import { demos } from './demos.mjs';
 
-export const LATEST = 3;
+export const LATEST = 5;
 const prefix = '#forge1.';
 const invalid = () => { throw new Error('Invalid workshop replay'); };
 const validSeed = n => Number.isInteger(n) && n > 0 && n <= 999999;
@@ -49,7 +50,7 @@ function apply(s, action, battle) {
     case 'clear': return s.config.build && s.towers.some(t => t.parts.length) ? { ...s, towers: s.towers.map(t => ({...t, parts: []})) } : s;
     case 'reset': return s.config.build && (s.towers.length || s.scrap !== 400) ? { ...s, towers: [], scrap: 400 } : s;
     case 'wave': {
-      if (s.draft) return s;
+      if (s.draft || !s.towers.length) return s;
       const b = battle ?? finish(createBattle({ ...s, map: island(s.seed), visual: false, version: s.config.version }));
       const next = advance(s,b);
       if (next === s || !s.config.build) return next;
@@ -60,9 +61,14 @@ function apply(s, action, battle) {
 }
 
 const sizes = new Map([['buy',3],['sell',2],['fit',3],['choose',2],['wave',1],['clear',1],['reset',1]]);
+// Reserve room for every possible remaining paid move, choice and launch.
+// Even selling every purchase consumes 15 of the 300 Scrap budget per cycle.
+export const atEditLimit = s => s.actions.length >= 440;
 export function act(s, action, battle) {
   if (s.complete || !Array.isArray(action) || sizes.get(action[0]) !== action.length) return s;
-  const next = apply(s,action,battle);
+  if (atEditLimit(s) && (['fit', 'clear', 'reset'].includes(action[0]) ||
+      (s.config.build && action[0] !== 'wave'))) return s;
+  const next = apply(s, action, battle);
   return next === s ? s : { ...next, actions: [...s.actions, [...action]] };
 }
 
@@ -78,13 +84,38 @@ export function replay(config, actions) {
 }
 
 export function encode(s) {
-  return prefix + btoa(JSON.stringify([s.config, s.actions])).replaceAll('+','-').replaceAll('/','_').replace(/=+$/, '');
+  return prefix + globalThis.btoa(JSON.stringify([s.config, s.actions])).replaceAll('+','-').replaceAll('/','_').replace(/=+$/, '');
 }
 
+// Short links to the actual pre-decision states from the pivot study.
+// Store the opening moves only. The offer and all consequences are simulated.
+const decisions = new Map([
+  ['#try/retort', [17001,17104,'retort','retort-glue']],
+  ['#try/skipper', [17014,17155,'wheel','wheel-rack']],
+]);
 export function decode(hash) {
+  if (hash === '#try/switchboard') return replay({ seed: 2, mode: 'relay', starter: 'kiln', version: 4 }, [
+    ['buy',8,'kiln'], ['buy',11,'yoke'], ['wave'],
+    ['choose',0], ['fit',11,'yoke-fork'], ['wave'],
+    ['choose',0], ['buy',4,'kiln'], ['fit',8,'kiln-peel'], ['fit',4,'kiln-peel'], ['wave'],
+    ['choose',0], ['buy',10,'kiln'], ['fit',10,'kiln-peel'], ['wave'],
+    ['choose',0], ['buy',2,'kiln'], ['fit',2,'kiln-peel'], ['wave'],
+    ['choose',1], ['buy',9,'kiln'], ['fit',9,'kiln-peel'],
+  ]);
+  if (decisions.has(hash)) {
+    const [seed,draw,starter,id] = decisions.get(hash);
+    return replay({ seed, army: seed, draw, starter, version: 4 }, [
+      ['buy',8,starter], ['buy',10,starter], ['wave'], ['choose',0],
+      ['fit',8,id], ['fit',10,id], ['wave'],
+    ]);
+  }
+  if (hash?.startsWith('#build/')) {
+    const build = builds.find(x => x.id === hash.slice(7));
+    return build ? start({ ...demos[build.id], build: build.id, starter: build.family }) : null;
+  }
   if (!hash?.startsWith(prefix) || hash.length > 32768) return null;
   try {
-    const [config, actions] = JSON.parse(atob(hash.slice(prefix.length).replaceAll('-','+').replaceAll('_','/')));
+    const [config, actions] = JSON.parse(globalThis.atob(hash.slice(prefix.length).replaceAll('-','+').replaceAll('_','/')));
     if (!config || typeof config !== 'object' || !Object.hasOwn(config,'version')) return null;
     return replay(config, actions);
   } catch {

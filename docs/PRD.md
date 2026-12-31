@@ -13,9 +13,15 @@ playable milestone. Every increment changes the same game. The
 [roadmap](ROADMAP.md#playable-release-plan) sets delivery order and review
 points. Release scope still needs an explicit decision.
 
+**Default playtest · D138.** The [Forge Workshop](lab/workshop.md) opens at
+the game root. Try a prepared pair from 20 builds or earn components during
+a six-wave Discovery run. Ten tower families face 16 enemy types. Compare
+six ways to earn and combine parts and switch rules versions on the same island.
+The permanent roster and progression system remain open.
+
 | Status used below | Meaning |
 | --- | --- |
-| **Live** | Behaviour at the ordinary game link. Prices, timings and content counts describe the present build and can change. |
+| **The Crossing** | The [earlier eight-wave battle](https://argarot.github.io/ascii-defense/?classic=1), available through the game menu and existing `?seed=` links. Its figures apply only to that battle. |
 | **Direction** | Agreed experience or rule. Outstanding implementation belongs in the plan. |
 | **Trial** | A concrete question under evaluation. Present availability is stated explicitly. |
 | **Proposal** | A way to meet a requirement or to test readiness. Needs review before adoption. |
@@ -49,7 +55,7 @@ alone justifies neither a balance pass nor a guaranteed rescue drop.
 
 ## The whole player journey
 
-| Moment | Live | Direction or question |
+| Moment | The Crossing | Direction or question |
 | --- | --- | --- |
 | Enter | A generated island opens ready for planning. No account or stored profile. | Keep a short path to play. Give distinct activities their own screens. Decide the first screen when a second lasting activity earns a visit. |
 | Survey | See the population and approach paths. Inspect any wave by road, group and arrival time. | Recognise the island’s distinctive threat before an irreversible choice. |
@@ -67,8 +73,8 @@ Changing screen size, panning, turning a tablet and zooming cannot regenerate
 land or alter simulation. A seed identifies terrain within a generator and
 rules version. Keep retry immediate.
 
-**Live.** [Island C000001](https://argarot.github.io/ascii-defense/?seed=1)
-uses the same cell generator as every new battle. Draw four irregular coasts
+**The Crossing.** [Island C000001](https://argarot.github.io/ascii-defense/?seed=1)
+uses the same cell generator as other Crossing islands. Draw four irregular coasts
 around a connected interior on a 23×27 grid. Extend terrain toward the
 corners of the tilted view. Two paths from the marked entrances join before
 the Core. Neighbouring road cells connect directly. Keep roads clear of
@@ -100,7 +106,7 @@ exposure and formation before reducing legal space.
 
 ## Economy and time
 
-**Live.** Start with 180 Scrap and 20 Core HP. At launch choose between
+**The Crossing.** Start with 180 Scrap and 20 Core HP. At launch choose between
 three basic guns and a smaller specialised defence. A Gunner costs 60,
 and a permanent specialisation costs 40 where offered. The first foundation costs 20 and each subsequent one 10 more.
 A sale refunds 70% of the tower and its purchased branch, rounded to the nearest Scrap. The foundation
@@ -126,7 +132,7 @@ for time saved and which enemies remain. Require sufficient clearance.
 The threshold, payout and treatment of an outstanding queue need testing.
 Drop the separate clear bonus. Mining bonuses depend on reopening mining.
 
-**Live timing.** Eight waves launch 30 game seconds apart. The clock
+**The Crossing timing.** Eight waves launch 30 game seconds apart. The clock
 offers 1× and 2×. The simulation always advances 20 ticks per game second.
 **Direction.** Provide a slower learning speed, an everyday setting and a
 fast setting for stable stretches. The replay preference points to the study's
@@ -136,7 +142,7 @@ hypothesis until the reference speed and meaningful decisions are measured.
 
 ## Towers, specialisation and experience
 
-**Live.** The first four families each offer one permanent choice between
+**The Crossing.** The first four families each offer one permanent choice between
 two branches. Cannon and Pressure Pump are base weapons for this playtest.
 Keep any weapon unmodified if preferred. Selling permits
 a new choice at that site. When an attack needs a primary target, it
@@ -192,15 +198,19 @@ delivery methods distinct across families. Experience grows numbers.
 ### Design roster
 
 Use this list for new design briefs, adversarial strategies and simulations.
-The table of live prices above describes what players can use today.
+The prices above apply to The Crossing. In the Workshop, use only its
+[tower families](../studies/workshop/catalog.mjs) and [opponents](../studies/workshop/enemies.mjs)
+for both play and research. Exclude the six Crossing weapons, Hinge,
+Frost, Missile Rack, fixed specialisations and relics, including in
+baseline comparisons and fallback orders.
 
 | Subject | Status for new work | When to revisit |
 | --- | --- | --- |
-| Gunner, Cannon, Mortar, Pressure Pump, Tesla, Laser | Available controls. A screen may replace all six. | Justify each inclusion by the decision it tests. Keep an unmodified version of each candidate for comparison. |
+| Gunner, Cannon, Mortar, Pressure Pump, Tesla, Laser | Crossing controls only. Excluded from the Workshop. | Justify each inclusion by the decision it tests. Keep an unmodified version of each candidate for comparison. |
 | Experimental families, threats and parts | Design them together around a player decision. The lead owns provisional mechanics and values in isolation. | Compare genuinely different behaviour before asking for adoption. |
-| Hinge | Parked under D110 even though still playable. Exclude from ordinary research including generated armies. | See the [enemy decision](#enemies-and-encounter-design). |
+| Hinge | D110 parks it for research. It remains in The Crossing. Exclude from ordinary research including generated armies. | See the [enemy decision](#enemies-and-encounter-design). |
 | Frost and Missile Rack (engine IDs `frost` and `missile`) | Parked outside play. Exclude them and their branches from ordinary studies, controls, examples and recommendations. | Only test a return if a specific new mechanic could give one a compelling job. Compare the new system with and without that tower, keep results separate and seek a decision before restoring it. |
-| Permanent paid specialisations | Still live. Omit all eight in the next Forge comparison. The director favours replacing them with paths shaped by drops. Permanent removal is undecided. | First identify a meaningful decision the new mechanics actually lose. A historical price or win table cannot settle it. |
+| Permanent paid specialisations | The Crossing retains all eight. Omit them from Forge comparisons. The director favours replacing them with paths shaped by drops. Permanent removal is undecided. | First identify a meaningful decision the new mechanics actually lose. A historical price or win table cannot settle it. |
 | Placed relics and their preview | Removed. No grants, links, commands or relic screen. | Preserve the artwork in the separate gallery. A new feature requires an explicit decision. |
 
 **Reworks are welcome.** The lead can propose and prototype a different
@@ -225,11 +235,11 @@ looks correct. Narrow or replace that tool before testing.
 **Acceptance.** Before fitting a component, test the base action against
 contrasting formations. If its only useful case depends on an upgrade,
 change the base or hold the family back. The [candidate roster](ROADMAP.md#what-earns-a-place-in-the-roster)
-is separate from the live rules.
+is separate from both playable rosters.
 
 ## Enemies and encounter design
 
-**Live.** The seed selects a population independently of terrain. Each
+**The Crossing.** The seed selects a population independently of terrain. Each
 [schedule](../packages/engine/src/crossing/waves.ts) opens with the same
 Scouts and Guards. From wave two, the population sets the recurring
 problem and the final formation.
@@ -293,9 +303,14 @@ unlocks, victory targets and score remain open.
 
 ## Relics, discovery and intervention
 
-**Live.** No relics or free bonuses. Each site holds one tower. The
-field manual covers the controls. The battle has no Forge screen or
-component drops yet. Keep historical art studies separate from play.
+**Workshop trial.** Each surviving wave before the last brings a chance to
+take or decline a discovery. Fit up to three compatible parts per tower.
+Another tower of the same family can reuse the design. Compare Direct fit,
+Assembly, Salvage, Evolution and Shared plans. The quick encounters give
+free access to parts for comparison. Measure acquisition in Discovery runs.
+
+**The Crossing.** Each site holds one tower. There are no component drops.
+Both playtests exclude relics. Keep historical art studies separate from play.
 
 **Direction.** Earn discoveries during combat. A tower family remembers
 each invention for the rest of this battle. The player chooses which
@@ -338,10 +353,10 @@ Offer different changes across runs. A direction can emerge over several
 drafts. Allow informed choices to produce extraordinary combinations.
 Preserve difficult draws and the possibility of losing. The lead can
 replace any non-pillar rule in trials, including the economy, enemies,
-weapons, abilities, map size and terrain. Use the [four playable rosters](../studies/rosters/README.md)
-to judge which interactions deserve further work.
+weapons, abilities, map size and terrain. Use the [Workshop comparisons](lab/workshop.md) and
+[earlier trials](../studies/rosters/README.md) to review interactions.
 
-**Isolated trial.** Omit fixed specialisations. Compare base attacks
+**Workshop comparison.** Omit fixed specialisations. Compare base attacks
 with the same weapons evolving through earned components. Start with a
 visible mechanical change, such as where a projectile goes after impact.
 Hold the opening and threat constant. Show a useful improvement to a
@@ -364,7 +379,7 @@ Use modular mechanisms and a few authored poses. Give enemies distinct
 silhouettes and behavioural cues. A broken shield should look different
 from an intact one without reading a stat.
 
-| Surface | Current contract | Review before expansion |
+| Surface | The Crossing | Review before expansion |
 | --- | --- | --- |
 | Battlefield | Arc machinery and Meadow terrain share one projected glyph grid. Orthographic tilt, visible sides, cosmetic relief and ground-based picking. | Preserve aligned edges, silhouettes and enemy priority over overhangs. Check at fit and after panning. |
 | Motion | Fixed simulation and separate visual interpolation. Offsets across the road affect appearance only. | Target 60 displayed frames/s and at least 30 distinct visible updates/s in motion. Inspect actual slow movement and crowded fights, including low frame rates. |
@@ -383,7 +398,7 @@ Combine the weight and working mechanisms of Siege engines with the forms
 and motion of Clockwork. Use one projected world, readable type colour
 and a distinctive outline at Fit. Closer views reveal how parts connect.
 Biomes may favour different families. Exact models, roles and assignments
-remain open. The [live roster](#enemies-and-encounter-design) is unchanged.
+remain open. See the [Crossing roster](#enemies-and-encounter-design).
 
 Keep [visual references](design/visual-direction.md) with the art decisions.
 Check silhouettes and state changes under overlapping fire when adopting
@@ -392,7 +407,11 @@ of effects supported by the current build.
 
 ## Screens, learning and recovery
 
-**Live.** Menu opens the field manual. Reading it leaves the player's
+**Workshop trial.** Guide explains the controls. Share provides a replay link
+with the setup, decisions and completed waves. A fight in progress reopens
+at its start. Changing rules restarts the encounter.
+
+**The Crossing.** Menu opens the field manual. Reading it leaves the player's
 island, wallet, placements and battle time untouched.
 Pause, results, retry and new island use the same game state. Reload ends play.
 
@@ -424,8 +443,8 @@ fee for interesting decisions.
 battle enough to warrant a cycle? Which choices persist? What disappears
 and how does the player know? Does a player at full unlock still have a
 reason to try something different? Does the Forge teach combinations,
-unlock possibilities or do both? The present preview makes no promises
-about crafting, inventory or permanent bonuses.
+unlock possibilities or do both? Workshop discoveries last for one run.
+Cross-battle inventory and bonuses remain open.
 
 **Persistence boundary.** No legacy save compatibility is required. Before
 promising continuity, identify the data that needs to survive, the supported
@@ -470,9 +489,10 @@ an assumption about dominance. It cannot demonstrate enjoyment.
 
 The [decision record](ROADMAP.md#decisions) holds rationale and ownership.
 [Architecture](ARCHITECTURE.md) identifies shared systems. The legacy
-[catalogue](CATALOGUE.md) describes older data. Current combat values live
-in [battle](../packages/engine/src/crossing/battle.ts) and
-[waves](../packages/engine/src/crossing/waves.ts).
+[catalogue](CATALOGUE.md) describes older data. The Crossing uses
+[battle](../packages/engine/src/crossing/battle.ts) and
+[waves](../packages/engine/src/crossing/waves.ts). The Workshop uses its own
+[combat](../studies/workshop/simulation.mjs) and [Forge](../studies/workshop/forge.mjs).
 
 All unprefixed old numeric references **PRD §1–§32**, including §4.5,
 §28.1 and §32.1–32.15 in code, tests and issues, resolve to the

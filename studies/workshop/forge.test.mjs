@@ -313,3 +313,23 @@ test('the ship preserves rewards for kills, triggers, linked towers and assembly
     assert.ok(found);
   }
 });
+
+test('supply clues resolve without changing the offers or spoiling the first choice', async () => {
+  const { supplySignal, abundant } = await import('./forge.mjs');
+  for (let draw=1;draw<=32;draw++) {
+    let s = buy({ ...fresh('direct',draw), config:{version:5} },0,'wheel');
+    assert.deepEqual(supplySignal(s),[]);
+    const first = earned(s);
+    const hints = supplySignal(first);
+    assert.equal(hints.length,2);
+    assert.equal(new Set(hints.flat()).size,4);
+    assert.deepEqual(offers(first),offers(earned({...s,config:{version:4}})));
+    s = earned(choose(first,0));
+    const revealed = supplySignal(s);
+    assert.equal(revealed.length,2);
+    for (const [i,pair] of hints.entries()) assert.deepEqual(pair.filter(id=>abundant(s).includes(id)),[revealed[i]]);
+    s = earned(choose(s,-1));
+    assert.deepEqual(supplySignal(s),abundant(s));
+    assert.equal(supplySignal(s).length,4);
+  }
+});

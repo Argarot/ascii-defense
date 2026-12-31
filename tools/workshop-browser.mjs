@@ -111,6 +111,10 @@ async function testPlacement(page, touch, seed, press) {
     await page.mouse.down();
     await page.mouse.move(b.x, b.y, { steps: 4 });
     await page.mouse.up();
+    assert.equal(await confirm.count(), 0, 'Dragging left a purchase armed');
+    await page.mouse.down();
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
   } else {
     // Simulate the browser taking over a touch. The release after a cancel is stale.
     await board.evaluate(el => el.addEventListener('pointerdown', event => {
@@ -130,12 +134,15 @@ async function testPlacement(page, touch, seed, press) {
   assert.equal(await confirm.count(), 0);
   assert.equal(await funds(), initial);
   await board.scrollIntoViewIfNeeded();
-  if (touch) await press('next-site');
-  else {
+  if (touch) {
+    await press('sites');
+    assert.equal(await page.locator('[data-do="pick-site"]').count(), map.sites.length);
+    await press('pick-site', '[data-id="0"]');
+  } else {
     await board.focus();
     await page.keyboard.press('ArrowRight');
   }
-  await confirm.waitFor();
+  assert.equal(await confirm.getAttribute('data-id'), '0');
   assert.equal(await funds(), initial);
   await press('buy');
   assert.equal(await funds(), initial - PRICE);
@@ -215,7 +222,13 @@ async function exercise(page, home, touch, path) {
   await page.waitForFunction(() => parseFloat(globalThis.document.querySelector('#elapsed')?.textContent) > 1);
   await press('play');
   assert.match(await button('play').innerText(), /Resume/);
-  await press('finish');
+  if (touch) await press('finish');
+  else {
+    // A second click may land on Undo as playback controls change.
+    const end = await button('finish').boundingBox();
+    await page.mouse.dblclick(end.x + end.width / 2, end.y + end.height / 2);
+    assert.match(await button('play').innerText(), /Replay wave/);
+  }
   const expected = act(stored, ['wave']);
   assert.equal(Number(await text('#hp')), expected.hp);
   assert.equal(await page.locator('.report .comparison strong').count(), 2);

@@ -15,7 +15,7 @@
   --gold: #ffcb79;
   --coral: #ff9183;
   --pad: clamp(12px, 1.15vw, 20px);
-  --mono: 'Menlo', 'Cascadia Mono', 'DejaVu Sans Mono', Consolas, monospace;
+  --mono: ui-monospace, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace;
   font: 14px/1.45 var(--mono);
   color: var(--ink);
   background: var(--sea);
@@ -162,7 +162,12 @@ button.example { justify-self: start; font-size: 12px; min-height: 32px; padding
 button.title { flex: 1; background: none; border-color: transparent; padding: 3px; }
 .title h2 { font-size: clamp(19px, 1.65vw, 25px); }
 .site .icon { min-height: 32px; width: 32px; font-size: 18px; }
-.site h3 { color: var(--mint); text-align: center; }
+.locations {
+  padding-inline: 6px; min-height: 32px; flex: 1; border: 1px solid transparent;
+  font-size: 12px; letter-spacing: .075em; color: var(--mint);
+  text-transform: uppercase; background: var(--well);
+}
+.fold { display: block; color: #d7bbf4; margin-top: 5px; }
 .ground { font-size: 12px; color: var(--haze); }
 .machine { justify-content: flex-start; gap: 14px; }
 .mast {
@@ -218,8 +223,11 @@ dialog.wide { width: min(1000px, 94vw); }
 .collection .mast { width: 56px; height: 58px; }
 .collection strong { display: block; margin: 3px 0; font-size: 16px; }
 .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); }
-.cards button, .choices button { display: block; padding: 13px; }
+.choices button { display: block; padding: 13px; }
+.cards button { flex-direction: column; align-items: stretch; gap: 0; padding: 13px; }
 .cards button > strong { display: block; margin-top: 10px; font-size: 16px; }
+.recap { padding: 9px 12px; display: flex; justify-content: space-between; gap: 5px 14px; flex-wrap: wrap; background: var(--well); }
+#breaches:empty { display: none; }
 .component { display: block; padding: 12px 0; border-top: 1px solid var(--rim); }
 .cards .component { margin-top: 12px; padding-bottom: 0; }
 .component strong { color: var(--mint); }
@@ -261,6 +269,10 @@ dialog.wide { width: min(1000px, 94vw); }
   nav button { padding-inline: 10px; font-size: 13px; }
   .play { grid-template-columns: minmax(0,1fr); gap: 10px; }
   .chart { position: static; }
+  #rail:has([data-do="buy"]) { display: flex; flex-direction: column; }
+  #rail:has([data-do="buy"]) .inspector { order: -1; }
+  #rail:has([data-do="buy"]) .inspector .group { grid-row: 4; }
+  #rail:has([data-do="buy"]) .inspector .hint { grid-row: 5; }
   #rail section { padding: 14px; }
   .sockets { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .forecast .label { max-width: none; }
@@ -301,7 +313,8 @@ dialog.wide { width: min(1000px, 94vw); }
   .controls .primary { flex: 1; }
   .controls [data-do="retry"], .controls [data-do="undo"] { font-size: 20px; }
   .sockets { grid-template-columns: minmax(0,1fr); }
-  .site .icon { min-height: 40px; width: 40px; }
+  .site .icon, .locations { min-height: 40px; }
+  .site .icon { width: 40px; }
 }
 @media (max-width: 395px) {
   h1 { font-size: 15px; }
@@ -310,8 +323,27 @@ dialog.wide { width: min(1000px, 94vw); }
   .hud { font-size: 11px; }
   .group button, .strip button { padding-inline: 6px; }
   .row { gap: 6px; }
-  .site h3 { letter-spacing: .02em; }
+  .locations { letter-spacing: .02em; }
   .controls { gap: 5px; }
   .controls button { gap: 5px; }
   .controls button[data-do="finish"] span + span { display: none; }
+}
+
+/* Landscape phones can fit the whole road and playback strip side by side
+   with the tower controls, even when the inspector needs vertical scrolling. */
+@media (min-width: 740px) and (max-width: 900px) and (max-height: 510px) {
+  #app { max-width: none; padding-inline: 9px; }
+  .play { grid-template-columns: minmax(0, 1fr) 300px; }
+  .chart { position: sticky; top: 0; }
+  .hud { padding: 5px 8px; font-size: 11px; }
+  #meter, .hud .glyph { display: none; }
+  .controls { padding: 6px; }
+  .controls button { min-height: 40px; font-size: 13px; }
+  .controls .speed { flex-basis: 42px; }
+  .controls [data-do="retry"] span + span, .controls [data-do="undo"] span + span { display: none; }
+  .sockets { grid-template-columns: minmax(0, 1fr); }
+  .row { gap: 6px; }
+  .locations { letter-spacing: .02em; }
+  .group button, .strip button { padding-inline: 6px; }
+  .forecast .label { max-width: 70px; }
 }

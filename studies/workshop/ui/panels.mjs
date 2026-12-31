@@ -2,11 +2,12 @@
 // these templates. User-pasted codes, messages and generated URLs use DOM text/value.
 import { builds, families, family, part } from '../catalog.mjs';
 import { foes, formation, armyName, foeDescription } from '../enemies.mjs';
-import { modes, offers, PRICE, REFUND, INCOME, ruleText } from '../forge.mjs';
+import { modes, offers, PRICE, REFUND, INCOME, ruleText, supplySignal } from '../forge.mjs';
 import { terrain } from '../islands.mjs';
 import { LATEST } from '../replay.mjs';
 import { demos } from '../demos.mjs';
-import { turrets } from './board.mjs';
+import { linkText, pendingText } from '../relay.mjs';
+import { turrets, foldHint } from './board.mjs';
 
 const glyphs = {
   mark: '  ┏━╸\n╻╻┃╻╻\n┣━┻━┫\n┃┌╥┐┃\n┻┛╨┗┻',
@@ -25,6 +26,10 @@ function description(item, s) {
   if (s.config.version >= 3 && item.description3) return item.description3;
   return item.description;
 }
+// A failed natural run has already advanced its draft counter. Report the
+// encounter that actually defeated the player and retain the correct forecast.
+export const waveOf = s => s.complete && !s.config.build ? s.wave - 1 : s.wave;
+const columnName = s => armyName(waveOf(s) === 1 ? 0 : s.army);
 const modeOf = s => modes.find(m => m.id === s.mode);
 const recipe = s => builds.find(m => m.id === s.config.build);
 const row = (label, text) => `<div class="row"><h3>${label}</h3>${text}</div>`;
@@ -66,7 +71,7 @@ export function hud(root, s, hp) {
   root.querySelector('#hp').textContent = hp;
   root.querySelector('#meter').style.setProperty('--core', Math.min(100, Math.max(hp, 0) / 15 * 100) + '%');
   root.querySelector('#scrap').textContent = s.scrap;
-  root.querySelector('#wave').textContent = pad(Math.min(s.wave, 6)) + (s.config.build ? '' : ' / 06');
+  root.querySelector('#wave').textContent = pad(waveOf(s)) + (s.config.build ? '' : ' / 06');
 }
 
 export function transport(s, status, speed) {
@@ -88,7 +93,7 @@ export function transport(s, status, speed) {
 
 function threats(s) {
   const counts = new Map();
-  for (const { kind } of formation(s.army, Math.min(6, s.wave), s.config.build ? 1 : s.config.version)) {
+  for (const { kind } of formation(s.army, waveOf(s), s.config.build ? 1 : s.config.version)) {
     counts.set(kind, (counts.get(kind) || 0) + 1);
   }
   return [...counts].map(([id, n]) => ({ ...foes.find(e => e.id === id), n }));
@@ -98,29 +103,45 @@ export function forecast(s) {
   const troops = threats(s);
   const tags = troops.map(e => `<span><b style="color:${e.color}">${e.glyph}</b> ${e.name} ×${e.n}</span>`);
   return `<button data-do="threats" class="forecast" title="Inspect incoming raiders">
-    <span class="label">${s.wave === 1 ? 'Ink runners' : armyName(s.army)}</span>
+    <span class="label">${columnName(s)}</span>
     <span class="troops">${tags.join('')}</span>
     <span aria-hidden="true">›</span>
     </button>`;
 }
 
-function readout(stats) {
-  return `<div class="rows">${Object.entries(stats).filter(([id, n]) =>
-    n > 0 && families.some(f => f.parts.some(p => p.id === id)))
+function readout(stats, wired) {
+  const pulses = wired ? `<div class="row gold"><span>Switchboard pulses</span><b>×${stats.relay ?? 0}</b></div>` : '';
+  return `<div class="rows">${pulses}${Object.entries(stats).filter(([id, n]) =>
+    n > 0 && part(id))
     .map(([id, n]) => `<div class="row"><span>${part(id).name}</span><b>×${n}</b></div>`).join('')}</div>`;
+}
+
+function leaked(escaped) {
+  return Object.entries(escaped).map(([id, n]) => foes.find(e => e.id === id).name + ' ×' + n).join(', ');
+}
+
+function recap(score) {
+  if (!score) return '';
+  const delta = score.base ? ' · Without parts, ' + score.base.hp + ' HP would remain' : '';
+  const pulses = score.stats.relay ? ' · ' + score.stats.relay + ' pulses' : '';
+  return `<div class="recap">
+    <p>Wave ${score.wave} · ${score.lost} HP lost${delta}${pulses}</p>
+    <p class="${score.leaks ? 'coral' : 'mint'}">${score.leaks ? 'Got through · ' + leaked(score.escaped) : 'No raiders through'}</p>
+  </div>`;
 }
 
 export function debrief(s, score) {
   const victory = s.hp > 0;
-  return `<section class="report">
+  return `<section class="report" role="status">
     <div class="label">${s.complete ? 'Result' : 'Wave cleared'}</div>
     <h2 class="${victory ? 'mint' : 'coral'}">${s.complete ?
       (victory ? 'Core defended' : 'Core lost') : '+' + INCOME + ' Scrap'}</h2>
-    ${score ? `<p>${score.kills} destroyed · ${score.leaks} through</p>
+    ${score ? `<p>${score.kills} destroyed · ${score.leaks} through · ${score.lost} HP lost</p>
+      ${score.leaks ? `<p class="coral">${leaked(score.escaped)}</p>` : ''}
       ${score.base ? `<div class="comparison"><div>With parts<strong>${s.hp} HP</strong></div>
       <div>Base towers<strong>${score.base.hp} HP</strong></div></div>
-      <p class="hint">Same wave and positions with every part removed.</p>` : ''}
-      ${readout(score.stats)}` : ''}
+      <p class="hint">The base comparison replays this wave at the same positions without parts.</p>` : ''}
+      ${readout(score.stats, s.links?.length)}` : ''}
     <div class="group"><button data-do="rewind">Rewind wave</button>
     ${s.config.build ? '<button data-do="next-build">Next build →</button>' : ''}</div>
     </section>`;
@@ -128,17 +149,47 @@ export function debrief(s, score) {
 
 function workshop(s) {
   const build = recipe(s);
+  const custom = s.actions.some(([op]) => op === 'reset');
   const demo = demos[build.id];
   const showcase = demo.seed === s.seed && demo.army === s.army;
   return `<section class="blueprint">
     ${row('Quick encounter', `<button data-do="browse" class="link">All ${builds.length} builds ↗</button>`)}
     <div class="row cycle">${icon('prev-build', 'Previous build', '‹')}
-      <button class="title" data-do="browse"><h2>${build.name}</h2></button>
+      <button class="title" data-do="browse"><h2>${custom ? 'Custom workshop' : build.name}</h2></button>
       ${icon('next-build', 'Next build', '›')}
     </div>
-    <p>${build.tip}</p>
-    ${showcase ? '' : '<button class="example" data-do="demo">Load demo island →</button>'}
+    <p>${custom ? 'Choose any site or tower. Experiment with up to three free fittings per weapon.' : build.tip}</p>
+    ${showcase || custom ? '' : '<button class="example" data-do="demo">Load demo island →</button>'}
   </section>`;
+}
+
+function manifest(s) {
+  const stock = supplySignal(s);
+  if (!stock.length) return '';
+  const names = (ids, separator) => ids.map(id => family(id).name).join(separator);
+  if (Array.isArray(stock[0])) {
+    const pairs = stock.map(pair => names(pair, ' or ')).join(' · ');
+    return `<p class="manifest"><b class="gold">Supplier clues</b> · ${pairs}. One in each pair has three parts in the draw. The other has one.</p>`;
+  }
+  if (stock.length === 2) {
+    return `<p class="manifest"><b class="gold">Confirmed</b> · ${names(stock, ' and ')} have three parts each. Two more suppliers will be revealed next wave.</p>`;
+  }
+  return `<p class="manifest"><b class="gold">Manifest</b> · ${names(stock, ', ')} have three parts in the draw. Other families have one.</p>`;
+}
+
+function wires(s) {
+  if (s.mode !== 'relay') return '';
+  const pending = !s.complete && (s.pending || s.draft) ? pendingText(s) : '';
+  const links = (s.links ?? []).map(link => {
+    const sources = s.towers.filter(t => t.parts.includes(link.source));
+    const receivers = s.towers.filter(t => t.parts.includes(link.receiver));
+    const connected = sources.some(a => receivers.some(b => a.site !== b.site));
+    const hint = !sources.length ? 'Fit ' + part(link.source).name :
+      !receivers.length ? 'Fit ' + part(link.receiver).name : 'Separate the two parts';
+    return `<p class="wire"><b class="${connected ? 'mint' : 'gold'}">${connected ? 'Linked' : hint}</b>
+      · ${linkText(link)}</p>`;
+  });
+  return (pending ? `<p class="mint">${pending}</p>` : '') + links.join('');
 }
 
 function discovery(s) {
@@ -146,9 +197,37 @@ function discovery(s) {
   return `<section class="blueprint">
     ${row('Forge rules', '<button class="link" data-do="mode">Change ↗</button>')}
     <h2>${mode.name}</h2><p>${mode.description}</p>
-    <p class="hint">${ruleText(s.config.version)}</p>
+    ${manifest(s) || `<p class="hint">${ruleText(s.config.version)}</p>`}
+    ${wires(s)}
     ${s.project?.length ? `<p class="gold">In the press · ${s.project.map(id => part(id).name).join(' + ')}</p>` : ''}
   </section>`;
+}
+
+// These describe conditional damage on the unmodified weapons. A single DPS
+// figure would hide the distinction between a wire cut and a delayed wager.
+const power = {
+  wheel: '13 hit + 8 skip',
+  toss: '18 hit + 10 collision',
+  kiln: '15 hit + 14 plate',
+  escapement: '14 pin or 14 per cut target',
+  morel: '8 hit + 6 per bloom',
+  retort: '9 hit + 10 per ignition target',
+  dynamo: '6 bolt + 8 per shock target',
+  yoke: '11 hit + up to 18 transferred',
+  fold: '14 hit + one crossing',
+  wager: '16 delayed or 32 near Core',
+};
+
+export function starters(pending) {
+  return `<p>Every tower costs ${PRICE} Scrap. Damage below assumes unarmoured targets and no components. Select a weapon to preview it.</p>
+    <div class="collection">${families.map(f =>
+      `<button data-do="starter" data-id="${f.id}" aria-pressed="${pending === f.id}">
+        ${mast(f.color, f.id)}
+        <span><strong>${f.name}</strong>
+          <small class="gold">${power[f.id]}</small>
+          <small>Range ${f.range} · ${f.period / 20}s per shot</small>
+          <small>${f.description}</small></span>
+      </button>`).join('')}</div>`;
 }
 
 function blueprint(s, pending) {
@@ -160,7 +239,8 @@ function blueprint(s, pending) {
       `<option value="${f.id}" ${pending === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}</select></label>
     </div>
     <p>${description(weapon, s)}</p>
-    <div class="numbers">Range ${weapon.range} · ${weapon.period / 20}s per shot</div>
+    <div class="numbers">${power[pending]} · Range ${weapon.range} · ${weapon.period / 20}s</div>
+    <button data-do="starters" class="link">Compare ${families.length} starters ↗</button>
     ${s.known.some(id => part(id).family === weapon.id) && !s.config.build ?
       `<p class="mint">${s.known.filter(id => part(id).family === weapon.id).map(id => part(id).name).join(' + ')} available</p>` : ''}`;
 }
@@ -188,21 +268,38 @@ function fittings(s, tower) {
     </div>`;
 }
 
+export function siteList(s, map, selected) {
+  return `<p>Choose a site to inspect it. Confirm a purchase separately.</p>
+    <div class="collection">${map.sites.map((site, i) => {
+      const ground = terrain.find(t => t.id === site.terrain);
+      const tower = s.towers.find(t => t.site === i);
+      return `<button data-do="pick-site" data-id="${i}" aria-pressed="${i === selected}">
+        <span><strong>${pad(i + 1)} · ${ground.name}</strong>
+          <span style="color:${ground.color}">${tower ? family(tower.family).name : 'Open site'}</span>
+          <small>${ground.description}</small>
+        </span>
+      </button>`;
+    }).join('')}</div>`;
+}
+
 function inspector(s, map, selected, pending) {
   const site = map.sites[selected];
   const ground = site && terrain.find(t => t.id === site.terrain);
   const tower = s.towers.find(t => t.site === selected);
+  const fold = site && (tower?.family ?? pending) === 'fold' ? foldHint(map, selected, tower?.parts) : '';
   return `<section class="inspector">
     <div class="row site">
       ${icon('prev-site', 'Previous site', '‹')}
-      <h3>${site ? `Site ${pad(selected + 1)} · ${ground.name}` : 'Choose a numbered site'}</h3>
+      <button class="locations" data-do="sites" title="Inspect all building sites">
+        <span>${site ? `Site ${pad(selected + 1)} · ${ground.name}` : 'Choose a site'}</span> ▾
+      </button>
       ${icon('next-site', 'Next site', '›')}
     </div>
-    ${site ? `<p class="ground">${ground.description}</p>` : ''}
+    ${site ? `<p class="ground">${ground.description}${fold ? `<span class="fold">${fold}</span>` : ''}</p>` : ''}
     ${tower ? fittings(s, tower) :
       `${blueprint(s, pending)}
        ${site ? `<div class="group">
-        <button data-do="buy" data-id="${selected}" class="primary" ${s.scrap < PRICE ? 'disabled' : ''}>Confirm build · ${PRICE}</button>
+        <button data-do="buy" data-id="${selected}" class="primary" aria-label="Confirm build ${family(pending).name} on site ${selected+1} for ${PRICE} Scrap" ${s.scrap < PRICE ? 'disabled' : ''}>Confirm build · ${PRICE}</button>
         <button data-do="cancel">Cancel</button>
         </div>
         <p class="hint">${s.scrap < PRICE ? 'Not enough scrap for this site.' : 'Only Confirm spends Scrap. Escape cancels.'}</p>` :
@@ -214,9 +311,10 @@ function inspector(s, map, selected, pending) {
 export function rail(s, map, selected, pending, live, score) {
   if (live) return `<section class="combat">
     ${row('In combat', '<span id="elapsed"></span>')}
-    <h2>${s.wave === 1 ? 'Ink runners' : armyName(s.army)}</h2>
+    <h2>${columnName(s)}</h2>
     <p>Keep the raiders away from the Core.</p>
     <div class="comparison"><div>Destroyed<strong id="kills"></strong></div><div>Through<strong id="leaks"></strong></div></div>
+    <p id="breaches" class="coral"></p>
     <h3>Component triggers</h3><div id="triggers"></div>
     <p class="hint">Stop the wave to change your defence.</p>
   </section>`;
@@ -227,7 +325,7 @@ export function rail(s, map, selected, pending, live, score) {
       <button data-do="clear" ${s.towers.some(t => t.parts.length) && !s.complete ? '' : 'disabled'}>Strip parts</button>
       <button data-do="reset" ${s.towers.length && !s.complete ? '' : 'disabled'}>Clear sites</button>` :
       `<button data-do="known">Discoveries (${s.known.length})</button>
-       <button data-do="draw">Change draws</button>`}
+       <button data-do="draw">Restart with new draws</button>`}
     </section>`;
 }
 
@@ -235,7 +333,8 @@ export function updateLive(root, b) {
   root.querySelector('#elapsed').textContent = (b.tick / 20).toFixed(1) + 's';
   root.querySelector('#kills').textContent = b.kills;
   root.querySelector('#leaks').textContent = b.leaks;
-  root.querySelector('#triggers').innerHTML = readout(b.stats);
+  root.querySelector('#breaches').textContent = leaked(b.escaped);
+  root.querySelector('#triggers').innerHTML = readout(b.stats, b.links?.length);
 }
 
 export function gallery(s) {
@@ -272,8 +371,17 @@ export function discoveries(s) {
     '<p>Survive a wave to earn your first choice.</p>';
 }
 
-export function draft(s) {
-  return `<p>Choose a discovery, then select a tower to fit it. You can use each design on future towers too.</p>
+export function draft(s, score) {
+  const completed = score?.completed;
+  const hosts = new Map();
+  for (const t of s.towers) hosts.set(t.family, (hosts.get(t.family) ?? 0) + 1);
+  const defence = [...hosts].map(([id, n]) => family(id).name + ' ×' + n).join(', ');
+  return `${recap(score)}
+    <p class="gold">Wave ${s.wave} · ${s.hp} HP · ${s.scrap} Scrap · ${defence}</p>
+    ${completed?.length ? `<p class="mint">Ready to fit · ${completed.map(id => part(id).name).join(' + ')}</p>` : ''}
+    <p>Choose a discovery, then select a tower to fit it. You can use each design on future towers too.</p>
+    ${manifest(s)}
+    ${wires(s)}
     <div class="cards">${offers(s).map((offer, index) =>
       `<button data-do="choose" data-id="${index}">
       <span class="label">${offer.delayed ? 'Delayed' : 'Discovery'} ${pad(index + 1)}</span>
@@ -292,16 +400,20 @@ export function fieldGuide() {
     <p>Test one encounter with a prepared pair. Select your tower to change its parts. Compare Core health against the same defence without parts. Undo restores a choice, Retry restores the original setup.</p>
     <h3>Discovery run</h3>
     <p>Hold for six waves. Build up to two towers before wave one. A clear pays ${INCOME} Scrap. Choose a discovery and fit it to a compatible tower. Your Forge remembers the design for every copy bought this run.</p>
+    <h3>Switchboard</h3>
+    <p>Fit a source on one tower and its receiver on a different tower. Each source activation can send a pulse to the nearest equipped receiver. Copies share a 0.6s cooldown. A receiver needs a target or an active reload.</p>
+    <h3>Supplier clues</h3>
+    <p>In generation 5, one weapon in each pair has three parts in the draw. The other has only one. After wave two, learn which of each pair has three. After wave three, see all four well-stocked families. You may still miss a part.</p>
     <h3>Controls</h3>
-    <p>Tap a numbered site to preview. The ‹ and › buttons cycle sites on small screens. Only Confirm build spends Scrap. Tab to the island and use the arrows to cycle sites. Escape cancels. Space launches, pauses or resumes when a button is not focused.</p>
+    <p>Tap a numbered site to preview. Tap the site name for the full list or cycle with ‹ and ›. Only Confirm build spends Scrap. Tab to the island and use the arrows to cycle sites. Escape cancels. Space launches, pauses or resumes when a button is not focused.</p>
     <h3>Site effects</h3>
     ${terrain.map(t => `<p><b class="gold">${t.name}</b> · ${t.description}</p>`).join('')}
     </div>`;
 }
 
 export function bestiary(s) {
-  return `<div class="manual"><h3>Wave ${Math.min(6, s.wave)} · ${s.wave === 1 ? 'Ink runners' : armyName(s.army)}</h3>
-    ${threats(s).map(e => `<p><b style="color:${e.color}">${e.glyph} ${e.name} ×${e.n}</b> · ${foeDescription(e.id, s.config.build ? 1 : s.config.version, Math.min(6, s.wave))}</p>`).join('')}
+  return `<div class="manual"><h3>Wave ${waveOf(s)} · ${columnName(s)}</h3>
+    ${threats(s).map(e => `<p><b style="color:${e.color}">${e.glyph} ${e.name} ×${e.n}</b> · ${foeDescription(e.id, s.config.build ? 1 : s.config.version, waveOf(s))}</p>`).join('')}
     </div>`;
 }
 
@@ -310,11 +422,19 @@ export function settings(s) {
     <div class="choices">
       <button data-do="retry">Retry same setup</button>
       <button data-do="island">New island</button>
+      <h3>Try a decision</h3>
+      <p>Take over a recorded run at the Forge. This replaces your discovery run.</p>
+      <div class="group">
+        <button data-do="try" data-id="retort">Retort · Wave 3</button>
+        <button data-do="try" data-id="skipper">Skipper · Wave 3</button>
+      </div>
       ${LATEST > 1 ? `<label>Rules version <select id="version">${Array.from({ length: LATEST }, (_, i) =>
         `<option value="${i + 1}" ${s.config.version === i + 1 ? 'selected' : ''}>Generation ${i + 1}</option>`).join('')}</select></label>
         <p>Changing version restarts the same setup. The draw rules below only affect discovery runs.</p>
         <div class="manual">
-          <h3>Generations</h3>
+          <h3>Combat changes</h3>
+          <p>From v2, Carbon brush needs a different weapon and Mordant leaves a trail. From v3, Old debts can inherit earlier wounds and Rupture seal can reignite a trail.</p>
+          <h3>Discovery draws</h3>
           ${Array.from({ length: LATEST }, (_, i) => `<p><b class="mint">v${i + 1}</b> · ${ruleText(i + 1)}</p>`).join('')}
         </div>` : ''}
       <a href="./?classic=1">Play The Crossing ↗</a>

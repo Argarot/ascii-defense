@@ -6,17 +6,19 @@ A short request can narrow the scope to one area, such as placement.
 
 ## Start once
 
-1. Follow [startup](start-session.md) once. Capture the base, pending work,
-   latest decision, approved changes and delivery destination. Use existing
-   tools and disposable browser profiles. Keep the normal game playable.
+1. Follow [startup](start-session.md). Before editing check for an active
+   lead. Match the latest request and [handoff](../HANDOFF.md) against the
+   branch, PR and live state. Identify the remaining authorised stages.
+   A past release or recovery prompt grants no new publication rights.
+   Without implementation authority, investigate read-only using existing
+   trials and disposable profiles. Report findings without edits or pushes.
 2. Pick the highest-impact open failure, one decision that depends on data
    and a possible shortcut. Drop inapplicable items. State the observation
    that would change each recommendation and when the search will stop.
-   If no implementation was requested, use read-only investigation and
-   reversible lab trials. Leave creative decisions and new defaults to Daniil.
+   Leave creative decisions and new defaults to Daniil.
 3. Start work now. For sustained development, order the backlog by the
    decisions that matter most. Record the requested breadth, rounds,
-   release boundary and deadline in the user's time zone. Keep playable
+   release boundary, start and deadline in the user's time zone. Keep playable
    variety ahead of completeness when exploring a design.
 
 ## Make the work resumable
@@ -28,8 +30,8 @@ window. Verify the next times, expiry and attached workspace. If unavailable,
 say so and continue the work possible here. A reminder alone does no testing.
 
 Each recovery needs the repository, branch, report, authority and stopping
-conditions. Give it an engineering assignment. Before editing, check for
-an active lead, newer commits, a completed release or a delivered report.
+conditions. Assign work within scope. Before editing, check for an active
+lead, newer commits, a completed release or a delivered report.
 Avoid overlapping writes. Resume the highest-priority unfinished item from
 the last verified checkpoint. Preserve pending edits. Check the merged
 successor if the branch has gone. Never rely on surviving processes or
@@ -52,7 +54,7 @@ predictions before comparing alternatives and disclose the missing review.
   A second develops the strongest version of the proposed mechanism. Compare
   alternatives using the same encounter, offers, prices and moment of choice.
 - A tester reproduces defects on the active game path. A specialist may
-  fix a proven problem in scope. Keep cosmetic work independent of combat
+  fix a proven problem when authorised. Keep cosmetic work independent of combat
   timing. Ask an independent reviewer to challenge the integrated result.
 
 ## Iterate without waiting
@@ -66,7 +68,9 @@ Keep a failed prediction and a replay from each round. Count a new build
 when it changes a player's decision. Track numerical tuning separately.
 
 For example, in the [Forge Workshop](../../studies/workshop/BRIEF.md),
-try a component pair, each part alone and neither on the same sites. If
+exclude Crossing weapons, Frost, Missile Rack, Hinge, relics and fixed
+specialisations from all inputs, including generated armies, controls and
+fallbacks. Try both parts, each alone and neither on the same sites. If
 one purchase wins everywhere, change the enemy response or terrain and
 challenge it again. Then test how often the opportunity occurs in earned
 drafts. Record the rules version, island, army, draw and action sequence.
@@ -84,7 +88,7 @@ and [latest decisions](../ROADMAP.md#decisions). Include the eligible
 families, exclusions, new behaviour, comparison and stopping rule. Follow
 [the input check](../design/system-review.md#before-running-a-design-study)
 on every plan, including the adversary. If no existing tool matches,
-build a small isolated probe within scope. For roster discovery exercise
+build an isolated probe when authorised. For roster discovery exercise
 new attacks, threats and components together. A request for test results
 needs a replayable comparison even when the preferred idea fails.
 
@@ -111,15 +115,15 @@ are identical, propose a small observed comparison and close that test.
 
 ## Verify, checkpoint and report
 
-- Record seed, viewport, input order, expected and actual state. Add a
-  regression for the failure and a valid nearby action. Check tap, drag,
+- Record seed, viewport, input order, expected and actual state. For a fix,
+  test the failure and a valid nearby action. Check tap, drag,
   multi-touch, interruption, retry and keyboard. For visuals check the live
   renderer at Fit and close detail, a crowded fight and reduced motion.
 - Run [verification](../development/testing.md) serially on the combined
   changes. Keep long design runs local and out of Actions. Use one reviewed
   revision for publication within [approval](release.md). No automatic
   deployment, recurring jobs or settings changes from invoking this skill.
-- At each round save findings and unfinished work in a tracked report and
+- For approved development save each round in a tracked report and
   [handoff](../HANDOFF.md). Include the revision, exact command, question,
   treatment, stopping rule, denominator, counterexample and remaining risk.
   Record the next experiment and owner. Push authorised branch checkpoints
@@ -131,7 +135,8 @@ are identical, propose a small observed comparison and close that test.
   the secondary battle and replay links. Report any failed stage explicitly.
 - Deliver as soon as ready unless a specific delivery time was requested.
   At the deadline report partial work and blockers if necessary. Distinguish
-  completed rounds, interruptions and scheduled work. After delivery, retire
+  completed rounds, active work duration, interruptions and scheduled time.
+  Use observed timestamps and label unknown durations. After delivery, retire
   only this run's redundant recoveries and fallback brief.
 - Lead with the most consequential result, a concrete example,
   one recommendation and its strongest objection. Separate fixes verified

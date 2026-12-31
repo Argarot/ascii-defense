@@ -5,7 +5,7 @@ import { builds, family, part } from '../catalog.mjs';
 import { island } from '../islands.mjs';
 import { demos } from '../demos.mjs';
 import { createBattle, step, finish } from '../simulation.mjs';
-import { start, act, replay, decode, encode } from '../replay.mjs';
+import { start, act, replay, decode, encode, atEditLimit } from '../replay.mjs';
 import { render, siteAt } from './board.mjs';
 import { listenForSelection } from './select.mjs';
 import * as panels from './panels.mjs';
@@ -33,6 +33,7 @@ export function mount(root) {
   let time, partial;
   let effects = [];
   const tabs = new Map();
+  let randomDiscovery;
 
   function toast(text) {
     const notice = $('.notice');
@@ -42,6 +43,7 @@ export function mount(root) {
   }
 
   function show(title, body, type = '') {
+    if (clearTouches()) pick(-1);
     if (status === 'play') pause();
     dialog.className = type;
     dialog.innerHTML = `<div class="modal-header"><h2 id="sheet-title">${title}</h2>
@@ -52,7 +54,7 @@ export function mount(root) {
   }
 
   function draft() {
-    if (s.draft) show('Choose a discovery', panels.draft(s), 'wide');
+    if (s.draft) show('Choose a discovery', panels.draft(s, score), 'wide');
   }
 
   function share() {
@@ -120,13 +122,16 @@ export function mount(root) {
   }
 
   function makeBattle(state, visual = true) {
-    return createBattle({ ...state, wave: Math.min(6, state.wave), map,
+    return createBattle({ ...state, wave: panels.waveOf(state), map,
       version: state.config.version, visual });
   }
 
   function summary(before, completed) {
-    const { stats, kills, leaks } = completed;
-    const result = { stats, kills, leaks };
+    const { stats, kills, leaks, escaped } = completed;
+    const result = {
+      stats, kills, leaks, escaped, completed: before.project,
+      wave: before.wave, lost: before.hp - completed.hp,
+    };
     if (before.towers.some(t => t.parts.length)) {
       const stripped = before.towers.map(t => ({ ...t, parts: [] }));
       result.base = finish(makeBattle({ ...before, towers: stripped }, false));
@@ -152,6 +157,8 @@ export function mount(root) {
 
   function load(next, report) {
     if (dialog.open) dialog.close();
+    win.clearTimeout(noticeTimer);
+    $('.notice').textContent = '';
     clearTouches();
     map = island(next.seed);
     s = next;
@@ -164,16 +171,21 @@ export function mount(root) {
   function loadLink() {
     const { hash } = win.location;
     const stored = decode(hash);
-    if (hash.startsWith('#forge') && !stored) toast('Run link unavailable. Opened a fresh setup.');
     tabs.clear();
+    randomDiscovery = !stored;
     load(stored ?? start(defaultSetup));
+    if (s.draft) draft();
+    if (/^#(?:forge|try\/|build\/)/.test(hash) && !stored) toast('Run link unavailable. Opened a fresh setup.');
   }
 
   function switchMode(sandbox) {
     if (!!s.config.build === sandbox) return;
     tabs.set(!sandbox, s);
     const build = sandbox ? builds[0].id : '';
-    load(tabs.get(sandbox) ?? start({ ...s.config, build }));
+    // The first trial island stays comparable. A new visit still gets fresh
+    // offers. Switching back to a run, retrying and sharing retain its draw.
+    const draw = !sandbox && randomDiscovery && !tabs.has(false) ? freshSeed() : s.draw;
+    load(tabs.get(sandbox) ?? start({ ...s.config, build, draw }));
     if (s.draft) draft();
   }
 
@@ -205,16 +217,25 @@ export function mount(root) {
   function edit(action) {
     if (status !== 'ready') return;
     const next = act(s, action);
-    if (next === s) return;
+    if (next === s) {
+      if (atEditLimit(s)) toast('Replay edit limit reached. Use Undo or Retry to make changes.');
+      return;
+    }
     const changed = action[0];
     if (changed === 'choose') {
-      const added = next.known.filter(id => !s.known.includes(id));
+      const added = [...next.known.filter(id => !s.known.includes(id)), ...(score?.completed ?? [])];
       const hosts = added.map(id => part(id).family);
-      const tower = s.towers.find(t => hosts.includes(t.family));
+      const wire = next.links?.find(link => added.includes(link.receiver));
+      const sources = wire ? s.towers.filter(t => t.parts.includes(wire.source)) : [];
+      const receiver = wire && part(wire.receiver).family;
+      // Prefer a receiver at a different site from the source. The player
+      // still explicitly chooses whether to fit either end of the link.
+      const tower = s.towers.find(t => (receiver ? t.family === receiver : hosts.includes(t.family)) &&
+        (!sources.length || sources.some(source => source.site !== t.site)));
       selected = tower?.site ?? -1;
       if (hosts.length) {
-        pending = hosts[0];
-        toast(tower ? 'New part ready. Select it below to fit it.' : 'Saved for your next ' + family(pending).name + '.');
+        pending = receiver || hosts[0];
+        toast(tower ? 'New part ready. Fit it on the selected tower.' : 'Saved for your next ' + family(pending).name + '.');
       }
       score = undefined;
       dialog.close();
@@ -240,7 +261,6 @@ export function mount(root) {
     const report = summary(s, completed);
     load(next, report);
     if (s.draft) draft();
-    else if (s.complete) toast(s.hp ? 'Core defended · ' + s.hp + ' HP' : 'Core lost · rewind to try again');
   }
 
   function animate(now) {
@@ -282,10 +302,16 @@ export function mount(root) {
     if (status === 'ready') {
       clearTouches();
       selected = -1;
-      if (win.innerWidth <= 900) board.scrollIntoView({ block: 'center' });
     }
     status = 'play';
     drawUI();
+    // The workbench is shorter during battle. Align the whole play area after
+    // that change so the HUD and both entrances stay visible on landscape phones.
+    const playArea = $('.play');
+    if (playArea.getBoundingClientRect().top < 0 ||
+        $('#transport').getBoundingClientRect().bottom > win.innerHeight) {
+      playArea.scrollIntoView({ block: 'start' });
+    }
     time = win.performance.now();
     frameId = win.requestAnimationFrame(animate);
   }
@@ -296,6 +322,16 @@ export function mount(root) {
       case 'run': return switchMode(false);
       case 'sandbox': return switchMode(true);
       case 'settings': return show('Game menu', panels.settings(s));
+      case 'try': {
+        const checkpoint = decode('#try/' + id);
+        if (!checkpoint?.draft) {
+          dialog.close();
+          return toast('This example is unavailable. Your run is unchanged.');
+        }
+        if (s.config.build) tabs.set(true, s);
+        load(checkpoint);
+        return draft();
+      }
       case 'guide': return show('Field guide', panels.fieldGuide());
       case 'share': return share();
       case 'copy': return copy(button);
@@ -305,6 +341,15 @@ export function mount(root) {
       case 'demo': return load(start({ ...s.config, ...demos[s.config.build] }));
       case 'prev-build': return cycleBuild(-1);
       case 'next-build': return cycleBuild(1);
+      case 'starters': return show('Compare starters', panels.starters(pending), 'wide');
+      case 'starter':
+        dialog.close();
+        pending = id;
+        return drawUI();
+      case 'sites': return show('Building sites', panels.siteList(s, map, selected), 'wide');
+      case 'pick-site':
+        dialog.close();
+        return pick(Number(id));
       case 'prev-site': return navigate(-1);
       case 'next-site': return navigate(1);
       case 'cancel': return pick(-1);
@@ -334,9 +379,21 @@ export function mount(root) {
     }
   }
 
+  // A wave can replace Finish with Undo between clicks of the same double tap.
+  // Guard the spot, not the interface. Keyboard shortcuts and taps elsewhere
+  // remain immediate, as do repeated presses on the same control.
+  let lastPress;
   root.addEventListener('click', event => {
     const button = event.target.closest('button[data-do]');
-    if (button && !button.disabled) command(button);
+    if (!button || button.disabled) return;
+    const op = button.dataset.do;
+    if (event.detail > 0) {
+      const { clientX: x, clientY: y, timeStamp: time } = event;
+      if (lastPress && op !== lastPress.op && time - lastPress.time < 400 &&
+          Math.hypot(x - lastPress.x, y - lastPress.y) < 10) return;
+      lastPress = { x, y, time, op };
+    }
+    command(button);
   }, { signal });
 
   root.addEventListener('change', event => {
@@ -351,14 +408,20 @@ export function mount(root) {
 
   win.addEventListener('keydown', event => {
     if (dialog.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'Escape') pick(-1);
+    if (event.key === 'Escape') {
+      clearTouches();
+      pick(-1);
+    }
     if (event.code !== 'Space' || event.target.closest('input,select,button,a')) return;
     event.preventDefault();
     play();
   }, { signal });
 
   doc.addEventListener('visibilitychange', () => {
-    if (doc.hidden && status === 'play') pause();
+    if (doc.hidden) {
+      if (clearTouches()) pick(-1);
+      if (status === 'play') pause();
+    }
   }, { signal });
   win.addEventListener('hashchange', loadLink, { signal });
   reduced.addEventListener('change', paint, { signal });

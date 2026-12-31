@@ -28,6 +28,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/',
+      'out/', // Local previews, measurements and generated reports, ignored by Git.
       '**/dist-types/',
       'node_modules/',
       'vendor/',

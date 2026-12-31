@@ -188,17 +188,18 @@ function tracks(s, roads) {
 
 function landscape(canvas, map) {
   const sheet = new Sheet(map.width * W, map.height * H);
-  const surface = canvas.ownerDocument.createElement('canvas');
-  surface.width = sheet.cols * GW;
-  surface.height = sheet.rows * GH;
-  const ctx = surface.getContext('2d', { alpha: false });
-  const image = ctx.createImageData(surface.width, surface.height);
+  // Keep the browser's backing store at native glyph resolution. Upload only
+  // cells that change and let the compositor scale the finished board once.
+  canvas.width = sheet.cols * GW;
+  canvas.height = sheet.rows * GH;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const image = ctx.createImageData(canvas.width, canvas.height);
   const pixels = new Uint32Array(image.data.buffer);
   const ripples = seaAndShore(sheet, map);
   scenery(sheet, map);
   const mask = tracks(sheet, map.roads);
   sheet.cache();
-  const view = { map, sheet, surface, ctx, image, pixels, ripples, mask };
+  const view = { map, sheet, ctx, image, pixels, ripples, mask };
   landscapes.set(canvas, view);
   return view;
 }
@@ -302,7 +303,10 @@ function coverage({ sheet: s, mask }, site, range) {
       if (radius2 > range ** 2) continue;
       const road = mask[j * s.cols + i];
       s.tint(i, j, mint, road ? .23 : .075);
-      if (road === 1) s.put(i, j, '─', mint);
+      if (road === 1) {
+        const index = j * s.cols + i;
+        s.put(i, j, mask[index - 1] && mask[index + 1] ? '─' : '│', mint);
+      }
     }
   }
   for (let i = 0; i < range * 28; i++) {
@@ -310,6 +314,100 @@ function coverage({ sheet: s, mask }, site, range) {
     const u = Math.round(x + range * W * Math.cos(a));
     const v = Math.round(y + range * H * Math.sin(a));
     s.put(u, v, i % 7 ? '•' : '+', mint);
+  }
+}
+
+const foldColor = color(family('fold').color);
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// An isolated, surviving Chain link illustrates the geometry. Select a span
+// with room for both endpoints, avoiding sites and the shared final approach.
+function foldExample(map, index) {
+  const site = map.sites[index];
+  if (!site) return;
+  let best, cost = Infinity;
+  for (const [lane, road] of map.roads.entries()) {
+    const other = 1 - lane;
+    for (const [p, from] of road.entries()) {
+      const range = distance(site, from);
+      if (range > family('fold').range) continue;
+      // Same remaining-distance mapping as Foldgate's outward crossing.
+      const left = road.length - 1 - p;
+      const q = Math.max(0, map.roads[other].length - 1 - left);
+      const to = point(map, other, q);
+      const span = distance(from, to);
+      if (span === 0) continue;
+      // Ticket resolves before movement on tick 30. A Reed bed can slow
+      // the first ten intervening steps. No other towers act in this example.
+      const steps = site.terrain === 'bog' && range <= 3 ? 24 : 29;
+      const end = q + steps * foes.find(f => f.id === 'link').speed;
+      const back = end < map.roads[other].length - 1 ? point(map, other, end) : null;
+      let score = Math.abs(range - 2.5) + Math.abs(span - 5);
+      if (!back || distance(back, to) < 1.5) score += 12;
+      for (const target of [to, back]) {
+        if (!target) continue;
+        const dx = target.x - from.x, dy = target.y - from.y;
+        const blocked = map.sites.some(s => {
+          const u = ((s.x - from.x) * dx + (s.y - from.y) * dy) / (dx * dx + dy * dy);
+          return u > 0 && u < 1 && Math.hypot(s.x - from.x - u * dx, s.y - from.y - u * dy) < .85;
+        });
+        if (blocked) score += 9;
+      }
+      if (score < cost) {
+        cost = score;
+        best = { from, to, back };
+      }
+    }
+  }
+  return best;
+}
+
+export function foldHint(map, siteIndex, parts = []) {
+  if (!map.sites[siteIndex]) return '';
+  const pass = foldExample(map, siteIndex);
+  if (!pass) return 'The roads have already joined here. A crossing makes no sideways jump.';
+  const cut = parts.includes('fold-seam') ? ' The solid line cuts bystanders.' : '';
+  const ticket = parts.includes('fold-ticket') && pass.back ? ' Gold dashes show a survivor returning after 1.5 s.' : '';
+  return 'Example IN → OUT keeps the same distance to the Core.' + cut + ticket;
+}
+
+function foldPath(s, from, to, hue, solid) {
+  const x = X(from.x), y = Y(from.y);
+  const dx = X(to.x) - x, dy = Y(to.y) - y;
+  const length = Math.max(Math.abs(dx), Math.abs(dy));
+  for (let i = 1; i < length; i++) {
+    if (!solid && i % 5 > 1) continue;
+    s.put(x + Math.round(dx * i / length), y + Math.round(dy * i / length), '·', ice, hue);
+  }
+  // A chevron follows the actual crossing direction, including diagonal cuts.
+  if (length < 10) return;
+  const angle = Math.atan2(dy, dx);
+  for (const a of [angle - .7, angle + .7]) {
+    for (let k = 0; k <= 3; k++) {
+      const u = x + Math.round(dx * .65 - k * Math.cos(a));
+      const v = y + Math.round(dy * .65 - k * Math.sin(a));
+      s.put(u, v, '•', ice, hue);
+    }
+  }
+}
+
+function foldPreview(s, map, index, parts = []) {
+  const pass = foldExample(map, index);
+  if (!pass) return;
+  const { from, to, back } = pass;
+  if (parts.includes('fold-ticket') && back) {
+    foldPath(s, back, from, brass, false);
+    row(s, X(back.x) - 1, Y(back.y), '◇◆◇', brass, ink);
+  }
+  foldPath(s, from, to, foldColor, parts.includes('fold-seam'));
+  for (const [p, label] of [[from, 'IN'], [to, 'OUT']]) {
+    const x = X(p.x), y = Y(p.y);
+    const width = label.length * 4 + 1;
+    for (let j = -2; j <= 2; j++) {
+      row(s, x - Math.ceil(width / 2), y + j, ' '.repeat(width), ink,
+        Math.abs(j) === 2 ? foldColor : 0x351758);
+    }
+    title(s, x, y, label, ice, true);
   }
 }
 
@@ -431,7 +529,7 @@ function impact(s, x, y, size, hue, age, shock) {
     const length = size * (shock ? 1 : .54 + grain(x, i) * .61);
     const dx = Math.round(Math.cos(angle) * length * W);
     const dy = Math.round(Math.sin(angle) * length * H + (shock ? 0 : 3 * age * age));
-    const g = shock ? (i % 4 ? '·' : '+') : age > .54 ? '.' : i % 2 ? '/' : '\\';
+    const g = shock ? (i % 4 ? '•' : '+') : age > .54 ? '.' : i % 2 ? '/' : '\\';
     s.put(x + dx, y + dy, g, hue);
     s.tint(x + dx, y + dy, hue, .15);
   }
@@ -448,6 +546,12 @@ function effect(s, event, now, reduced) {
   const mark = atlas[glyph.charCodeAt(0)] ? glyph : '*';
   if (reduced) {
     row(s, tx - 1, ty, '<' + mark + '>', hue);
+    return;
+  }
+  // The portal link carries its two actual mouths, including the changed
+  // origin of a return. Keep the directional cue from the placement example.
+  if (type === 'link' && glyph === ':' && start === foldColor) {
+    foldPath(s, event, { x: event.tx, y: event.ty }, hue, false);
     return;
   }
   if (type === 'burst' || type === 'ring') {
@@ -474,10 +578,23 @@ function effect(s, event, now, reduced) {
     const v = y + Math.round(dy * p - peak * p * (1 - p) * 4);
     if (type === 'link' && i % 3) continue;
     if (type === 'trail' && i % 4) continue;
-    const line = type === 'beam' ? stroke : type === 'link' ? mark : '·';
-    const tone = projectile ? mix(ink, hue, .25 + .75 * p) : hue;
-    s.put(u, v, projectile && i === head ? mark : line, tone);
-    s.tint(u, v, tone, type === 'beam' || i === head ? .41 : .1);
+    if (projectile && i === head) {
+      s.put(u, v, mark, ice, hue);
+      for (const j of [-1, 1]) {
+        s.put(u + j, v, '─', hue);
+        s.tint(u, v + j, hue, .42);
+      }
+    } else if (projectile) {
+      const bright = head - i < 5;
+      s.put(u, v, bright ? '•' : '·', bright ? start : hue);
+      s.tint(u, v, hue, bright ? .42 : .12);
+    } else if (type === 'beam') {
+      s.put(u, v, stroke, mix(ice, hue, a));
+      s.tint(u, v, hue, .68);
+    } else {
+      s.put(u, v, type === 'link' ? mark : '·', hue);
+      s.tint(u, v, hue, .15);
+    }
   }
   if (type === 'trail') {
     row(s, tx - 1, ty, '[' + mark + ']', hue);
@@ -491,36 +608,32 @@ export function render(canvas, b, opts = {}) {
   const { selected = -1, range, reduced = false, ghost, now = b.tick, events = b.events } = opts;
   const cssWidth = canvas.clientWidth;
   if (!cssWidth) return;
-  const ratio = Math.min(3, globalThis.devicePixelRatio || 1);
-  const width = Math.round(cssWidth * ratio);
-  const height = Math.round(width * b.map.height / b.map.width);
-  const resized = canvas.width !== width || canvas.height !== height;
-  if (resized) {
-    canvas.width = width;
-    canvas.height = height;
-  }
   const previous = landscapes.get(canvas);
   const view = previous?.map === b.map ? previous : landscape(canvas, b.map);
-  const { sheet: s, ripples, pixels, image, ctx, surface } = view;
+  const { sheet: s, ripples, pixels, image, ctx } = view;
+  const scaling = cssWidth * (globalThis.devicePixelRatio || 1) > canvas.width ? 'pixelated' : 'auto';
+  if (canvas.style.imageRendering !== scaling) canvas.style.imageRendering = scaling;
+  // Surf and the beacon move at four poses per second. Intervening frames
+  // can then upload just the combat area rather than the full sheet.
+  const tide = reduced ? 0 : Math.floor(now / 5) * 5;
   s.begin();
   if (!reduced) {
     for (const { x, y } of ripples) {
-      const swell = Math.sin(x / 3 + y + now * .14);
+      const swell = Math.sin(x / 3 + y + tide * .14);
       if (swell > 0) row(s, x, y, '~', mix(0x216676, 0x50aca6, swell * .7));
     }
   }
   const site = b.map.sites[selected];
-  if (site && range > 0) coverage(view, site, range);
-  port(s, b.map, b.hp, reduced ? 0 : now);
+  if (site && range > 0) {
+    coverage(view, site, range);
+    const tower = b.towers.find(t => t.site === selected);
+    if ((tower?.family ?? ghost) === 'fold') foldPreview(s, b.map, selected, tower?.parts);
+  }
+  port(s, b.map, b.hp, tide);
   sites(s, b, selected, ghost, reduced ? Infinity : now, cssWidth < 630);
   traffic(s, b, now, reduced);
   for (const ev of events) effect(s, ev, now, reduced);
   const bounds = {};
   const changed = s.raster(pixels, bounds);
   if (changed) ctx.putImageData(image, 0, 0, bounds.x, bounds.y, bounds.width, bounds.height);
-  if (changed || resized) {
-    const dest = canvas.getContext('2d', { alpha: false });
-    dest.imageSmoothingEnabled = width < surface.width;
-    dest.drawImage(surface, 0, 0, width, height);
-  }
 }

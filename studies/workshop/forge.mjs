@@ -1,6 +1,7 @@
 // Forge rules are pure. A discovery is a reusable pattern, never an automatic
 // change to every copy of a weapon. Standalone combat doesn't need this module.
 import { families, parts, family, part, builds } from './catalog.mjs';
+import { decorate, connect } from './relay.mjs';
 import { island } from './islands.mjs';
 import { foes } from './enemies.mjs';
 import { rng, shuffle } from './rng.mjs';
@@ -14,21 +15,45 @@ export const modes = [
   { id: 'assembly', name: 'Assembly', description: 'Take a part now or forge a matched pair by surviving one more wave.' },
   { id: 'harvest', name: 'Salvage', description: 'Each fallen enemy type yields its own technology. Recut one find for a tower you own.' },
   { id: 'evolution', name: 'Evolution', description: 'A part that triggers in combat can reveal its missing partner in the next draft.' },
+  { id: 'relay', name: 'Switchboard', description: 'Wire two discoveries. When the first part triggers, the second powers a different tower.' },
   { id: 'shared', name: 'Shared plans', description: 'Build unlike towers within 6 tiles of each other to discover two parts together.' },
 ];
 
 export function ruleText(version) {
+  if (version >= 5) return 'The first shipment names two pairs of suppliers. Find out which ones have full stock over the next two drafts.';
+  if (version >= 4) return 'After wave one, check the manifest. Four families have three parts in stock. The rest have one.';
   if (version >= 3) return 'One part per family is missing. Incoming pairs replace regular local offers once.';
   return version >= 2
     ? 'One part per family is missing this run. Picks 2 and 4 favour new towers.'
     : 'All parts are in the draw. Offers favour your towers.';
 }
 
+// A stock list is revealed with the first draft. Nothing the buyer does can
+// reroll it. Never show the player which individual pieces will be offered.
+export function abundant(s) {
+  if ((s.config?.version ?? 1) < 4 || s.config.build || s.wave <= 1) return [];
+  return shuffle(families, s.draw, 'manifest').slice(0, 4).map(f => f.id);
+}
+
+// The fifth trial changes only the information available to the buyer.
+// Pair one real supplier with one limited supplier without leaking their order.
+export function supplySignal(s) {
+  const stock = abundant(s);
+  if (!stock.length || s.config.version < 5 || s.wave >= 4) return stock;
+  if (s.wave === 3) return stock.slice(0, 2);
+  const limited = shuffle(families.map(f => f.id).filter(id => !stock.includes(id)), s.draw, 'short-stock');
+  return stock.slice(0, 2).map((id,i) => shuffle([id, limited[i]], s.draw, 'pledge/' + i));
+}
+
 // Keep the missing part stable when the player sells a tower, reroutes the
 // defence or tries a different mode with the same draw. Showcases are free play.
 export function withheld(s) {
   if ((s.config?.version ?? 1) < 2 || s.config?.build) return [];
-  return families.map(f => shuffle(f.parts, s.draw, 'withhold/' + f.id)[0].id);
+  const stock = abundant({ ...s, wave: 2 });
+  return families.flatMap(f => {
+    const missing = stock.length && !stock.includes(f.id) ? 3 : 1;
+    return shuffle(f.parts, s.draw, 'withhold/' + f.id).slice(0, missing).map(p => p.id);
+  });
 }
 
 export function initial({ seed, army, draw, mode = 'direct', starter = families[0].id }) {
@@ -151,8 +176,8 @@ function evolve(s, stats, available) {
 function shipment(s, active, available) {
   if ((s.config?.version ?? 1) < 3 || s.config?.build || s.wave < 3) return;
   const [first, last] = shuffle([3, 4, 5, 6], s.draw, 'shipping-dates').slice(0, 2).sort();
-  const divert = s.wave === first;
-  if (!divert && (s.wave !== last || rng(s.draw, 'second-ship')() >= 0.5)) return;
+  const divert = s.wave === first && s.config.version < 4;
+  if (s.wave !== first && (s.wave !== last || rng(s.draw, 'second-ship')() >= 0.5)) return;
   const pair = shuffle(builds, s.draw, 'cargo/' + s.wave)
     .find(b => !active.has(b.family) && b.parts.every(id => available.has(id)));
   if (!pair) return;
@@ -215,7 +240,8 @@ export function advance(s, battle) {
     ...s, wave, hp, scrap: s.scrap + INCOME,
     known: [...s.known, ...s.project], project: [],
   };
-  const cards = drawCards(next, battle);
+  const hand = drawCards(next, battle);
+  const cards = s.mode === 'relay' ? decorate(next, hand) : hand;
   return { ...next, draft: cards.length > 0, cards };
 }
 
@@ -228,5 +254,6 @@ export function choose(s, index) {
   const card = s.cards[index];
   const known = !card || card.delayed ? s.known : [...s.known, ...card.parts];
   const project = card?.delayed ? [...card.parts] : [];
-  return { ...s, draft: false, cards: [], known, project };
+  const next = { ...s, draft: false, cards: [], known, project };
+  return s.mode === 'relay' ? connect(next, card) : next;
 }

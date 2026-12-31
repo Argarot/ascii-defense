@@ -1,0 +1,161 @@
+{
+  "version": 4,
+  "mode": "direct",
+  "count": 64,
+  "base": 12000,
+  "policy": {
+    "starter": "escapement",
+    "placement": "fork",
+    "priority": [
+      "escapement-throw",
+      "escapement-fan",
+      "escapement-pawl",
+      "escapement-echo"
+    ]
+  },
+  "stats": {
+    "read": {
+      "wins": 50,
+      "clean": 27,
+      "hp": 667,
+      "scrap": 18950,
+      "w2": 64,
+      "w4": 64,
+      "activePair": 59,
+      "mixed": 58,
+      "mapsSplit": 9
+    },
+    "plain": {
+      "wins": 8,
+      "clean": 8,
+      "hp": 120,
+      "scrap": 17200,
+      "w2": 64,
+      "w4": 64,
+      "activePair": 0,
+      "mixed": 60,
+      "mapsSplit": 0
+    },
+    "list": {
+      "wins": 22,
+      "clean": 22,
+      "hp": 330,
+      "scrap": 17850,
+      "w2": 64,
+      "w4": 61,
+      "activePair": 16,
+      "mixed": 0,
+      "mapsSplit": 14
+    },
+    "bareList": {
+      "wins": 8,
+      "clean": 8,
+      "hp": 120,
+      "scrap": 17400,
+      "w2": 64,
+      "w4": 60,
+      "activePair": 0,
+      "mixed": 0,
+      "mapsSplit": 0
+    },
+    "random": {
+      "wins": 24,
+      "clean": 8,
+      "hp": 214,
+      "scrap": 18500,
+      "w2": 64,
+      "w4": 64,
+      "activePair": 27,
+      "mixed": 59,
+      "mapsSplit": 11
+    },
+    "first": {
+      "wins": 29,
+      "clean": 13,
+      "hp": 317,
+      "scrap": 18350,
+      "w2": 64,
+      "w4": 64,
+      "activePair": 24,
+      "mixed": 58,
+      "mapsSplit": 9
+    },
+    "early": {
+      "wins": 44,
+      "clean": 23,
+      "hp": 531,
+      "scrap": 18950,
+      "w2": 64,
+      "w4": 64,
+      "activePair": 56,
+      "mixed": 58,
+      "mapsSplit": 11
+    },
+    "late": {
+      "wins": 37,
+      "clean": 21,
+      "hp": 457,
+      "scrap": 18400,
+      "w2": 64,
+      "w4": 64,
+      "activePair": 46,
+      "mixed": 60,
+      "mapsSplit": 11
+    }
+  },
+  "paired": {
+    "plain": {
+      "gained": 42,
+      "lost": 0,
+      "hpUp": 42,
+      "hpDown": 0,
+      "witness": 2
+    },
+    "list": {
+      "gained": 31,
+      "lost": 3,
+      "hpUp": 31,
+      "hpDown": 8,
+      "witness": 3,
+      "counter": 10
+    },
+    "bareList": {
+      "gained": 42,
+      "lost": 0,
+      "hpUp": 42,
+      "hpDown": 0,
+      "witness": 2
+    },
+    "random": {
+      "gained": 27,
+      "lost": 1,
+      "hpUp": 42,
+      "hpDown": 1,
+      "witness": 2,
+      "counter": 33
+    },
+    "first": {
+      "gained": 22,
+      "lost": 1,
+      "hpUp": 34,
+      "hpDown": 6,
+      "witness": 3,
+      "counter": 33
+    },
+    "early": {
+      "gained": 6,
+      "lost": 0,
+      "hpUp": 16,
+      "hpDown": 1,
+      "witness": 13
+    },
+    "late": {
+      "gained": 17,
+      "lost": 4,
+      "hpUp": 28,
+      "hpDown": 10,
+      "witness": 3,
+      "counter": 1
+    }
+  }
+}

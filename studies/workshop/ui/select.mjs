@@ -4,11 +4,13 @@ export function listenForSelection(canvas, hit, select, navigate, signal) {
   const contacts = new Set();
   let tap;
   const clear = () => {
+    const interrupted = !!tap;
     contacts.clear();
     tap = null;
+    return interrupted;
   };
   function cancel() {
-    if (tap) select(-1);
+    select(-1);
     tap = null;
   }
   function moved(event) {
@@ -51,9 +53,13 @@ export function listenForSelection(canvas, hit, select, navigate, signal) {
   for (const [type, handler] of Object.entries(bindings)) {
     canvas.addEventListener(type, handler, { signal });
   }
+  // A second finger may land on the confirmation panel outside the canvas.
+  // Disarm the preview before its pointer can reach that control.
+  globalThis.addEventListener('pointerdown', event => {
+    if (event.target !== canvas && tap && event.pointerId !== tap.pointerId) cancel();
+  }, { signal, capture: true });
   globalThis.addEventListener('blur', () => {
-    cancel();
-    clear();
+    if (clear()) select(-1);
   }, { signal });
   return clear;
 }

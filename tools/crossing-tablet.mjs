@@ -79,6 +79,26 @@ try {
 async function exercise(page, target, profile, resize, report) {
   const phone = profile === 'phone';
   const laptop = profile === 'laptop';
+  // A bare visit and a saved Crossing island share an entry module. Exercise
+  // both in the existing device matrix, including the deployed revision.
+  report.step = 'launch the Workshop at the public root';
+  const home = new URL(target);
+  home.searchParams.delete('seed');
+  home.searchParams.delete('classic');
+  const workshop = await page.goto(home.href, { timeout: 40000 });
+  assert.equal(workshop.status(), 200);
+  await page.locator('#board').waitFor();
+  await verifyRelease(page);
+  const press = key => {
+    const button = page.locator('[data-do="' + key + '"]').first();
+    return laptop ? button.click() : button.tap();
+  };
+  await press('play');
+  await press('finish');
+  await page.locator('.report .comparison').waitFor();
+  await press('rewind');
+  await page.locator('[data-do="play"]:enabled').waitFor();
+  report.step = 'open the seeded Crossing battle';
   const response = await page.goto(target, { timeout: 40000 });
   assert.equal(response.status(), 200);
   assert.equal(page.url(), target);
