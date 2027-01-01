@@ -18,12 +18,14 @@ playable delivery cover the matrix below. No single device sets the design.
 After [setup](../development/setup.md), choose one command at the repository
 root. Each builds the production site and prints a link to The Crossing
 on island 1. Remove the `seed` parameter and keep `cb` to test the
-[Forge Workshop](../lab/workshop.md) at the same site root. Check both
-paths and the menu link to `?classic=1`. Compare both openings at the
-same viewport. Verify the projected island, camera, ASCII artwork and
-build panel. The Workshop starts on wave one with an empty island.
-Build with a preview and confirmation, launch and fit one earned part.
-Verify prepared builds stay behind **Menu → Try a build** and direct links.
+[Field Workshop](../../studies/field/README.md) at the same root.
+Use `?workshop=1` for the [previous Workshop](../lab/workshop.md) and
+`?classic=1` for The Crossing. Compare the same viewport. Verify the
+projected island, camera, ASCII artwork and build panel. Start with
+nothing built. Confirm a placement, launch and earn a discovery.
+Check that one part fits different weapons. Load `#field/fire` and
+`#field/grenade` on this build and compare wave six. Open an older
+`#try/lanterns` link in the same tab and switch back.
 
 - **On this machine** run `npm run candidate`. In Cloud use
   `sh tools/cloud.sh npm run candidate`. The link stays on that machine.
@@ -44,9 +46,10 @@ not publish anything. Follow [release](release.md) for public playtests.
 ## Automated evidence
 
 Use the [test guide](../development/testing.md). After building, run
-`node tools/workshop-browser.mjs` to check the default workshop on laptop,
+`node tools/field-browser.mjs` to check the new trial on laptop,
 phone and tablet layouts in Chromium and WebKit. After deployment repeat
-with `node tools/workshop-browser.mjs https://argarot.github.io/ascii-defense/`.
+with `node tools/field-browser.mjs https://argarot.github.io/ascii-defense/`.
+Use `npm run test:workshop:browser` separately for the previous Workshop.
 In Cloud prefix the commands with `sh tools/cloud.sh`.
 
 For The Crossing the gate includes
@@ -60,7 +63,11 @@ Use real hardware for device claims. Document any missing release evidence.
 
 ## Manual checks
 
-- **Test the Workshop.** Launch a prepared build, rewind the wave, change
+- **Test the Field Workshop.** Check free placement, paid foundations, the
+  range warning, keyboard tile picker, changing an aim and both old and
+  new replay links. Compare one, two and three approaches. Ask the player
+  what they expect a fitted part to do before seeing it fire.
+- **Test the previous Workshop.** Launch a prepared build, rewind the wave, change
   a part and compare the result. Open a shared link in a fresh profile.
   In Discovery, cancel a placement, buy a tower, earn and fit a part,
   then retry. Check the same actions with touch and keyboard.

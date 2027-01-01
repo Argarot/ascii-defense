@@ -11,6 +11,7 @@ import { PLAYABLE_TOWERS, TOWERS } from './crossing-registry.mjs';
 import { deviceRun } from './device-cases.mjs';
 import { verifyRelease } from './release-info.mjs';
 import { webkitOptions } from './cloud-webkit.mjs';
+import { exerciseField } from './field-browser.mjs';
 
 const { url, useWebKit, cases } = deviceRun(process.argv.slice(2), process.env);
 const engine = useWebKit ? webkit : chromium;
@@ -81,34 +82,11 @@ async function exercise(page, target, profile, resize, report) {
   const laptop = profile === 'laptop';
   // A bare visit and a saved Crossing island share an entry module. Exercise
   // both in the existing device matrix, including the deployed revision.
-  report.step = 'launch the Workshop at the public root';
+  report.step = 'launch the field at the public root';
   const home = new URL(target);
   home.searchParams.delete('seed');
   home.searchParams.delete('classic');
-  const workshop = await page.goto(home.href, { timeout: 40000 });
-  assert.equal(workshop.status(), 200);
-  await page.locator('#board').waitFor();
-  await verifyRelease(page);
-  await page.locator('#field #board[data-detail="1"]').waitFor();
-  await page.locator('#wave').filter({ hasText: /^1\s*\/\s*6$/ }).waitFor();
-  const press = key => {
-    report.step = 'Workshop ' + key;
-    const button = page.locator('[data-act="' + key + '"]:visible').first();
-    return laptop ? button.click() : button.tap();
-  };
-  assert.equal(await page.locator('#cash').textContent(), '100');
-  assert.ok(await page.locator('#launch').isDisabled());
-  await press('wheel');
-  await press('sites');
-  await press('pick-site');
-  assert.equal(await page.locator('#cash').textContent(), '100');
-  await press('confirm');
-  assert.equal(await page.locator('#cash').textContent(), '50');
-  await press('launch');
-  await press('pause');
-  await press('finish');
-  await page.locator('#dialog[open] [data-act="choose"]').first().waitFor();
-  assert.equal(await page.locator('#cash').textContent(), '90');
+  await exerciseField(page, home.href, { touch: !laptop, openingOnly: true, report });
   report.step = 'open the seeded Crossing battle';
   const response = await page.goto(target, { timeout: 40000 });
   assert.equal(response.status(), 200);

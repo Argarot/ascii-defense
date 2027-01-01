@@ -70,6 +70,16 @@ unless the integrator assigns disjoint files and one owner for Git and tests.
 Serialize overlapping changes or use isolated checkouts. In Cloud, keep
 the existing checkout unless Daniil requests a worktree.
 
+## Autonomous experiments
+
+Follow [D141](docs/ROADMAP.md#decisions). If the request is ambiguous
+or contradictory, ask Daniil before acting. Explain the problem and the
+evidence for departing from a working rule, then show how the change
+works in play. Prefer familiar roles and simple interactions. Components
+must work across several families by a shared property. A mechanics
+experiment preserves the agreed art direction, camera and controls.
+Change visual identity only in a dedicated visuals session.
+
 ## Preserve decisions across sessions
 
 On a director decision update the [decision record](docs/ROADMAP.md#decisions)

@@ -6,7 +6,8 @@ A short request can narrow the scope to one area, such as placement.
 
 ## Start once
 
-1. Follow [startup](start-session.md). Before editing check for an active
+1. If the request is unclear or contradictory, ask before acting.
+   Follow [startup](start-session.md). Before editing check for an active
    lead. Match the latest request and [handoff](../HANDOFF.md) against the
    branch, PR and live state. Identify the remaining authorised stages.
    A past release or recovery prompt grants no new publication rights.
@@ -15,7 +16,9 @@ A short request can narrow the scope to one area, such as placement.
 2. Pick the highest-impact open failure, one decision that depends on data
    and a possible shortcut. Drop inapplicable items. State the observation
    that would change each recommendation and when the search will stop.
-   Leave creative decisions and new defaults to Daniil.
+   Explain the problem with the existing rule before proposing a departure.
+   Then describe how a player would use the simplest alternative. Keep
+   trial values provisional and leave adoption to Daniil.
 3. Start work now. For sustained development, order the backlog by the
    decisions that matter most. Record the requested breadth, rounds,
    release boundary, start and deadline in the user's time zone. Keep playable
@@ -23,12 +26,21 @@ A short request can narrow the scope to one area, such as placement.
 4. Give every implementation specialist the [D139 presentation
    constraints](../PRD.md#interface-art-and-sound). Mechanics approval
    leaves art direction, camera and controls intact. Use The Crossing
-   at `?classic=1` as a visual QA reference.
+   at `?classic=1` as a visual QA reference. Save changes of visual
+   direction for a dedicated session.
 5. Include [D140 geography](../lab/map-variety.md) in broad mechanics
    passes. Change route structure and useful ground. Pair the same army,
    offers and budget across layouts. Record where the stronger placement
    changes and where one fixed or mixed opening still works. Distinct
    seeds, coastlines and road coordinates alone cannot show this.
+   Compare restricted sites with open construction on the same terrain
+   before recommending a restriction. State what the player gains and
+   which placements become impossible.
+6. Apply [D141](../PRD.md#design-roster) to new Forge work. Give each
+   weapon and threat a recognisable job and weakness. Each part must
+   work across several families by a shared property. Check whether the
+   name and action let a player predict the result before reading details.
+   Collect that evidence from people. Simulations can verify the rules.
 
 ## Make the work resumable
 
@@ -76,13 +88,17 @@ before fresh confirmation. Move directly to the next useful experiment.
 Keep a failed prediction and a replay from each round. Count a new build
 when it changes a player's decision. Track numerical tuning separately.
 
-For example, in the [Forge Workshop](../../studies/workshop/BRIEF.md),
-exclude Crossing weapons, Frost, Missile Rack, Hinge, relics and fixed
-specialisations from all inputs, including generated armies, controls and
-fallbacks. Try both parts, each alone and neither on the same sites. If
-one purchase wins everywhere, change the enemy response or terrain and
-challenge it again. Then test how often the opportunity occurs in earned
-drafts. Record the rules version, island, army, draw and action sequence.
+For the [shared component trial](../PRD.md#relics-discovery-and-intervention)
+use its own weapons and enemies. Keep the [Forge Workshop](../../studies/workshop/BRIEF.md)
+as a separate comparison. Exclude Crossing weapons, Frost, Missile Rack,
+Hinge, relics and fixed specialisations from all ordinary Forge inputs,
+including generated armies, controls and fallbacks. A new familiar weapon
+must earn its role through its behaviour. For instance, test the same
+armour-piercing rounds with a machine gun and a sniper. Compare each
+with its own plain gun against both a tank and infantry. For a longer
+chain, remove one link at a time and check the action that disappears.
+Then test how often the opportunity occurs in earned drafts. Record
+the rules version, island, army, draw and action sequence.
 
 ## Spend the budget on distinctions
 
@@ -125,9 +141,9 @@ are identical, propose a small observed comparison and close that test.
 ## Verify, checkpoint and report
 
 - Compare the ordinary opening with the reference at the same viewport.
-  Check terrain depth, glyphs, camera, HUD and menus. For the Workshop,
+  Check terrain depth, glyphs, camera, HUD and menus. For Forge trials,
   start empty, preview a purchase in both selection orders, confirm,
-  launch wave one and earn a part. Open prepared examples separately.
+  launch wave one and earn a part. Open Workshop examples separately.
   Report any change to that experience even when the simulation agrees.
 - Record seed, viewport, input order, expected and actual state. For a fix,
   test the failure and a valid nearby action. Check tap, drag,

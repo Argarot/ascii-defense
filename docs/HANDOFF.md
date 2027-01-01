@@ -1,31 +1,42 @@
 # ASCII Defence · Handoff
 
-**Argarot/ascii-defense · Phase V · D140 · REL.0 · Forge Workshop**
+**Argarot/ascii-defense · Phase V · D141 · REL.0 · Shared components and islands**
 [Agreement](../AGENTS.md) · [Workflow](design/workflow.md) · [Single roadmap](ROADMAP.md#the-next-session) · [Product](PRD.md) · [Play](https://argarot.github.io/ascii-defense/)
 
 ## Next session
 
-**First action.** Check the [map comparison](lab/map-variety.md) before
-the next Forge trial. Daniil reports functionally repetitive maps.
-The Crossing is an intermediate QA reference for the projected art and
-controls. Test different map generation rules. Check whether reading
-the routes changes where to build against the same enemy and draw.
-Challenge both the junction opening and the mixed placement that
-survived the first comparison. The six-row
-[whole-game review](workflow/design-review.md) remains due with Daniil
-before choosing a permanent roster.
+**First action.** Verify the revision below. In the [D141 candidate](PRD.md#design-roster)
+start a fresh game at the root. Daniil liked the variety in #507 but
+could not predict weapon roles, enemy weaknesses or component effects.
+Before offering advice, see whether a player can pick a defence for
+motorcycles, explain what changes against tanks and recognise a second
+weapon that could use a discovery. Record what they expected and saw.
+The six-row [whole-game review](workflow/design-review.md) remains due
+with Daniil before choosing a permanent roster.
 
-**Scope.** The D139 correction merged in #507. D140 reopens geography.
-Keep the [presentation](PRD.md#interface-art-and-sound), [roster
-exclusions](PRD.md#design-roster), wave-one start and old replay links.
-The map comparison is a lab result. Release approval covered #507.
+**Scope.** [#507](https://github.com/Argarot/ascii-defense/pull/507)
+published the Workshop. [#508](https://github.com/Argarot/ascii-defense/pull/508)
+documents the [map comparison](lab/map-variety.md). The D141 trial
+tests changes in development. The release approval ended with #507.
+Preserve the [presentation and controls](PRD.md#interface-art-and-sound),
+[roster exclusions](PRD.md#design-roster), wave-one start and old replay links.
 
-**Current question.** Try the [wire rescue](https://argarot.github.io/ascii-defense/#try/switchboard)
-and [Lantern convoy](https://argarot.github.io/ascii-defense/#try/lanterns).
-Observe whether a player can explain what a wire did and choose a fitting
-to change. The fixed list won 47/48 with strong supply and 17/48 with
-limited supply in the [matched study](../studies/workshop/lab/stock.md).
-Keep the existing results and test the next specific uncertainty.
+**Current question.** Does a shared part change a purchase or placement
+in a way a player can anticipate? Vary the island with the army, offers
+and budget fixed. Challenge a junction opening and a mixed defence.
+Require evidence before limiting construction to fixed sites. Compare
+both placement rules on the same terrain and keep counterexamples.
+
+**Candidate evidence.** On `game/shared-components-and-islands`, open
+[the Field Workshop](../studies/field/README.md). Twelve fixed sites
+[helped blind stacking](../studies/field/lab/placement.md) but cost
+coverage choices. [Gas and fire](../studies/field/lab/ignition.md) kept
+12 HP against 6 with grenades and 0 without gas. On the same map, seven
+identically equipped rifles saved all 15. [Repeated Rifle purchases](../studies/field/lab/adversary.md)
+won 14/15 with selected parts, 13/15 with the first parts that fit and
+0/15 bare. Try one alternative support purchase on
+fresh draws. Avoid a global damage reduction before checking what it
+does to Sniper. Human comprehension and real device feel are unverified.
 
 **Decided.** A run can go badly and end in defeat. A player can commit
 and never need to pivot. Protect the pleasure of a new purchase visibly
@@ -38,7 +49,10 @@ The lead can explore real reworks of any family in isolation. Require a
 new role before considering a return. The paid branches of the four retained families remain
 playable in The Crossing. Daniil decides on their replacement after the comparison.
 
-**Earlier evidence.** [The overnight study](lab/overnight.md) used a
+**Earlier evidence.** The Workshop's [matched study](../studies/workshop/lab/stock.md)
+found a fixed list won 47/48 with strong supply and 17/48 with limited
+supply. Those numbers apply only to that trial.
+[The overnight study](lab/overnight.md) used a
 historical roster and scripted offers. Retain the traces and interaction
 bugs. Do not use those panels as the default for another investigation.
 For a new pass use [`$overnight`](../.agents/skills/overnight/SKILL.md).
@@ -52,7 +66,7 @@ It restores the projected island and opening with the Workshop's original
 generator. Use `?classic=1` for visual comparisons.
 [PR #504](https://github.com/Argarot/ascii-defense/pull/504) removed the
 parked weapons and relics from The Crossing. Keep their exclusion in
-both experiences and review each default separately.
+all experiences and review each default separately.
 
 Run `npm run session` for the checkout, current main, latest Pages run,
 last successful Pages revision, PRs and issues. The deployed build can
@@ -63,17 +77,22 @@ remains unverified. Preserve edits. No private postmortem or chat is needed.
 
 | State | Consequence for the next team |
 | --- | --- |
-| Workshop | Default playtest with 20 prepared pairs, individual fitting and six-wave Discovery runs. See the [evidence](lab/workshop.md). |
+| D141 candidate | Development root. [New weapons and shared parts](../studies/field/catalog.mjs), [enemies](../studies/field/enemies.mjs) and [open islands](../studies/field/islands.mjs). Check the deployed revision independently. |
+| Workshop | Default in #507. Use `?workshop=1` on the candidate. Preserve its 20 prepared pairs, individual fitting and six-wave Discovery runs. See the [evidence](lab/workshop.md). |
 | The Crossing | Six weapons, eight paid branches, seven enemy roles and three armies. No relics, Forge preview or earned crafting loop. |
 | Removed | [#487](https://github.com/Argarot/ascii-defense/issues/487) and D136 retire all three relics. D134 parks Frost and Missile Rack. Archived art is separate. Check the game and the actual study inputs. |
-| Research | [D134–140](ROADMAP.md#decisions) cover eligibility, presentation and geography. Compare unmodified attacks and earned components. Keep reintroduction studies separate. |
+| Research | [D134–141](ROADMAP.md#decisions) cover eligibility, presentation and geography. Compare new base attacks and earned parts. A familiar role does not authorise reuse of legacy weapons. Keep reintroduction studies separate. |
 | Deferred | [#488](https://github.com/Argarot/ascii-defense/issues/488) is the missing detail step **between Fit and 2×**. Keep 3.25×. [Enemy art](design/enemy-art.md), [controls](design/build-one.md) and [speed](https://github.com/Argarot/ascii-defense/issues/441) remain separate. |
 
 ## How to continue
 
 Daniil sets creative direction. The lead may decline or park any proposal
 with reasons and owns integration, order of work, QA and delivery within
-explicit approval. Follow [the workflow](design/workflow.md). For a bare
+explicit approval. For autonomous experiments explain the problem and
+reason for deviating first, then show how the simplest rule works in play.
+Separate observations from hypotheses. Keep visual changes for a dedicated
+session. If the request is unclear or contradictory, ask before acting.
+Follow [the workflow](design/workflow.md). For a bare
 “continue” in a new chat, briefly verify the state and wait. For a clear
 request, proceed within scope. Give concise advice in chat, put necessary
 questions at the end, skip popups and PDFs, and reserve the detailed

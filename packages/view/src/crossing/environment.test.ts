@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { Battle, type Island } from '@ascii-defense/engine';
 import { createArc } from './arc/live.js';
+import { drawLane } from './forecast';
+import { mix } from './glyphs';
 import { Landscape } from './landscape';
 import { core, entry } from './machines';
 import { World } from './projection';
@@ -67,9 +69,18 @@ test.each([1, 2, 3])('gate cloth follows its route and Core health has a shape c
     entry(w, p, lane, 0, d);
     return w.words[((y - 8 * d) * w.cols + x - d) * 3 + 2];
   };
-  const a = cloth(0), b = cloth(1);
+  const a = cloth(0), b = cloth(1), c = cloth(2);
   expect(a >> 16).toBeGreaterThan(a & 255);
   expect(b >> 16).toBeLessThan(b & 255);
+  expect(new Set([a, b, c]).size).toBe(3);
+  // An entry on the west coast can fly its flag left so the next
+  // build marker to the north remains visible.
+  w.words.fill(0);
+  const north = ((y - 8 * d) * w.cols + x + 5 * d) * 3;
+  w.words[north] = '+'.charCodeAt(0);
+  entry(w, p, 1, 0, d, true);
+  expect(w.words[north]).toBe('+'.charCodeAt(0));
+  expect(w.words[((y - 8 * d) * w.cols + x + d) * 3 + 2]).toBe(b);
   const strip = (hp: number) => {
     core(w, p, hp, 0, d);
     const [u, v] = w.screen([p.x, p.y + 0.4, p.z + 0.22]).map(Math.floor);
@@ -80,4 +91,30 @@ test.each([1, 2, 3])('gate cloth follows its route and Core health has a shape c
   expect(partial).toEqual([...full.slice(0, 2 * d), ...empty.slice(2 * d)]);
   expect(partial).not.toEqual(full);
   expect(partial).not.toEqual(empty);
+});
+
+test('one road keeps its colour and successive junctions each light only once', () => {
+  const field: Island = {
+    ...island, entries: [4, 1, 9], routes: [[4, 5, 6, 7], [1, 5, 6, 7], [9, 10, 6, 7]],
+    cells: ['forest', 'road', 'ready', 'ready', 'road', 'road', 'road', 'core',
+      'rough', 'road', 'road', 'ready'],
+    ports: [0, 4, 0, 0, 2, 11, 14, 8, 0, 2, 9, 0],
+  };
+  const paint = (map: Island, all: boolean) => {
+    const land = new Landscape(map);
+    const road = (id: number) => land.world.words[land.cells[id][0] * 3 + 2];
+    const before = map.cells.map((_, id) => road(id));
+    for (const lane of map.routes.keys()) {
+      if (all || lane === 2) drawLane(land, lane, all, 0);
+    }
+    return { road, before };
+  };
+  const single = paint({ ...field, entries: [4], routes: [field.routes[0]] }, true);
+  expect(single.road(5)).toBe(mix(single.before[5], 0xde7d32, 0.41));
+  const all = paint(field, true), third = paint(field, false);
+  expect(all.road(5)).toBe(mix(all.before[5], 0xdfbb8a, 0.41));
+  expect(all.road(6)).toBe(mix(all.before[6], 0xdfbb8a, 0.41 + 0.13 * Math.cos(1.46) ** 3));
+  expect(all.road(10)).toBe(third.road(10));
+  expect(third.road(5)).toBe(third.before[5]);
+  expect(third.road(6)).not.toBe(all.road(6));
 });

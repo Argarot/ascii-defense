@@ -70,6 +70,7 @@ function shade(base, level) {
 export function foundry(kind, style, density, angle, size, paint = {}) {
   const arc = style === 'arc';
   const palette = {
+    ...paint.accents,
     ...materials,
     body: paint.body ?? body[kind],
     trim: arc ? 0x9bbcd6 : 0xca8938,

@@ -2,7 +2,7 @@
 
 [Play](https://argarot.github.io/ascii-defense/) · [Roadmap and decisions](ROADMAP.md) · [Controls](design/build-one.md) · [Design brief](design/redesign-brief.md)
 
-Defend a mechanical island drawn in characters. Two formations converge.
+Defend a mechanical island drawn in characters. An enemy formation advances.
 A column reaches a bend it never reached before. The player spots why,
 spends the last of their Scrap and watches the next column break earlier.
 They want to try a different defence on the same island.
@@ -13,12 +13,17 @@ playable milestone. Every increment changes the same game. The
 [roadmap](ROADMAP.md#playable-release-plan) sets delivery order and review
 points. Release scope still needs an explicit decision.
 
-**Default playtest · D138–139.** The [Forge Workshop](lab/workshop.md) at
-the game root should start on an empty island before wave one. Defend the
-Core for six waves and earn components between them. Menu and direct links
-offer 20 prepared builds. Ten tower families face 16 enemy types. Compare
-six ways to earn and combine parts and switch rules versions on the same island.
-The permanent roster and progression system remain open.
+**Current trial · D141.** Start on an empty island before wave one.
+Defend the Core for six waves and earn components between them. The
+[candidate](#design-roster) tests recognisable weapons and enemies,
+parts shared across weapons and open placement on larger islands.
+The permanent roster and progression system remain open. Check the
+[handoff](HANDOFF.md#verify-before-resuming) for publication status.
+
+**Published comparison · D138–139.** The [Forge Workshop](lab/workshop.md)
+offers 20 prepared builds alongside an empty start. Ten tower families
+face 16 enemy types. Compare six ways to earn and combine parts and
+switch rules versions on the same island.
 
 | Status used below | Meaning |
 | --- | --- |
@@ -86,6 +91,14 @@ purchase against the same threat. Challenge it with a repeatable opening
 and include cases where a committed strategy still works. See the
 [placement comparison](lab/map-variety.md).
 
+**D141 trial.** The same sites repeatedly cover the shared road in the
+Workshop. Vary the number of entries from one
+to three, the lengths of approaches and the stretch they share. Use
+[larger cell maps](../studies/field/islands.mjs). Let players build on any
+free ready cell or buy a foundation on rough ground. Before restricting
+construction to marked sites, demonstrate a benefit against open
+placement with terrain, prices, threats and draws held constant.
+
 **The Crossing.** [Island C000001](https://argarot.github.io/ascii-defense/?seed=1)
 uses the same cell generator as other Crossing islands. Draw four irregular coasts
 around a connected interior on a 23×27 grid. Extend terrain toward the
@@ -111,7 +124,7 @@ A mediocre early site may matter to a later formation. Test enemy
 populations by biome before adding direct terrain damage rules.
 
 **Acceptance.** Trace every live entry to the Core, check reciprocal
-connections, bounds, merge and an affordable start. A failed roll has a
+connections, bounds, any merges and an affordable start. A failed roll has a
 bounded retry and a reproducible error. In play, inspect a poor and a strong
 site, including near the screen edge. Opening a site should sometimes compete
 with investing in an occupied one. If all useful purchases land at the junction, revisit
@@ -210,16 +223,31 @@ delivery methods distinct across families. Experience grows numbers.
 
 ### Design roster
 
-Use this list for new design briefs, adversarial strategies and simulations.
-The prices above apply to The Crossing. In the Workshop, use only its
-[tower families](../studies/workshop/catalog.mjs) and [opponents](../studies/workshop/enemies.mjs)
-for both play and research. Exclude the six Crossing weapons, Hinge,
-Frost, Missile Rack, fixed specialisations and relics, including in
-baseline comparisons and fallback orders.
+**Direction · [D141](ROADMAP.md#decisions).** A player should be able to
+predict a weapon's job, a target's weakness and a part's effect from
+familiar names and behaviour. Use plain descriptions and show the numbers
+for precision. Check the prediction during play. Start from a recognisable
+interaction and add a rule only when it gives a player a useful choice.
+
+**Trial.** The [six new weapons](../studies/field/catalog.mjs) and
+[six threats](../studies/field/enemies.mjs) test that principle together.
+A rifle picks off stragglers. A machine gun catches fast, fragile
+motorcycles. A slow tank shrugs off small bullets but a sniper can land
+a heavy hit from far away. An APC also has armour. A truck has none.
+A grenade launcher can catch infantry and their medic in one blast.
+Artillery reaches farther but can miss. A flamethrower burns groups
+up close. These roles and values are provisional.
+
+Use the trial's own inputs in briefs, adversarial strategies and simulations.
+Familiar roles can use new designs. Keep legacy implementations out of new
+trials, including controls and fallback orders. Workshop comparisons use
+its own [tower families](../studies/workshop/catalog.mjs) and
+[opponents](../studies/workshop/enemies.mjs). The prices above apply to
+The Crossing alone.
 
 | Subject | Status for new work | When to revisit |
 | --- | --- | --- |
-| Gunner, Cannon, Mortar, Pressure Pump, Tesla, Laser | Crossing controls only. Excluded from the Workshop. | Justify each inclusion by the decision it tests. Keep an unmodified version of each candidate for comparison. |
+| Gunner, Cannon, Mortar, Pressure Pump, Tesla, Laser | Crossing controls only. Excluded from ordinary Forge trials. | Justify each inclusion by the decision it tests. Keep an unmodified version of each candidate for comparison. |
 | Experimental families, threats and parts | Design them together around a player decision. The lead owns provisional mechanics and values in isolation. | Compare genuinely different behaviour before asking for adoption. |
 | Hinge | D110 parks it for research. It remains in The Crossing. Exclude from ordinary research including generated armies. | See the [enemy decision](#enemies-and-encounter-design). |
 | Frost and Missile Rack (engine IDs `frost` and `missile`) | Parked outside play. Exclude them and their branches from ordinary studies, controls, examples and recommendations. | Only test a return if a specific new mechanic could give one a compelling job. Compare the new system with and without that tower, keep results separate and seek a decision before restoring it. |
@@ -316,6 +344,16 @@ unlocks, victory targets and score remain open.
 
 ## Relics, discovery and intervention
 
+**D141 trial.** A fitting that names one tower makes the choice for the
+player. Instead, require a shared property that several weapons possess.
+Armour piercing works on bullets from a rifle, machine gun or sniper.
+Gas shells replace a blast with a toxic cloud. They work directly on
+grenades and artillery. Explosive rounds give bullets a blast, so those
+guns can now use gas too. With three fittings a rifle can shatter bullets,
+make each fragment explosive and turn its blast into gas. A nearby
+flamethrower can ignite it. Test each link independently and together.
+This is one possible combination, with no guarantee of the right drops.
+
 **Workshop trial.** Each surviving wave before the last brings a chance to
 take or decline a discovery. Fit up to three compatible parts per tower.
 Another tower of the same family can reuse the design. Compare Direct fit,
@@ -323,11 +361,11 @@ Assembly, Salvage, Evolution, Switchboard and Shared plans. The quick encounters
 free access to parts for comparison. Measure acquisition in Discovery runs.
 
 **The Crossing.** Each site holds one tower. There are no component drops.
-Both playtests exclude relics. Keep historical art studies separate from play.
+All playtests exclude relics. Keep historical art studies separate from play.
 
-**Direction.** Earn discoveries during combat. A tower family remembers
-each invention for the rest of this battle. The player chooses which
-individual towers to equip, including later purchases. Reusing a design
+**Direction.** Earn discoveries during combat. A discovery stays available
+for the rest of this battle across all compatible families. The player
+chooses which individual towers to equip, including later purchases. Reusing a design
 does not require inventing it again. A new battle starts without it.
 Favour adapting to what enemies yield. Enemy composition can bias the
 parts on offer. Keep precise extraction secondary and uncertain. Timing,
@@ -391,7 +429,8 @@ Meadow terrain, visible depth, pixel lettering, HUD, menus and pan, zoom
 and Fit controls. Draw new weapons and enemies in the same style. A player
 can choose a tool or a site first, preview, confirm the purchase, then
 choose **Launch wave**. Present earned choices in that interface. Changing
-the art direction or interaction model needs separate approval from Daniil.
+the art direction waits for a dedicated visuals session with Daniil.
+Changing the interaction model also requires separate approval.
 
 **Direction.** A living mechanical miniature made of type. At everyday
 speed the player sees the threat first, the build second and spectacle

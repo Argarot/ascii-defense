@@ -74,7 +74,7 @@ export function gunner(w: World, { x, y, z }: Site, gun: Gun, age: number, boost
   return end;
 }
 
-// Follow the forecast's amber and blue approaches. The letters are sewn
+// Follow the forecast's amber, blue and violet approaches. The letters are sewn
 // into the still part of the cloth, clear of the moving fly.
 const pennants = [
   {
@@ -97,14 +97,25 @@ const pennants = [
         'xxxxxxxx ', 'xx    xxx', 'xx     xx', 'xx    xxx', 'xxxxxxxx ', 'xxxxxxx  '],
     ],
   },
+  {
+    cloth: 0xbd81ed, hem: 0x8041ba, fold: 0x9a56ce, field: 0xe1b2ff, dye: 0x250b3d,
+    deck: 0x412453, plank: 0x5e3376, seam: 0x9961bc, rim: 0xd89aff,
+    letters: [
+      [' xxx', 'x   ', 'x   ', 'x   ', ' xxx'],
+      [' xxxx ', 'xxxxxx', 'xx  xx', 'xx    ', 'xx    ', 'xx    ', 'xx  xx', 'xxxxxx', ' xxxx '],
+      ['  xxxxxx ', ' xxxxxxxx', 'xxx    xx', 'xx     xx', 'xx       ', 'xx       ',
+        'xx       ', 'xx       ', 'xx     xx', 'xxx    xx', ' xxxxxxxx', '  xxxxxx '],
+    ],
+  },
 ];
 
-export function entry(w: World, { x, y, z }: Site, index: number, t: number, density = 1) {
+export function entry(w: World, { x, y, z }: Site, index: number, t: number, density = 1, west = false) {
   const [a, b] = w.screen([x, y, z]);
   const i = floor(a),
     j = floor(b);
   const wave = Math.round(0.55 * sin(t * 0.005 + index));
   const flag = pennants[index];
+  const direction = west ? -1 : 1;
   w.plate(x, y, z, 0.417, flag.plank, flag.rim);
   if (density >= 2) {
     // A bolted loading bay with a raised collar on the flagstaff.
@@ -114,8 +125,8 @@ export function entry(w: World, { x, y, z }: Site, index: number, t: number, den
       w.line([x - 0.34, b, z], [x + 0.34, b, z], flag.plank);
       for (const dx of [-0.334, 0.334]) w.token([x + dx, b, z], 'o', flag.rim, flag.dye);
     }
-    w.prism(x - 0.09, y + 0.04, z, 0.1, 0.115, iron, 8);
-    w.token([x - 0.09, y + 0.04, z + 0.11], 'O', gold, ink);
+    w.prism(x - 0.09 * direction, y + 0.04, z, 0.1, 0.115, iron, 8);
+    w.token([x - 0.09 * direction, y + 0.04, z + 0.11], 'O', gold, ink);
   }
   for (const d of [-1, 1]) {
     w.put(i + 3 * d * density, j, d > 0 ? '<' : '>', flag.field, ink);
@@ -124,13 +135,13 @@ export function entry(w: World, { x, y, z }: Site, index: number, t: number, den
   // Like the projected plate, keep the flag the same world size when
   // the glyph pitch halves. The finer sheet also smooths the fork.
   const top = j - 10 * density;
-  const pole = i - density - 1;
+  const pole = i - direction * (density + 1);
   for (let h = top; h < j; h++) w.put(pole, h, '\u2502', 0xffe4a1, 0x623318);
   w.put(pole, top - 1, 'o', white, 0xa95d29);
   if (density >= 3) {
     w.put(pole, top - 2, '◆', gold, 0x743524);
     for (let r = top; r < j; r++) {
-      w.put(pole - 1, r, r % 4 ? '│' : '=', 0xc07b41, 0x542d1b);
+      w.put(pole - direction, r, r % 4 ? '│' : '=', 0xc07b41, 0x542d1b);
       if (r === top + 1 || r === top + 15 || r === j - 3) w.put(pole, r, 'O', gold, ink);
     }
   }
@@ -144,17 +155,18 @@ export function entry(w: World, { x, y, z }: Site, index: number, t: number, den
       const fold = density >= 3 && u > 11 && sin(0.41 * u - 0.09 * k - t * 0.004 + index);
       const bg = fold && fold > 0.15 ? flag.fold : flag.cloth;
       const ch = k === 0 ? '─' : fold && fold > 0.91 ? '/' : density >= 3 && k === size - 2 ? '╍' : ' ';
-      w.put(i + u - density, start + k, ch, flag.field, k === size - 1 ? flag.hem : bg);
+      w.put(i + direction * (u - density), start + k, ch, flag.field, k === size - 1 ? flag.hem : bg);
     }
   }
-  // Use one glyph background per dot so the two flags can also be read
+  // Use one glyph background per dot so the flags can also be read
   // when the entire island is fitted into a small viewport.
   const letter = flag.letters[density - 1];
+  const left = west ? i - letter[0].length + 1 : i;
   const first = top + floor((6 * density - letter.length) / 2);
   for (const [r, row] of letter.entries())
     for (let col = 0; col < row.length; col++) {
       const edge = first === top && r === 0;
-      w.put(i + col, first + r, edge ? '⎺' : ' ', flag.field, row[col] === 'x' ? flag.dye : flag.field);
+      w.put(left + col, first + r, edge ? '⎺' : ' ', flag.field, row[col] === 'x' ? flag.dye : flag.field);
     }
 }
 
