@@ -15,7 +15,7 @@ import { address, crossingIsland } from '../studies/field/ui/view-map.mjs';
 import { webkitOptions } from './cloud-webkit.mjs';
 import { verifyRelease } from './release-info.mjs';
 
-async function run() {
+export async function trialBrowsers(name, exercise, prepare) {
   const { values: { dev, smoke }, positionals } = parseArgs({
     allowPositionals: true, options: { dev: { type: 'boolean' }, smoke: { type: 'boolean' } },
   });
@@ -45,7 +45,7 @@ async function run() {
           ['tablet', 820, 1180, devices['iPad (gen 7)'], 6],
         ]) {
           const url = new URL(home);
-          if (!smoke) url.searchParams.set('field', seed);
+          prepare(url, profile, seed, smoke);
           const viewport = { width, height };
           const page = await browser.newPage({
             ...device, viewport, screen: viewport, reducedMotion: profile === 'tablet' ? 'reduce' : 'no-preference',
@@ -54,12 +54,12 @@ async function run() {
           page.setDefaultNavigationTimeout(40000);
           const errors = [], report = {};
           page.on('pageerror', err => errors.push(err.message));
-          const path = 'out/qa/field-' + engine.name() + '-' + profile + (smoke ? '-smoke' : '');
+          const path = 'out/qa/' + name + '-' + engine.name() + '-' + profile + (smoke ? '-smoke' : '');
           const start = Date.now();
           try {
-            await exerciseField(page, url.href, { touch: !!device.hasTouch, dev, smoke, report, path });
+            await exercise(page, url.href, { touch: !!device.hasTouch, dev, smoke, report, path });
             assert.deepEqual(errors, []);
-            console.log('Passed field', engine.name(), browser.version(), profile, report.island, Date.now() - start, 'ms');
+            console.log('Passed', name, engine.name(), browser.version(), profile, report.island, Date.now() - start, 'ms');
           } catch (error) {
             console.error('Failed', engine.name(), profile, report, errors);
             await page.screenshot({ path: path + '-failure.png', timeout: 5000 }).catch(console.error);
@@ -77,7 +77,7 @@ async function run() {
   }
 }
 
-async function layout(page) {
+export async function layout(page) {
   const clipped = await page.evaluate(() => {
     const doc = globalThis.document;
     return [doc.documentElement, ...doc.querySelectorAll('header, .map-dock, #tools, #encounter, dialog[open]')]
@@ -130,7 +130,7 @@ function projection(map) {
   return projected.get(map);
 }
 
-async function targets(board, map) {
+export async function targets(board, map) {
   geometry ??= await loadGeometry();
   const { bounds, ready } = projection(map);
   const box = await board.boundingBox();
@@ -147,9 +147,8 @@ async function targets(board, map) {
   }));
 }
 
-// The existing device matrix also checks the randomized root up to the first
-// choice. Keep the longer regression cases in this dedicated browser suite.
-export async function exerciseField(page, home, { touch, dev, openingOnly, smoke, path, report }) {
+// Field is preserved at its seeded route, including its smoke check.
+async function exerciseField(page, home, { touch, dev, smoke, path, report }) {
   const response = await page.goto(home, { timeout: 40000 });
   assert.equal(response.status(), 200);
   const board = page.locator('#field #board');
@@ -196,7 +195,7 @@ export async function exerciseField(page, home, { touch, dev, openingOnly, smoke
     assert.ok(label?.includes(site.label), 'Expected ' + site.label + ', saw ' + label);
   }
 
-  if (!openingOnly && !smoke) {
+  if (!smoke) {
     await press('forecast');
     const lane = map.roads.length - 1;
     assert.equal(await page.locator('#tools .route-choice button').count(), map.roads.length);
@@ -245,7 +244,6 @@ export async function exerciseField(page, home, { touch, dev, openingOnly, smoke
   await offers.first().waitFor();
   assert.equal(await cash(), 105);
   await layout(page);
-  if (openingOnly) return;
 
   // Choose by displayed component name, then fit it on two different
   // bullet weapons. Sharing a discovery must never auto-equip either gun.
@@ -349,4 +347,6 @@ export async function exerciseField(page, home, { touch, dev, openingOnly, smoke
   assert.equal(await page.locator('#hp').textContent(), '15 / 15');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await run();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await trialBrowsers('field', exerciseField, (url, profile, seed) => url.searchParams.set('field', seed));
+}

@@ -38,11 +38,10 @@ const firelight = [0x922d26,ember,amber,0xffdc65,white];
 
 // A rolling, broken contour on the same glyph sheet as the actors. The
 // light comes from above for gas, from the burning centre for fire.
-function puff(fx, p, size, phase, fire) {
+function puff(fx, p, size, phase, fire, colors = fire ? firelight : smoke) {
   const [cx,cy] = fx.screen(p);
   const z = fx.depth(...p);
   const w = fx.d * size, h = w * (fire ? 1.33 : .67);
-  const colors = fire ? firelight : smoke;
   for (let v=Math.floor(cy-h); v<=cy+h; v++) {
     const y = (v+.5-cy)/h;
     const roll = .36*sin(phase + y*5);
@@ -60,13 +59,14 @@ function puff(fx, p, size, phase, fire) {
 }
 
 // The nozzle sits forward of the mount. Send the stream from there to
-// the edge of the actual 60° sector measured from the centre of the tile.
-function flame(fx, e, from, t) {
+// the edge of the actual sector measured from the centre of the tile.
+function flame(fx, e, from, t, palette = firelight) {
+  const [,ember,amber,,white] = palette;
   const origin = cell(e.x,e.y,.08);
   const angle = Math.atan2(e.ty-e.y,e.tx-e.x);
   const seed = e.tick + e.site;
   for (let i=0; i<9; i++) {
-    const edge = radial(origin, angle + (i-4) * PI/24, e.radius);
+    const edge = radial(origin, angle + (i-4) * (e.halfAngle ?? PI/6)/4, e.radius);
     const phase = fx.random(seed+i);
     const reach = min(1,t*3+.44) * (.88 + .12 * sin(7*t+phase*6));
     for (let j=0; j<9; j++) {
@@ -76,7 +76,7 @@ function flame(fx, e, from, t) {
       p[2] += (.1 + .1*sin(19*u-9*t+phase*6))*u;
       if (i%2===0 && j%2===0) {
         fx.line(fx.lerp(from,edge,max(0,u-.115)),p,amber,u<.5 ? ember : undefined);
-        puff(fx,p,.55+u*.92,phase+t*6,true);
+        puff(fx,p,.55+u*.92,phase+t*6,true,palette);
       }
       else fx.point(p, u>.75 ? '^' : '~', u<.5 ? white : amber, u>.75 ? undefined : ember, fx.d/2);
     }
@@ -139,7 +139,7 @@ function burst(fx, e, to, t, seed) {
   if (t<.43) fx.mark(to,gas ? '~' : '*',flash,base,fx.d);
 }
 
-function contact(fx, e, to, age, ink, seed) {
+function contact(fx, e, to, age, ink, seed, airHeight) {
   if (e.type === 'death') {
     const victim = e.kind === 'tank' || e.kind === 'armoured' ? 'heavy' : 'scout';
     impact(fx,{ to, hit:'kill', victim },age/20,seed);
@@ -148,7 +148,7 @@ function contact(fx, e, to, age, ink, seed) {
     const p = radial(to,seed,.17*age,.15+age*.14);
     fx.mark(p,'✧',0xb2ebff,undefined,fx.d/2);
   } else if (e.type === 'heal' || e.type === 'split') {
-    const from = cell(e.x,e.y);
+    const from = cell(e.x,e.y,e.fromAir ? airHeight : undefined);
     if (e.type === 'split') fx.line(from,to,age<1 ? white : amber,age<1 ? ink : undefined);
     else for (let i=0; i<9; i++) fx.point(fx.lerp(from,to,i/9),'·',ink,undefined,fx.d/2);
     fx.mark(to,e.type==='heal' ? '+' : '*',white,ink,fx.d);
@@ -177,19 +177,19 @@ function burning(fx, centres, b, now) {
   }
 }
 
-export function paintEvents(fx, b, {events, now, reduced, muzzle, centres = [], outside}) {
+export function paintEvents(fx, b, {events, now, reduced, muzzle, centres = [], outside, airHeight, flamePalette}) {
   const clock = reduced ? 0 : now;
   const drawn = new Set();
   for (const c of b.clouds) pool(fx,c,false,clock,drawn,outside);
   drawn.clear();
   for (const f of b.fires) pool(fx,f,true,clock,drawn,outside);
   drawn.clear();
-  burning(fx,centres,b,clock);
+  if (centres.length) burning(fx,centres,b,clock);
   for (const e of events) {
     const age = max(0,now-e.tick-1);
     const limit = reduced ? 3 : duration[e.type] ?? e.ticks;
     if (!limit || age>=limit) continue;
-    const to = cell(e.tx,e.ty);
+    const to = cell(e.tx,e.ty,e.air ? airHeight : undefined);
     const ink = Number.parseInt(e.color.slice(1),16);
     if (reduced) {
       if (still[e.type]) fx.mark(to,still[e.type],white,ink,fx.d/2);
@@ -197,7 +197,7 @@ export function paintEvents(fx, b, {events, now, reduced, muzzle, centres = [], 
     }
     const seed = e.tick + e.tx*3 + e.ty*23;
     if (e.type === 'shot' || e.type === 'arc') flight(fx,e,muzzle(e),to,age/limit,ink);
-    else if (e.type === 'flame') flame(fx,e,muzzle(e),age/limit);
+    else if (e.type === 'flame') flame(fx,e,muzzle(e),age/limit,flamePalette?.(e));
     else if (e.type === 'gas' || e.type === 'blast' || e.type === 'ignite') {
       // One flame can ignite every layer at once. Share coincident flashes,
       // retaining each separate hit on the enemies beneath them.
@@ -205,6 +205,6 @@ export function paintEvents(fx, b, {events, now, reduced, muzzle, centres = [], 
       if (drawn.has(key)) continue;
       drawn.add(key);
       burst(fx,e,to,age/limit,seed);
-    } else contact(fx,e,to,age,ink,seed);
+    } else contact(fx,e,to,age,ink,seed,airHeight);
   }
 }

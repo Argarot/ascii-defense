@@ -52,7 +52,10 @@ test('exhausting free refits cannot duplicate scrap, prevent a wave or break its
   assert.ok(s.cards.includes('incendiary'));
   s = move(s,'choose',s.cards.indexOf('incendiary'));
   const before = s.scrap;
-  while (!atEditLimit(s)) s = move(s,'fit',110,'incendiary');
+  while (!atEditLimit(s)) {
+    assert.ok(s.actions.length < 1200,'Refitting should stop before the replay limit');
+    s = move(s,'fit',110,'incendiary');
+  }
   assert.equal(act(s,['fit',110,'incendiary']),s);
   assert.equal(s.scrap,before);
   s = move(s,'sell',110);
@@ -70,13 +73,18 @@ test('a shotgun pellet can split only once and each resulting cloud can ignite o
   ];
   for (const t of towers) assert.ok(validKit(t.family,t.parts));
   const b = createBattle({...start({seed:9,army:3,arsenal:'full'}),wave:9,towers,visual:false});
+  let expired = 0;
   while (!b.done) {
+    // Only the Shotgun fires delayed projectiles in this pair.
+    const pellets = b.impacts.get(b.tick)?.length ?? 0;
+    const before = b.stats.split ?? 0, blasts = b.stats.explosive ?? 0;
+    expired += b.clouds.filter(c => c.until <= b.tick).length;
     step(b);
     const {gas=0, ignite=0, split=0, explosive=0} = b.stats;
-    const pellets = b.towers[0].shots * 5;
-    assert.ok(split <= 2*pellets && explosive <= pellets+split);
+    assert.ok(split-before <= 2*pellets);
+    assert.ok(explosive-blasts <= pellets+(split-before));
     assert.equal(gas,explosive);
-    assert.ok(ignite+b.clouds.length <= gas);
+    assert.equal(ignite+expired+b.clouds.length,gas);
     assert.ok(b.clouds.every(c => c.until >= b.tick));
     assert.ok(b.fires.every(p => p.until >= b.tick));
   }

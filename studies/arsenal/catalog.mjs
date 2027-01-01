@@ -26,7 +26,7 @@ const lineup = [
   weapon('microwave','Microwave','W','#ff956e',80,4.5,0,7,5,['fire','energy'],
     'Heats metal','Heat shields absorb the first hits.',
     'Heats a 90° sector. Deals double fire damage to metal and lights gas.'),
-  weapon('fence','Arc coil','Z','#a7d9ff',70,5,0,14,11,['energy'],
+  weapon('fence','Arc coil','Z','#a7d9ff',70,5,0,14,9,['energy'],
     'Shocks clusters','Insulation cuts electric damage.',
     'Shocks one target and up to 3 more within 2.5 tiles. Electricity bypasses armour.'),
   weapon('shotgun','Shotgun','D','#ffce74',55,3.75,0,16,9,bullet,
@@ -35,9 +35,9 @@ const lineup = [
   weapon('rail','Railgun','I','#8de2dd',190,13,0,54,88,[...bullet,'energy'],
     'Punches through a column','Slow reload. Needs a straight lane.',
     'Shoots through up to 6 targets in a line. Aim along the road.'),
-  weapon('bomber','Carpet bomber','B','#ffb258',190,15,3,74,55,shell,
+  weapon('bomber','Carpet bomber','B','#ffb258',190,15,3,60,55,shell,
     'Bombs a stretch of road','Long reload. Cannot aim inside 3 tiles.',
-    'Drops 3 bombs spaced 2 tiles apart towards the Core. Each hits within 1.6 tiles.'),
+    'Drops 3 bombs spaced 2 tiles apart along the road, centred on the target. Each hits within 1.6 tiles.'),
   weapon('swarm','Drone hangar','V','#b6dcff',170,16,0,31,18,bullet,
     'Five long-range shots','Armour reduces each shot.',
     'Sends 5 drones to fire on up to 5 enemies. All five focus a lone target.'),
@@ -55,11 +55,16 @@ function component(id,name,requires,adds,description,color,glyph) {
   return {id,name,requires,adds,description,color,glyph};
 }
 export const parts = [
-  ...originals.map(p=>p.id==='ap'?{...p,description:'Bullets ignore armour. Reactive plates still soften the first two hits.'}:{...p}),
+  ...originals.map(p=>({
+    ...p,
+    adds:p.id==='napalm'?'fire':p.adds,
+    description:p.id==='ap'?'Bullets ignore armour. Reactive plates still soften hits.'
+      :p.description.replace('half damage','⅓ damage'),
+  })),
   component('emp','EMP pulse','projectile|energy',null,
     'Disables electronic gear for 2 s on hit. Drones take 8 extra electric damage.','#8de2dd','!'),
   component('tandem','Twin charge','blast',null,
-    'A second blast hits the same spot at half power. Gas shells leave a second cloud.','#ffb258','*'),
+    'A second blast hits the same spot at ⅓ power. Gas shells leave a second cloud.','#ffb258','*'),
   component('tracer','Tracer rounds','bullet',null,
     'Marks a target for 2 s. Other towers deal 25% more damage to it. Marks do not stack.','#ffce74','+'),
   component('corrosive','Corrosive mix','spray|blast','acid',
@@ -79,7 +84,7 @@ export const parts = [
   component('airburst','Airburst','blast',null,
     'Blasts cover 50% more radius at 75% power.','#ffce74','*'),
   component('smart','Smart guidance','projectile',null,
-    'Guides shells onto moving targets. If a target dies, seeks another within 3 tiles. Decoys can divert it.','#8de2dd','?'),
+    'Bullets prioritise earliest arrivals. Shells track movement. Seeks a new target within 3 tiles on a kill. Beware decoys.','#8de2dd','?'),
   component('wide','Fan nozzle','spray',null,
     'Doubles spray angle from 60° to 120°, or 30° to 60° with a jet.','#99cfff','W'),
   component('jet','Pressure jet','spray',null,
@@ -87,7 +92,7 @@ export const parts = [
   component('capacitor','Capacitor','energy',null,
     'Deals double damage on the first shot and after 2 s without firing.','#ffce74','='),
   component('burst','Burst fire','projectile',null,
-    'Fires 3 volleys 0.1 s apart, then reloads. Each cycle takes twice as long as one normal shot.','#ffb258',':'),
+    'Fires 3 volleys 0.1 s apart, then reloads. Each cycle takes 2.5 times as long as one normal shot.','#ffb258',':'),
   component('optic','Thermal sight','projectile|energy',null,
     'Sees through smoke. Adds 1.5 tiles of range.','#ff8e60','@'),
 ];

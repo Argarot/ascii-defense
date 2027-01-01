@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { log } from 'node:console';
 import { argv } from 'node:process';
-import { compatible, family, parts } from '../catalog.mjs';
+import { compatible, coord, family, parts } from '../catalog.mjs';
 import { act, decode, encode, replay, start } from '../replay.mjs';
+import { createBattle, finish } from '../simulation.mjs';
 import { buy, fit, kit, pilot, play, starters } from './harness.mjs';
 
 const bullet = ['explosive', 'split', 'burst', 'ap', 'ricochet', 'corrosive', 'tandem',
@@ -93,6 +94,7 @@ function summary(name, plan) {
     draw: config.draw, layout: trace[0].before.map.layout, hp: trace.map(r => r.hp),
     kits: trace.map(r => r.before.towers[0].parts), offers: trace.map(r => r.cards),
     choices: trace.map(r => r.choice), escaped: trace.map(r => r.escaped),
+    hash: encode(trace.at(-1).before),
   })) : undefined;
   const result = { name, wins: hp.filter(Boolean).length, perfect: hp.filter(n => n === 15).length,
     sumHP: sum(hp), sumWaves: sum(cleared), hp, cleared, detail };
@@ -112,16 +114,17 @@ function screen() {
 }
 
 // Play just the deciding wave. Optional arguments test replacing a known
-// component everywhere. Keep the empty slot as a third arm to separate the
-// cost of dropping the old part from the value of the new one.
+// component at one site or everywhere. Test the empty slot too, to separate
+// the cost of dropping the old part from the value of the new one.
 function launch(s) {
   const hash = encode(s);
   assert.deepEqual(decode(hash), s);
-  return { hp: act(s, ['wave']).hp, kits: s.towers.map(t => t.parts), hash };
+  const battle = finish(createBattle({ ...s, visual: false }));
+  return { hp: act(s, ['wave'], battle).hp, escaped: battle.escaped, hash };
 }
 
-function toggle(s, key) {
-  for (const t of s.towers) {
+function toggle(s, towers, key) {
+  for (const t of towers) {
     const next = act(s, ['fit', t.site, key]);
     assert.notEqual(next, s);
     s = next;
@@ -129,7 +132,7 @@ function toggle(s, key) {
   return s;
 }
 
-function witness(id, draw, remove, add) {
+function witness(id, draw, remove, add, cell) {
   const config = pilot.find(c => c.draw === draw);
   assert.ok(config && Object.hasOwn(plans, id));
   const { hp, trace } = campaign(config, plans[id]);
@@ -152,19 +155,27 @@ function witness(id, draw, remove, add) {
     wave, cards, choice, hp, kit: before.towers[0].parts, sites: before.towers.map(t => t.site),
   })), reserve: before.known, stay };
   if (remove || add) {
-    assert.ok(before.towers.every(t => t.parts.includes(remove) && !t.parts.includes(add)));
-    const empty = toggle(before, remove);
+    const location = t => coord(before.map.sites[t.site]);
+    const towers = before.towers.filter(t => !cell || location(t) === cell);
+    assert.ok(towers.length && towers.every(t => t.parts.includes(remove) && !t.parts.includes(add)));
+    const empty = toggle(before, towers, remove);
+    output.refit = { remove, add, cells: towers.map(location) };
     output.empty = launch(empty);
-    output.change = launch(toggle(empty, add));
+    output.change = launch(toggle(empty, towers, add));
   }
   log(JSON.stringify(output));
 }
 
 if (import.meta.main) {
   checkInputs();
-  if (argv[2] === '--bare') {
+  if (argv[2] === '--plans') {
+    for (const id of argv.slice(3).filter(arg => arg !== '--detail')) {
+      assert.ok(Object.hasOwn(plans, id));
+      summary(id, plans[id]);
+    }
+  } else if (argv[2] === '--bare') {
     assert.ok([...starters, ...specialists].includes(argv[3]));
     summary(argv[3] + '-bare', { order: [argv[3]], priority: [] });
-  } else if (argv[2] && argv[2] !== '--detail') witness(argv[2], Number(argv[3]), argv[4], argv[5]);
+  } else if (argv[2] && argv[2] !== '--detail') witness(argv[2], Number(argv[3]), argv[4], argv[5], argv[6]);
   else screen();
 }

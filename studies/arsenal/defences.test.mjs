@@ -27,24 +27,27 @@ function unit(b,kind,gear=null,x=10) {
   return e;
 }
 
-test('reactive plates weaken a combined AP and blast hit, then both charges are gone', () => {
-  const b = scene();
-  const tank = unit(b,'tank','reactive'), plain = unit(b,'tank');
-  for (const e of [tank,plain]) {
-    assert.equal(mitigate(b,e,5,'bullet'),1);
-    assert.equal(mitigate(b,e,11,'impact'),6);
-    assert.equal(mitigate(b,e,11,'electric'),11);
-    assert.equal(mitigate(b,e,11,'acid'),11);
+test('APCs carry two reactive plates and tanks six, consumed only by AP or blast hits', () => {
+  for (const [kind,charges] of [['armoured',2],['tank',6]]) {
+    const b = scene();
+    const protectedUnit = unit(b,kind,'reactive'), plain = unit(b,kind);
+    for (const e of [protectedUnit,plain]) {
+      assert.equal(mitigate(b,e,5,'bullet'),1);
+      assert.equal(mitigate(b,e,11,'impact'),6);
+      assert.equal(mitigate(b,e,11,'electric'),11);
+      assert.equal(mitigate(b,e,11,'acid'),11);
+    }
+    assert.equal(protectedUnit.guard,charges);
+    const pair = e => [mitigate(b,e,17,'ap'),mitigate(b,e,9,'blast')];
+    for (let i=0; i<charges; i+=2) assert.deepEqual(pair(protectedUnit),[9,3]);
+    assert.equal(protectedUnit.guard,0);
+    assert.deepEqual(pair(plain),[17,5]);
+    assert.deepEqual(pair(protectedUnit),pair(plain));
+    assert.deepEqual(b.gearStats,{reactive:charges});
+    assert.equal(b.stats.ap,charges/2 + 3);
+    const plates = b.events.filter(e => e.type === 'gear' && e.gear === 'reactive');
+    assert.deepEqual(plates.map(e => e.broken),[...Array(charges-1).fill(false),true]);
   }
-  const pair = e => [mitigate(b,e,17,'ap'),mitigate(b,e,9,'blast')];
-  assert.deepEqual(pair(tank),[9,3]);
-  assert.equal(tank.guard,0);
-  assert.deepEqual(pair(plain),[17,5]);
-  assert.deepEqual(pair(tank),pair(plain));
-  assert.deepEqual(b.gearStats,{reactive:2});
-  assert.equal(b.stats.ap,4);
-  const plates = b.events.filter(e => e.type === 'gear' && e.gear === 'reactive');
-  assert.deepEqual(plates.map(e => e.broken),[false,true]);
 });
 
 test('gas masks still allow ignition damage, insulation only halves electric hits', () => {

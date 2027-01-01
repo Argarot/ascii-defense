@@ -42,14 +42,15 @@ test('overkill credits actual HP once and cannot trigger new hits on a dead vict
 
 test('shattering bullets produce exactly three gas clouds consumed once by another tower', () => {
   const b = battle(enemy(4),enemy(4.2),enemy(4.4),enemy(4.6));
-  impact(b,tower('gun','split','explosive','gas'),centre,b.enemies[0],12);
+  impact(b,tower('gun','split','explosive','gas'),centre,b.enemies[0],11);
   assert.deepEqual(b.stats,{split:2,explosive:3,gas:3});
-  assert.deepEqual(b.clouds.map(c => c.blast),[6,3,3]);
+  assert.deepEqual(b.enemies.map(loss),[11,4,4,0]);
+  assert.deepEqual(b.clouds.map(c => c.blast),[4,2,2]);
   impact(b,tower('flame'),centre,null,4,'fire',0,[b.enemies[0]]);
   advance(b,42);
   assert.equal(b.stats.ignite,3);
   assert.equal(b.clouds.length,0);
-  assert.deepEqual(b.damageByFamily,{gun:24+4*24,flame:4});
+  assert.deepEqual(b.damageByFamily,{gun:19+4*16,flame:4});
 });
 
 test('masks stop all four poison ticks, ignition burns through masks and consumes gas before dosing', () => {
@@ -81,7 +82,7 @@ test('napalm and incendiaries share a timer, expire and ignore flyers over a min
 test('EMP on a direct explosive bullet only zaps each drone once and suppresses electronic escorts for 2 s', () => {
   const e = enemy(4,'interceptor'), b = battle(e,drone(4),drone(4.8));
   impact(b,tower('gun','emp','explosive'),centre,b.enemies[1],10);
-  assert.deepEqual(b.enemies.map(loss),[5,10+5+8,5+8]);
+  assert.deepEqual(b.enemies.map(loss),[4,10+4+8,4+8]);
   assert.equal(b.stats.emp,3);
   const shell = {...centre,kind:'blast'};
   b.tick = 39;
@@ -104,7 +105,7 @@ test('plasma carries through residue and bypasses heat shields, microwave double
 test('airburst applies the radius and power trade-off once to both tandem charges, including reactive armour', () => {
   const b = battle(enemy(4),enemy(6.25,'reactive'),enemy(6.26));
   impact(b,tower('gun','explosive','airburst','tandem'),centre,b.enemies[0],32);
-  assert.deepEqual(b.enemies.map(loss),[32+12+6,6+3,0]);
+  assert.deepEqual(b.enemies.map(loss),[32+9+3,5+2,0]);
   assert.equal(b.gearStats.reactive,2);
   assert.equal(b.stats.airburst,1);
   assert.equal(b.stats.tandem,1);
@@ -113,13 +114,13 @@ test('airburst applies the radius and power trade-off once to both tandem charge
 
 test('tandem gas preserves a second flash and ignites both charges exactly once', () => {
   const b = battle(enemy(4));
-  blast(b,tower('grenade','tandem','gas','incendiary'));
+  blast(b,tower('grenade','tandem','gas','incendiary'),13);
   advance(b,40);
   assert.equal(b.stats.incendiary,1);
   for (const type of ['gas','ignite']) {
     assert.deepEqual(b.events.filter(e=>e.type === type).map(e=>e.tandem),[false,true]);
   }
-  assert.equal(loss(b.enemies[0]),24+12+4*2);
+  assert.equal(loss(b.enemies[0]),26+10+4*2);
 });
 
 test('only partner towers profit from tracers and multiple marks never multiply', () => {

@@ -20,7 +20,7 @@ export const foe = id => byId.get(id);
 // Equipment numbers also drive the scout descriptions. Distances in tiles,
 // periods and durations in simulation ticks at 20 Hz.
 export const kit = Object.freeze({
-  reactive: Object.freeze({ capacity: 2 }),
+  reactive: Object.freeze({ capacity: 2, tankCapacity: 6 }),
   heat: Object.freeze({ capacity: 32 }),
   smoke: Object.freeze({ radius: 2.5, duration: 40, sight: 5 }),
   repair: Object.freeze({ range: 3, heal: 8, period: 20 }),
@@ -38,7 +38,7 @@ export const gear = Object.freeze([
   },
   {
     id: 'reactive', name: 'Reactive armour', glyph: '#', color: '#ffb865',
-    description: `Halves the first ${reactive.capacity} blasts or armour-piercing hits after normal armour.`,
+    description: `Each plate halves one blast or armour-piercing hit after armour. APCs carry ${reactive.capacity} plates, tanks carry ${reactive.tankCapacity}.`,
     weakness: 'Strip the plates with rapid armour-piercing hits, or use acid.',
   },
   {
@@ -88,7 +88,7 @@ export const equipment = id => mods.get(id);
 // W1 always costs less than a full Core, even without a defence. Early
 // differentiation comes from the formations. Late waves mix familiar
 // threats in denser groups, with a plate or escort on selected units.
-const toughness = [1, 1, 1.2, 1.4, 1.65, 1.95, 2.3, 2.7, 3.1, 3.6, 4.1, 4.7, 5.4, 6.2, 7.2];
+const toughness = [1, 1, 1.2, 1.4, 1.65, 1.95, 2.4, 2.9, 3.5, 4.1, 4.8, 5.6, 6.6, 7.9, 9.4];
 export const health = (kind, wave = 1) => Math.round(foe(kind).hp * toughness[wave - 1]);
 
 const armies = ['Foot Guard', 'Raiders', 'Siege corps'];

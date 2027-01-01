@@ -1,0 +1,38 @@
+.army-intel {
+  margin: 10px 0;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 17px;
+}
+.army-intel strong,
+.army-intel summary b { color: var(--mint); }
+.army-intel summary {
+  cursor: pointer;
+  padding-block: 7px;
+  color: var(--paper);
+}
+.army-intel p { margin: 0 0 6px 12px; }
+.army-intel span { display: inline-block; max-width: 100%; }
+.army-intel p b { color: var(--aqua); }
+.army-intel p .gear-name,
+.arsenal-scout .gear-name { color: var(--gold); }
+.arsenal-scout .pack b {
+  text-align: left;
+  line-height: 15px;
+}
+.arsenal-scout .pack small {
+  display: block;
+  font-size: 12px;
+  font-weight: normal;
+}
+
+/* Long columns can now contain both equipped and plain units. Keep
+   the selected report by its row in a single-column inspector. */
+@media (min-width: 761px) and (orientation: landscape), (max-height: 600px) and (orientation: landscape) {
+  .arsenal-scout .manifest { display: flex; flex-direction: column; }
+  .arsenal-scout .groups { display: contents; }
+  .arsenal-scout .pack[aria-pressed="true"] ~ .pack { order: 1; }
+}
+@media (pointer: coarse) {
+  .army-intel summary { min-height: 44px; padding-block: 12px; }
+}

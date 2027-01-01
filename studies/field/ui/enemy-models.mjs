@@ -160,7 +160,7 @@ function draw(w,kind,dx,dy,phase,density) {
 const camera = new World(1,1);
 const [u0,v0] = camera.screen([0,0,.048]);
 const models = new Map(), portraits = new Map();
-function model(kind,dx,dy,frame,density,portrait=false) {
+export function model(kind,dx,dy,frame,density,portrait=false) {
   const key = [kind,dx,dy,frame,density].join('/');
   if (!portrait && models.has(key)) return models.get(key);
   const w = Object.create(camera), cells = new Map();
@@ -206,7 +206,7 @@ function model(kind,dx,dy,frame,density,portrait=false) {
   return image;
 }
 
-function roadBody(b,e,fraction) {
+export function roadBody(b,e,fraction) {
   const distance = Math.max(0,e.p-fraction*e.speed);
   const {x,y} = point(b.map,e.lane,distance);
   const road = b.map.roads[e.lane];

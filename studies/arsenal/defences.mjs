@@ -7,7 +7,8 @@ export const electronics = e => equipment(e.gear)?.electronic ?? false;
 
 export function equip(b,e) {
   if (electronics(e)) e.gearReady = 0;
-  if (e.gear === 'heat' || e.gear === 'reactive') e.guard = kit[e.gear].capacity;
+  if (e.gear === 'heat') e.guard = kit.heat.capacity;
+  if (e.gear === 'reactive') e.guard = e.kind === 'tank' ? kit.reactive.tankCapacity : kit.reactive.capacity;
   if (e.gear === 'smoke') e.smoked = false;
 }
 

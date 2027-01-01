@@ -8,8 +8,10 @@ import { renderActors } from './actors.mjs';
 import { address, crossingIsland } from './view-map.mjs';
 
 export class FieldView extends CrossingView {
-  constructor(canvas, map, seed) {
+  constructor(canvas, map, seed, weaponFor = family, actors = renderActors) {
     super(canvas, crossingIsland(map, seed));
+    this.weaponFor = weaponFor;
+    this.actors = actors;
     this.baseWorld = this.land.world;
     // Simulation edits refer to an index in the list of open sites. The
     // camera owns every cell, including roads, mountains, trees and sea.
@@ -64,7 +66,7 @@ export class FieldView extends CrossingView {
     const rough = b.map.sites[focus]?.terrain === 'rough' && !foundations.includes(focus);
     const vacant = focus >= 0 && !tower && phase === 'planning';
     const preview = vacant && !rough && tool !== 'base' ? tool : null;
-    const weapon = tower || preview ? family(tower?.family ?? preview) : null;
+    const weapon = tower || preview ? this.weaponFor(tower?.family ?? preview, tower?.parts) : null;
     const frame = {
       tick: b.tick, hp: b.hp, maxHp: 15, phase, westFlags: this.westFlags,
       guns: b.towers.map(t => ({ cell: this.cells[t.site] })),
@@ -76,6 +78,6 @@ export class FieldView extends CrossingView {
       }
       if (vacant && rough && tool === 'base') foundation(land.world, land.sites[this.cells[focus]]);
     };
-    return { frame, weapon, ground, actors: () => renderActors(this, b, { ...opts, tool: preview }) };
+    return { frame, weapon, ground, actors: () => this.actors(this, b, { ...opts, tool: preview }) };
   }
 }

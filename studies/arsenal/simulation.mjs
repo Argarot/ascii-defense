@@ -2,7 +2,7 @@
 // 20 Hz loop. Equipment comes from the forecast before towers are inspected.
 import { effective } from './catalog.mjs';
 import { foe, foes, formation, health } from './enemies.mjs';
-import { canTarget, event, maxPush, minSpeed, position, recordOptic } from './battle.mjs';
+import { canTarget, compareArrival, count, event, maxPush, minSpeed, position, recordOptic } from './battle.mjs';
 import { equip, support } from './defences.mjs';
 import { fire, land, mines } from './weapons.mjs';
 import { hazards } from './payloads.mjs';
@@ -80,10 +80,16 @@ function preferred(id, e, best) {
 }
 
 function target(b, t) {
-  let best;
+  const smart = t.parts.includes('smart') && t.spec.tags.includes('bullet');
+  let best, first;
   for (const e of b.enemies) {
     if (!canTarget(b,t,e)) continue;
     if (!best || preferred(t.family,e,best)) best = e;
+    if (smart && (!first || compareArrival(e,first) < 0)) first = e;
+  }
+  if (first && first !== best) {
+    best = first;
+    count(b,'smart');
   }
   if (best) recordOptic(b,t,best);
   return best;

@@ -4,6 +4,12 @@ import { count, distance2 } from './feedback.mjs';
 
 export { event, count, gearCount, distance2 } from './feedback.mjs';
 
+// Estimate arrivals at current speed. Cross-multiply the travel times so
+// stationary targets sort behind moving ones without dividing by zero.
+export function compareArrival(a,b) {
+  return a.remaining*b.velocity - b.remaining*a.velocity || a.remaining-b.remaining;
+}
+
 export function canTarget(b, t, e) {
   if (e.hp <= 0) return false;
   const d = distance2(t,e);

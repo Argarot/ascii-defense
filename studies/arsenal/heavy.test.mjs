@@ -3,7 +3,7 @@ import test from 'node:test';
 import { maxPush, position } from './battle.mjs';
 import { equip } from './defences.mjs';
 import { foe, health } from './enemies.mjs';
-import { createBattle } from './simulation.mjs';
+import { createBattle, step } from './simulation.mjs';
 import { fire, land, mines } from './weapons.mjs';
 
 // Freeze a convoy on a bend to isolate a single launch, its flight and the
@@ -55,7 +55,9 @@ test('rail hits in muzzle order and ghost trades power for width and uncapped pi
     assert.deepEqual(near.map(lost),Array(6).fill(power));
     assert.deepEqual([lost(far),lost(wide)],ghost ? [power,power] : [0,0]);
     assert.deepEqual([lost(side),lost(behind),lost(out)],[0,0,0]);
-    assert.equal(events(b,'rail')[0].hits,ghost ? 8 : 6);
+    const [beam] = events(b,'rail');
+    assert.equal(beam.hits,ghost ? 8 : 6);
+    assert.equal(beam.tx,ghost ? range-1 : 6);
     assert.equal(b.stats.ghost ?? 0,ghost ? 2 : 0);
   }
 });
@@ -74,12 +76,40 @@ test('carpet follows turns, stays short of the Core and lets one interceptor sto
   const b = scene('bomber');
   volley(b,unit(b,15,'interceptor'));
   const coords = e => [e.tx,e.ty];
-  assert.deepEqual(events(b,'arc').map(coords),[[15,0],[16,1],[16,3]]);
+  assert.deepEqual(events(b,'arc').map(coords),[[13,0],[15,0],[16,1]]);
+  assert.equal(events(b,'blast').length,2);
   assert.deepEqual(events(b,'blast').map(e => e.tick),[14,18]);
   assert.equal(b.gearStats.interceptor,1);
-  const late = scene('bomber',['smart']);
+  const late = scene('bomber');
   volley(late,unit(late,27));
   assert.deepEqual(events(late,'blast').map(coords),[[16,7],[16,9],[16,11]]);
+});
+
+test('guided bombs can converge on one target or split across a convoy', () => {
+  for (const part of ['smart','magnet']) {
+    const b = scene('bomber',[part]);
+    const trailer = unit(b,13);
+    const lead = unit(b,15);
+    volley(b,lead);
+    const {damage} = b.towers[0].spec;
+    assert.equal(lost(trailer),damage);
+    assert.equal(lost(lead),damage*2);
+    assert.equal(b.stats[part],3);
+  }
+});
+
+test('the bomber reloads once per flyover while its three bombs land in turn', () => {
+  const b = scene('bomber');
+  b.queue = [{kind:'tank',lane:0,at:0}];
+  const {period} = b.towers[0].spec;
+  const runs = [], blasts = [];
+  while (!b.done && b.tick <= period) {
+    step(b);
+    for (const e of events(b,'flyover')) runs.push(e.tick);
+    for (const e of events(b,'blast')) blasts.push(e.tick);
+  }
+  assert.deepEqual(runs,[0,period]);
+  assert.deepEqual(blasts,[10,14,18]);
 });
 
 test('swarm distributes five bullets between visible targets and concentrates on a lone truck', () => {
@@ -127,10 +157,23 @@ test('mines stockpile on separate cells, ignore drones and carry the fitted char
   assert.deepEqual(b.mines.map(m => m.x),[10,9,11]);
   const truck = unit(b,10);
   mines(b);
-  assert.equal(lost(truck),damage+Math.ceil(damage/2));
+  assert.equal(lost(truck),damage+Math.ceil(damage/3));
   assert.equal(lost(drone),0);
   assert.equal(b.stats.tandem,1);
   assert.equal(b.mines.length,2);
+});
+
+test('overlapping minelayers share the final stretch without stacking or mining the Core', () => {
+  const sites = [{x:15,y:10},{x:17,y:10}];
+  const map = {roads:[road,road.slice(14)],sites};
+  const towers = sites.map((_,site) => ({site,family:'mine',parts:[]}));
+  const b = createBattle({map,army:1,wave:2,towers});
+  for (let i=0; i<3; ++i) {
+    b.tick = i*b.towers[0].spec.period;
+    mines(b);
+  }
+  assert.deepEqual(b.mines.map(m => m.y).sort((a,c) => a-c),[7,8,9,10,11]);
+  assert.ok(b.towers.every(t => t.shots > 0 && t.shots <= 3));
 });
 
 test('a sweeper disarms the mine before contact unless disabled', () => {

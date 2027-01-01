@@ -86,7 +86,7 @@ function blast(b,t,p,power,radius,direct) {
   let burned = charge(b,t,area,power,direct);
   if (t.parts.includes('tandem')) {
     count(b,'tandem');
-    if (charge(b,t,area,Math.ceil(power/2),null,true)) burned = true;
+    if (charge(b,t,area,Math.ceil(power/3),null,true)) burned = true;
   }
   return burned;
 }
@@ -128,7 +128,7 @@ function deliver(b,t,p,victim,power,kind,radius,targets,fragment=false) {
   if (source && !fragment && kit.includes('conductor')) discharge(b,t,source,power);
   if (kind === 'bullet' && kit.includes('explosive')) {
     count(b,'explosive');
-    if (blast(b,t,p,Math.ceil(power/2),1.5,victim)) burned = true;
+    if (blast(b,t,p,Math.ceil(power/3),1.5,victim)) burned = true;
   } else if (kind === 'blast') burned = blast(b,t,p,power,radius,null);
   if (kit.includes('incendiary') && (light(b,p) || burned)) count(b,'incendiary');
   if (kit.includes('napalm')) napalm(b,t,p);
@@ -144,6 +144,6 @@ export function impact(b,t,p,victim,power,kind='bullet',radius=0,targets) {
     if (e.hp <= 0) continue;
     count(b,'split');
     event(b,'split',p,e,'+','#f9d480');
-    deliver(b,t,{x:e.x,y:e.y},e,Math.ceil(power/2),'bullet',0,null,true);
+    deliver(b,t,{x:e.x,y:e.y},e,Math.ceil(power/3),'bullet',0,null,true);
   }
 }

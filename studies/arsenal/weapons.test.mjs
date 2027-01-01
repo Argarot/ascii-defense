@@ -9,7 +9,7 @@ import { createBattle, step } from './simulation.mjs';
 const at = (x,y=0,kind='truck',gear=null) => ({x,y,kind,gear});
 function battle(id,parts,units,options={}) {
   assert.ok(validKit(id,parts));
-  const roads = units.map(({x,y}) => Array.from({length:31},(_,i) => ({x:x+i,y})));
+  const roads = units.map(({x,y,length=31}) => Array.from({length},(_,i) => ({x:x+i,y})));
   const sites = [{x:0,y:0},{x:0,y:1}];
   const towers = [{site:0,family:id,parts}];
   const b = createBattle({map:{roads,sites},army:1,wave:15,towers,...options});
@@ -120,10 +120,47 @@ test('smart rounds acquire a new target after a same-tick kill, unless diverted 
   assert.equal(diverted.gearStats.decoy,1);
 });
 
+test('smart bullets override nearest and strongest priorities for a bike arriving sooner', () => {
+  const units = [{...at(2,0,'tank'),length:12},{...at(3,1,'bike'),length:20}];
+  function selected(id,parts) {
+    const b = step(battle(id,parts,units));
+    const shell = b.impacts.values().next().value[0];
+    return [shell.target.kind,b.stats.smart ?? 0];
+  }
+  for (const id of ['gun','sniper']) {
+    assert.deepEqual(selected(id,[]),['tank',0]);
+    assert.deepEqual(selected(id,['smart']),['bike',1]);
+  }
+  assert.deepEqual(selected('harpoon',['smart']),['tank',0]);
+});
+
+test('all five smart drones prioritize estimated arrival across unequal roads', () => {
+  const units = [
+    {...at(2,0,'tank'),length:10}, {...at(3,0,'truck'),length:14},
+    {...at(4,0,'drone'),length:15}, {...at(1,1,'bike'),length:18},
+    {...at(1,2,'armoured'),length:17}, {...at(1,3,'infantry'),length:21},
+  ];
+  const b = step(battle('swarm',['smart'],units));
+  const targets = [...b.impacts.values()].map(([s]) => s.target.kind);
+  assert.deepEqual(targets,['bike','drone','truck','tank','armoured']);
+});
+
+test('a guided bomb reacquires a fresh arrival without offsetting the second impact', () => {
+  const group = [at(5,0,'infantry'),at(8,0,'infantry')];
+  const b = battle('bomber',['smart'],group,{wave:1});
+  b.queue[1].at = 11;
+  ticks(b,11);
+  assert.equal(b.kills,1);
+  ticks(b,4);
+  assert.equal(b.kills,2);
+  const redirect = b.events.find(e => e.type === 'retarget');
+  assert.equal(redirect.tx,b.events.find(e => e.type === 'blast').x);
+});
+
 test('burst overwhelms a single interceptor then pays for all three shots in reload time', () => {
   const b = ticks(battle('grenade',['burst'],[at(1,0,'truck','interceptor')]),9);
   assert.equal(b.towers[0].shots,3);
-  assert.equal(b.towers[0].ready,2*family('grenade').period);
+  assert.equal(b.towers[0].ready,Math.ceil(2.5*family('grenade').period));
   assert.deepEqual(b.stats,{burst:2});
   assert.deepEqual(b.gearStats,{interceptor:1});
   assert.equal(loss(b.enemies[0]),2*damage('grenade'));

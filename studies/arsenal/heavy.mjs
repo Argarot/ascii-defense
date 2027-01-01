@@ -1,7 +1,7 @@
 // Unusual delivery patterns. Each projectile still uses the common launcher
 // and each hit still carries the tower's fitted payload.
 import { point } from '../field/islands.mjs';
-import { canTarget, count, distance2, event, push, recordOptic } from './battle.mjs';
+import { canTarget, compareArrival, count, distance2, event, push, recordOptic } from './battle.mjs';
 import { swept } from './defences.mjs';
 import { impact } from './payloads.mjs';
 
@@ -34,11 +34,12 @@ export function mines(b) {
   b.mines.length = armed;
 }
 
-// Follow bends instead of dropping a straight line of bombs into the sea.
-// Slide the whole run back near the Core so the bombs can't stack there.
-export function bombPoint(b,aim,step) {
+// Centre on the convoy's leader so one drop catches the column behind it.
+// Slide the whole pattern at the road ends to keep the impacts separate.
+function carpet(b,aim) {
   const last = b.map.roads[aim.lane].length - 2;
-  return point(b.map,aim.lane,Math.min(aim.p,last-4) + step);
+  const start = Math.max(0,Math.min(aim.p-2,last-4));
+  return [0,2,4].map(step => ({...point(b.map,aim.lane,start + step),step,radius:1.6}));
 }
 
 export function heavy(b,t,aim,power,launch) {
@@ -49,14 +50,15 @@ export function heavy(b,t,aim,power,launch) {
     case 'harpoon':
       return launch(b,t,aim,power,'impact',4);
     case 'bomber': {
-      const drops = [0,2,4].map(step => ({...bombPoint(b,aim,step),step,radius:1.6}));
+      const drops = carpet(b,aim);
       event(b,'flyover',drops[0],drops[2],t.spec.glyph,t.spec.color,{family,site,group,ticks:18});
       for (const drop of drops) launch(b,t,aim,power,'blast',10 + 2*drop.step,drop);
       break;
     }
     case 'swarm': {
+      const order = t.parts.includes('smart') ? compareArrival : (a,c) => a.remaining - c.remaining;
       const others = b.enemies.filter(e => e !== aim && canTarget(b,t,e))
-        .sort((a,c) => a.remaining - c.remaining).slice(0,4);
+        .sort(order).slice(0,4);
       for (const e of others) recordOptic(b,t,e);
       const targets = [aim,...others];
       event(b,'sortie',t,aim,t.spec.glyph,t.spec.color,{family,site,group,ticks:12});
@@ -88,16 +90,19 @@ function rail(b,shell,hit) {
   // Resolve from the muzzle outwards, even if we aimed past the first victim.
   line.sort((a,c) => a.along - c.along);
   if (ghost) shell.power = Math.ceil(shell.power * 0.6);
-  let hits = 0, standard = 0;
-  for (const {e,across} of line) {
+  let hits = 0, standard = 0, reach = range;
+  for (const {e,across,along} of line) {
     if (e.hp <= 0) continue;
     // Only count victims gained from the wider or longer piercing pass.
     if (Math.abs(across) <= baseWidth && standard < limit) ++standard;
     else count(b,'ghost');
     hit(b,shell,e);
-    if (++hits === limit && !ghost) break;
+    if (++hits === limit && !ghost) {
+      reach = along;
+      break;
+    }
   }
-  event(b,'rail',t,{x:t.x + range*dx,y:t.y + range*dy},'=',t.spec.color,
+  event(b,'rail',t,{x:t.x + reach*dx,y:t.y + reach*dy},'=',t.spec.color,
     {family:t.family,site:t.site,width,ghost,hits});
 }
 

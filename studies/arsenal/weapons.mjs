@@ -4,7 +4,7 @@ import { point } from '../field/islands.mjs';
 import { rng } from '../workshop/rng.mjs';
 import { canTarget, count, distance2, event, recordOptic, schedule } from './battle.mjs';
 import { decoy, intercepted } from './defences.mjs';
-import { bombPoint, heavy, heavyLand } from './heavy.mjs';
+import { heavy, heavyLand } from './heavy.mjs';
 import { foam, impact } from './payloads.mjs';
 
 export { mines } from './heavy.mjs';
@@ -26,22 +26,20 @@ function predict(b,e,ticks) {
 }
 
 // Metal can steal the lock at launch. Smart guidance follows the chosen
-// target and can acquire a new one if it dies in flight. Bombers keep the
-// spacing of the carpet even when the entire formation changes course.
+// target and can acquire a new one if it dies in flight. Each bomb seeks a
+// target near its own drop point so turns and dead targets don't offset hits.
 function launch(b,t,aim,power,kind,ticks,details={}) {
   const direct = kind !== 'blast';
   const p = direct ? predict(b,aim,ticks) : aim;
   const {x=p.x,y=p.y} = details;
-  const bomber = t.family === 'bomber';
-  const lock = t.parts.includes('magnet') && nearest(b,bomber ? aim : {x,y},2.5,
+  const lock = t.parts.includes('magnet') && nearest(b,{x,y},2.5,
     e => e.metal && e.remaining > ticks*e.velocity);
-  const target = lock || aim;
   const smart = t.parts.includes('smart'), magnet = !!lock;
+  const target = lock || (smart && t.family === 'bomber' && nearest(b,{x,y},3,e => canTarget(b,t,e))) || aim;
+  if (target !== aim && !magnet) recordOptic(b,t,target);
   const shell = {t,target,x,y,power,kind,ticks,radius:0,...details,magnet,smart};
   if (smart || magnet) {
-    const pos = bomber
-      ? bombPoint(b,{lane:target.lane,p:target.p+ticks*target.velocity},shell.step)
-      : predict(b,target,ticks);
+    const pos = predict(b,target,ticks);
     shell.x = pos.x;
     shell.y = pos.y;
     if (magnet && (target !== aim || !direct)) count(b,'magnet');
@@ -111,7 +109,7 @@ function shotPower(b,t) {
     // Reacquire between rounds. After a long gap start a fresh volley.
     t.round = idle >= period ? 0 : (t.round+1)%3;
     if (t.round) count(b,'burst');
-    t.ready = b.tick + (t.round === 2 ? 2*period-4 : 2);
+    t.ready = b.tick + (t.round === 2 ? Math.ceil(2.5*period)-4 : 2);
   }
   return t.charged ? 2*damage : damage;
 }
@@ -194,7 +192,7 @@ export function land(b,shell) {
     }
   }
   if (shell.target.hp > 0 && (kind !== 'blast' || smart || magnet)) {
-    const p = t.family === 'bomber' ? bombPoint(b,shell.target,shell.step) : shell.target;
+    const p = shell.target;
     if (target !== shell.target || distance2(shell,p) > 0.5**2) {
       event(b,'retarget',shell,p,'>','#9bf2d1',{air:kind !== 'blast' && p.air});
     }

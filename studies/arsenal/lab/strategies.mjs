@@ -1,6 +1,7 @@
 // Forecast rules inspect only the two announced waves. All ratings are
 // hand-set hypotheses about useful matches, never observed fight outcomes.
-import { family } from '../catalog.mjs';
+import assert from 'node:assert/strict';
+import { family, parts } from '../catalog.mjs';
 import { equipment, foe, formation } from '../enemies.mjs';
 import { waveCount } from '../replay.mjs';
 
@@ -78,7 +79,7 @@ function rating(id,s,threat,kit) {
 
 // The first complete pair fixes a new procurement line for the rest of
 // this campaign. No selling, no lookahead, no forced future drop.
-const routes = [
+export const routes = [
   {pair:['gas','incendiary'],order:['artillery','grenade']},
   {pair:['explosive','split'],order:['shotgun','gun']},
   {pair:['ap','burst'],order:['shotgun','mg']},
@@ -92,7 +93,17 @@ export function route(known) {
   }
 }
 
-export function strategies({heavies,buy,fit,kit}) {
+export function strategies({starters,heavies,buy,fit,kit}) {
+  assert.deepEqual([...priorities].sort(),parts.map(p => p.id).sort());
+  assert.deepEqual(Object.keys(match).sort(),[...starters,...blueprint].sort());
+  assert.ok(blueprint.every(id => family(id)) && heavies.every(id => blueprint.includes(id)));
+  for (const line of [...fixed,...routes.map(r => r.order)]) {
+    assert.ok(line.every(id => family(id)) && line.some(id => starters.includes(id)));
+  }
+  for (const {pair,order} of routes) {
+    assert.ok(order.every(id => kit(id,pair).length === 2));
+  }
+
   function plan(name) {
     const scout = name === 'adapt' || name === 'heavy';
     return (s,go) => {
