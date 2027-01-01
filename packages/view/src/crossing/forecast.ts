@@ -19,9 +19,10 @@ interface Clip {
 }
 
 const { floor, max, min } = Math;
-// Each road keeps its own light until the two routes converge.
-const light = [0xffcc78, 0x85eaff, 0xfff6d4];
-const tint = [0xde7d32, 0x1282a9, 0xdfbb8a];
+// A, B, C and shared road. Keep the light of the corresponding flag
+// while tracing a single route, including along its shared section.
+const light = [0xffcc78, 0x85eaff, 0xe1b2ff, 0xfff6d4];
+const tint = [0xde7d32, 0x1282a9, 0x9a56ce, 0xdfbb8a];
 
 export function incomingTypes(population: Population, preview: RoutePreview) {
   const lanes = [new Set<EnemyKind>(), new Set<EnemyKind>()];
@@ -132,17 +133,17 @@ function chevron(land: Landscape, p: Site, next: Site, colour: number) {
   if (dx) w.token(head, dx > 0 ? '>' : '<', colour);
 }
 
-/** Phase pulses by distance remaining. Both fronts agree at the merge,
- * and the common road is painted once even if both lanes are requested. */
+/** Phase pulses by distance remaining. At each junction the first
+ * participating route paints the shared road once, even on staggered merges. */
 export function drawLane(land: Landscape, lane: number, otherLit: boolean, ms: number) {
-  const route = land.map.routes[lane];
+  const routes = land.map.routes;
+  const route = routes[lane];
   for (let k = 1; k < route.length - 1; k++) {
     const cell = route[k];
     const remaining = route.length - 1 - k;
-    const other = 1 - lane;
-    const both = otherLit && land.map.routes[other].at(-remaining - 1) === cell;
-    if (both && lane === 1) continue;
-    const tone = both ? 2 : lane;
+    const other = otherLit ? routes.findIndex((path, i) => i !== lane && path.at(-remaining - 1) === cell) : -1;
+    if (other >= 0 && other < lane) continue;
+    const tone = other >= 0 ? 3 : lane;
     const wave = Math.max(0, Math.cos(remaining * 1.46 + ms * 0.003)) ** 3;
     wash(land, cell, tint[tone], 0.41 + 0.13 * wave);
     const p = land.sites[cell],

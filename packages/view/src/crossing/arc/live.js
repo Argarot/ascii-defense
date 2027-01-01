@@ -29,7 +29,7 @@ function paintLandmarks(land, frame, ms) {
   };
   const base = sites[map.core];
   core(paint(base), base, frame.hp / frame.maxHp, ms, density);
-  map.entries.forEach((id, i) => entry(paint(sites[id]), sites[id], i, ms, density));
+  map.entries.forEach((id, i) => entry(paint(sites[id]), sites[id], i, ms, density, frame.westFlags?.includes(id)));
   return mask.patches;
 }
 

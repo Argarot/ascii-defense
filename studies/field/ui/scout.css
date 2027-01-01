@@ -1,0 +1,32 @@
+/* Match all three approach colours, including single-road islands. */
+.field-scout .route-choice [data-act="road-0"] { color: #ffcc78; }
+.field-scout .route-choice [data-act="road-1"] { color: #85eaff; }
+.field-scout .route-choice [data-act="road-2"] { color: #e1b2ff; }
+.field-scout .route-choice button {
+  flex-wrap: wrap;
+  gap: 0 4px;
+  font-size: 13px;
+  line-height: 16px;
+}
+.field-scout .pack span:first-child { width: 7ch; }
+
+/* A mixed wave can use all six rows above the notes. */
+@media (max-height: 820px) and (orientation: landscape) {
+  .field-scout #dossier { margin: 3px 0; padding: 4px; line-height: 16px; }
+  .field-scout #dossier p { margin-top: 2px; }
+}
+
+/* On narrow inspectors put the first entry time below the unit name,
+   leaving space for the same silhouette the player sees on the road. */
+@media (max-width: 590px), (max-height: 600px) and (orientation: landscape) {
+  .field-scout .pack {
+    display: grid;
+    grid-template-columns: 36px auto 1fr;
+    gap: 0 4px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 14px;
+  }
+  .field-scout .pack img { display: block; grid-column: 1; grid-row: 1 / 3; }
+  .field-scout .pack b { grid-column: 2 / -1; grid-row: 1; }
+}

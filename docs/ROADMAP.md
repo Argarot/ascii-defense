@@ -4,13 +4,19 @@
 
 ## Where the project is today
 
-**2027-01-01 · Phase V.** The [Forge Workshop](lab/workshop.md) remains
-the [default playtest](https://argarot.github.io/ascii-defense/). D139
-requires the familiar projected island, camera, interface and opening of
-[The Crossing](https://argarot.github.io/ascii-defense/?classic=1).
-Start a six-wave run on empty ground. Keep the 20 prepared builds in
-Menu and preserve replay links. The permanent roster and Forge rules
-await playtesting.
+**Phase V · D141.** [PR #507](https://github.com/Argarot/ascii-defense/pull/507)
+published the [Forge Workshop](lab/workshop.md). Daniil found the runs
+varied but could not predict what a weapon, enemy or fitting would do.
+The [opening comparison](lab/map-variety.md) also found that the same
+three sites could reach the entire common road on 120 distinct maps.
+
+The [new candidate](PRD.md#design-roster) tests familiar weapons, parts
+shared by what they change and larger islands with open placement. Keep
+the [projected battlefield and controls](PRD.md#interface-art-and-sound),
+start empty at wave one and preserve the Workshop and its replays for
+comparison. This is a development trial. The permanent roster, adoption
+and release remain open. Check the [handoff](HANDOFF.md#verify-before-resuming)
+before describing the public build.
 
 In The Crossing, D134 and D136 retire the three free relics, their
 preview and two weapons from the eight-weapon build of
@@ -86,7 +92,7 @@ player availability, revision cost and release scope.
 
 | Sequence | Likely sessions from this point | Prerequisite | What the player gains | Decision before proceeding |
 | --- | ---: | --- | --- | --- |
-| [Island](#island) | Adopted | Cell generator selected | Wider coast and ground access at fit | Revisit exposure alongside terrain and biome interactions |
+| [Island](#island) | Reopened for trials | Cell generator tested in The Crossing | Defences that use different ground | Does a familiar opening lose its advantage on a different layout? |
 | [Combat](#combat) | 6–11 | Three populations and six weapon families available | Visual review in sections, threat recognition, speed controls, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
 | [Discovery](#discovery) | 3–6 | Compare discovery methods now. Review the selected approach with combat before a build. | Earned discoveries, visible combinations and one intervention | Does a run diverge when a hoped-for offer is missing? |
 | [Full battle and alpha](#full-battle-and-alpha) | 7–12 | Integrated battle review and production approval | Longer encounters, varied populations, complete navigation, teaching, feedback and a reason to retry | Which content and duration merit shipping? |
@@ -128,10 +134,22 @@ recorded boundaries. Technical details and sequencing belong to the lead.
 
 Row 54 brings the review count to six since row 48. The next
 [whole-game review](workflow/design-review.md) with Daniil is due
-before choosing a permanent roster. First verify the [presentation and
-opening](PRD.md#interface-art-and-sound) on a fresh Workshop run.
-Compare its decisions with the [four earlier trials](https://argarot.github.io/ascii-defense/rosters/)
-and [measured outcomes](lab/rosters.md).
+before choosing a permanent roster. Start with a fresh D141 run using the
+[familiar presentation and opening](PRD.md#interface-art-and-sound).
+Before explaining the rules, ask the player which weapon could stop a
+motorcycle, why a tank might survive it and which other weapons could
+use the same part. Compare the prediction with what they saw. A combat
+simulation alone cannot establish whether the player understood it.
+
+**MAP.4 · Does the island change the plan?** Compare different routes
+and buildable ground alongside earned parts. Keep the army, offers and
+budget the same. Test whether the same sites, a junction rule or a mixed
+placement works everywhere. Compare open cells with a credible selection
+of fixed sites on the **same** generated ground. Record where each helps
+or hurts and what legal placement the restriction removes. Requiring
+fixed sites needs evidence of a player benefit.
+[The first comparison](lab/map-variety.md) shows why moving the merge
+alone leaves a good compromise on many fields.
 
 **REL.0 · Does a drop change the next purchase?** [The historical menu study](lab/overnight.md)
 addressed part of [#493](https://github.com/Argarot/ascii-defense/issues/493).
@@ -164,7 +182,7 @@ and [measurement protocol](lab/cell-islands.md).
 | MAP.1 | Complete. Draw the connected island, roads and terrain cell by cell. | Map identity survives display changes. The generator excludes eastern spawns and tests affordable openings. |
 | MAP.2 | Adopted. Run the new coast into the corners of the field and retire the selector. | [500-seed comparison](lab/arsenal.md) and touch checks. The director accepted this geography for now. |
 | MAP.3 | With MAP.4, recheck foundation openings against improving a ready site for equal funds. | The strongest rough site beat the best ready coverage on 150 of 500 maps. Measure whether exposure justifies its price before moving it. |
-| MAP.4 | Revisit exposure and site quality with different formations, terrain interactions and biomes. | Test whether a location weak for Gunner supports another plan. Keep scenic features cosmetic until a player decision calls for change. |
+| MAP.4 | D140–141. Vary island size, entry count, approach and shared roads. Allow construction across suitable cells. | Compare placement decisions on matched armies. Challenge the strongest fixed opening. [Workshop baseline](lab/map-variety.md). |
 
 ## Combat
 
@@ -189,9 +207,10 @@ wave tests the population's main threat. A boss remains future work.
 
 ### What earns a place in the roster
 
-**Concepts for review.** Use the [design roster](PRD.md#design-roster)
-for current eligibility. The table includes proposed weapons and possible
-mechanics. Its examples carry no approval for permanent upgrade menus.
+**Earlier concepts for review.** Use the [design roster](PRD.md#design-roster)
+for current eligibility. Keep the following proposals separate from the
+D141 trial. Its weapons earn shared parts through play. The examples
+below carry no approval for permanent upgrade menus.
 
 | Candidate | Why buy the base and sometimes keep it? | Possible first choices |
 | --- | --- | --- |
@@ -206,8 +225,8 @@ mechanics. Its examples carry no approval for permanent upgrade menus.
 
 **Parked.** Frost and Missile Rack are outside normal play and research.
 Only a specific new mechanic can justify a separate reintroduction test.
-See [the conditions](PRD.md#design-roster). Keep ordinary explosions rare.
-Explosive bullets and death charges are possible finds.
+See [the conditions](PRD.md#design-roster). D141 tests ordinary explosives
+on two new weapons so players can recognise the same effect on bullets.
 
 The [Crimp calculation](lab/arsenal.md#stamp-press-on-paper) shows why
 vehicle spacing matters. It leaves the base Press untested.
@@ -235,14 +254,15 @@ playable, schedule separate reviews.
 
 **Build 3 direction.** A player who understands the possibilities can
 pursue a combination and still have a reason to improvise. Preserve strong
-starts and occasional absurd outcomes. A family retains inventions during a
-battle and players equip towers individually. Review additional weapons
+starts and occasional absurd outcomes. A discovery stays available across
+compatible families for one battle. Players equip towers individually.
+Review additional weapons
 and parts together. Cut secondary systems before shrinking the selection
 to a few predetermined combinations. The rows below are provisional.
 
 | ID | Depends on | Playable checkpoint | What could invalidate it |
 | --- | --- | --- | --- |
-| REL.0 | D134–138 | Test new weapons and threats with and without earned components. [#493](https://github.com/Argarot/ascii-defense/issues/493) | Assembly adds handling without changing a choice. Consider replacing an existing system instead. |
+| REL.0 | D134–141 | Test new weapons and threats with and without earned components. [#493](https://github.com/Argarot/ascii-defense/issues/493) | Assembly adds handling without changing a choice. Consider replacing an existing system instead. |
 | REL.1 | REL.0, joint combat review and implementation approval | Earn and preview attacks across families by the chosen method. Fit a second copy without repeating the design work. | A starting gift bypasses acquisition. Reject components that copy another purchase. A tiny fixed pool is out of scope. |
 | REL.2 | REL.1 | Change how towers interact. Prototype one exceptional combination with visible eligibility and a natural interaction that works without a recipe. | Players need the manual to explain each hit, or the same missing part routinely makes decisions irrelevant. Prefer simpler composition. |
 | REL.3 | REL.2 | Vary offers while preserving the same map and schedule. Compare a desired offer, a plausible alternative and a miss. | Unlock dilution, forced rerolls or waiting for a required item. Review opportunity timing and pool size. |
@@ -387,8 +407,8 @@ further expansion if the six-entry limit arrives first.
 | ~~52~~ | From a suggestion to verified delivery | [Workflow](design/workflow.md) · [#492](https://github.com/Argarot/ascii-defense/issues/492) | D132. Confirm a fresh team can act from the tracked brief. |
 | ~~53~~ | Placement safety and battle feedback | [Controls](design/build-one.md) · [Overnight investigation](lab/overnight.md) | Confirm the preview before building. Inspect shots, impacts and menu controls on the same island. |
 | ~~54~~ | Retire the demonstration features | [#487](https://github.com/Argarot/ascii-defense/issues/487) · [Roster](PRD.md#design-roster) | D134, D136. Six weapons. No relic tray, shortcuts, bonuses or preview. Check fresh start, stale commands, retry and signed-out delivery. |
-| **Earned discovery and combat evolution** | *(NEXT · REL.0)* | [Design question](#the-next-session) · [#493](https://github.com/Argarot/ascii-defense/issues/493) | D134–138. Can a drop change how a tower works enough to tempt a committed player? |
-| **Forge · earned family inventions** | REL.1 | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
+| **Earned discovery and combat evolution** | *(NEXT · REL.0)* | [Design question](#the-next-session) · [#493](https://github.com/Argarot/ascii-defense/issues/493) | D134–141. Can a player predict a shared part's effect and see a reason to change a purchase? |
+| **Forge · earned inventions** | REL.1 | [Combat rules](PRD.md#towers-specialisation-and-experience) · [Pacing](lab/forge-pacing.md) | Can a player anticipate a modified attack and choose a site for its next copy? |
 
 ## Active work
 
@@ -423,6 +443,8 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D141 | **Make each interaction predictable.** Daniil wants familiar weapon and enemy roles, simple effects that combine and parts that fit several families by a shared property. Test larger cell maps with varied routes and open placement. Fixed sites need evidence. | REL.0, COM.3, MAP.4 and autonomous work | Narrows D137–140. Justify deviations first, then explain and demonstrate how they work. Preserve the art and controls. A visual change needs a dedicated session. D134–136 still apply. [Candidate rules](PRD.md#design-roster) are provisional. No new release approval. |
+| D140 | **Vary how islands play.** The Crossing was a QA milestone. D139 protects the art, camera and controls. Map generation remains open, including route structure and where a defence can work. | MAP.4 and future mechanics trials | Daniil reports repetitive play. Reopens the geography deferred in D102. [Measure placement choices](lab/map-variety.md) alongside visual variety. No new generator adopted. |
 | D139 | **Preserve the game's identity in mechanical trials.** The flat map, replacement controls and prepared fifth-wave opening in [#506](https://github.com/Argarot/ascii-defense/pull/506) made the objective and first action unclear. Reuse the [Crossing presentation and controls](PRD.md#interface-art-and-sound). | Workshop and future mechanics work | Daniil's correction narrows D138. The Workshop keeps the root. Art direction and interface changes need separate approval. |
 | D138 | **Make the Forge Workshop the current build.** Prioritise a wide range of working mechanical choices over a finished campaign. Challenge successive generations with informed play and repetitive strategies, then publish the results as soon as verified. | REL.0, COM.3, TIME.1 | Delivered in [#506](https://github.com/Argarot/ascii-defense/pull/506). Supersedes the separate route for new work in D137. Preserve the earlier battle and studies. Adoption remains open. See D139 for presentation. |
 | D137 | **Develop new rosters together.** Generic starters carry the opening. Finishing with only ordinary reinforcements should be exceptional. Several changing offers can reveal a strategy, including powerful combinations for informed players. Preserve varied difficulty, losses and the option to commit. | REL.0, COM.3, TIME.1 | Daniil delegates changing any non-pillar rule in these experiments, including families, terrain, costs, health and mechanics. Supersedes starting new work from a fixed live roster or paper examples. Keep D134–136. Publish four trials and evidence via PR, checks and a separate Pages route. No adoption decision. |

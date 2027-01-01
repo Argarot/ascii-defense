@@ -3,6 +3,7 @@ name: overnight
 description: Run or resume sustained ASCII Defence development, bug hunting, adversarial playtesting and design experiments overnight. Use for a request to investigate and return by morning, even without a list of tests.
 ---
 
+If the request is unclear or contradictory, ask before acting.
 Before editing, check for an active lead and verify what remains open against
 the latest request, [handoff](../../../docs/HANDOFF.md),
 [roadmap](../../../docs/ROADMAP.md#the-next-session) and remote state.
@@ -10,12 +11,23 @@ the latest request, [handoff](../../../docs/HANDOFF.md),
 within a current approval. A completed release grants no further authority.
 Read [AGENTS](../../../AGENTS.md) and the [design roster](../../../docs/PRD.md#design-roster).
 Pass the allowed families, excluded systems and specific new mechanic to
-each researcher. Check actual inputs including fallbacks. Workshop trials
-exclude the legacy weapons, Frost, Missile Rack, Hinge, relics and fixed branches.
+each researcher. Check actual inputs including fallbacks. Ordinary Forge
+trials exclude legacy weapons, Frost, Missile Rack, Hinge, relics and fixed
+branches. Use the candidate's own roster. Compare the Workshop separately.
+Under [D141](../../../docs/ROADMAP.md#decisions), justify a departure first,
+then show how the simplest useful rule works. New weapons and enemies
+should have familiar jobs and weaknesses. Require each part to fit several
+families by a shared property. Check that players can predict the effect
+and distinguish observed understanding from simulated outcomes.
 Keep the [D139 presentation and controls](../../../docs/PRD.md#interface-art-and-sound)
 in every mechanics brief. Compare the opening against The Crossing at
 `?classic=1`. Check the projected island, camera, HUD and menus, then
-build and launch from wave one. Redesign requires separate approval.
+build and launch from wave one. Reserve visual changes for a dedicated
+session. Control redesign requires separate approval.
+The Crossing is a visual QA reference. For broad passes include [D140
+map generation](../../../docs/lab/map-variety.md). Vary the routes and
+useful ground. Challenge a fixed placement on matched armies and offers.
+Require a comparison with open construction before recommending fixed sites.
 
 For discovery, screen new enemy, tower and component behaviours together.
 For development return a playable trial, paired outcomes and a failed prediction replay.

@@ -1,8 +1,8 @@
 # Forge Workshop implementation guide
 
-[D138 and results](../../docs/lab/workshop.md) · [Play](https://argarot.github.io/ascii-defense/) · [Design roster](../../docs/PRD.md#design-roster)
+[D138 and results](../../docs/lab/workshop.md) · [Play](https://argarot.github.io/ascii-defense/?workshop=1) · [Design roster](../../docs/PRD.md#design-roster)
 
-This is the default playtest. Keep the encounter sandbox separate from
+This is the previous playtest. The [Field trial](../field/README.md) opens at the root of the new branch. Keep the encounter sandbox separate from
 the six-wave Discovery run when comparing outcomes. The trial uses ten
 new families, forty freely fitted parts, sixteen enemy behaviours and
 six ground effects. It has no paid specialisations, starting relics or
@@ -13,7 +13,7 @@ purchases.
 ## Entry and compatibility
 
 [The app entry](../../packages/app/src/entry.mjs) loads this interface at
-the ordinary Pages address. A seed query or `?classic=1` opens The Crossing.
+`?workshop=1` and for old replay links. A seed query or `?classic=1` opens The Crossing.
 The ordinary link starts an empty six-wave run. Prepared encounters and
 recorded examples are in **Menu → Try a build**. Use **Menu → Share run**
 to copy a Workshop state. The fragment encodes only the initial

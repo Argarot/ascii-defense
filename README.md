@@ -1,28 +1,48 @@
 # ASCII Defence
 
-[**Play current build**](https://argarot.github.io/ascii-defense/) · [Workshop findings and replays](docs/lab/workshop.md) · [Play The Crossing](https://argarot.github.io/ascii-defense/?classic=1)
+[**Play current build**](https://argarot.github.io/ascii-defense/) · [Field Workshop and evidence](studies/field/README.md) · [Previous Workshop](https://argarot.github.io/ascii-defense/?workshop=1) · [The Crossing](https://argarot.github.io/ascii-defense/?classic=1)
 
-Defend the blue Core on the east edge of a shifting ASCII island. Build
-beside the two roads and fit parts that change how your towers fight.
+Defend the blue Core on the east edge of a projected ASCII island. Read the roads, choose
+weapons and find parts that change how they fight. A single bullet can
+shatter into fragments, scatter gas and start a fire when a second tower
+hits the cloud.
 
-## Play the Forge Workshop
+## Play the Field Workshop
 
-1. Start on wave one with an empty island. Pick a tower and a numbered
-   site in either order. Check the range, then **Confirm build**.
-   You can afford two towers. Try covering both roads.
-2. Tap a road to scout, then **Launch wave**. Towers fire automatically.
-   After the wave, choose a part. On a matching tower press **Fit**.
-   The same design can go on every copy. Each tower holds three parts.
-3. Defend for six waves. You start with 15 Core HP and 100 Scrap.
-   Towers cost 50, sell for 35, and each of the first five surviving
-   waves pays 40.
+This branch starts the [D141 trial](studies/field/README.md) at the game
+root. GitHub Pages serves the last published revision. The
+[handoff](docs/HANDOFF.md) tracks the release boundary.
+
+1. Tap a road to scout. A Machine gun catches fast motorcycles. A Grenade
+   launcher hits groups of infantry. Against tanks try a Sniper or fit
+   armour-piercing rounds to a gun.
+2. Pick a weapon and open ground in either order. Check the range and
+   **Confirm build**. Spend 20 Scrap on a foundation to use rough ground.
+   Defend 15 Core HP through six waves. Start with 100 Scrap and earn
+   40 on each of the first five clears.
+3. **Launch wave**. Weapons aim automatically. After the wave choose
+   a part, tap a tower and press **Fit**. Each design works on several
+   weapons and is reusable for free. Each weapon holds three parts.
+4. Try **Menu → Gas and fire** and **Gas and grenades**. Both open the
+   [same final attack](studies/field/lab/ignition.md) in a new tab.
+   Launch each one. Rewind, remove Gas shells from both gas rifles and
+   see what changes.
 
 Drag to pan. Pinch or scroll to zoom. **Fit** under the island resets
-the camera. **Build sites** lists the numbered pads. **Escape** cancels
-a preview. **Menu → Share run → Copy link** saves your decisions in a
-link. A fight in progress reopens just before launch.
+the camera. **Esc** cancels a preview. For keyboard placement use **1–6**
+for weapons or **B** for a foundation, then **C** to choose coordinates.
+**Menu → Share run → Copy link** saves your decisions in a link. A fight
+in progress reopens just before launch.
 
-## Try a prepared defence
+Read the [matched placement comparison](studies/field/lab/placement.md)
+and [repeated weapon challenge](studies/field/lab/adversary.md). The
+roster and numbers are experimental.
+
+## Previous Forge Workshop
+
+Open [the earlier version](https://argarot.github.io/ascii-defense/?workshop=1)
+for the [original findings and replays](docs/lab/workshop.md). This version
+uses numbered building sites and tower-specific parts.
 
 **Menu → Try a build** has twenty examples and four recorded runs. Open
 [Double stitch](https://argarot.github.io/ascii-defense/#build/fold2) and
@@ -96,10 +116,10 @@ with `npm run doctor`. Run `npm run build` then `npm run preview` to try the
 same `/ascii-defense/` path as GitHub Pages. See [local and Cloud setup](docs/development/setup.md),
 [verification](docs/development/testing.md) and [repository settings](docs/development/github.md).
 
-Run `npm run test:workshop` to check combat, offers and replay. After a
-build, `npm run test:workshop:browser` checks the live controls locally
-in Chromium and WebKit. See [the methods](docs/lab/workshop.md) for
-reproducing the design comparisons outside CI.
+Run `npm run test:field` to check combat, maps, offers and replay. After a
+build, `npm run test:field:browser` checks the controls locally in Chromium
+and WebKit. Use `npm run test:workshop` and `npm run test:workshop:browser`
+for the previous Workshop.
 
 Run `npm run candidate` to build and verify a local playtest on island 1.
 For phones, tablets and Windows or Mac laptops on the same trusted Wi-Fi,

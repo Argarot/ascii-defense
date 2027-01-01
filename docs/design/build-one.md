@@ -1,10 +1,18 @@
 # ASCII Defence · Playtest guide
 
-[Play the Forge Workshop](https://argarot.github.io/ascii-defense/).
-Defend the blue Core through six waves. Choose a tower and a numbered site
-in either order, check its range and **Confirm build**. Tap a road to scout.
-Press **Launch wave**. After a wave choose a part and fit it to a compatible
-tower. **Menu → Forge rules** and **Menu → Versions** restart the attempt.
+[Play current build](https://argarot.github.io/ascii-defense/).
+This branch opens the [Field Workshop](../../studies/field/README.md).
+Check the [handoff](../HANDOFF.md) for the published revision.
+
+Scout a road, pick a weapon and tap open ground. Preview the range and
+**Confirm build**. A rough cell first needs a foundation. Defend the Core
+through six waves. Pick one discovery after a clear, then fit it on
+any number of compatible weapons. Check a fitted weapon to see how its
+shot changed. Try **Menu → Gas and fire** and **Gas and grenades** for
+the [matched final wave](../../studies/field/lab/ignition.md).
+
+[Play the previous Forge Workshop](https://argarot.github.io/ascii-defense/?workshop=1)
+with numbered sites. **Menu → Forge rules** and **Menu → Versions** restart the attempt.
 
 For a single wave choose **Menu → Try a build**, pick a combination and
 **Launch wave**. Compare Core health with and without parts. **Rewind wave**

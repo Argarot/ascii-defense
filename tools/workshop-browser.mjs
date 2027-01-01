@@ -31,7 +31,9 @@ const config = { root: 'packages/app', server: { ...bind, watch: null, hmr: fals
 const server = remote ? null : dev ? await createServer(config) : await preview(config);
 try {
   if (dev) await server.listen();
-  const home = remote?.href ?? server.resolvedUrls.local[0];
+  const url = new URL(remote?.href ?? server.resolvedUrls.local[0]);
+  url.searchParams.set('workshop', '1');
+  const home = url.href;
   await mkdir('out/qa', { recursive: true });
   for (const engine of [chromium, webkit]) {
     const chrome = engine === chromium;

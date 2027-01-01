@@ -1,6 +1,6 @@
 # Forge Workshop · D138
 
-[Play current build](https://argarot.github.io/ascii-defense/) · [Twenty playable comparisons](../../studies/workshop/evidence/pairs-v3.md) · [Code and controls](../../studies/workshop/BRIEF.md) · [Earlier roster study](rosters.md)
+[Play this Workshop](https://argarot.github.io/ascii-defense/?workshop=1) · [Twenty playable comparisons](../../studies/workshop/evidence/pairs-v3.md) · [Code and controls](../../studies/workshop/BRIEF.md) · [Earlier roster study](rosters.md)
 
 **Keep strong commitments. Make it possible to recognise when the supply
 of useful parts is drying up.** Try Switchboard alongside Direct fit before
@@ -10,7 +10,7 @@ a component do. A rough draw and a lost run are acceptable outcomes.
 
 ## Five minutes with the build
 
-The ordinary link starts on wave one of a six-wave Discovery run. These
+The `?workshop=1` link starts on wave one of a six-wave Discovery run. These
 examples are also available in **Menu → Try a build**.
 
 1. Open [Double stitch](https://argarot.github.io/ascii-defense/#build/fold2).
