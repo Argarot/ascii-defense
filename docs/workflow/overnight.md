@@ -10,7 +10,8 @@ A short request can narrow the scope to one area, such as placement.
    Follow [startup](start-session.md). Before editing check for an active
    lead. Match the latest request and [handoff](../HANDOFF.md) against the
    branch, PR and live state. Identify the remaining authorised stages.
-   A past release or recovery prompt grants no new publication rights.
+   For requested playable changes apply [D142](release.md) unless Daniil
+   sets a narrower destination. A recovery prompt does not expand scope.
    Without implementation authority, investigate read-only using existing
    trials and disposable profiles. Report findings without edits or pushes.
 2. Pick the highest-impact open failure, one decision that depends on data
@@ -151,8 +152,8 @@ are identical, propose a small observed comparison and close that test.
   renderer at Fit and close detail, a crowded fight and reduced motion.
 - Run [verification](../development/testing.md) serially on the combined
   changes. Keep long design runs local and out of Actions. Use one reviewed
-  revision for publication within [approval](release.md). No automatic
-  deployment, recurring jobs or settings changes from invoking this skill.
+  revision for [playable delivery](release.md). Investigation alone grants
+  no deployment, recurring jobs or settings changes.
 - For approved development save each round in a tracked report and
   [handoff](../HANDOFF.md). Include the revision, exact command, question,
   treatment, stopping rule, denominator, counterexample and remaining risk.

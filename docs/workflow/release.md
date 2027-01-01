@@ -1,11 +1,17 @@
 # Release and recovery
 
-Stop at the agreed destination. A review grants no publication authority.
-One approval covers the agreed delivery stages. [D138](../ROADMAP.md#decisions)
-covered the [Workshop](../lab/workshop.md) delivery in [#506](https://github.com/Argarot/ascii-defense/pull/506).
-Check the current delivery scope for subsequent corrections. Preserve the
-Crossing presentation under D139. Adopting a trial permanently requires
-Daniil's explicit approval after playtesting.
+**Standing playtest approval · [D142](../ROADMAP.md#decisions).** When
+Daniil requests implementation of a playable change to ASCII Defence,
+carry it through all five steps below without a second prompt. Use the
+existing game URL and normal Pages workflow. Report the merge promptly,
+then verify the live revision and give Daniil a direct link to play.
+
+Honour narrower instructions such as local only, review only, stop at PR
+or no deployment. A discussion or investigation alone does not authorise
+a release. This approval excludes unrelated PRs, changes to repository
+settings and permanent adoption of experimental rules. Preserve the
+presentation under D139. Resolve failed checks and verify any changed
+revision before merging. Never bypass protections.
 
 1. **Prepare.** Check repository, remote, base and branch before committing.
    Use a focused branch. Never commit or push directly to main. Inspect

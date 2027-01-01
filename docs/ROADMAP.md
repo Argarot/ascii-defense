@@ -4,18 +4,20 @@
 
 ## Where the project is today
 
-**Phase V · D141.** [PR #507](https://github.com/Argarot/ascii-defense/pull/507)
+**Phase V · D142.** [PR #509](https://github.com/Argarot/ascii-defense/pull/509)
+makes the [Field Workshop](../studies/field/README.md) the default playtest.
+[PR #507](https://github.com/Argarot/ascii-defense/pull/507)
 published the [Forge Workshop](lab/workshop.md). Daniil found the runs
 varied but could not predict what a weapon, enemy or fitting would do.
 The [opening comparison](lab/map-variety.md) also found that the same
 three sites could reach the entire common road on 120 distinct maps.
 
-The [new candidate](PRD.md#design-roster) tests familiar weapons, parts
+The [current trial](PRD.md#design-roster) tests familiar weapons, parts
 shared by what they change and larger islands with open placement. Keep
 the [projected battlefield and controls](PRD.md#interface-art-and-sound),
 start empty at wave one and preserve the Workshop and its replays for
-comparison. This is a development trial. The permanent roster, adoption
-and release remain open. Check the [handoff](HANDOFF.md#verify-before-resuming)
+comparison. The permanent roster remains open. Requested playable changes
+include verified Pages delivery by default. Check the [handoff](HANDOFF.md#verify-before-resuming)
 before describing the public build.
 
 In The Crossing, D134 and D136 retire the three free relics, their
@@ -443,7 +445,8 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
-| D141 | **Make each interaction predictable.** Daniil wants familiar weapon and enemy roles, simple effects that combine and parts that fit several families by a shared property. Test larger cell maps with varied routes and open placement. Fixed sites need evidence. | REL.0, COM.3, MAP.4 and autonomous work | Narrows D137–140. Justify deviations first, then explain and demonstrate how they work. Preserve the art and controls. A visual change needs a dedicated session. D134–136 still apply. [Candidate rules](PRD.md#design-roster) are provisional. No new release approval. |
+| D142 | **Deliver playable changes without a second prompt.** Daniil approved merging [#509](https://github.com/Argarot/ascii-defense/pull/509) and requested this as the default for future playable work. | Requested ASCII Defence game changes | Supersedes D141's release hold. Use the [release procedure](workflow/release.md) through checked PR, merge, automatic Pages deployment and live verification. Honour any narrower instruction. Permanent adoption, unrelated PRs and GitHub settings remain separate decisions. |
+| D141 | **Make each interaction predictable.** Daniil wants familiar weapon and enemy roles, simple effects that combine and parts that fit several families by a shared property. Test larger cell maps with varied routes and open placement. Fixed sites need evidence. | REL.0, COM.3, MAP.4 and autonomous work | Narrows D137–140. Justify deviations first, then explain and demonstrate how they work. Preserve the art and controls. A visual change needs a dedicated session. D134–136 still apply. [Candidate rules](PRD.md#design-roster) are provisional. D142 covers playtest delivery. |
 | D140 | **Vary how islands play.** The Crossing was a QA milestone. D139 protects the art, camera and controls. Map generation remains open, including route structure and where a defence can work. | MAP.4 and future mechanics trials | Daniil reports repetitive play. Reopens the geography deferred in D102. [Measure placement choices](lab/map-variety.md) alongside visual variety. No new generator adopted. |
 | D139 | **Preserve the game's identity in mechanical trials.** The flat map, replacement controls and prepared fifth-wave opening in [#506](https://github.com/Argarot/ascii-defense/pull/506) made the objective and first action unclear. Reuse the [Crossing presentation and controls](PRD.md#interface-art-and-sound). | Workshop and future mechanics work | Daniil's correction narrows D138. The Workshop keeps the root. Art direction and interface changes need separate approval. |
 | D138 | **Make the Forge Workshop the current build.** Prioritise a wide range of working mechanical choices over a finished campaign. Challenge successive generations with informed play and repetitive strategies, then publish the results as soon as verified. | REL.0, COM.3, TIME.1 | Delivered in [#506](https://github.com/Argarot/ascii-defense/pull/506). Supersedes the separate route for new work in D137. Preserve the earlier battle and studies. Adoption remains open. See D139 for presentation. |

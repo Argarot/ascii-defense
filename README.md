@@ -9,9 +9,10 @@ hits the cloud.
 
 ## Play the Field Workshop
 
-This branch starts the [D141 trial](studies/field/README.md) at the game
-root. GitHub Pages serves the last published revision. The
-[handoff](docs/HANDOFF.md) tracks the release boundary.
+[Start a new island](https://argarot.github.io/ascii-defense/) or compare
+[Gas and fire](https://argarot.github.io/ascii-defense/#field/fire) with
+[Gas and grenades](https://argarot.github.io/ascii-defense/#field/grenade)
+on the same final wave. See the [trial rules](studies/field/README.md).
 
 1. Tap a road to scout. A Machine gun catches fast motorcycles. A Grenade
    launcher hits groups of infantry. Against tanks try a Sniper or fit

@@ -1,11 +1,11 @@
 # ASCII Defence · Handoff
 
-**Argarot/ascii-defense · Phase V · D141 · REL.0 · Shared components and islands**
+**Argarot/ascii-defense · Phase V · D142 · REL.0 · Shared components and islands**
 [Agreement](../AGENTS.md) · [Workflow](design/workflow.md) · [Single roadmap](ROADMAP.md#the-next-session) · [Product](PRD.md) · [Play](https://argarot.github.io/ascii-defense/)
 
 ## Next session
 
-**First action.** Verify the revision below. In the [D141 candidate](PRD.md#design-roster)
+**First action.** Verify the revision below. In the [D141 playtest](PRD.md#design-roster)
 start a fresh game at the root. Daniil liked the variety in #507 but
 could not predict weapon roles, enemy weaknesses or component effects.
 Before offering advice, see whether a player can pick a defence for
@@ -14,10 +14,15 @@ weapon that could use a discovery. Record what they expected and saw.
 The six-row [whole-game review](workflow/design-review.md) remains due
 with Daniil before choosing a permanent roster.
 
-**Scope.** [#507](https://github.com/Argarot/ascii-defense/pull/507)
-published the Workshop. [#508](https://github.com/Argarot/ascii-defense/pull/508)
-documents the [map comparison](lab/map-variety.md). The D141 trial
-tests changes in development. The release approval ended with #507.
+**Delivery default · [D142](ROADMAP.md#decisions).** A request to implement
+a playable game change includes a checked PR, merge, normal Pages deployment,
+live verification and a play link in the same task. Follow the
+[release procedure](workflow/release.md) without waiting for a second prompt.
+Respect any narrower instructions. Permanent adoption remains separate.
+
+**Scope.** [#509](https://github.com/Argarot/ascii-defense/pull/509)
+brings the Field Workshop to the root and includes the
+[map comparison](lab/map-variety.md) from #508.
 Preserve the [presentation and controls](PRD.md#interface-art-and-sound),
 [roster exclusions](PRD.md#design-roster), wave-one start and old replay links.
 
@@ -27,7 +32,7 @@ and budget fixed. Challenge a junction opening and a mixed defence.
 Require evidence before limiting construction to fixed sites. Compare
 both placement rules on the same terrain and keep counterexamples.
 
-**Candidate evidence.** On `game/shared-components-and-islands`, open
+**Playtest evidence.** Open
 [the Field Workshop](../studies/field/README.md). Twelve fixed sites
 [helped blind stacking](../studies/field/lab/placement.md) but cost
 coverage choices. [Gas and fire](../studies/field/lab/ignition.md) kept
@@ -59,11 +64,12 @@ For a new pass use [`$overnight`](../.agents/skills/overnight/SKILL.md).
 
 ## Verify before resuming
 
-[4f82f58](https://github.com/Argarot/ascii-defense/commit/4f82f581820ff7925498219cd3614cf842046f93)
-is the reference for [PR #507](https://github.com/Argarot/ascii-defense/pull/507)
-and its [Pages workflow](https://github.com/Argarot/ascii-defense/actions/runs/53187338487).
-It restores the projected island and opening with the Workshop's original
-generator. Use `?classic=1` for visual comparisons.
+[c30e9fb](https://github.com/Argarot/ascii-defense/commit/c30e9fb1f75751f0b42d54a0bade684634f9ad7c)
+is the gameplay baseline for [PR #509](https://github.com/Argarot/ascii-defense/pull/509)
+and its [Pages workflow](https://github.com/Argarot/ascii-defense/actions/runs/53200302956).
+Compare [Gas and fire](https://argarot.github.io/ascii-defense/#field/fire)
+and [Gas and grenades](https://argarot.github.io/ascii-defense/#field/grenade).
+Use `?workshop=1` for the previous Workshop and `?classic=1` for The Crossing.
 [PR #504](https://github.com/Argarot/ascii-defense/pull/504) removed the
 parked weapons and relics from The Crossing. Keep their exclusion in
 all experiences and review each default separately.
@@ -77,8 +83,8 @@ remains unverified. Preserve edits. No private postmortem or chat is needed.
 
 | State | Consequence for the next team |
 | --- | --- |
-| D141 candidate | Development root. [New weapons and shared parts](../studies/field/catalog.mjs), [enemies](../studies/field/enemies.mjs) and [open islands](../studies/field/islands.mjs). Check the deployed revision independently. |
-| Workshop | Default in #507. Use `?workshop=1` on the candidate. Preserve its 20 prepared pairs, individual fitting and six-wave Discovery runs. See the [evidence](lab/workshop.md). |
+| D141 playtest | Game root. [New weapons and shared parts](../studies/field/catalog.mjs), [enemies](../studies/field/enemies.mjs) and [open islands](../studies/field/islands.mjs). Check the deployed revision independently. |
+| Workshop | Default in #507. Use `?workshop=1` after #509. Preserve its 20 prepared pairs, individual fitting and six-wave Discovery runs. See the [evidence](lab/workshop.md). |
 | The Crossing | Six weapons, eight paid branches, seven enemy roles and three armies. No relics, Forge preview or earned crafting loop. |
 | Removed | [#487](https://github.com/Argarot/ascii-defense/issues/487) and D136 retire all three relics. D134 parks Frost and Missile Rack. Archived art is separate. Check the game and the actual study inputs. |
 | Research | [D134–141](ROADMAP.md#decisions) cover eligibility, presentation and geography. Compare new base attacks and earned parts. A familiar role does not authorise reuse of legacy weapons. Keep reintroduction studies separate. |
