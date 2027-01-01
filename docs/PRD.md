@@ -13,9 +13,10 @@ playable milestone. Every increment changes the same game. The
 [roadmap](ROADMAP.md#playable-release-plan) sets delivery order and review
 points. Release scope still needs an explicit decision.
 
-**Default playtest · D138.** The [Forge Workshop](lab/workshop.md) opens at
-the game root. Try a prepared pair from 20 builds or earn components during
-a six-wave Discovery run. Ten tower families face 16 enemy types. Compare
+**Default playtest · D138–139.** The [Forge Workshop](lab/workshop.md) at
+the game root should start on an empty island before wave one. Defend the
+Core for six waves and earn components between them. Menu and direct links
+offer 20 prepared builds. Ten tower families face 16 enemy types. Compare
 six ways to earn and combine parts and switch rules versions on the same island.
 The permanent roster and progression system remain open.
 
@@ -306,7 +307,7 @@ unlocks, victory targets and score remain open.
 **Workshop trial.** Each surviving wave before the last brings a chance to
 take or decline a discovery. Fit up to three compatible parts per tower.
 Another tower of the same family can reuse the design. Compare Direct fit,
-Assembly, Salvage, Evolution and Shared plans. The quick encounters give
+Assembly, Salvage, Evolution, Switchboard and Shared plans. The quick encounters give
 free access to parts for comparison. Measure acquisition in Discovery runs.
 
 **The Crossing.** Each site holds one tower. There are no component drops.
@@ -353,7 +354,8 @@ Offer different changes across runs. A direction can emerge over several
 drafts. Allow informed choices to produce extraordinary combinations.
 Preserve difficult draws and the possibility of losing. The lead can
 replace any non-pillar rule in trials, including the economy, enemies,
-weapons, abilities, map size and terrain. Use the [Workshop comparisons](lab/workshop.md) and
+weapons, abilities, map size and terrain. Keep the [presentation and
+controls](#interface-art-and-sound) fixed. Use the [Workshop comparisons](lab/workshop.md) and
 [earlier trials](../studies/rosters/README.md) to review interactions.
 
 **Workshop comparison.** Omit fixed specialisations. Compare base attacks
@@ -370,6 +372,14 @@ rescue. Avoid max-level prerequisites. Ownership, targeting, power, cost
 and recharge remain unsettled.
 
 ## Interface, art and sound
+
+**Mechanics trials · [D139](ROADMAP.md#decisions).** Reuse The Crossing's
+[tilted Arc battlefield](design/visual-direction.md#camera-and-map-size),
+Meadow terrain, visible depth, pixel lettering, HUD, menus and pan, zoom
+and Fit controls. Draw new weapons and enemies in the same style. A player
+can choose a tool or a site first, preview, confirm the purchase, then
+choose **Launch wave**. Present earned choices in that interface. Changing
+the art direction or interaction model needs separate approval from Daniil.
 
 **Direction.** A living mechanical miniature made of type. At everyday
 speed the player sees the threat first, the build second and spectacle
@@ -407,7 +417,7 @@ of effects supported by the current build.
 
 ## Screens, learning and recovery
 
-**Workshop trial.** Guide explains the controls. Share provides a replay link
+**Workshop trial.** Menu provides help and optional examples. Share provides a replay link
 with the setup, decisions and completed waves. A fight in progress reopens
 at its start. Changing rules restarts the encounter.
 

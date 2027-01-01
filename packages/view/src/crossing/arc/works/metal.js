@@ -67,14 +67,14 @@ function shade(base, level) {
 
 // Scale before projection so the banding and silhouette are resampled
 // on the island's lattice. The shot origin uses this same transform.
-export function foundry(kind, style, density, angle, size) {
+export function foundry(kind, style, density, angle, size, paint = {}) {
   const arc = style === 'arc';
   const palette = {
     ...materials,
-    body: body[kind],
+    body: paint.body ?? body[kind],
     trim: arc ? 0x9bbcd6 : 0xca8938,
-    energy: light[kind],
-    hot: mix(light[kind], 0xffffff, 0.76),
+    energy: paint.energy ?? light[kind],
+    hot: mix(paint.energy ?? light[kind], 0xffffff, 0.76),
   };
   if (arc) {
     palette.steel = 0x425474;

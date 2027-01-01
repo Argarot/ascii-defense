@@ -12,6 +12,10 @@ const dist = (a, b) => Math.sqrt(squared(a, b));
 const first = (a, b) => b.p - a.p || a.id - b.id;
 const alive = e => e.hp > 0 && !e.leaked;
 
+export function spawnHealth(kind, wave, threatVersion) {
+  return Math.round(health(kind, wave) * (threatVersion >= 2 ? pressure[wave - 1] : 1));
+}
+
 export function createBattle({ map, army, wave, towers, links = [], hp = 15, visual = true, config, version = config?.version ?? 1 }) {
   const threatVersion = config?.build ? 1 : version;
   const positions = [...towers].sort((a, b) => a.site - b.site).map((tower, id) => ({
@@ -74,7 +78,7 @@ export function step(b) {
   b.events.length = 0;
   while (b.cursor < b.queue.length && b.queue[b.cursor].at <= b.tick) {
     const { lane, kind } = b.queue[b.cursor++];
-    const maxHp = Math.round(health(kind, b.wave) * (b.threatVersion >= 2 ? pressure[b.wave - 1] : 1));
+    const maxHp = spawnHealth(kind, b.wave, b.threatVersion);
     const e = { id: b.cursor, kind, hp: maxHp, maxHp, speed: kinds.get(kind).speed,
       slowUntil: 0, tags: {}, leaked: false };
     move(b, e, lane, 0);

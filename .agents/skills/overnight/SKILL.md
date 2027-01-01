@@ -12,6 +12,11 @@ Read [AGENTS](../../../AGENTS.md) and the [design roster](../../../docs/PRD.md#d
 Pass the allowed families, excluded systems and specific new mechanic to
 each researcher. Check actual inputs including fallbacks. Workshop trials
 exclude the legacy weapons, Frost, Missile Rack, Hinge, relics and fixed branches.
+Keep the [D139 presentation and controls](../../../docs/PRD.md#interface-art-and-sound)
+in every mechanics brief. Compare the opening against The Crossing at
+`?classic=1`. Check the projected island, camera, HUD and menus, then
+build and launch from wave one. Redesign requires separate approval.
+
 For discovery, screen new enemy, tower and component behaviours together.
 For development return a playable trial, paired outcomes and a failed prediction replay.
 Never default to the historical `lab:overnight` suite. A request for an

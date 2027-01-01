@@ -1,15 +1,15 @@
 # ASCII Defence · Playtest guide
 
 [Play the Forge Workshop](https://argarot.github.io/ascii-defense/).
-Choose **All 20 builds**, pick a combination and **Test build**. Compare
-Core health with and without parts. **Rewind wave** lets you change a
-component on one tower. **Share → Copy link** preserves your setup and decisions.
+Defend the blue Core through six waves. Choose a tower and a numbered site
+in either order, check its range and **Confirm build**. Tap a road to scout.
+Press **Launch wave**. After a wave choose a part and fit it to a compatible
+tower. **Menu → Forge rules** and **Menu → Versions** restart the attempt.
 
-For earned components, select **Discovery run**. Pick a numbered site,
-preview a tower, **Confirm build** and launch. Survive a wave, choose a part
-and fit it to a compatible tower. Use **Forge rules → Change** to compare
-six ways of finding and combining parts. **Game menu → Rules version** restarts the
-same setup under another ruleset. See the [Workshop results](../lab/workshop.md).
+For a single wave choose **Menu → Try a build**, pick a combination and
+**Launch wave**. Compare Core health with and without parts. **Rewind wave**
+lets you change a component on one tower. **Menu → Share run → Copy link**
+preserves your decisions. See the [Workshop results](../lab/workshop.md).
 
 The rest of this guide covers [The Crossing](https://argarot.github.io/ascii-defense/?classic=1).
 [Replay island 1](https://argarot.github.io/ascii-defense/?seed=1) for

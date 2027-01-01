@@ -14,7 +14,9 @@ purchases.
 
 [The app entry](../../packages/app/src/entry.mjs) loads this interface at
 the ordinary Pages address. A seed query or `?classic=1` opens The Crossing.
-Use Share to copy a Workshop state. The fragment encodes only the initial
+The ordinary link starts an empty six-wave run. Prepared encounters and
+recorded examples are in **Menu → Try a build**. Use **Menu → Share run**
+to copy a Workshop state. The fragment encodes only the initial
 configuration and validated commands. It contains no credentials or player
 profile. Invalid fragments fall back to the default setup.
 
@@ -50,9 +52,11 @@ cannot fire another wire directly.
 
 [Controls](ui/main.mjs) validate every edit through the replay path.
 [Selection](ui/select.mjs) resolves a pointer gesture to a preview.
-Only confirmation spends Scrap. The [renderer](ui/board.mjs) uses the
-game's glyph sheet and cached island art. Keep animation and controls out
-of the combat state. The [report](ui/panels.mjs) compares actual HP with
+Only confirmation spends Scrap. The [renderer](ui/crossing-view.mjs)
+extends the original Crossing camera, terrain and projection. Reuse its
+[HUD](../../packages/app/src/crossing/hud.ts) and gestures for mechanical
+trials. Keep animation and controls out of the combat state. The
+[report](ui/dialogs.mjs) compares actual HP with
 the same positions and all parts removed. When links exist, it also
 replays with every part fitted and only the wires removed.
 

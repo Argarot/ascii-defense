@@ -1,24 +1,23 @@
 # ASCII Defence · Handoff
 
-**Argarot/ascii-defense · Phase V · D138 · REL.0 · Forge Workshop**
+**Argarot/ascii-defense · Phase V · D139 · REL.0 · Forge Workshop**
 [Agreement](../AGENTS.md) · [Workflow](design/workflow.md) · [Single roadmap](ROADMAP.md#the-next-session) · [Product](PRD.md) · [Play](https://argarot.github.io/ascii-defense/)
 
 ## Next session
 
-**First action.** Check the [Workshop log](lab/workshop.md) and current
-branch against the latest GitHub revision. D138 approves the Forge Workshop
-as the default playtest. Preserve the secondary Crossing and the
+**First action.** Verify the D139 correction on `fix/forge-crossing-presentation`
+or its merged successor. Compare the root with [The Crossing](https://argarot.github.io/ascii-defense/?classic=1).
+Check the [tilted island, camera and HUD](PRD.md#interface-art-and-sound),
+then build from scratch, launch wave one and earn a choice. Keep prepared
+builds in Menu and direct links. Preserve the secondary Crossing and the
 [four earlier trials](https://argarot.github.io/ascii-defense/rosters/).
 The six-row [whole-game review](workflow/design-review.md) with Daniil
 remains due before choosing a permanent roster.
 
-**Authority.** Develop and test new families, enemies, terrain and Forge
-mechanics together. Compare informed play with retrained repetitive play
-and try to break the interactions. Use the [design roster](PRD.md#design-roster).
-Delivery authority covers one Workshop PR, merge after checks and
-signed-out verification at the existing Pages root. Check its actual
-status before resuming. Keep studies and evidence in GitHub. No settings
-changes. Further releases need their own scope.
+**Scope.** The lead owns the presentation repair. Keep the [Workshop
+mechanics](lab/workshop.md), [roster](PRD.md#design-roster) and recorded
+outcomes intact. D138's delivery approval was used for #506. Check current
+authority and status before any further release. No settings changes.
 
 **Current question.** Try the [wire rescue](https://argarot.github.io/ascii-defense/#try/switchboard)
 and [Lantern convoy](https://argarot.github.io/ascii-defense/#try/lanterns).
@@ -45,9 +44,12 @@ For a new pass use [`$overnight`](../.agents/skills/overnight/SKILL.md).
 
 ## Verify before resuming
 
-[01aa7ef](https://github.com/Argarot/ascii-defense/commit/01aa7ef75870bbd87e704e4547292636f0357c99)
-is the recovery baseline after [PR #505](https://github.com/Argarot/ascii-defense/pull/505)
-and its [Pages release](https://github.com/Argarot/ascii-defense/actions/runs/53012061540).
+[1b8dc01](https://github.com/Argarot/ascii-defense/commit/1b8dc013b7b71d1b8987950ac7abdc505184c790)
+is the mechanics baseline from [PR #506](https://github.com/Argarot/ascii-defense/pull/506)
+and its [Pages release](https://github.com/Argarot/ascii-defense/actions/runs/53032021828).
+That release replaced the projected island and controls and opened mid-run.
+Use [PR #505](https://github.com/Argarot/ascii-defense/pull/505) or
+`?classic=1` for the visual reference. D139 corrects the regression.
 [PR #504](https://github.com/Argarot/ascii-defense/pull/504) removed the
 parked weapons and relics from The Crossing. Keep their exclusion in
 both experiences and review each default separately.
@@ -64,7 +66,7 @@ remains unverified. Preserve edits. No private postmortem or chat is needed.
 | Workshop | Default playtest with 20 prepared pairs, individual fitting and six-wave Discovery runs. See the [evidence](lab/workshop.md). |
 | The Crossing | Six weapons, eight paid branches, seven enemy roles and three armies. No relics, Forge preview or earned crafting loop. |
 | Removed | [#487](https://github.com/Argarot/ascii-defense/issues/487) and D136 retire all three relics. D134 parks Frost and Missile Rack. Archived art is separate. Check the game and the actual study inputs. |
-| Research | [D134–138](ROADMAP.md#decisions) govern eligibility. Compare unmodified attacks and earned components. Keep reintroduction studies separate. |
+| Research | [D134–139](ROADMAP.md#decisions) govern eligibility and presentation. Compare unmodified attacks and earned components. Keep reintroduction studies separate. |
 | Deferred | [#488](https://github.com/Argarot/ascii-defense/issues/488) is the missing detail step **between Fit and 2×**. Keep 3.25×. [Enemy art](design/enemy-art.md), [controls](design/build-one.md) and [speed](https://github.com/Argarot/ascii-defense/issues/441) remain separate. |
 
 ## How to continue

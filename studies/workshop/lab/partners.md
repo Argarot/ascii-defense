@@ -1,6 +1,6 @@
 # When does a second weapon earn its site?
 
-**Try [a Dynamo next to an Escapement][mix].** Press Test build. On island
+**Try [a Dynamo next to an Escapement][mix].** Press Launch wave. On island
 38041 against Tow train the two towers keep all 15 Core HP. A [second
 Dynamo][aa] leaves 3 HP. A [second Escapement][bb] leaves 2 HP.
 

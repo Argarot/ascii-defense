@@ -1,0 +1,68 @@
+/* The shared island dialog supplies the frame, type, colours and focus. */
+#dialog:is([data-screen='sites'], [data-screen='gallery'], [data-screen='draft']) {
+  width: min(764px, 94vw);
+}
+#dialog .forge-row,
+#dialog .forge-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 10px;
+}
+#dialog .forge-list {
+  grid-template-columns: 1fr;
+}
+#dialog .forge-row > button,
+#dialog .forge-list > button {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#dialog .forge-row > :only-child {
+  grid-column: 1/-1;
+}
+#dialog .forge-list b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#dialog .forge-list em {
+  display: block;
+  margin-top: 3px;
+  color: var(--gold);
+  font-style: normal;
+}
+#dialog .forge-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+#dialog a {
+  color: var(--aqua);
+}
+#dialog #url {
+  background: var(--bg);
+  border: 1px solid var(--quiet);
+  color: var(--paper);
+  font: inherit;
+  width: 100%;
+  padding: 10px 8px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#dialog .wire strong,
+#dialog .comparison strong {
+  color: var(--gold);
+}
+@media (min-width: 680px) {
+  #dialog:is([data-screen='gallery'], [data-screen='sites']) .forge-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 450px) {
+  #dialog .forge-row > button {
+    font-size: 12px;
+    padding: 0 3px;
+    gap: 4px;
+  }
+}

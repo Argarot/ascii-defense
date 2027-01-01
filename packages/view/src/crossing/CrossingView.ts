@@ -21,6 +21,23 @@ const clamp = (x: number, a: number, b: number) => min(b, max(a, x));
 const mint = 0x7effdb,
   gold = 0xffdc7d;
 
+export function crossingBounds(land: Landscape) {
+  const bounds = islandBounds(land);
+  const peaks = land.sites.filter((p) => p.terrain === 'mountain');
+  const top = min(bounds.y - 38,
+    ...peaks.map((p) => land.world.screen([p.x, p.y, p.z])[1] * GH - 145));
+  bounds.h += bounds.y - top + 10;
+  bounds.y = top;
+  return bounds;
+}
+
+/** A scenario can supply its own occupants without replacing the camera,
+ * terrain, range preview, landmarks, or still-frame cache. */
+interface ScenarioLayers {
+  ground(land: Landscape, ms: number): void;
+  actors(): void;
+}
+
 export class CrossingView extends GlyphCamera {
   private readonly arc: ReturnType<typeof createArc>;
   private crop?: Sheet;
@@ -29,13 +46,7 @@ export class CrossingView extends GlyphCamera {
   constructor(canvas: HTMLCanvasElement, island: Island) {
     const arc = createArc(new Landscape(island, false));
     const { land } = arc;
-    const bounds = islandBounds(land);
-    const peaks = land.sites.filter((p) => p.terrain === 'mountain');
-    const top = min(bounds.y - 38,
-      ...peaks.map((p) => land.world.screen([p.x, p.y, p.z])[1] * GH - 145));
-    bounds.h += bounds.y - top + 10;
-    bounds.y = top;
-    super(canvas, land, bounds);
+    super(canvas, land, crossingBounds(land));
     this.arc = arc;
     canvas.dataset.detail = '1';
     this.sheets = new DetailSheets(land, (level) => arc.detail(level));
@@ -90,6 +101,7 @@ export class CrossingView extends GlyphCamera {
     radius?: number,
     routePreview?: RoutePreview,
     building = preview !== 0,
+    layers?: ScenarioLayers,
   ) {
     const zoom = this.scale / this.fit;
     const choice = this.sheets.at(zoom >= 3.25 ? 3 : zoom >= 2 ? 2 : 1);
@@ -106,7 +118,7 @@ export class CrossingView extends GlyphCamera {
     if (frame.phase === 'paused' || frame.phase === 'won' || frame.phase === 'lost' ||
         (still && frame.phase === 'planning')) {
       const inputs = [frame, this.land, still, hover, selected, preview, previewKind,
-        minRange, facing, radius, routePreview?.wave, routePreview?.lane, building];
+        minRange, facing, radius, routePreview?.wave, routePreview?.lane, building, layers];
       const previous = this.lastStill;
       if (!this.dirty && previous && inputs.every((x, i) => x === previous[i])) return;
       this.lastStill = inputs;
@@ -133,6 +145,8 @@ export class CrossingView extends GlyphCamera {
       );
     }
     for (const cell of frame.foundations) foundation(w, sites[cell]);
+    // Optional scenario markings share the world grid and sit under selection and actors.
+    layers?.ground(this.land, ms);
     const inspection =
       frame.guns.find((g) => g.cell === hover) ?? frame.guns.find((g) => g.cell === selected);
     let guide: { site: Site; facing: Facing } | undefined;
@@ -171,6 +185,7 @@ export class CrossingView extends GlyphCamera {
     if (sites[hover] && hover !== selected) this.outline(sites[hover], 0xc3fff7, 0.47);
     if (guide) bearing(w, guide.site, guide.facing);
     this.presentTerrain(viewport);
+    if (layers) return layers.actors();
     const { ctx, width, height, left, top, scale } = this;
     this.arc.draw(
       { ctx, width, height, left, top, scale },
