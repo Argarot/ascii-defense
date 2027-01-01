@@ -11,7 +11,7 @@ import { PLAYABLE_TOWERS, TOWERS } from './crossing-registry.mjs';
 import { deviceRun } from './device-cases.mjs';
 import { verifyRelease } from './release-info.mjs';
 import { webkitOptions } from './cloud-webkit.mjs';
-import { exerciseField } from './field-browser.mjs';
+import { exerciseArsenal } from './arsenal-browser.mjs';
 
 const { url, useWebKit, cases } = deviceRun(process.argv.slice(2), process.env);
 const engine = useWebKit ? webkit : chromium;
@@ -82,11 +82,11 @@ async function exercise(page, target, profile, resize, report) {
   const laptop = profile === 'laptop';
   // A bare visit and a saved Crossing island share an entry module. Exercise
   // both in the existing device matrix, including the deployed revision.
-  report.step = 'launch the field at the public root';
+  report.step = 'launch Arsenal at the public root';
   const home = new URL(target);
   home.searchParams.delete('seed');
   home.searchParams.delete('classic');
-  await exerciseField(page, home.href, { touch: !laptop, openingOnly: true, report });
+  await exerciseArsenal(page, home.href, { touch: !laptop, smoke: true, report });
   report.step = 'open the seeded Crossing battle';
   const response = await page.goto(target, { timeout: 40000 });
   assert.equal(response.status(), 200);

@@ -1,7 +1,14 @@
 # ASCII Defense — Architecture
 
 **Current Pages build.** Start with [Build 1](design/build-one.md).
-The Crossing keeps the package boundaries, but replaces the normal app
+The [app entry](../packages/app/src/entry.mjs) routes bare visits to
+[Arsenal](../studies/arsenal/README.md). The simulation advances at 20 Hz.
+Combat, the two-wave forecast and replays use one seeded order of arrivals.
+The workshop controller handles input, wave timing and camera controls.
+Field provides open terrain and the projected view. Each version supplies
+its own rules and recognises its own replay links.
+
+**The Crossing.** This earlier version keeps the package boundaries and replaces the normal app
 entry, worker loop, battle rules and presentation. Details of the older
 runtime below remain useful for shared code and the archived game.
 

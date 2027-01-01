@@ -1,43 +1,48 @@
 # ASCII Defence
 
-[**Play current build**](https://argarot.github.io/ascii-defense/) · [Field Workshop and evidence](studies/field/README.md) · [Previous Workshop](https://argarot.github.io/ascii-defense/?workshop=1) · [The Crossing](https://argarot.github.io/ascii-defense/?classic=1)
+[**Play current build**](https://argarot.github.io/ascii-defense/) · [Arsenal guide and replays](studies/arsenal/README.md) · [Six-wave Field](https://argarot.github.io/ascii-defense/?field=1) · [Previous Workshop](https://argarot.github.io/ascii-defense/?workshop=1) · [The Crossing](https://argarot.github.io/ascii-defense/?classic=1)
 
 Defend the blue Core on the east edge of a projected ASCII island. Read the roads, choose
 weapons and find parts that change how they fight. A single bullet can
 shatter into fragments, scatter gas and start a fire when a second tower
 hits the cloud.
 
-## Play the Field Workshop
+## Play Arsenal
 
-[Start a new island](https://argarot.github.io/ascii-defense/) or compare
-[Gas and fire](https://argarot.github.io/ascii-defense/#field/fire) with
-[Gas and grenades](https://argarot.github.io/ascii-defense/#field/grenade)
-on the same final wave. See the [trial rules](studies/field/README.md).
+Defend 15 Core HP through 15 waves. A run starts with 100 Scrap, four
+starter weapons and a selection of specialists and heavy weapons.
+Each clear before the last earns 40 Scrap.
 
-1. Tap a road to scout. A Machine gun catches fast motorcycles. A Grenade
-   launcher hits groups of infantry. Against tanks try a Sniper or fit
-   armour-piercing rounds to a gun.
+1. Tap a road or the army name. Scout this wave and the next. Machine
+   guns catch motorcycles. Grenades hit groups. Look for gear on the
+   carriers. An interceptor can knock down a grenade. A bullet carrying
+   EMP can disable it before the grenade arrives.
 2. Pick a weapon and open ground in either order. Check the range and
    **Confirm build**. Spend 20 Scrap on a foundation to use rough ground.
-   Defend 15 Core HP through six waves. Start with 100 Scrap and earn
-   40 on each of the first five clears.
-3. **Launch wave**. Weapons aim automatically. After the wave choose
-   a part, tap a tower and press **Fit**. Each design works on several
-   weapons and is reusable for free. Each weapon holds three parts.
-4. Try **Menu → Gas and fire** and **Gas and grenades**. Both open the
-   [same final attack](studies/field/lab/ignition.md) in a new tab.
-   Launch each one. Rewind, remove Gas shells from both gas rifles and
-   see what changes.
+3. **Launch wave**. Weapons aim automatically. After the first wave,
+   choose a part, tap a tower and press **Fit**. Reuse a design for free
+   on any compatible weapon. Each holds three parts.
+4. Try [repeated Rifles](https://argarot.github.io/ascii-defense/#arsenal/repeat)
+   against [one refit](https://argarot.github.io/ascii-defense/#arsenal/refit).
+   Launch both. On just one of 18 Rifles, Corrosive mix replaces
+   Shattering rounds. Watch the tanks at the Core.
+
+**Menu** lets you restart the same island, army and draws with a different
+arsenal. Compare [Rotating](https://argarot.github.io/ascii-defense/?arsenal=rotating&field=1),
+[Full](https://argarot.github.io/ascii-defense/?arsenal=full&field=1)
+and [Discovery](https://argarot.github.io/ascii-defense/?arsenal=discovery&field=1).
+See the [weapons, evidence and remaining questions](studies/arsenal/README.md).
 
 Drag to pan. Pinch or scroll to zoom. **Fit** under the island resets
-the camera. **Esc** cancels a preview. For keyboard placement use **1–6**
-for weapons or **B** for a foundation, then **C** to choose coordinates.
-**Menu → Share run → Copy link** saves your decisions in a link. A fight
-in progress reopens just before launch.
+the camera. **Esc** cancels a preview. Use **1–9** and **0** for the
+first ten weapons or **B** for a foundation, then **C** to choose a
+coordinate. **Menu → Share run → Copy link** saves your decisions.
+A fight in progress reopens before launch.
 
-Read the [matched placement comparison](studies/field/lab/placement.md)
-and [repeated weapon challenge](studies/field/lab/adversary.md). The
-roster and numbers are experimental.
+The [six-wave Field trial](studies/field/README.md) remains playable.
+Compare [Gas and fire](https://argarot.github.io/ascii-defense/#field/fire)
+and [Gas and grenades](https://argarot.github.io/ascii-defense/#field/grenade)
+on the [same last wave](studies/field/lab/ignition.md).
 
 ## Previous Forge Workshop
 
@@ -117,12 +122,13 @@ with `npm run doctor`. Run `npm run build` then `npm run preview` to try the
 same `/ascii-defense/` path as GitHub Pages. See [local and Cloud setup](docs/development/setup.md),
 [verification](docs/development/testing.md) and [repository settings](docs/development/github.md).
 
-Run `npm run test:field` to check combat, maps, offers and replay. After a
-build, `npm run test:field:browser` checks the controls locally in Chromium
-and WebKit. Use `npm run test:workshop` and `npm run test:workshop:browser`
-for the previous Workshop.
+Run `npm run test:arsenal` for combat, drops and replay checks. After a
+build, `npm run test:arsenal:browser` plays through the production controls
+in Chromium and WebKit. The [manual studies](studies/arsenal/README.md)
+run separately from CI. Earlier suites use `npm run test:field` and
+`npm run test:workshop` with matching `:browser` commands.
 
-Run `npm run candidate` to build and verify a local playtest on island 1.
+Run `npm run candidate` to build a local Crossing playtest on island 1. Remove `seed` to play Arsenal.
 For phones, tablets and Windows or Mac laptops on the same trusted Wi-Fi,
 follow [preview a candidate](docs/workflow/playtest.md#preview-a-candidate).
 Stop the preview with Ctrl+C.

@@ -14,12 +14,16 @@ playable milestone. Every increment changes the same game. The
 points. [D142](workflow/release.md) covers delivery of requested playable
 changes. Permanent adoption remains a separate decision.
 
-**Current trial · D141.** Start on an empty island before wave one.
-Defend the Core for six waves and earn components between them. The
-[candidate](#design-roster) tests recognisable weapons and enemies,
-parts shared across weapons and open placement on larger islands.
+**Current trial · D143.** Start on an empty island. Defend the Core for
+15 waves. Three [arsenals](#design-roster) change which weapons a player
+can buy. Earn shared parts and inspect the next two waves for
+[enemy equipment](#enemies-and-encounter-design) before choosing.
 The permanent roster and progression system remain open. Check the
 [handoff](HANDOFF.md#verify-before-resuming) for publication status.
+
+**Field comparison · D141.** The [six-wave trial](../studies/field/README.md)
+tests recognisable weapons and enemies, shared parts and open placement
+on larger islands. It remains playable at `?field=1`.
 
 **Published comparison · D138–139.** The [Forge Workshop](lab/workshop.md)
 offers 20 prepared builds alongside an empty start. Ten tower families
@@ -92,7 +96,7 @@ purchase against the same threat. Challenge it with a repeatable opening
 and include cases where a committed strategy still works. See the
 [placement comparison](lab/map-variety.md).
 
-**D141 trial.** The same sites repeatedly cover the shared road in the
+**Field and Arsenal trials.** The same sites repeatedly cover the shared road in the
 Workshop. Vary the number of entries from one
 to three, the lengths of approaches and the stretch they share. Use
 [larger cell maps](../studies/field/islands.mjs). Let players build on any
@@ -132,6 +136,14 @@ with investing in an occupied one. If all useful purchases land at the junction,
 exposure and formation before reducing legal space.
 
 ## Economy and time
+
+**Arsenal trial.** Start with 15 Core HP and 100 Scrap. Each surviving
+wave before the last earns 40 Scrap. A foundation costs 20. Selling
+returns 70% of the weapon's cost, rounded down. Block a sale or
+foundation that would leave no tower and too little Scrap for a Rifle.
+Test saving for a powerful late purchase against buying several smaller
+weapons now.
+Count the breaches while saving and the time left to use the purchase.
 
 **The Crossing.** Start with 180 Scrap and 20 Core HP. At launch choose between
 three basic guns and a smaller specialised defence. A Gunner costs 60,
@@ -217,8 +229,8 @@ bonus. Compare what gets through with an empty pad, the base tower and
 another use of the same Scrap. Give a reason to keep it unbranched and
 one matchup where you would skip it. A tower need not win a battle alone.
 
-Offer affordable starters and advanced machines. Expand beyond the six
-current families when a new way to deliver an attack earns its place.
+Offer affordable starters and advanced machines. Expand the roster
+when a new way to deliver an attack earns its place.
 Support is a valid destination if it follows from the machinery. Keep
 delivery methods distinct across families. Experience grows numbers.
 
@@ -230,14 +242,28 @@ familiar names and behaviour. Use plain descriptions and show the numbers
 for precision. Check the prediction during play. Start from a recognisable
 interaction and add a rule only when it gives a player a useful choice.
 
-**Trial.** The [six new weapons](../studies/field/catalog.mjs) and
-[six threats](../studies/field/enemies.mjs) test that principle together.
-A rifle picks off stragglers. A machine gun catches fast, fragile
-motorcycles. A slow tank shrugs off small bullets but a sniper can land
-a heavy hit from far away. An APC also has armour. A truck has none.
-A grenade launcher can catch infantry and their medic in one blast.
-Artillery reaches farther but can miss. A flamethrower burns groups
-up close. These roles and values are provisional.
+**Arsenal trial · [D143](ROADMAP.md#decisions).** Keep the Field roles
+a player could recognise. Broaden the ways to attack. A shotgun rewards
+a tight bend. A harpoon pulls vehicles back through a firing zone.
+Acid strips armour for the guns behind it. Test a few unusually powerful
+late weapons at a price that makes saving consequential.
+
+| [Weapon pool](../studies/arsenal/catalog.mjs) | Provisional families |
+| --- | --- |
+| Four starters | Rifle, Machine gun, Grenade launcher, Flamethrower |
+| Nine specialists | Sniper, Artillery, Minelayer, Acid sprayer, Harpoon, Foam cannon, Microwave, Arc coil, Shotgun |
+| Three heavy weapons | Railgun, Carpet bomber, Drone hangar |
+
+Compare [Full](https://argarot.github.io/ascii-defense/?arsenal=full)
+with every weapon for sale, [Rotating](https://argarot.github.io/ascii-defense/?arsenal=rotating)
+with the four starters plus four specialists and one heavy drawn for
+the run,
+and [Discovery](https://argarot.github.io/ascii-defense/?arsenal=discovery)
+with the starters and five choices between pairs of blueprints.
+The first four choices unlock specialists and the last unlocks a heavy.
+Scrap still pays for the weapon.
+Vary availability on the same island, army and draw. Look for a plan
+that works without a favourite and a real reason to change a purchase.
 
 Use the trial's own inputs in briefs, adversarial strategies and simulations.
 Familiar roles can use new designs. Keep legacy implementations out of new
@@ -277,9 +303,22 @@ looks correct. Narrow or replace that tool before testing.
 **Acceptance.** Before fitting a component, test the base action against
 contrasting formations. If its only useful case depends on an upgrade,
 change the base or hold the family back. The [candidate roster](ROADMAP.md#what-earns-a-place-in-the-roster)
-is separate from both playable rosters.
+is separate from the playable rosters.
 
 ## Enemies and encounter design
+
+**Arsenal trial · D143.** Keep a small [base roster](../studies/arsenal/enemies.mjs)
+of infantry, motorcycles, medics, trucks, APCs, tanks and drones.
+Vary their equipment across three armies. Each unit carries at most one
+modification from a pool of ten. The army seed determines the equipment
+before the player builds. Show it on the carrier and in the two-wave
+forecast before a choice. The player can commit, refit or change course.
+
+A gas mask stops poison. Igniting the cloud still works. An interceptor
+can stop a shell carrying EMP before it hits. Deliver EMP with a bullet
+first or send more shells during the interceptor's cooldown. Test the
+same squad stripped of gear and vary health separately. Reject a defence
+that requires one particular drop or responds to the player's purchases.
 
 **The Crossing.** The seed selects a population independently of terrain. Each
 [schedule](../packages/engine/src/crossing/waves.ts) opens with the same
@@ -345,8 +384,15 @@ unlocks, victory targets and score remain open.
 
 ## Relics, discovery and intervention
 
-**D141 trial.** A fitting that names one tower makes the choice for the
-player. Instead, require a shared property that several weapons possess.
+**Arsenal trial · D143.** Draw three choices from a pool of 24 shared
+parts at eight breaks. Take one or pass. Refit compatible weapons for
+free between waves, up to three parts per tower. A part can bend reality
+if the effect and its cost are easy to predict. For example, Ghost rounds
+shoot through enemies at reduced power. Test that trade on a straight
+road and a bend with the same attackers.
+
+**Field and Arsenal trials.** A fitting that names one tower makes the
+choice for the player. Require a shared property that several weapons possess.
 Armour piercing works on bullets from a rifle, machine gun or sniper.
 Gas shells replace a blast with a toxic cloud. They work directly on
 grenades and artillery. Explosive rounds give bullets a blast, so those
@@ -427,9 +473,11 @@ and recharge remain unsettled.
 **Mechanics trials · [D139](ROADMAP.md#decisions).** Reuse The Crossing's
 [tilted Arc battlefield](design/visual-direction.md#camera-and-map-size),
 Meadow terrain, visible depth, pixel lettering, HUD, menus and pan, zoom
-and Fit controls. Draw new weapons and enemies in the same style. A player
-can choose a tool or a site first, preview, confirm the purchase, then
-choose **Launch wave**. Present earned choices in that interface. Changing
+and Fit controls. Draw new weapons and enemies in the same style. Reuse
+older sprites where the silhouette fits the new job. Reusing art grants
+no approval to restore a parked mechanic. A player can choose a tool or
+a site first, preview, confirm the purchase, then choose **Launch wave**.
+Present earned choices in that interface. Changing
 the art direction waits for a dedicated visuals session with Daniil.
 Changing the interaction model also requires separate approval.
 
@@ -521,7 +569,7 @@ an equivalent restorable state. A seed alone cannot survive a generator change.
 | Area | Current treatment | What would justify revisiting it |
 | --- | --- | --- |
 | Hinge | D110 parks the enemy. The seven-enemy playtest above still contains it. Further visual review covers the other six. | Reopen only if the director wants to revisit its role. The centipede design is discarded. |
-| Capacitor | Parked. Automatic attacks leave little control over the death blast. A lethal breach is too punitive. | A boss encounter where the player can deliberately time or direct the explosion. |
+| Capacitor enemy | Parked. Automatic attacks leave little control over the death blast. The Arsenal weapon part is a separate design. | A boss encounter where the player can deliberately time or direct the explosion. |
 | Tilesmith, collectible terrain, barriers, editor | Parked. Cell generation can proceed independently. | Players want to author whole challenges. First test a full map under the same route validation. |
 | Prospecting, digging, crystals, sockets and imprints | Rough ground and foundations cover expansion. Other rules parked. | Demonstrate a new placement choice that cannot emerge from exposure, adjacency or cost. |
 | Miners, ore, aspects, shards and permanent research | Parked. In-battle investment is a separate question. | A sacrifice for future runs improves this battle too. |

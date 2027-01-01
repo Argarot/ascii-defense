@@ -1,0 +1,108 @@
+@import '../../field/ui/style.css';
+
+/* One scrolling shelf, same buttons as Field. Reserve space for the
+   hover description so inspecting a weapon never moves the next target. */
+.loadout .guidance {
+  font-size: 12px;
+  line-height: 16px;
+  min-height: 48px;
+  margin: 0;
+}
+.rack-label {
+  font-size: 12px;
+  line-height: 18px;
+  margin-bottom: 3px;
+  color: var(--quiet);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.heavy-pair { display: contents; }
+.terrain-label { display: none; }
+#tools .loadout .arsenal {
+  grid-template-rows: none;
+  flex: none;
+  align-items: stretch;
+  gap: 4px;
+}
+#tools .loadout .arsenal .tile {
+  min-height: clamp(45px, 6vh, 60px);
+  padding-block: 0;
+}
+#tools .loadout .arsenal .tile b { line-height: 14px; }
+.loadout .picked,
+.selected-tool > div,
+.fittings .upgrade b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.selected-tool,
+.loadout .picked { margin-bottom: 6px; }
+.selected-tool .badge { width: 36px; }
+.loadout .picked .close-btn { margin-left: auto; }
+.selected-tool small { margin-top: 4px; }
+.selected-tool .secondary { margin-top: 6px; }
+.field-host { gap: 6px; }
+.field-host small { flex: none; }
+.fittings .site-name { display: none; }
+#tools .fittings .upgrade b { font-size: 13px; }
+.fittings p { margin-block: 8px; }
+.fittings .part-count { color: var(--mint); }
+.fittings .upgrade:disabled:not([aria-pressed="true"]),
+.fittings .upgrade:disabled:not([aria-pressed="true"]) span {
+  color: var(--quiet);
+}
+.fittings .upgrade[aria-pressed="true"] { color: var(--mint); }
+.placement > small { grid-column: 1/-1; }
+.placement .commit:disabled,
+.fittings .secondary:disabled {
+  color: #d2bf99;
+  border-image-source: var(--frame-quiet);
+  background: var(--panel);
+}
+@media (max-width: 760px) and (min-height: 601px), (orientation: portrait) {
+  #tools .loadout .arsenal {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+  }
+  #tools .loadout .arsenal .tile { min-height: 46px; }
+  #tools .loadout .rack-label { margin: 0; line-height: 16px; }
+  /* The rotating shop has just one heavy weapon. Share its row with
+     Foundation to keep both actions in reach above the forecast. */
+  .heavy-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .terrain-label { display: block; grid-area: 1 / 2; }
+  #tools .loadout .heavy-pair .arsenal { grid-template-columns: 1fr; }
+  #tools .heavy-pair .tile.base .price { margin-inline: 0; }
+  #tools .loadout .picked, #tools .loadout .selected-tool { margin-bottom: 0; }
+  #tools .loadout .tile { flex: none; }
+  #tools .tile.field-host { justify-content: flex-start; }
+  #tools .tile.field-host small { margin-left: auto; }
+  .fittings .site-name { display: inline; }
+  .fittings p { margin-block: 0; }
+  .fittings .upgrade { align-content: start; }
+  .fittings .upgrade b { margin-bottom: 4px; }
+  .selected-tool small { font-size: 12px; line-height: 16px; }
+}
+@media (min-width: 382px) and (max-width: 409px) and (orientation: portrait) {
+  #tools .loadout .arsenal .tile b { font-size: 2.7vw; }
+}
+@media (max-width: 381px) and (orientation: portrait) {
+  #tools .loadout .arsenal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #tools .loadout .arsenal .tile b { font-size: 12px; }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #tools .tile.field-host small { display: block; font-size: 11px; }
+  #tools .tile.field-host { font-size: 12px; gap: 4px; }
+  .selected-tool .badge { width: 20px; }
+  .placement > small,
+  .selected-tool small {
+    font-size: 12px;
+    line-height: 15px;
+  }
+  .selected-tool strong { font-size: 12px; }
+  .selected-tool .secondary { min-height: 44px; }
+}

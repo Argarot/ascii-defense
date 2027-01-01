@@ -4,31 +4,40 @@ import { foundry } from '../../../packages/view/src/crossing/arc/works/metal.js'
 import { family, parts } from '../catalog.mjs';
 
 const { PI, sin, cos, round, floor } = Math;
-const size = .735;
+export const size = .735;
 const sides = [-1, 1];
-const paint = { gun: 0x287f87, mg: 0xb27527, sniper: 0x2c6cb4, artillery: 0x884aa7, grenade: 0x659032, flame: 0xcb4826 };
+const heads = {
+  gun: [0x287f87, rifle], mg: [0xb27527, machineGun], sniper: [0x2c6cb4, sniper],
+  artillery: [0x884aa7, artillery], grenade: [0x659032, grenade], flame: [0xcb4826, flame],
+};
 const color = spec => Number.parseInt(spec.color.slice(1), 16);
-const accents = Object.fromEntries(parts.map(part => [part.id, color(part)]));
-const models = { gun: rifle, mg: machineGun, sniper, artillery, grenade, flame };
-const cache = new Map();
 
-export function towerModel(id, angle, kick, time, density, kit = []) {
-  const bearing = round(angle * 128 / PI);
-  const pulse = round(kick * 10);
-  const pilot = id === 'flame' ? floor(time * 6) % 4 : 0;
-  const key = [id, bearing, pulse, pilot, density, ...kit].join('/');
-  if (cache.has(key)) return cache.get(key);
-  const p = foundry(id, 'arc', density, 0, size, { body: paint[id], energy: color(family(id)), accents });
-  pedestal(p, kit);
-  p.rotate(bearing * PI / 128);
-  const bore = models[id](p, pulse / 10, pilot);
-  accessories(p, bore, kit);
-  const tip = p.orient(bore.at(bore.length)).map(n => n * size);
-  const image = p.finish(.2 * size, tip);
-  if (cache.size >= 120) cache.delete(cache.keys().next().value);
-  cache.set(key, image);
-  return image;
+// Keep each roster's colours, available parts and rendered poses independent.
+export function makeTowerModel(lookup, fittings, extra = {}, fit = accessories) {
+  const accents = Object.fromEntries(fittings.map(part => [part.id, color(part)]));
+  const models = { ...heads, ...extra };
+  const cache = new Map();
+  return function towerModel(id, angle, kick, time, density, kit = []) {
+    const bearing = round(angle * 128 / PI);
+    const pulse = round(kick * 10);
+    const pilot = id === 'flame' ? floor(time * 6) % 4 : 0;
+    const key = [id, bearing, pulse, pilot, density, ...kit].join('/');
+    if (cache.has(key)) return cache.get(key);
+    const [body, model] = models[id];
+    const p = foundry(id, 'arc', density, 0, size, { body, energy: color(lookup(id)), accents });
+    pedestal(p, kit);
+    p.rotate(bearing * PI / 128);
+    const bore = model(p, pulse / 10, pilot);
+    fit(p, bore, kit);
+    const tip = p.orient(bore.at(bore.length)).map(n => n * size);
+    const image = p.finish(.2 * size, tip);
+    if (cache.size >= 120) cache.delete(cache.keys().next().value);
+    cache.set(key, image);
+    return image;
+  };
 }
+
+export const towerModel = makeTowerModel(family, parts);
 
 function pedestal({ tube, box, rotate, mark }, kit) {
   tube([0,0,-.2], [0,0,-.1], .49, 'dark', .48, 8);
@@ -47,7 +56,7 @@ function pedestal({ tube, box, rotate, mark }, kit) {
 
 // Distances for both the barrel and its fittings are measured along the
 // recoiling axis. A raised howitzer carries the same kit as a level rifle.
-function axis(height, pitch, recoil, length, radius) {
+export function axis(height, pitch, recoil, length, radius) {
   const at = (d, side = 0, up = 0) => [
     (d - recoil) * cos(pitch) - up * sin(pitch), side,
     height + (d - recoil) * sin(pitch) + up * cos(pitch),
@@ -170,7 +179,7 @@ function flame({ tube, rod, box }, kick, pilot) {
   return bore;
 }
 
-function accessories({ tube, rod }, { at, length: end, radius: r }, kit) {
+export function accessories({ tube, rod }, { at, length: end, radius: r }, kit) {
   if (kit.includes('ap')) {
     tube(at(end-.26), at(end-.08), r+.06, 'ceramic', r+.04);
     tube(at(end-.12), at(end-.03), r+.05, 'ap', r+.02);

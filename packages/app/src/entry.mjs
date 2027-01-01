@@ -1,21 +1,31 @@
-// Seeded Crossing links always keep their original game. A bare visit opens
-// the field trial. Old Workshop replays can also arrive via a hash-only change.
+// Keep earlier campaigns and replay links on their own rules. Switching
+// between rule sets by pasting only a hash must remount the right game.
 const params = new globalThis.URLSearchParams(globalThis.location.search);
-const workshop = () => params.get('workshop') === '1' ||
-  /^#(?:try\/|build\/|forge1\.)/.test(globalThis.location.hash);
+function route() {
+  const hash=globalThis.location.hash;
+  if (/^#(?:try\/|build\/|forge1\.)/.test(hash)) return 'workshop';
+  if (/^#field/.test(hash)) return 'field';
+  if (/^#arsenal/.test(hash)) return 'arsenal';
+  if (params.get('workshop')==='1') return 'workshop';
+  return params.has('field') && !params.has('arsenal')?'field':'arsenal';
+}
 if (params.get('classic') === '1' || params.has('seed')) {
   globalThis.document.title = 'ASCII Defence · The Crossing';
   await import('./crossing/main.ts');
 } else {
-  const legacy = workshop();
+  const current = route();
   globalThis.addEventListener('hashchange', event => {
-    if (workshop() === legacy) return;
+    if (route() === current) return;
     event.stopImmediatePropagation();
     globalThis.location.reload();
   });
-  globalThis.document.title = legacy ? 'ASCII Defence · Forge Workshop' : 'ASCII Defence · Field Workshop';
-  const { mount } = legacy
-    ? await import('../../../studies/workshop/ui/main.mjs')
-    : await import('../../../studies/field/ui/main.mjs');
+  const games = {
+    workshop:['Forge Workshop',()=>import('../../../studies/workshop/ui/main.mjs')],
+    field:['Field Workshop',()=>import('../../../studies/field/ui/main.mjs')],
+    arsenal:['Arsenal',()=>import('../../../studies/arsenal/ui/main.mjs')],
+  };
+  const [title,load]=games[current];
+  globalThis.document.title='ASCII Defence · '+title;
+  const {mount}=await load();
   mount(globalThis.document.getElementById('app'));
 }

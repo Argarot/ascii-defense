@@ -13,13 +13,14 @@ const hashLink = (win,s,encode) => {
   return url.href;
 };
 
-// Both trials share camera gestures, confirmation, clocks and replay controls.
+// The trials share camera gestures, confirmation, clocks and replay controls.
 export function mountIsland(root, {
   families, family, View, mapFor, createBattle, step, finish, start, act, replay, decode, encode,
   atEditLimit, overview, briefing, waveOf, hint, inspector, launchLabel, contents,
   afterChoice, initial, extraCommand, emptySite, invalidLink, foundation=false,
+  waveCount=6, scoutAhead, historyTicks=18,
 }) {
-  const freshIsland = () => start({ seed:fresh(), army:fresh(), draw:fresh() });
+
   const doc = root.ownerDocument, win = doc.defaultView;
   const controller = new win.AbortController();
   const { signal } = controller;
@@ -32,6 +33,7 @@ export function mountIsland(root, {
   const launch = $('launch');
   const foreground = () => !dialog.open && !doc.hidden;
   let s, map, view, battle, score, route, tool, messageTimer, request, lastPress;
+  const freshIsland = (arsenal=s?.arsenal) => start({ seed:fresh(), army:fresh(), draw:fresh(), arsenal });
   let selected = -1, hover = -1, speed = 1, time = 0, partial = 0, previous = 0;
   let running = false, effects = [], lastHealth, lastLaunch;
   const locked = () => running || s.complete || s.draft;
@@ -76,10 +78,13 @@ export function mountIsland(root, {
     if (action) {
       const restored = [...tools.querySelectorAll('button:enabled')].find(el=>el.dataset.act===action && el.dataset.id===id);
       restored?.focus({preventScroll:true});
-      if (restored) tools.scrollTop = top;
+      if (restored) {
+        tools.scrollTop = top;
+        if(s.available) restored.scrollIntoView({block:'nearest'});
+      }
     }
     $('island').textContent = 'C'+String(s.seed).padStart(6,'0');
-    $('wave').innerHTML = pair(waveOf(s),6);
+    $('wave').innerHTML = pair(waveOf(s),waveCount);
     $('cash').textContent = s.scrap;
     $('forecast').innerHTML = overview(s,running);
     for (const key of ['one','two']) root.querySelector('[data-act="'+key+'"]').setAttribute('aria-pressed',String(speed===(key==='one'?1:2)));
@@ -147,8 +152,8 @@ export function mountIsland(root, {
     return createBattle({...state,map,visual,wave:waveOf(state)});
   }
   function summary(before,b) {
-    const { stats,kills,leaks,escaped }=b;
-    const result={stats,kills,leaks,escaped,completed:before.project,wave:before.wave,lost:before.hp-b.hp};
+    const { stats,kills,leaks,escaped,gearStats }=b;
+    const result={stats,gearStats,kills,leaks,escaped,completed:before.project,wave:before.wave,lost:before.hp-b.hp};
     if (before.towers.some(t=>t.parts.length)) {
       const towers=before.towers.map(t=>({...t,parts:[]}));
       result.base=finish(makeBattle({...before,towers},false));
@@ -207,6 +212,7 @@ export function mountIsland(root, {
   function endWave() {
     const next=act(s,['wave'],battle);
     load(next,summary(s,battle),-1);
+    if (!next.draft && !next.complete) notice('Wave '+score.wave+' clear · '+score.lost+' HP lost · +40 Scrap');
   }
   function updateFrame(now) {
     const ms=Math.max(0,Math.min(now-previous,200))*speed;
@@ -220,7 +226,7 @@ export function mountIsland(root, {
           effects.push(...battle.events);
           partial-=frameMs;
         }
-        effects=effects.filter(e=>e.tick+18>battle.tick);
+        effects=effects.filter(e=>e.tick+historyTicks>battle.tick);
         counters();
         if (battle.done && (reduced.matches || partial>=frameMs*5)) endWave();
       }
@@ -245,7 +251,7 @@ export function mountIsland(root, {
     catch { el.textContent='Select link'; }
   }
   function chooseTool(id) {
-    if (locked()) return;
+    if (locked() || (s.available && id!=='base' && !s.available.includes(id))) return;
     if (tool===id) return select();
     const site=selected>=0 && !gun(selected) && visible(selected) ? selected : -1;
     select(site,id);
@@ -273,12 +279,16 @@ export function mountIsland(root, {
     if (['menu','manual','rules','versions','known','share','sites','gallery'].includes(key)) return show(key);
     if (route && /^(earlier|later|road-[012]|group-\d+)$/.test(key)) {
       if (key==='earlier' || key==='later') {
-        route.wave=Math.max(1,Math.min(6,route.wave+(key==='earlier'?-1:1)));
+        const first=scoutAhead===undefined ? 1 : waveOf(s);
+        const last=scoutAhead===undefined ? waveCount : Math.min(waveCount,first+(s.complete?0:scoutAhead));
+        route.wave=Math.max(first,Math.min(last,route.wave+(key==='earlier'?-1:1)));
         route.group=0;
       }
       if (key.startsWith('road-') && Number(key.slice(5))<map.roads.length) { route.lane=Number(key.slice(5)); route.group=0; }
       if (key.startsWith('group-')) route.group=Number(key.slice(6));
-      return update();
+      update();
+      if (key.startsWith('group-')) tools.querySelector('.arsenal-scout #dossier')?.scrollIntoView({block:'nearest'});
+      return;
     }
     switch (key) {
       case 'back': return back();
@@ -336,9 +346,9 @@ export function mountIsland(root, {
     if (e.detail) {
       button.blur();
       const {clientX:x,clientY:y,timeStamp:t}=e;
-      if (lastPress && lastPress.key!==key && t-lastPress.t<400 &&
+      if (lastPress && (lastPress.key!==key || key==='part') && t-lastPress.t<400 &&
           Math.hypot(lastPress.x-x,lastPress.y-y)<10 &&
-          ['sell','confirm','choose','rewind','undo','shuffle','launch'].includes(key)) return;
+          ['sell','confirm','choose','rewind','undo','shuffle','launch','arsenal','part'].includes(key)) return;
       lastPress={key,x,y,t};
     }
     command(key,button.dataset.id,button);
@@ -358,9 +368,10 @@ export function mountIsland(root, {
       return;
     }
     if (e.target.closest?.('button') && (k==='enter' || k===' ')) return;
+    const slot=(Number(k)+9)%10;
     const action = {c:foundation && tool ? 'sites':undefined, f:'fit', '+':'plus', '=':'plus', '-':'minus',
       ' ':running?'pause':'launch', enter:'confirm'}[k] ??
-      (foundation && k==='b' ? 'base' : /^[0-9]$/.test(k) ? families[(Number(k)+9)%10]?.id : undefined);
+      (foundation && k==='b' ? 'base' : /^[0-9]$/.test(k) ? (s.available ? s.available[slot] : families[slot]?.id) : undefined);
     if (action) { e.preventDefault(); command(action); }
   },{signal});
   doc.addEventListener('visibilitychange',()=>{

@@ -10,6 +10,7 @@ Rerun a timeout in isolation before changing any limit.
 | Tooling | `npm run test:tools` for offline script tests. `npm run check` includes these, type checking, lint, assets, generated content and docs. |
 | Code | Run `npm run gate` on the clean baseline and final change. Run a focused regression such as `npx vitest run --project node packages/harness/src/lab/lab.test.ts`. |
 | Towers or combat | Add `npm run test:towers` and [registry and interaction checks](../design/add-tower.md). |
+| Arsenal | `npm run test:arsenal` covers the three shops, combat, equipment and replays. Run `npm run test:arsenal:browser` against the built site or add `-- --dev` for development. Run the [paired studies](../../studies/arsenal/README.md) manually outside CI. |
 | Field Workshop | `npm run test:field` checks maps, combat, supply, shared parts and replays. After building, `npm run test:field:browser` exercises the production controls on Chromium and WebKit. Keep [comparison studies](../../studies/field/README.md) outside CI. |
 | Design experiments | Check [eligibility](../PRD.md#design-roster) before a comparison. Use `npm run test:design` for the removal suite and [overnight investigations](../workflow/overnight.md) for discovery and adversarial panels. |
 | Playable release | After the gate run `npm run test:devices` for Chromium, then `npm run test:devices:webkit`. Follow [playable QA](../workflow/playtest.md) and [release](../workflow/release.md). |

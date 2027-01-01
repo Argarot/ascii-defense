@@ -1,0 +1,241 @@
+seed,layout,army,draw,arsenal,skipHP,commitHP,adaptHP,heavyHP,pivotHP,spamHP,adaptLastWave,adaptSpent,adaptTopTwo,adaptFitted,heavyBoughtWave,pivotRecipeWave,pivotRecipe
+61000,Pincer,62010,63000,full,0,15,15,12,9,15,15,645,shotgun+artillery,7,12,12,conductor+jet
+61000,Pincer,62010,63000,rotating,0,11,0,5,11,15,14,575,grenade+sniper,7,11,15,explosive+split
+61000,Pincer,62010,63000,discovery,0,15,15,10,15,15,15,655,artillery+flame,7,11,15,explosive+split
+61000,Pincer,62010,64000,full,,12,,,12,,,,,,,15,explosive+split
+61000,Pincer,62011,63001,full,0,7,0,0,7,0,15,640,microwave+shotgun,7,,15,conductor+jet
+61000,Pincer,62011,63001,rotating,0,0,2,0,0,0,15,660,microwave+mg,7,,,
+61000,Pincer,62011,63001,discovery,0,0,0,0,0,0,11,495,microwave+shotgun,5,,14,gas+incendiary
+61000,Pincer,62011,64001,full,,12,,,0,,,,,,,6,ap+burst
+61000,Pincer,62012,63002,full,0,0,0,0,0,0,11,435,artillery+sniper,5,,,
+61000,Pincer,62012,63002,rotating,0,0,0,0,0,0,13,575,artillery+flame,6,,,
+61000,Pincer,62012,63002,discovery,0,0,0,0,0,0,11,475,grenade+artillery,5,,,
+61000,Pincer,62012,64002,full,,0,,,0,,,,,,,,
+61001,Fork,62010,63003,full,0,15,15,15,15,15,15,660,artillery+grenade,8,11,14,conductor+jet
+61001,Fork,62010,63003,rotating,0,15,15,15,15,15,15,640,grenade+shotgun,8,12,14,conductor+jet
+61001,Fork,62010,63003,discovery,0,15,15,15,15,15,15,660,grenade+artillery,8,11,14,conductor+jet
+61001,Fork,62010,64003,full,,15,,,15,,,,,,,10,explosive+split
+61001,Fork,62011,63004,full,0,15,15,15,15,12,15,650,mg+fence,8,11,14,explosive+split
+61001,Fork,62011,63004,rotating,0,15,15,15,15,12,15,650,mg+sniper,6,11,14,explosive+split
+61001,Fork,62011,63004,discovery,0,15,15,15,15,12,15,650,mg+grenade,8,12,14,explosive+split
+61001,Fork,62011,64004,full,,15,,,15,,,,,,,8,ap+burst
+61001,Fork,62012,63005,full,0,15,15,4,15,2,15,655,fence+artillery,7,11,14,explosive+split
+61001,Fork,62012,63005,rotating,0,15,15,13,15,2,15,660,sniper+fence,7,11,14,explosive+split
+61001,Fork,62012,63005,discovery,0,15,15,15,15,2,15,655,grenade+shotgun,7,11,14,explosive+split
+61001,Fork,62012,64005,full,,15,,,15,,,,,,,10,explosive+split
+61002,Pincer,62013,63006,full,0,10,0,0,10,0,12,475,grenade+fence,6,,15,tandem+corrosive
+61002,Pincer,62013,63006,rotating,0,12,0,0,12,0,15,655,fence+artillery,8,12,15,tandem+corrosive
+61002,Pincer,62013,63006,discovery,0,12,0,0,12,0,14,580,grenade+fence,7,12,6,explosive+split
+61002,Pincer,62013,64006,full,,7,,,7,,,,,,,14,explosive+split
+61002,Pincer,62014,63007,full,0,15,0,0,15,0,12,480,fence+mg,6,,14,explosive+split
+61002,Pincer,62014,63007,rotating,0,15,0,0,15,0,13,540,fence+mg,6,,14,explosive+split
+61002,Pincer,62014,63007,discovery,0,12,0,0,12,0,12,490,grenade+gun,6,11,14,explosive+split
+61002,Pincer,62014,64007,full,,0,,,0,,,,,,,,
+61002,Pincer,62015,63008,full,0,0,0,0,0,0,9,385,fence+artillery,4,,,
+61002,Pincer,62015,63008,rotating,0,0,0,0,0,0,9,380,fence+microwave,4,,,
+61002,Pincer,62015,63008,discovery,0,0,0,0,0,0,12,530,grenade+fence,6,,,
+61002,Pincer,62015,64008,full,,0,,,0,,,,,,,,
+61003,Pincer,62016,63009,full,0,1,0,0,0,0,14,560,shotgun+sniper,7,,8,explosive+split
+61003,Pincer,62016,63009,rotating,0,9,0,0,15,0,15,640,grenade+sniper,8,,8,explosive+split
+61003,Pincer,62016,63009,discovery,0,5,0,0,0,0,14,620,grenade+shotgun,7,11,6,ap+burst
+61003,Pincer,62016,64009,full,,0,,,0,,,,,,,8,conductor+jet
+61003,Pincer,62017,63010,full,0,3,13,8,3,0,15,655,shotgun+fence,8,12,14,ap+burst
+61003,Pincer,62017,63010,rotating,0,0,7,7,0,0,15,650,grenade+fence,8,11,14,ap+burst
+61003,Pincer,62017,63010,discovery,0,0,0,0,0,0,15,655,shotgun+grenade,8,12,,
+61003,Pincer,62017,64010,full,,0,,,0,,,,,,,,
+61003,Pincer,62018,63011,full,0,0,0,0,0,0,9,410,fence+microwave,4,,15,ap+burst
+61003,Pincer,62018,63011,rotating,0,0,0,0,0,0,9,380,fence+microwave,4,,,
+61003,Pincer,62018,63011,discovery,0,0,0,0,0,0,9,360,grenade+fence,4,,,
+61003,Pincer,62018,64011,full,,0,,,0,,,,,,,8,explosive+split
+61004,Three fronts,62010,63012,full,0,15,0,0,15,0,15,655,grenade+artillery,7,12,10,conductor+jet
+61004,Three fronts,62010,63012,rotating,0,12,15,9,12,0,15,655,artillery+grenade,8,12,,
+61004,Three fronts,62010,63012,discovery,0,12,15,13,12,0,15,655,artillery+grenade,8,12,,
+61004,Three fronts,62010,64012,full,,15,,,15,,,,,,,8,ap+burst
+61004,Three fronts,62011,63013,full,0,15,15,15,15,15,15,650,sniper+shotgun,7,11,4,explosive+split
+61004,Three fronts,62011,63013,rotating,0,15,14,11,15,15,15,660,mg+grenade,8,12,4,explosive+split
+61004,Three fronts,62011,63013,discovery,0,15,9,14,15,15,15,650,grenade+mg,8,11,4,explosive+split
+61004,Three fronts,62011,64013,full,,12,,,12,,,,,,,12,ap+burst
+61004,Three fronts,62012,63014,full,0,12,1,0,12,3,15,650,sniper+shotgun,7,,14,explosive+split
+61004,Three fronts,62012,63014,rotating,0,12,9,1,12,3,15,635,mg+gun,7,12,14,explosive+split
+61004,Three fronts,62012,63014,discovery,0,15,3,4,15,1,15,660,grenade+microwave,7,11,8,explosive+split
+61004,Three fronts,62012,64014,full,,15,,,15,,,,,,,6,ap+burst
+61005,Narrows,62010,63015,full,0,15,13,11,15,9,15,650,artillery+fence,7,11,10,tandem+corrosive
+61005,Narrows,62010,63015,rotating,0,15,15,15,15,9,15,660,grenade+flame,8,12,10,tandem+corrosive
+61005,Narrows,62010,63015,discovery,0,15,15,15,15,13,15,645,artillery+grenade,7,12,4,explosive+split
+61005,Narrows,62010,64015,full,,15,,,15,,,,,,,,
+61005,Narrows,62011,63016,full,0,15,15,15,15,15,15,630,mg+sniper,8,11,4,explosive+split
+61005,Narrows,62011,63016,rotating,0,15,15,15,15,15,15,645,mg+fence,7,11,4,explosive+split
+61005,Narrows,62011,63016,discovery,0,15,15,15,15,15,15,635,shotgun+sniper,8,11,4,explosive+split
+61005,Narrows,62011,64016,full,,15,,,15,,,,,,,10,explosive+split
+61005,Narrows,62012,63017,full,0,5,13,11,5,15,15,660,sniper+microwave,6,12,10,ap+burst
+61005,Narrows,62012,63017,rotating,0,10,15,0,4,15,15,640,sniper+shotgun,8,11,10,ap+burst
+61005,Narrows,62012,63017,discovery,0,12,9,6,4,15,15,645,shotgun+microwave,8,12,10,ap+burst
+61005,Narrows,62012,64017,full,,15,,,0,,,,,,,8,ap+burst
+61006,Narrows,62013,63018,full,0,15,0,0,15,0,14,575,fence+artillery,6,11,,
+61006,Narrows,62013,63018,rotating,0,15,0,0,15,0,13,560,grenade+fence,6,10,,
+61006,Narrows,62013,63018,discovery,0,13,0,0,13,0,14,595,grenade+artillery,7,,,
+61006,Narrows,62013,64018,full,,0,,,0,,,,,,,12,ap+burst
+61006,Narrows,62014,63019,full,0,15,0,6,15,12,15,650,mg+shotgun,7,11,14,ap+burst
+61006,Narrows,62014,63019,rotating,0,15,9,6,15,15,15,655,grenade+shotgun,7,12,14,ap+burst
+61006,Narrows,62014,63019,discovery,0,15,2,0,15,15,15,660,mg+grenade,7,11,14,ap+burst
+61006,Narrows,62014,64019,full,,7,,,7,,,,,,,,
+61006,Narrows,62015,63020,full,0,0,0,0,0,0,12,475,microwave+fence,6,,8,conductor+jet
+61006,Narrows,62015,63020,rotating,0,0,0,0,0,0,9,380,grenade+artillery,4,,,
+61006,Narrows,62015,63020,discovery,0,0,0,0,0,0,8,350,grenade+flame,4,,,
+61006,Narrows,62015,64020,full,,0,,,0,,,,,,,8,tandem+corrosive
+61007,Switchback,62010,63021,full,15,15,15,15,15,15,15,655,artillery+fence,8,11,,
+61007,Switchback,62010,63021,rotating,0,15,15,15,15,15,15,655,grenade+flame,8,11,,
+61007,Switchback,62010,63021,discovery,0,15,15,15,15,15,15,645,grenade+shotgun,8,12,,
+61007,Switchback,62010,64021,full,,15,,,15,,,,,,,15,explosive+split
+61007,Switchback,62011,63022,full,15,15,15,15,15,7,15,640,microwave+fence,7,11,,
+61007,Switchback,62011,63022,rotating,0,15,15,15,15,15,15,650,shotgun+flame,8,12,15,gas+incendiary
+61007,Switchback,62011,63022,discovery,0,15,15,15,15,15,15,650,microwave+shotgun,8,12,15,gas+incendiary
+61007,Switchback,62011,64022,full,,15,,,15,,,,,,,6,explosive+split
+61007,Switchback,62012,63023,full,0,15,15,15,15,15,15,660,microwave+fence,8,11,15,explosive+split
+61007,Switchback,62012,63023,rotating,0,15,15,15,15,15,15,660,mg+gun,8,12,15,explosive+split
+61007,Switchback,62012,63023,discovery,0,15,15,15,15,15,15,655,flame+grenade,8,12,15,explosive+split
+61007,Switchback,62012,64023,full,,15,,,15,,,,,,,,
+61008,Narrows,62016,63024,full,0,15,0,0,15,15,12,510,fence+grenade,6,,15,gas+incendiary
+61008,Narrows,62016,63024,rotating,0,15,11,0,15,15,15,645,grenade+microwave,8,,15,gas+incendiary
+61008,Narrows,62016,63024,discovery,0,15,0,0,15,15,14,575,grenade+shotgun,7,,15,gas+incendiary
+61008,Narrows,62016,64024,full,,7,,,15,,,,,,,8,ap+burst
+61008,Narrows,62017,63025,full,0,15,5,1,8,11,15,660,mg+shotgun,8,11,14,ap+burst
+61008,Narrows,62017,63025,rotating,0,15,0,0,11,11,14,620,mg+fence,7,,14,ap+burst
+61008,Narrows,62017,63025,discovery,0,15,0,0,6,11,14,605,shotgun+mg,7,,14,ap+burst
+61008,Narrows,62017,64025,full,,7,,,12,,,,,,,12,ap+burst
+61008,Narrows,62018,63026,full,0,0,0,0,0,0,10,420,fence+grenade,4,,8,ap+burst
+61008,Narrows,62018,63026,rotating,0,0,0,0,0,0,10,435,grenade+microwave,5,,8,ap+burst
+61008,Narrows,62018,63026,discovery,0,0,0,0,0,0,14,595,grenade+sniper,7,,8,ap+burst
+61008,Narrows,62018,64026,full,,0,,,0,,,,,,,12,ap+burst
+61009,Narrows,62019,63027,full,0,15,15,0,15,15,15,655,fence+shotgun,7,12,6,explosive+split
+61009,Narrows,62019,63027,rotating,0,15,15,10,15,15,15,645,fence+artillery,8,11,6,explosive+split
+61009,Narrows,62019,63027,discovery,0,15,15,8,15,15,15,655,grenade+artillery,8,12,6,explosive+split
+61009,Narrows,62019,64027,full,,13,,,11,,,,,,,12,ap+burst
+61009,Narrows,62020,63028,full,0,15,15,15,15,0,15,650,mg+fence,8,11,,
+61009,Narrows,62020,63028,rotating,0,6,15,15,6,0,15,640,mg+grenade,8,11,,
+61009,Narrows,62020,63028,discovery,0,2,11,15,2,0,15,635,mg+grenade,8,11,,
+61009,Narrows,62020,64028,full,,15,,,15,,,,,,,12,explosive+split
+61009,Narrows,62021,63029,full,0,0,0,0,0,0,13,550,fence+grenade,5,,,
+61009,Narrows,62021,63029,rotating,0,0,0,0,0,0,13,565,fence+grenade,5,,,
+61009,Narrows,62021,63029,discovery,0,0,0,0,0,0,12,490,grenade+fence,5,,10,tandem+corrosive
+61009,Narrows,62021,64029,full,,0,,,0,,,,,,,15,conductor+jet
+61010,Pincer,62019,63030,full,0,15,0,0,15,11,14,580,fence+mine,7,,12,explosive+split
+61010,Pincer,62019,63030,rotating,0,15,15,10,15,11,15,640,grenade+artillery,8,12,12,explosive+split
+61010,Pincer,62019,63030,discovery,0,15,9,0,15,11,15,655,shotgun+artillery,8,11,12,explosive+split
+61010,Pincer,62019,64030,full,,12,,,12,,,,,,,12,tandem+corrosive
+61010,Pincer,62020,63031,full,0,6,15,15,6,15,15,640,mg+shotgun,7,11,10,tandem+corrosive
+61010,Pincer,62020,63031,rotating,0,8,15,15,0,15,15,655,sniper+mg,7,11,10,tandem+corrosive
+61010,Pincer,62020,63031,discovery,0,11,15,15,15,15,15,660,mg+sniper,7,11,10,tandem+corrosive
+61010,Pincer,62020,64031,full,,15,,,11,,,,,,,12,explosive+split
+61010,Pincer,62021,63032,full,0,0,0,0,0,0,14,565,shotgun+sniper,6,11,4,ap+burst
+61010,Pincer,62021,63032,rotating,0,0,0,0,0,0,15,630,sniper+shotgun,7,11,4,ap+burst
+61010,Pincer,62021,63032,discovery,0,0,0,0,0,0,14,615,sniper+shotgun,7,11,4,ap+burst
+61010,Pincer,62021,64032,full,,3,,,3,,,,,,,,
+61011,Three fronts,62013,63033,full,0,15,5,5,15,15,15,655,shotgun+fence,7,11,10,explosive+split
+61011,Three fronts,62013,63033,rotating,0,15,15,13,15,15,15,655,mg+grenade,8,12,10,explosive+split
+61011,Three fronts,62013,63033,discovery,0,15,15,15,13,15,15,660,shotgun+sniper,7,11,10,explosive+split
+61011,Three fronts,62013,64033,full,,15,,,15,,,,,,,10,explosive+split
+61011,Three fronts,62014,63034,full,0,15,15,15,15,15,15,660,fence+microwave,8,11,14,explosive+split
+61011,Three fronts,62014,63034,rotating,0,15,15,15,15,15,15,640,mg+sniper,8,11,14,explosive+split
+61011,Three fronts,62014,63034,discovery,0,15,15,13,15,15,15,650,shotgun+mg,8,11,14,explosive+split
+61011,Three fronts,62014,64034,full,,15,,,15,,,,,,,12,ap+burst
+61011,Three fronts,62015,63035,full,0,15,0,0,0,9,15,640,shotgun+fence,8,11,12,ap+burst
+61011,Three fronts,62015,63035,rotating,0,15,0,0,0,9,15,655,shotgun+microwave,8,10,12,ap+burst
+61011,Three fronts,62015,63035,discovery,0,12,0,0,3,9,15,650,flame+mg,8,12,12,ap+burst
+61011,Three fronts,62015,64035,full,,2,,,8,,,,,,,12,ap+burst
+61012,Fork,62013,63036,full,0,15,15,15,15,15,15,655,fence+artillery,8,11,12,tandem+corrosive
+61012,Fork,62013,63036,rotating,0,15,15,15,15,15,15,660,grenade+fence,8,12,12,tandem+corrosive
+61012,Fork,62013,63036,discovery,0,15,15,15,15,15,15,630,grenade+shotgun,8,11,12,tandem+corrosive
+61012,Fork,62013,64036,full,,15,,,15,,,,,,,4,ap+burst
+61012,Fork,62014,63037,full,0,15,15,15,15,15,15,660,fence+shotgun,8,11,14,conductor+jet
+61012,Fork,62014,63037,rotating,0,15,15,15,15,15,15,660,fence+shotgun,8,11,14,conductor+jet
+61012,Fork,62014,63037,discovery,0,15,15,15,15,15,15,655,fence+microwave,8,11,14,conductor+jet
+61012,Fork,62014,64037,full,,15,,,15,,,,,,,6,tandem+corrosive
+61012,Fork,62015,63038,full,0,15,15,15,15,0,15,630,microwave+artillery,8,12,15,tandem+corrosive
+61012,Fork,62015,63038,rotating,0,15,15,0,15,0,15,635,sniper+grenade,8,12,15,tandem+corrosive
+61012,Fork,62015,63038,discovery,0,15,15,15,15,0,15,650,microwave+grenade,8,11,15,tandem+corrosive
+61012,Fork,62015,64038,full,,15,,,15,,,,,,,,
+61013,Three fronts,62016,63039,full,0,15,13,11,13,15,15,640,microwave+shotgun,8,12,12,ap+burst
+61013,Three fronts,62016,63039,rotating,0,13,15,8,15,15,15,660,grenade+shotgun,8,11,12,ap+burst
+61013,Three fronts,62016,63039,discovery,0,15,3,0,15,15,15,660,grenade+shotgun,8,11,12,ap+burst
+61013,Three fronts,62016,64039,full,,12,,,15,,,,,,,12,gas+incendiary
+61013,Three fronts,62017,63040,full,0,0,11,0,5,15,15,655,fence+microwave,8,11,12,tandem+corrosive
+61013,Three fronts,62017,63040,rotating,0,0,13,0,11,15,15,650,grenade+artillery,7,12,12,tandem+corrosive
+61013,Three fronts,62017,63040,discovery,0,3,11,0,13,15,15,630,grenade+sniper,7,12,12,tandem+corrosive
+61013,Three fronts,62017,64040,full,,15,,,15,,,,,,,8,explosive+split
+61013,Three fronts,62018,63041,full,0,8,0,0,14,7,14,595,artillery+sniper,6,,8,explosive+split
+61013,Three fronts,62018,63041,rotating,0,0,0,0,0,7,15,630,shotgun+mg,8,11,8,explosive+split
+61013,Three fronts,62018,63041,discovery,0,4,0,0,6,7,15,660,shotgun+grenade,8,11,8,explosive+split
+61013,Three fronts,62018,64041,full,,14,,,14,,,,,,,12,explosive+split
+61017,Switchback,62013,63042,full,0,15,15,15,15,15,15,660,fence+microwave,8,12,10,explosive+split
+61017,Switchback,62013,63042,rotating,0,15,15,15,15,15,15,640,gun+grenade,8,11,10,explosive+split
+61017,Switchback,62013,63042,discovery,0,15,15,15,15,15,15,645,grenade+fence,8,11,10,explosive+split
+61017,Switchback,62013,64042,full,,15,,,15,,,,,,,10,tandem+corrosive
+61017,Switchback,62014,63043,full,0,15,15,15,15,15,15,640,mg+fence,7,11,14,explosive+split
+61017,Switchback,62014,63043,rotating,0,15,15,15,15,15,15,655,sniper+mg,8,12,14,explosive+split
+61017,Switchback,62014,63043,discovery,0,15,15,15,15,15,15,645,sniper+mg,8,12,14,explosive+split
+61017,Switchback,62014,64043,full,,15,,,15,,,,,,,10,ap+burst
+61017,Switchback,62015,63044,full,0,15,11,7,15,15,15,645,sniper+shotgun,7,12,10,ap+burst
+61017,Switchback,62015,63044,rotating,0,15,1,15,15,15,15,640,shotgun+sniper,7,11,10,ap+burst
+61017,Switchback,62015,63044,discovery,0,15,12,8,15,15,15,650,sniper+flame,7,11,10,ap+burst
+61017,Switchback,62015,64044,full,,15,,,15,,,,,,,8,tandem+corrosive
+61019,Three fronts,62019,63045,full,0,15,10,8,15,15,15,655,shotgun+artillery,8,12,4,explosive+split
+61019,Three fronts,62019,63045,rotating,0,15,15,15,15,15,15,650,artillery+fence,7,11,4,explosive+split
+61019,Three fronts,62019,63045,discovery,0,15,12,12,15,15,15,650,artillery+grenade,8,12,4,explosive+split
+61019,Three fronts,62019,64045,full,,15,,,15,,,,,,,12,explosive+split
+61019,Three fronts,62020,63046,full,0,15,15,15,15,15,15,655,fence+shotgun,8,11,14,conductor+jet
+61019,Three fronts,62020,63046,rotating,0,15,11,0,15,15,15,645,fence+shotgun,7,11,14,conductor+jet
+61019,Three fronts,62020,63046,discovery,0,15,15,15,15,15,15,650,fence+shotgun,8,11,14,conductor+jet
+61019,Three fronts,62020,64046,full,,15,,,15,,,,,,,12,tandem+corrosive
+61019,Three fronts,62021,63047,full,0,0,9,0,0,15,15,660,shotgun+sniper,8,,10,ap+burst
+61019,Three fronts,62021,63047,rotating,0,0,15,6,15,15,15,660,grenade+mg,8,11,10,ap+burst
+61019,Three fronts,62021,63047,discovery,0,0,3,0,0,15,15,655,grenade+shotgun,7,12,10,ap+burst
+61019,Three fronts,62021,64047,full,,9,,,0,,,,,,,6,ap+burst
+61020,Switchback,62016,63048,full,0,15,15,15,15,15,15,635,fence+artillery,7,12,8,explosive+split
+61020,Switchback,62016,63048,rotating,0,15,15,15,15,15,15,655,sniper+grenade,7,12,8,explosive+split
+61020,Switchback,62016,63048,discovery,0,15,15,15,15,15,15,655,grenade+sniper,8,11,8,explosive+split
+61020,Switchback,62016,64048,full,,15,,,15,,,,,,,8,explosive+split
+61020,Switchback,62017,63049,full,0,15,15,15,15,15,15,650,fence+shotgun,8,11,8,ap+burst
+61020,Switchback,62017,63049,rotating,0,15,15,14,15,15,15,655,grenade+shotgun,8,12,6,ap+burst
+61020,Switchback,62017,63049,discovery,0,15,15,15,15,15,15,650,flame+grenade,8,11,6,ap+burst
+61020,Switchback,62017,64049,full,,15,,,15,,,,,,,8,ap+burst
+61020,Switchback,62018,63050,full,0,15,15,15,15,15,15,650,shotgun+sniper,7,12,4,explosive+split
+61020,Switchback,62018,63050,rotating,0,15,15,15,15,15,15,650,shotgun+microwave,8,11,4,explosive+split
+61020,Switchback,62018,63050,discovery,0,15,15,15,15,15,15,660,grenade+artillery,8,11,4,explosive+split
+61020,Switchback,62018,64050,full,,15,,,15,,,,,,,12,explosive+split
+61021,Fork,62016,63051,full,9,15,15,15,15,15,15,655,sniper+artillery,8,12,8,conductor+jet
+61021,Fork,62016,63051,rotating,1,15,15,15,15,15,15,655,grenade+sniper,7,11,8,conductor+jet
+61021,Fork,62016,63051,discovery,11,15,15,15,15,15,15,655,artillery+sniper,8,11,10,explosive+split
+61021,Fork,62016,64051,full,,15,,,15,,,,,,,8,ap+burst
+61021,Fork,62017,63052,full,4,15,15,15,15,15,15,635,fence+mg,7,11,10,explosive+split
+61021,Fork,62017,63052,rotating,0,15,15,15,15,15,15,650,mg+grenade,8,11,10,explosive+split
+61021,Fork,62017,63052,discovery,0,15,15,15,15,15,15,650,mg+grenade,8,11,10,explosive+split
+61021,Fork,62017,64052,full,,15,,,15,,,,,,,14,tandem+corrosive
+61021,Fork,62018,63053,full,0,15,15,15,15,15,15,635,shotgun+microwave,8,12,14,explosive+split
+61021,Fork,62018,63053,rotating,0,15,15,6,15,15,15,650,grenade+sniper,8,12,14,explosive+split
+61021,Fork,62018,63053,discovery,0,15,15,15,15,15,15,660,artillery+grenade,8,12,14,explosive+split
+61021,Fork,62018,64053,full,,15,,,15,,,,,,,8,explosive+split
+61025,Switchback,62019,63054,full,0,15,15,15,15,15,15,655,fence+artillery,6,12,4,explosive+split
+61025,Switchback,62019,63054,rotating,0,15,15,15,15,15,15,650,sniper+grenade,8,11,4,explosive+split
+61025,Switchback,62019,63054,discovery,0,15,15,15,15,15,15,655,grenade+sniper,8,11,4,explosive+split
+61025,Switchback,62019,64054,full,,15,,,15,,,,,,,10,tandem+corrosive
+61025,Switchback,62020,63055,full,0,15,15,15,15,13,15,660,microwave+fence,7,12,10,ap+burst
+61025,Switchback,62020,63055,rotating,0,15,15,15,15,15,15,650,grenade+mg,7,12,10,ap+burst
+61025,Switchback,62020,63055,discovery,0,15,15,15,15,15,15,640,microwave+grenade,8,11,10,ap+burst
+61025,Switchback,62020,64055,full,,15,,,15,,,,,,,12,ap+burst
+61025,Switchback,62021,63056,full,0,15,15,6,15,15,15,655,sniper+shotgun,8,12,8,ap+burst
+61025,Switchback,62021,63056,rotating,0,15,15,15,15,15,15,660,fence+microwave,8,11,8,ap+burst
+61025,Switchback,62021,63056,discovery,0,15,15,15,15,15,15,655,grenade+fence,8,11,8,ap+burst
+61025,Switchback,62021,64056,full,,15,,,15,,,,,,,8,conductor+jet
+61029,Fork,62019,63057,full,0,15,15,8,15,0,15,655,grenade+artillery,8,12,12,tandem+corrosive
+61029,Fork,62019,63057,rotating,0,15,15,15,15,0,15,645,grenade+shotgun,6,11,12,tandem+corrosive
+61029,Fork,62019,63057,discovery,0,15,15,15,15,0,15,655,grenade+shotgun,8,12,12,tandem+corrosive
+61029,Fork,62019,64057,full,,15,,,15,,,,,,,4,explosive+split
+61029,Fork,62020,63058,full,0,15,15,15,15,15,15,660,fence+mg,6,11,14,explosive+split
+61029,Fork,62020,63058,rotating,0,15,15,15,15,15,15,640,sniper+mg,8,12,14,explosive+split
+61029,Fork,62020,63058,discovery,0,15,15,13,15,15,15,660,mg+shotgun,8,12,14,explosive+split
+61029,Fork,62020,64058,full,,15,,,15,,,,,,,10,ap+burst
+61029,Fork,62021,63059,full,0,15,0,0,15,15,15,660,microwave+sniper,8,12,15,explosive+split
+61029,Fork,62021,63059,rotating,0,15,0,0,15,15,15,655,microwave+fence,8,11,15,explosive+split
+61029,Fork,62021,63059,discovery,0,15,0,0,15,15,15,640,flame+fence,8,11,15,explosive+split
+61029,Fork,62021,64059,full,,15,,,15,,,,,,,10,tandem+corrosive
