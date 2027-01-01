@@ -23,7 +23,12 @@ A short request can narrow the scope to one area, such as placement.
 4. Give every implementation specialist the [D139 presentation
    constraints](../PRD.md#interface-art-and-sound). Mechanics approval
    leaves art direction, camera and controls intact. Use The Crossing
-   at `?classic=1` as the reference for a Workshop comparison.
+   at `?classic=1` as a visual QA reference.
+5. Include [D140 geography](../lab/map-variety.md) in broad mechanics
+   passes. Change route structure and useful ground. Pair the same army,
+   offers and budget across layouts. Record where the stronger placement
+   changes and where one fixed or mixed opening still works. Distinct
+   seeds, coastlines and road coordinates alone cannot show this.
 
 ## Make the work resumable
 
