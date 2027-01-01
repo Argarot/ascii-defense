@@ -134,6 +134,23 @@ function chevron(land: Landscape, p: Site, next: Site, colour: number) {
 
 /** Phase pulses by distance remaining. Both fronts agree at the merge,
  * and the common road is painted once even if both lanes are requested. */
+export function drawLane(land: Landscape, lane: number, otherLit: boolean, ms: number) {
+  const route = land.map.routes[lane];
+  for (let k = 1; k < route.length - 1; k++) {
+    const cell = route[k];
+    const remaining = route.length - 1 - k;
+    const other = 1 - lane;
+    const both = otherLit && land.map.routes[other].at(-remaining - 1) === cell;
+    if (both && lane === 1) continue;
+    const tone = both ? 2 : lane;
+    const wave = Math.max(0, Math.cos(remaining * 1.46 + ms * 0.003)) ** 3;
+    wash(land, cell, tint[tone], 0.41 + 0.13 * wave);
+    const p = land.sites[cell],
+      next = land.sites[route[k + 1]];
+    if (remaining % 2 === 1 || k === 1) chevron(land, p, next, mix(light[tone], 0xffffff, wave));
+  }
+}
+
 export function drawForecast(
   land: Landscape,
   population: Population,
@@ -144,20 +161,7 @@ export function drawForecast(
   const rosters = incomingTypes(population, preview);
   for (const [lane, roster] of rosters.entries()) {
     if (!roster.size) continue;
-    const route = land.map.routes[lane];
-    for (let k = 1; k < route.length - 1; k++) {
-      const cell = route[k];
-      const remaining = route.length - 1 - k;
-      const other = 1 - lane;
-      const both = rosters[other].size && land.map.routes[other].at(-remaining - 1) === cell;
-      if (both && lane === 1) continue;
-      const tone = both ? 2 : lane;
-      const wave = Math.max(0, Math.cos(remaining * 1.46 + ms * 0.003)) ** 3;
-      wash(land, cell, tint[tone], 0.41 + 0.13 * wave);
-      const p = land.sites[cell],
-        next = land.sites[route[k + 1]];
-      if (remaining % 2 === 1 || k === 1) chevron(land, p, next, mix(light[tone], 0xffffff, wave));
-    }
+    drawLane(land, lane, rosters[1 - lane].size > 0, ms);
     formation(land, land.sites[land.map.entries[lane]], roster, light[lane], clip);
   }
 }

@@ -1,442 +1,412 @@
-// One controller owns preview, playback and replay. All committed decisions go
-// through the same validated action path as the headless research panels.
+import '../../../packages/app/src/crossing/style.css';
 import './style.css';
-import { builds, family, part } from '../catalog.mjs';
+import { shell } from '../../../packages/app/src/crossing/hud.ts';
+import { installFrames } from '../../../packages/app/src/crossing/icons.ts';
+import { families, family, builds } from '../catalog.mjs';
 import { island } from '../islands.mjs';
 import { demos } from '../demos.mjs';
 import { createBattle, step, finish } from '../simulation.mjs';
 import { start, act, replay, decode, encode, atEditLimit } from '../replay.mjs';
-import { render, siteAt } from './board.mjs';
+import { WorkshopView } from './crossing-view.mjs';
 import { listenForSelection } from './select.mjs';
-import * as panels from './panels.mjs';
+import { overview, briefing, waveOf } from './scout.mjs';
+import { hint, inspector, changedParts, launchLabel } from './panels.mjs';
+import { contents } from './dialogs.mjs';
 
-const freshSeed = () => (globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 999999) + 1;
-const defaultSetup = { ...demos.fold2, build: 'fold2', starter: 'fold' };
-const frameMs = 1000 / 20;
+const fresh = () => 1 + globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 999999;
+const freshIsland = () => start({ seed:fresh(), army:fresh(), draw:fresh() });
+const frameMs = 50;
+const pair = (n,max) => n+'<span> / '+max+'</span>';
+const hashLink = (win,s) => {
+  const url = new win.URL(win.location.href);
+  url.search = '';
+  url.hash = encode(s);
+  return url.href;
+};
 
 export function mount(root) {
-  const win = root.ownerDocument.defaultView;
-  const doc = root.ownerDocument;
+  const doc = root.ownerDocument, win = doc.defaultView;
   const controller = new win.AbortController();
   const { signal } = controller;
-  root.innerHTML = panels.shell;
-  const $ = selector => root.querySelector(selector);
-  const board = $('#board');
-  const dialog = $('dialog');
+  installFrames();
+  root.innerHTML = shell();
+  const $ = id => doc.getElementById(id);
+  const board = $('board'), dialog = $('dialog'), tools = $('tools');
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
-  let noticeTimer;
-  let frameId;
-  let speed = 1;
-  let status = 'ready';
-  let selected = -1;
-  let pending, s, map, battle, score;
-  let time, partial;
-  let effects = [];
-  const tabs = new Map();
-  let randomDiscovery;
+  const pause = root.querySelector('[data-act="pause"]');
+  const launch = $('launch');
+  const foreground = () => !dialog.open && !doc.hidden;
+  let s, map, view, battle, score, route, tool, messageTimer, request, lastPress;
+  let selected = -1, hover = -1, speed = 1, time = 0, partial = 0, previous = 0;
+  let running = false, effects = [], lastHealth, lastLaunch;
+  let savedRun;
+  const locked = () => running || s.complete || s.draft;
+  const phase = () => running ? (dialog.open ? 'paused' : 'running') :
+    s.complete ? (s.hp ? 'won' : 'lost') : 'planning';
+  const gun = site => s.towers.find(t=>t.site===site);
 
-  function toast(text) {
-    const notice = $('.notice');
-    win.clearTimeout(noticeTimer);
-    notice.textContent = text;
-    noticeTimer = win.setTimeout(() => { notice.textContent = ''; }, 3400);
+  function notice(text) {
+    win.clearTimeout(messageTimer);
+    $('message').textContent = text;
+    $('message').hidden = !text;
+    if (text) messageTimer = win.setTimeout(()=>{ $('message').hidden = true; },3000);
   }
+  function help() {
+    const text = hint(s,map,selected,hover,tool,running,route);
+    if ($('tip').textContent !== text) $('tip').textContent = text;
+  }
+  function counters() {
+    if (battle.hp !== lastHealth) {
+      $('hp').innerHTML = pair(battle.hp,15);
+      const count = Math.ceil(10*battle.hp/15);
+      $('meter').textContent = '|'.repeat(count)+'.'.repeat(10-count);
+      lastHealth = battle.hp;
+    }
+    const label = launchLabel(s,battle,running);
+    if (lastLaunch !== label) launch.innerHTML = lastLaunch = label;
+    launch.classList.toggle('progress',running);
+    launch.disabled = running || !s.towers.length && !s.draft;
+    pause.disabled = !running;
+  }
+  function draw() {
+    view.render(battle,{ selected,hover,tool,events:effects,phase:phase(),time,
+      now:battle.tick+partial/frameMs,
+      lane:route?.lane ?? (!running && !tool && selected<0 && !s.complete ? 'both':undefined) });
+  }
+  function update() {
+    const focus = doc.activeElement;
+    const action = tools.contains(focus) ? focus.dataset.act : undefined;
+    const id = focus?.dataset?.id;
+    const top = tools.scrollTop;
+    tools.innerHTML = route ? briefing(s,route) : inspector(s,map,selected,tool,locked());
+    if (action) {
+      const restored = [...tools.querySelectorAll('button:enabled')].find(el=>el.dataset.act===action && el.dataset.id===id);
+      restored?.focus({preventScroll:true});
+      if (restored) tools.scrollTop = top;
+    }
+    $('island').textContent = 'C'+String(s.seed).padStart(6,'0');
+    $('wave').innerHTML = pair(waveOf(s),6);
+    $('cash').textContent = s.scrap;
+    $('forecast').innerHTML = overview(s,running);
+    for (const key of ['one','two']) root.querySelector('[data-act="'+key+'"]').setAttribute('aria-pressed',String(speed===(key==='one'?1:2)));
+    board.classList.toggle('placing',!!tool);
+    counters();
+    help();
+    draw();
+  }
+  function select(site=-1, next=null, road) {
+    selected=site;
+    tool=next;
+    route=road;
+    hover=-1;
+    tools.scrollTop=0;
+    notice('');
+    update();
+  }
+  function disarm() {
+    if (selected>=0 && !gun(selected)) select(-1,tool);
+  }
+  function visible(site) {
+    const p = view.project(site);
+    return p.x>=0 && p.x<board.clientWidth && p.y>=0 && p.y<board.clientHeight &&
+      view.pick(p.x,p.y)===site;
+  }
+  function tap(site) {
+    if (site<0) return select(-1,tool);
+    if (gun(site)) return select(site===selected?-1:site);
+    if (locked()) return select();
+    if (!visible(site)) return disarm();
+    select(site===selected?-1:site,tool);
+  }
+  function road(lane) {
+    if (tool) {
+      disarm();
+      return notice('Choose a numbered site beside the road.');
+    }
+    select(-1,null,{wave:waveOf(s),lane,group:0});
+  }
+  const gesture = listenForSelection(board,{
+    view:()=>view, interactive:foreground, disarm, tap, road,
+    hover:value=>{ if (hover!==value) {hover=value;help();} },
+  },signal);
 
-  function show(title, body, type = '') {
-    if (clearTouches()) pick(-1);
-    if (status === 'play') pause();
-    dialog.className = type;
-    dialog.innerHTML = `<div class="modal-header"><h2 id="sheet-title">${title}</h2>
-      <button class="icon" data-do="close" aria-label="Close">×</button></div>
-      <div class="sheet">${body}</div>`;
+  function close() {
+    if (dialog.open) dialog.close();
+    dialog.innerHTML='';
+    previous=win.performance.now();
+  }
+  function show(mode) {
+    if (gesture.active()) gesture.interrupt();
+    if (mode!=='sites') disarm();
+    dialog.dataset.screen=mode;
+    dialog.innerHTML=contents(mode,s,score,running);
+    if (mode==='share') $('url').value=hashLink(win,s);
     if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
+    dialog.querySelector('button:enabled')?.focus({preventScroll:true});
+    dialog.scrollTop=0;
   }
-
-  function draft() {
-    if (s.draft) show('Choose a discovery', panels.draft(s, score), 'wide');
+  function back() {
+    if (['manual','rules','versions','gallery','share','known'].includes(dialog.dataset.screen)) return show('menu');
+    close();
   }
-
-  function share() {
-    const value = new win.URL(win.location.href);
-    value.search = '';
-    value.hash = encode(s);
-    show('Share a run', `<p>The link restores your island, purchases and completed waves. A fight in progress opens at the start of that wave.</p>
-      <div class="copy"><input id="url" aria-label="Link to current setup" readonly>
-      <button data-do="copy" class="primary">Copy link</button></div>`);
-    $('#url').value = value.href;
+  function makeBattle(state,visual=true) {
+    return createBattle({...state,map,visual,wave:waveOf(state)});
   }
-
-  async function copy(button) {
-    const field = $('#url');
-    field.select();
-    try {
-      await win.navigator.clipboard.writeText(field.value);
-      button.textContent = 'Copied';
-    } catch {
-      button.textContent = 'Select link';
-      if (!dialog.querySelector('.hint')) {
-        dialog.querySelector('.sheet').insertAdjacentHTML('beforeend',
-          '<p class="hint">Use the copy command on the selected link.</p>');
-      }
+  function summary(before,b) {
+    const { stats,kills,leaks,escaped }=b;
+    const result={stats,kills,leaks,escaped,completed:before.project,wave:before.wave,lost:before.hp-b.hp};
+    if (before.towers.some(t=>t.parts.length)) {
+      const towers=before.towers.map(t=>({...t,parts:[]}));
+      result.base=finish(makeBattle({...before,towers},false));
     }
-  }
-
-  function paint() {
-    const tower = s.towers.find(t => t.site === selected);
-    const id = tower?.family ?? pending;
-    const preview = status === 'ready' && !s.complete && !s.draft;
-    render(board, battle, {
-      selected: preview ? selected : -1,
-      range: family(id).range,
-      ghost: preview && selected >= 0 && !tower ? id : undefined,
-      events: effects,
-      now: battle.tick + partial / frameMs,
-      reduced: reduced.matches,
-    });
-  }
-
-  function restoreFocus(doKey, id) {
-    if (!doKey) return;
-    const target = [...root.querySelectorAll('button[data-do]')].find(b =>
-      b.dataset.do === doKey && b.dataset.id === id && !b.disabled);
-    target?.focus({ preventScroll: true });
-  }
-
-  function transport() {
-    $('#transport').innerHTML = panels.transport(s, status, speed);
-  }
-
-  function drawUI() {
-    const focus = doc.activeElement?.dataset;
-    panels.hud(root, s, battle.hp);
-    $('#rail').innerHTML = panels.rail(s, map, selected, pending, status !== 'ready', score);
-    if (status !== 'ready') panels.updateLive(root, battle);
-    transport();
-    $('#manifest').innerHTML = panels.forecast(s);
-    $('#location').textContent = map.name + ' · ' + s.seed + ' · v' + s.config.version;
-    $('[data-do="run"]').setAttribute('aria-pressed', String(!s.config.build));
-    $('[data-do="sandbox"]').setAttribute('aria-pressed', String(!!s.config.build));
-    restoreFocus(focus?.do, focus?.id);
-    paint();
-  }
-
-  function makeBattle(state, visual = true) {
-    return createBattle({ ...state, wave: panels.waveOf(state), map,
-      version: state.config.version, visual });
-  }
-
-  function summary(before, completed) {
-    const { stats, kills, leaks, escaped } = completed;
-    const result = {
-      stats, kills, leaks, escaped, completed: before.project,
-      wave: before.wave, lost: before.hp - completed.hp,
-    };
-    if (before.towers.some(t => t.parts.length)) {
-      const stripped = before.towers.map(t => ({ ...t, parts: [] }));
-      result.base = finish(makeBattle({ ...before, towers: stripped }, false));
-    }
-    if (before.links?.length) {
-      result.unwired = finish(makeBattle({ ...before, links: [] }, false)).hp;
-    }
+    if (before.links?.length) result.unwired=finish(makeBattle({...before,links:[]},false)).hp;
     return result;
   }
-
-  // Restoring a finished result also restores the matched comparison.
   function restoreSummary() {
     if (!s.complete && !s.draft) return;
-    const before = replay(s.config, s.actions.slice(0, -1));
-    return summary(before, finish(makeBattle(before, false)));
+    const before=replay(s.config,s.actions.slice(0,-1));
+    return summary(before,finish(makeBattle(before,false)));
   }
-
-  function ready() {
-    win.cancelAnimationFrame(frameId);
-    status = 'ready';
-    partial = 0;
-    effects = [];
-    battle = makeBattle(s);
-    drawUI();
+  function load(next,report,focus) {
+    close();
+    if (gesture.active()) gesture.interrupt();
+    const change=!s || s.seed!==next.seed;
+    s=next;
+    if (change) {
+      view?.destroy();
+      map=island(s.seed);
+      view=new WorkshopView(board,map,s.seed);
+    }
+    running=false;
+    effects=[];
+    partial=0;
+    battle=makeBattle(s);
+    score=report??restoreSummary();
+    select(focus??(s.config.build && s.towers.length ? s.towers[0].site : -1));
+    if (s.complete) show('end');
+    else if (s.draft) show('draft');
   }
-
-  function load(next, report) {
-    if (dialog.open) dialog.close();
-    win.clearTimeout(noticeTimer);
-    $('.notice').textContent = '';
-    clearTouches();
-    map = island(next.seed);
-    s = next;
-    selected = s.config.build && s.towers.length ? s.towers[0].site : -1;
-    pending = s.towers[0]?.family ?? s.starter;
-    score = report ?? restoreSummary();
-    ready();
+  function restoreLink() {
+    const hash=win.location.hash;
+    const restored=decode(hash);
+    savedRun=undefined;
+    load(restored??freshIsland());
+    if (!restored && /^#(?:forge|try\/|build\/)/.test(hash)) notice('Invalid replay. Started a fresh island.');
   }
-
-  function loadLink() {
-    const { hash } = win.location;
-    const stored = decode(hash);
-    tabs.clear();
-    randomDiscovery = !stored;
-    load(stored ?? start(defaultSetup));
-    if (s.draft) draft();
-    if (/^#(?:forge|try\/|build\/)/.test(hash) && !stored) toast('Run link unavailable. Opened a fresh setup.');
-  }
-
-  function switchMode(sandbox) {
-    if (!!s.config.build === sandbox) return;
-    tabs.set(!sandbox, s);
-    const build = sandbox ? builds[0].id : '';
-    // The first trial island stays comparable. A new visit still gets fresh
-    // offers. Switching back to a run, retrying and sharing retain its draw.
-    const draw = !sandbox && randomDiscovery && !tabs.has(false) ? freshSeed() : s.draw;
-    load(tabs.get(sandbox) ?? start({ ...s.config, build, draw }));
-    if (s.draft) draft();
-  }
-
-  function chooseBuild(id) {
-    if (!s.config.build) tabs.set(false, s);
-    const build = builds.find(x => x.id === id);
-    load(start({ ...s.config, starter: build.family, build: id }));
-  }
-
-  function cycleBuild(delta) {
-    const index = builds.findIndex(b => b.id === s.config.build);
-    chooseBuild(builds[(index + delta + builds.length) % builds.length].id);
-  }
-
-  function pick(site) {
-    if (status !== 'ready' || s.complete || s.draft) return;
-    selected = map.sites[site] ? site : -1;
-    drawUI();
-  }
-
-  function navigate(delta) {
-    const count = map.sites.length;
-    pick(selected < 0 ? (delta > 0 ? 0 : count - 1) : (selected + delta + count) % count);
-  }
-
-  const clearTouches = listenForSelection(board,
-    (x, y) => siteAt(board, map, x, y), pick, navigate, signal);
-
   function edit(action) {
-    if (status !== 'ready') return;
-    const next = act(s, action);
-    if (next === s) {
-      if (atEditLimit(s)) toast('Replay edit limit reached. Use Undo or Retry to make changes.');
+    if (running || s.complete) return;
+    const old=s;
+    const next=act(s,action);
+    if (next===s) return notice(atEditLimit(s) ? 'Use Undo or Retry to make more edits.' : 'Cannot do that here.');
+    const [op,site]=action;
+    if (op==='choose') {
+      const {tower,host,label}=changedParts(old,next,score);
+      load(next,undefined,tower?.site??-1);
+      if (tower) notice(tower.parts.length===3 ? 'Remove one part before fitting another.'
+        : 'Fit '+label+' on the selected '+family(tower.family).name+'.');
+      else if (host) notice(label+' saved. Build a '+family(host).name+' to use it.');
+      else if (next.project.length) notice('Your pair will be ready after this wave.');
       return;
     }
-    const changed = action[0];
-    if (changed === 'choose') {
-      const added = [...next.known.filter(id => !s.known.includes(id)), ...(score?.completed ?? [])];
-      const hosts = added.map(id => part(id).family);
-      const wire = next.links?.find(link => added.includes(link.receiver));
-      const sources = wire ? s.towers.filter(t => t.parts.includes(wire.source)) : [];
-      const receiver = wire && part(wire.receiver).family;
-      // Prefer a receiver at a different site from the source. The player
-      // still explicitly chooses whether to fit either end of the link.
-      const tower = s.towers.find(t => (receiver ? t.family === receiver : hosts.includes(t.family)) &&
-        (!sources.length || sources.some(source => source.site !== t.site)));
-      selected = tower?.site ?? -1;
-      if (hosts.length) {
-        pending = receiver || hosts[0];
-        toast(tower ? 'New part ready. Fit it on the selected tower.' : 'Saved for your next ' + family(pending).name + '.');
-      }
-      score = undefined;
-      dialog.close();
-    }
-    if (changed === 'reset' || changed === 'sell') selected = -1;
-    s = next;
-    ready();
+    load(next,undefined,op==='fit'?site:-1);
   }
-
-  function undo(wave = false) {
-    const index = wave ? s.actions.findLastIndex(a => a[0] === 'wave') : s.actions.length - 1;
-    if (index >= 0) {
-      const [kind, site] = s.actions[index];
-      load(replay(s.config, s.actions.slice(0, index)));
-      if (kind === 'fit' || kind === 'sell') pick(site);
-      if (s.draft) draft();
-    }
+  function undo(wave) {
+    const pos=wave ? s.actions.findLastIndex(a=>a[0]==='wave') : s.actions.length-1;
+    if (pos<0) return;
+    const [kind,site]=s.actions[pos];
+    load(replay(s.config,s.actions.slice(0,pos)),undefined,['fit','sell'].includes(kind)?site:undefined);
   }
-
   function endWave() {
-    const completed = battle;
-    const next = act(s, ['wave'], completed);
-    const report = summary(s, completed);
-    load(next, report);
-    if (s.draft) draft();
+    const next=act(s,['wave'],battle);
+    load(next,summary(s,battle),-1);
+  }
+  function updateFrame(now) {
+    const ms=Math.max(0,Math.min(now-previous,200))*speed;
+    previous=now;
+    if (foreground()) {
+      if (!s.complete) time+=ms;
+      if (running) {
+        partial+=ms;
+        while (partial>=frameMs && !battle.done) {
+          step(battle);
+          effects.push(...battle.events);
+          partial-=frameMs;
+        }
+        effects=effects.filter(e=>e.tick+18>battle.tick);
+        counters();
+        if (battle.done && (reduced.matches || partial>=frameMs*5)) endWave();
+      }
+      if (!dialog.open) draw();
+    }
+    request=win.requestAnimationFrame(updateFrame);
+  }
+  function startWave() {
+    if (s.draft) return show('draft');
+    if (s.complete) return show('end');
+    if (!s.towers.length) return notice('Choose a tower and a numbered site. Confirm to build.');
+    if (running) return;
+    running=true;
+    partial=0;
+    previous=win.performance.now();
+    select();
+  }
+  async function copy(el) {
+    const input=$('url');
+    input.select();
+    try { await win.navigator.clipboard.writeText(input.value); el.textContent='Copied'; }
+    catch { el.textContent='Select link'; }
+  }
+  function chooseTool(id) {
+    if (locked()) return;
+    if (tool===id) return select();
+    const site=selected>=0 && !gun(selected) && visible(selected) ? selected : -1;
+    select(site,id);
+  }
+  function confirm() {
+    if (!tool || locked() || selected<0) return;
+    if (!visible(selected) || gun(selected)) return disarm();
+    edit(['buy',selected,tool]);
+  }
+  function camera(key) {
+    gesture.interrupt();
+    if (key==='fit') view.reset();
+    else if (key==='plus' || key==='minus') view.zoom(key==='plus'?1.2:1/1.2,board.clientWidth/2,board.clientHeight/2);
+    else view.pan(key==='arrowleft'?60:key==='arrowright'?-60:0,key==='arrowup'?60:key==='arrowdown'?-60:0);
+    draw();
   }
 
-  function animate(now) {
-    if (status !== 'play') return;
-    partial += Math.min(now - time, 200) * speed;
-    time = now;
-    const before = battle.tick;
-    while (partial >= frameMs && !battle.done) {
-      step(battle);
-      effects.push(...battle.events);
-      partial -= frameMs;
+  function command(key,id,button) {
+    if (gesture.active()) {
+      gesture.interrupt();
+      if (key==='confirm') return;
     }
-    // Show the final impact before replacing the scene with the debrief.
-    // This tail consumes presentation time only. Finish still skips it.
-    if (battle.done && (reduced.matches || partial >= frameMs * 5)) {
-      endWave();
+    if (family(key)) return chooseTool(key);
+    if (['plus','minus','fit'].includes(key)) return camera(key);
+    if (['menu','manual','rules','versions','known','share','sites','gallery'].includes(key)) return show(key);
+    if (route && /^(earlier|later|road-[01]|group-\d+)$/.test(key)) {
+      if (key==='earlier' || key==='later') {
+        route.wave=Math.max(1,Math.min(6,route.wave+(key==='earlier'?-1:1)));
+        route.group=0;
+      }
+      if (key.startsWith('road-')) { route.lane=Number(key.slice(5)); route.group=0; }
+      if (key.startsWith('group-')) route.group=Number(key.slice(6));
+      return update();
+    }
+    switch (key) {
+      case 'back': return back();
+      case 'resume': return close();
+      case 'pause': if (running) show('menu'); return;
+      case 'one': case 'two': speed=key==='one'?1:2; return update();
+      case 'new': if (s.actions.length || s.config.build || running) return show('new');
+        return load(freshIsland());
+      case 'shuffle': return load(freshIsland());
+      case 'forecast': return route ? select() : select(-1,null,{wave:waveOf(s),lane:0,group:0});
+      case 'confirm': return confirm();
+      case 'cancel': return select();
+      case 'inspect': return select(Number(id));
+      case 'pick-site': {
+        close();
+        if (!visible(Number(id))) { view.reset(); draw(); }
+        const site=Number(id);
+        if (!visible(site)) return disarm();
+        return select(site,gun(site)?null:tool);
+      }
+      case 'sell': return edit(['sell',selected]);
+      case 'part': return edit(['fit',selected,id]);
+      case 'launch': return startWave();
+      case 'stop': return load(s);
+      case 'finish': if (running) { finish(battle); endWave(); } return;
+      case 'choose': return edit(['choose',Number(id)]);
+      case 'copy': return copy(button);
+      case 'undo': case 'rewind': return undo(key==='rewind');
+      case 'clear': case 'reset': return edit([key]);
+      case 'retry': view.reset(); return load(start(s.config));
+      case 'version': return load(start({...s.config,version:Number(id)}));
+      case 'draw': return load(start({...s.config,draw:fresh()}));
+      case 'pick-mode': return load(start({...s.config,build:'',mode:id}));
+      case 'try': {
+        const example=decode('#try/'+id);
+        if (example) load(example);
+        return;
+      }
+      case 'build': {
+        if (!s.config.build) savedRun=s;
+        const preset=builds.find(b=>b.id===id);
+        return load(start({...s.config,build:id,starter:preset.family}));
+      }
+      case 'demo': return load(start({...s.config,...demos[s.config.build]}));
+      case 'run': return load(savedRun??start({...s.config,build:''}));
+    }
+  }
+
+  // Describe a weapon before arming it, using the original help line.
+  function describe(target) {
+    const help = tools.querySelector('.guidance');
+    if (!help) return;
+    const tile = target?.closest?.('.arsenal .tile');
+    help.textContent = tile?.getAttribute('aria-description') ?? help.dataset.default;
+  }
+  for (const name of ['pointerover','focusin']) {
+    tools.addEventListener(name,e=>describe(e.target),{signal});
+  }
+  for (const name of ['pointerleave','focusout']) {
+    tools.addEventListener(name,()=>describe(),{signal});
+  }
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('button[data-act]');
+    if (!button || button.disabled) return;
+    const key=button.dataset.act;
+    if (e.detail) {
+      button.blur();
+      const {clientX:x,clientY:y,timeStamp:t}=e;
+      if (lastPress && lastPress.key!==key && t-lastPress.t<400 &&
+          Math.hypot(lastPress.x-x,lastPress.y-y)<10 &&
+          ['sell','confirm','choose','rewind','undo','shuffle','launch'].includes(key)) return;
+      lastPress={key,x,y,t};
+    }
+    command(key,button.dataset.id,button);
+  },{signal});
+  dialog.addEventListener('cancel',e=>{ e.preventDefault(); back(); },{signal});
+  win.addEventListener('keydown',e=>{
+    if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    const k=e.key.toLowerCase();
+    if (k==='escape') {
+      gesture.interrupt();
+      select();
       return;
     }
-    if (battle.tick !== before) {
-      effects = effects.filter(event => event.tick + 18 > battle.tick);
-      panels.hud(root, s, battle.hp);
-      if (Math.floor(battle.tick / 4) !== Math.floor(before / 4)) panels.updateLive(root, battle);
+    if (k.startsWith('arrow')) {
+      camera(k);
+      e.preventDefault();
+      return;
     }
-    paint();
-    frameId = win.requestAnimationFrame(animate);
-  }
-
-  function pause() {
-    win.cancelAnimationFrame(frameId);
-    status = 'pause';
-    drawUI();
-  }
-
-  function play() {
-    if (s.draft) return draft();
-    if (s.complete) undo(true);
-    if (!s.towers.length) return toast('Choose a site and confirm a tower first.');
-    if (status === 'play') return pause();
-    if (status === 'ready') {
-      clearTouches();
-      selected = -1;
-    }
-    status = 'play';
-    drawUI();
-    // The workbench is shorter during battle. Align the whole play area after
-    // that change so the HUD and both entrances stay visible on landscape phones.
-    const playArea = $('.play');
-    if (playArea.getBoundingClientRect().top < 0 ||
-        $('#transport').getBoundingClientRect().bottom > win.innerHeight) {
-      playArea.scrollIntoView({ block: 'start' });
-    }
-    time = win.performance.now();
-    frameId = win.requestAnimationFrame(animate);
-  }
-
-  function command(button) {
-    const id = button.dataset.id;
-    switch (button.dataset.do) {
-      case 'run': return switchMode(false);
-      case 'sandbox': return switchMode(true);
-      case 'settings': return show('Game menu', panels.settings(s));
-      case 'try': {
-        const checkpoint = decode('#try/' + id);
-        if (!checkpoint) {
-          dialog.close();
-          return toast('This example is unavailable. Your run is unchanged.');
-        }
-        if (s.config.build) tabs.set(true, s);
-        load(checkpoint);
-        return draft();
-      }
-      case 'guide': return show('Field guide', panels.fieldGuide());
-      case 'share': return share();
-      case 'copy': return copy(button);
-      case 'close': return dialog.close();
-      case 'browse': return show('Build catalogue', panels.gallery(s), 'wide');
-      case 'build': return chooseBuild(id);
-      case 'demo': return load(start({ ...s.config, ...demos[s.config.build] }));
-      case 'prev-build': return cycleBuild(-1);
-      case 'next-build': return cycleBuild(1);
-      case 'starters': return show('Compare starters', panels.starters(pending), 'wide');
-      case 'starter':
-        dialog.close();
-        pending = id;
-        return drawUI();
-      case 'sites': return show('Building sites', panels.siteList(s, map, selected), 'wide');
-      case 'pick-site':
-        dialog.close();
-        return pick(Number(id));
-      case 'prev-site': return navigate(-1);
-      case 'next-site': return navigate(1);
-      case 'cancel': return pick(-1);
-      case 'buy': return Number(id) === selected && edit(['buy', selected, pending]);
-      case 'sell': return edit(['sell', selected]);
-      case 'fit': return edit(['fit', selected, id]);
-      case 'clear': case 'reset': return edit([button.dataset.do]);
-      case 'undo': return undo();
-      case 'rewind': return undo(true);
-      case 'retry': return load(start(s.config));
-      case 'island': return load(start({ ...s.config, seed: freshSeed(), army: freshSeed(), draw: freshSeed() }));
-      case 'draw': return load(start({ ...s.config, draw: freshSeed() }));
-      case 'mode': return show('Forge rules', panels.rulebook(s));
-      case 'pick-mode': return load(start({ ...s.config, mode: id }));
-      case 'known': return show('Discoveries', panels.discoveries(s));
-      case 'threats': return show('Incoming raiders', panels.bestiary(s));
-      case 'choose': return edit(['choose', Number(id)]);
-      case 'play': return play();
-      case 'stop': return ready();
-      case 'speed':
-        speed = speed === 4 ? 1 : speed * 2;
-        button.textContent = speed + '×';
-        return;
-      case 'finish':
-        finish(battle);
-        return endWave();
-    }
-  }
-
-  // A wave can replace Finish with Undo between clicks of the same double tap.
-  // Guard the spot, not the interface. Keyboard shortcuts and taps elsewhere
-  // remain immediate, as do repeated presses on the same control.
-  let lastPress;
-  root.addEventListener('click', event => {
-    const button = event.target.closest('button[data-do]');
-    if (!button || button.disabled) return;
-    const op = button.dataset.do;
-    if (event.detail > 0) {
-      const { clientX: x, clientY: y, timeStamp: time } = event;
-      if (lastPress && op !== lastPress.op && time - lastPress.time < 400 &&
-          Math.hypot(x - lastPress.x, y - lastPress.y) < 10) return;
-      lastPress = { x, y, time, op };
-    }
-    command(button);
-  }, { signal });
-
-  root.addEventListener('change', event => {
-    const { id, value } = event.target;
-    if (id === 'machine') {
-      pending = value;
-      drawUI();
-      $('#machine').focus({ preventScroll: true });
-    }
-    if (id === 'version') load(start({ ...s.config, version: Number(value) }));
-  }, { signal });
-
-  win.addEventListener('keydown', event => {
-    if (dialog.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'Escape') {
-      clearTouches();
-      pick(-1);
-    }
-    if (event.code !== 'Space' || event.target.closest('input,select,button,a')) return;
-    event.preventDefault();
-    play();
-  }, { signal });
-
-  doc.addEventListener('visibilitychange', () => {
+    if (e.target.closest?.('button') && (k==='enter' || k===' ')) return;
+    const action = {f:'fit', '+':'plus', '=':'plus', '-':'minus',
+      ' ':running?'pause':'launch', enter:'confirm'}[k] ??
+      (/^[0-9]$/.test(k) ? families[(Number(k)+9)%10].id : undefined);
+    if (action) { e.preventDefault(); command(action); }
+  },{signal});
+  doc.addEventListener('visibilitychange',()=>{
     if (doc.hidden) {
-      if (clearTouches()) pick(-1);
-      if (status === 'play') pause();
+      gesture.interrupt();
+      if (running && !dialog.open) show('menu');
     }
-  }, { signal });
-  win.addEventListener('hashchange', loadLink, { signal });
-  reduced.addEventListener('change', paint, { signal });
-  const observer = new win.ResizeObserver(paint);
+  },{signal});
+  win.addEventListener('hashchange',restoreLink,{signal});
+  const observer=new win.ResizeObserver(()=>{
+    gesture.interrupt();
+    view.resize(board.clientWidth,board.clientHeight);
+    draw();
+  });
+  restoreLink();
   observer.observe(board);
-  loadLink();
-
-  return () => {
+  request=win.requestAnimationFrame(updateFrame);
+  return ()=>{
     controller.abort();
-    win.clearTimeout(noticeTimer);
-    win.cancelAnimationFrame(frameId);
     observer.disconnect();
+    win.clearTimeout(messageTimer);
+    win.cancelAnimationFrame(request);
+    view.destroy();
     root.replaceChildren();
   };
 }

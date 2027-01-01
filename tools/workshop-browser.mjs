@@ -5,11 +5,13 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { chromium, devices, webkit } from 'playwright';
+import { buildSync } from 'esbuild';
 import { createServer, preview } from 'vite';
 import { webkitOptions } from './cloud-webkit.mjs';
 import { verifyRelease } from './release-info.mjs';
 import { builds, families } from '../studies/workshop/catalog.mjs';
 import { island } from '../studies/workshop/islands.mjs';
+import { address, crossingIsland } from '../studies/workshop/ui/crossing-view-map.mjs';
 import { modes, PRICE, INCOME } from '../studies/workshop/forge.mjs';
 import { decode, act, LATEST } from '../studies/workshop/replay.mjs';
 
@@ -23,6 +25,7 @@ if (positionals.length > 1 || (remote && (dev || remote.username || remote.passw
   throw Error('Pass the public Pages root or omit it to test the local build.');
 }
 
+const geometry = smoke ? null : await loadGeometry();
 const bind = { host: '127.0.0.1', port: 0 };
 const config = { root: 'packages/app', server: { ...bind, watch: null, hmr: false }, preview: bind, logLevel: 'error' };
 const server = remote ? null : dev ? await createServer(config) : await preview(config);
@@ -56,11 +59,10 @@ try {
         try {
           const response = await page.goto(home);
           assert.equal(response.status(), 200);
-          await page.locator('#board').waitFor();
+          await page.locator('#field #board[data-detail]').waitFor();
           assert.equal(page.url().split('#')[0], home);
           if (!dev) await verifyRelease(page);
           await exercise(page, home, !!device.hasTouch, path);
-          if (profile === 'laptop') await examples(page, home);
           assert.deepEqual(errors, []);
           console.log('Passed workshop', smoke ? 'smoke' : 'full', engine.name(), browser.version(), profile, width, height, Date.now() - started, 'ms');
         } catch (error) {
@@ -82,235 +84,305 @@ try {
 async function layout(page) {
   const clipped = await page.evaluate(() => {
     const doc = globalThis.document;
-    return [doc.documentElement, ...doc.querySelectorAll('.hud, #transport, #rail, dialog[open]')]
+    return [doc.documentElement, ...doc.querySelectorAll('header, .map-dock, #tools, #encounter, dialog[open]')]
       .filter(el => el.scrollWidth > el.clientWidth + 1)
       .map(el => el.id || el.className || el.tagName);
   });
   assert.deepEqual(clipped, [], 'Viewport or controls overflow');
 }
 
-// Use the actual site centres and the rendered canvas box, never debug hooks.
-async function testPlacement(page, touch, seed, press) {
-  const map = island(seed);
-  const board = page.locator('#board');
-  await board.scrollIntoViewIfNeeded();
-  const box = await board.boundingBox();
-  const point = i => ({
-    x: box.x + box.width * (map.sites[i].x + .5) / map.width,
-    y: box.y + box.height * (map.sites[i].y + .5) / map.height,
+// Compute the two tap targets from the authored island at Fit. This runs
+// outside the browser. A public build never needs test hooks or a debug picker.
+async function loadGeometry() {
+  buildSync({
+    stdin: {
+      contents: `
+        export { GW, GH } from './glyphs';
+        export { Landscape } from './landscape';
+        export { fitIsland } from './camera';
+        export { crossingBounds } from './CrossingView';
+        export { meadow } from './arc/highlands/meadow';
+      `,
+      resolveDir: process.cwd() + '/packages/view/src/crossing',
+    },
+    bundle: true, platform: 'node', format: 'esm',
+    outfile: 'node_modules/.cache/lab/workshop-geometry.mjs',
   });
-  const a = point(0), b = point(1);
-  const tap = ({x, y}) => touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
-  const confirm = page.locator('[data-do="buy"]');
-  const funds = () => page.locator('#scrap').textContent().then(Number);
-  const initial = await funds();
+  return import('../node_modules/.cache/lab/workshop-geometry.mjs');
+}
 
-  await tap(a);
-  assert.equal(await confirm.getAttribute('data-id'), '0');
-  if (!touch) {
-    await page.mouse.move(a.x, a.y);
-    await page.mouse.down();
-    await page.mouse.move(b.x, b.y, { steps: 4 });
-    await page.mouse.up();
-    assert.equal(await confirm.count(), 0, 'Dragging left a purchase armed');
-    await page.mouse.down();
-    await page.keyboard.press('Escape');
-    await page.mouse.up();
-  } else {
-    // Simulate the browser taking over a touch. The release after a cancel is stale.
-    await board.evaluate(el => el.addEventListener('pointerdown', event => {
-      el.dispatchEvent(new globalThis.PointerEvent('pointercancel', { pointerId: event.pointerId }));
-    }, { once: true }));
-    await tap(b);
-  }
-  assert.equal(await confirm.count(), 0, 'An interrupted gesture left a purchase armed');
-  assert.equal(await funds(), initial);
-  await tap(a);
-  assert.equal(await confirm.getAttribute('data-id'), '0');
-  await tap(b);
-  assert.equal(await confirm.getAttribute('data-id'), '1');
-  assert.equal(await funds(), initial);
-  if (touch) await press('cancel');
-  else await page.keyboard.press('Escape');
-  assert.equal(await confirm.count(), 0);
-  assert.equal(await funds(), initial);
-  await board.scrollIntoViewIfNeeded();
-  if (touch) {
-    await press('sites');
-    assert.equal(await page.locator('[data-do="pick-site"]').count(), map.sites.length);
-    await press('pick-site', '[data-id="0"]');
-  } else {
-    await board.focus();
-    await page.keyboard.press('ArrowRight');
-  }
-  assert.equal(await confirm.getAttribute('data-id'), '0');
-  assert.equal(await funds(), initial);
-  await press('buy');
-  assert.equal(await funds(), initial - PRICE);
-  assert.equal(await confirm.count(), 0);
+async function centres(board, seed) {
+  const { Landscape, meadow, crossingBounds, fitIsland, GW, GH } = geometry;
+  const map = island(seed);
+  const land = meadow(new Landscape(crossingIsland(map, seed), false), 1);
+  const bounds = crossingBounds(land);
+  const box = await board.boundingBox();
+  const [width, height] = await board.evaluate(el => [el.clientWidth, el.clientHeight]);
+  const scale = fitIsland(bounds, width, height);
+  const left = Math.round((width - bounds.w * scale) / 2 - bounds.x * scale);
+  const top = Math.round((height - bounds.h * scale) / 2 - bounds.y * scale);
+  return map.sites.slice(0, 2).map(site => {
+    const p = land.sites[address(map.width)(site)];
+    const [u, v] = land.world.screen([p.x, p.y, p.z]);
+    return {
+      x: box.x + (left + u * GW * scale) * box.width / width,
+      y: box.y + (top + v * GH * scale) * box.height / height,
+    };
+  });
 }
 
 async function exercise(page, home, touch, path) {
-  const button = (name, extra = '') => page.locator('[data-do="' + name + '"]' + extra + ':visible').first();
-  const press = async (name, extra) => {
-    const el = button(name, extra);
-    if (touch) await el.tap();
-    else await el.click();
-  };
-  const text = selector => page.locator(selector).innerText();
-  const fitted = () => page.locator('[data-do="fit"][aria-pressed="true"]').count();
   const board = page.locator('#board');
-  assert.equal(await button('sandbox').getAttribute('aria-pressed'), 'true');
-  assert.equal(await fitted(), 2);
-  assert.equal(await page.locator('footer a[href="./?classic=1"]').count(), 1);
-  assert.equal(await board.evaluate(el => {
-    const pixels = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
-    return new Set(new Uint32Array(pixels.buffer)).size > 50;
-  }), true, 'Island is blank');
+  const dialog = page.locator('#dialog[open]');
+  const control = (act, id) => '[data-act="' + act + '"]' + (id === undefined ? '' : '[data-id="' + id + '"]');
+  const button = (act, id) => page.locator(control(act, id) + ':visible').first();
+  const activate = el => touch ? el.tap() : el.click();
+  const press = (act, id) => activate(button(act, id));
+  const menu = async act => {
+    await press('menu');
+    await activate(dialog.locator(control(act)).first());
+  };
+  const value = id => page.locator('#' + id).textContent().then(text => Number.parseInt(text, 10));
+  const fitted = () => page.locator('#tools [data-act="part"][aria-pressed="true"]').count();
+  const counters = () => page.locator('#hp, #cash, #wave, #island').allTextContents();
+  const collect = (selector, attr) => page.locator(selector).evaluateAll(
+    (buttons, key) => buttons.map(el => el.dataset[key]), attr);
+  const initial = await counters();
+  const islandCode = await page.locator('#island').textContent();
+  assert.match(islandCode, /C\d{6}$/);
+  assert.match(await page.locator('#hp').textContent(), /^15\s*\/\s*15$/);
+  assert.match(await page.locator('#wave').textContent(), /^1\s*\/\s*6$/);
+  assert.equal(await value('cash'), 100);
+  assert.ok(await button('launch').isDisabled());
+  assert.equal(await dialog.count(), 0);
+  assert.ok(await page.locator('#tip').isVisible(), 'Opening guidance missing');
+  assert.match(await page.locator('#tip').textContent(), /Core.*tower.*numbered site/);
+  if (!touch) {
+    const wheel = button('wheel');
+    await wheel.hover();
+    assert.equal(await page.locator('.guidance').textContent(), await wheel.getAttribute('aria-description'));
+    await page.mouse.move(1, 1);
+  }
+  assert.equal(await page.locator('[data-do]').count(), 0, 'Retired study controls');
+  assert.equal(await page.locator('header .brand .wordmark[alt="ASCII Defence"]').count(), 1);
+  assert.equal(await page.locator('header .counters .counter').count(), 3);
+  assert.deepEqual(await collect('header .speed button', 'act'), ['pause', 'one', 'two']);
+  assert.deepEqual(await collect('#field .map-dock .view-buttons button', 'act'), ['minus', 'plus', 'fit']);
+  const arsenal = await collect('#tools .arsenal .tile', 'act');
+  assert.deepEqual(arsenal.sort(), families.map(f => f.id).sort());
+  assert.doesNotMatch(await page.locator('#app').innerText(), /\b(frost|missile|relics?|hinge)\b/i);
+  await page.waitForFunction(() => {
+    const canvas = globalThis.document.querySelector('#board');
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    const pixels = new Uint32Array(data.buffer);
+    const colors = new Set();
+    for (let i = 0; i < pixels.length; i += 17) {
+      colors.add(pixels[i]);
+      if (colors.size > 50) return true;
+    }
+    return false;
+  });
   await layout(page);
   await page.screenshot({ path: path + '.png' });
 
-  // A public verification can reuse the detailed checks from the same artifact.
-  if (smoke) {
-    await press('play');
-    await press('finish');
-    await page.locator('.report .comparison').waitFor();
-    await press('rewind');
-    assert.equal(await fitted(), 2);
-    await press('run');
-    const initial = Number(await text('#scrap'));
-    await press('next-site');
-    assert.equal(Number(await text('#scrap')), initial);
-    await press('buy');
-    assert.equal(Number(await text('#scrap')), initial - PRICE);
-    return;
+  if (!smoke) {
+    await menu('manual');
+    await layout(page);
+    await press('back');
+    await press('resume');
+    await press('forecast');
+    await press('road-1');
+    assert.equal(await button('road-1').getAttribute('aria-pressed'), 'true');
+    await press('later');
+    await press('earlier');
+    await press('cancel');
+    await press('two');
+    assert.equal(await button('two').getAttribute('aria-pressed'), 'true');
+    await press('one');
+    for (let i = 0; i < 4; i++) await press('plus');
+    await page.locator('#board[data-detail="2"]').waitFor({ timeout: 30000 });
+    await press('fit');
+    await page.locator('#board[data-detail="1"]').waitFor();
+    assert.deepEqual(await counters(), initial);
+    await placement();
   }
-  await press('browse');
-  const catalogue = await page.locator('[data-do="build"]').evaluateAll(items => items.map(el => el.dataset.id));
-  assert.deepEqual(catalogue, builds.map(b => b.id));
-  await layout(page);
-  await press('build', '[data-id="toss1"]');
-  const original = await text('#location');
-  await press('fit', '[aria-pressed="true"]');
-  assert.equal(await fitted(), 1);
-  await press('undo');
-  assert.equal(await fitted(), 2);
-  await press('clear');
-  assert.equal(await fitted(), 0);
-  await press('retry');
-  assert.equal(await fitted(), 2);
-  await press('fit', '[aria-pressed="false"]');
-  assert.equal(await fitted(), 3);
-  await press('share');
-  const link = new URL(await page.locator('#url').inputValue());
-  assert.equal(link.origin + link.pathname, new URL(home).origin + new URL(home).pathname);
-  const stored = decode(link.hash);
-  assert.equal(stored.config.build, 'toss1');
-  assert.equal(stored.towers[0].parts.length, 3);
-  await layout(page);
-  await press('copy');
-  await page.getByRole('button', { name: /^(Copied|Select link)$/ }).waitFor();
-  await press('close');
-  await page.goto(link.href);
-  await page.reload();
-  await button('play').waitFor();
-  assert.equal(await fitted(), 3);
-  assert.equal(await text('#location'), original);
 
-  await press('speed');
-  assert.equal(await button('speed').textContent(), '2×');
-  await press('play');
-  await page.waitForFunction(() => parseFloat(globalThis.document.querySelector('#elapsed')?.textContent) > 1);
-  await press('play');
-  assert.match(await button('play').innerText(), /Resume/);
-  if (touch) await press('finish');
+  // Site first through the ordinary list. Confirm once. The opening
+  // discovery is earned in play and must still be fitted by the player.
+  await press('sites');
+  assert.equal(await dialog.locator('[data-act="pick-site"]').count(), 12);
+  await press('pick-site', 0);
+  await press('wheel');
+  assert.equal(await value('cash'), 100);
+  await button('confirm').waitFor();
+  if (touch) await press('confirm');
   else {
-    // A second click may land on Undo as playback controls change.
-    const end = await button('finish').boundingBox();
-    await page.mouse.dblclick(end.x + end.width / 2, end.y + end.height / 2);
-    assert.match(await button('play').innerText(), /Replay wave/);
+    await board.focus();
+    await page.keyboard.press('Enter');
   }
-  const expected = act(stored, ['wave']);
-  assert.equal(Number(await text('#hp')), expected.hp);
-  assert.equal(await page.locator('.report .comparison strong').count(), 2);
-  await press('rewind');
-  assert.equal(await fitted(), 3);
-  assert.equal(Number(await text('#hp')), stored.hp);
-  if (LATEST > 1) {
-    for (const version of [1, LATEST]) {
-      await press('settings');
-      await page.selectOption('#version', String(version));
-      assert.equal(await fitted(), 2);
-      assert.ok((await text('#location')).endsWith('v' + version));
+  assert.equal(await value('cash'), 100 - PRICE);
+  assert.equal(await button('confirm').count(), 0);
+  await fight(!touch);
+  await dialog.locator('[data-act="choose"]').first().waitFor();
+  await layout(page);
+  assert.equal(await value('cash'), 100 - PRICE + INCOME);
+  await press('resume');
+  await press('launch');
+  const host = dialog.locator('[data-act="choose"]').filter({ hasText: /Skipper/i }).first();
+  await activate(host);
+  assert.equal(await fitted(), 0);
+  await press('part');
+  assert.equal(await fitted(), 1);
+  assert.equal(await value('cash'), 100 - PRICE + INCOME);
+  if (!smoke) {
+    await menu('undo');
+    assert.equal(await fitted(), 0);
+    await menu('undo');
+    await press('choose', -1);
+    await menu('retry');
+    assert.deepEqual(await counters(), initial);
+    assert.ok(await button('launch').isDisabled());
+    await preparedBuild();
+    if (touch) {
+      const { width, height } = page.viewportSize();
+      await page.setViewportSize({ width: height, height: width });
+      await layout(page);
     }
   }
+  if (!touch) await examples();
 
-  await press('run');
-  await press('mode');
-  const choices = await page.locator('[data-do="pick-mode"]').evaluateAll(items => items.map(el => el.dataset.id));
-  assert.deepEqual(choices, modes.map(m => m.id));
-  await press('pick-mode', '[data-id="direct"]');
-  assert.ok(await button('play').isDisabled());
-  assert.equal(await page.locator('#machine option').count(), families.length);
-  await page.selectOption('#machine', 'wheel');
-  await testPlacement(page, touch, stored.seed, press);
-  const balance = Number(await text('#scrap'));
-  await press('play');
-  await press('finish');
-  await page.locator('dialog[open] .cards').waitFor();
-  await layout(page);
-  assert.equal(Number(await text('#scrap')), balance + INCOME);
-  await press('close');
-  assert.match(await button('play').innerText(), /Open Forge/);
-  await press('play');
-  const host = page.locator('.cards button').filter({ hasText: families.find(f => f.id === 'wheel').name }).first();
-  if (touch) await host.tap();
-  else await host.click();
-  assert.equal(await fitted(), 0);
-  await press('fit');
-  assert.equal(await fitted(), 1);
-  await press('undo');
-  assert.equal(await fitted(), 0);
-  await press('undo');
-  await press('choose', '[data-id="-1"]');
-  assert.match(await button('known').textContent(), /\(0\)/);
-  await press('retry');
-  assert.ok(await button('play').isDisabled());
-  assert.equal(Number(await text('#scrap')), balance + PRICE);
-  if (touch) {
-    const { width, height } = page.viewportSize();
-    await page.setViewportSize({ width: height, height: width });
-    await layout(page);
+  async function placement() {
+    // Tool first through the rendered board, including stale input.
+    const [a, b] = await centres(board, Number(islandCode.slice(-6)));
+    const tap = p => touch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y);
+    await press('wheel');
+    await tap(a);
+    const confirm = button('confirm');
+    await confirm.waitFor();
+    const first = await confirm.getAttribute('aria-label');
+    assert.ok(first);
+    await tap(b);
+    assert.notEqual(await confirm.getAttribute('aria-label'), first, 'Second site failed to replace preview');
+    if (touch) {
+      await board.evaluate(el => el.addEventListener('pointerdown', e => {
+        el.dispatchEvent(new globalThis.PointerEvent('pointercancel', { pointerId: e.pointerId }));
+      }, { once: true }));
+      await tap(a);
+    } else {
+      await page.mouse.move(b.x, b.y);
+      await page.mouse.down();
+      await page.mouse.move(a.x, a.y, { steps: 4 });
+      await page.evaluate(() => globalThis.dispatchEvent(new Event('blur')));
+      await page.mouse.up();
+      await page.keyboard.press('Enter');
+    }
+    assert.equal(await confirm.count(), 0, 'Interrupted contact left the previous site armed');
+    assert.deepEqual(await counters(), initial);
+    if (touch) {
+      if (await button('cancel').count()) await press('cancel');
+    } else await page.keyboard.press('Escape');
+    await press('fit');
   }
-}
 
-async function examples(page, home) {
-  const press = selector => page.locator('[data-do="' + selector + '"]:visible').first().click();
-  // Links on the same page exercise the hash listener as well as decoding.
-  for (const name of ['retort', 'skipper']) {
-    await page.goto(home + '#try/' + name);
-    await page.locator('dialog[open] .cards').waitFor();
-    assert.equal(await page.locator('#scrap').textContent(), '80');
-    await press('close');
-  }
-  const resolve = async hp => {
-    await press('play');
+  async function fight(keyboard = false) {
+    if (keyboard) {
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Space');
+    } else {
+      await press('launch');
+      await press('pause');
+    }
+    await dialog.locator('[data-act="finish"]').waitFor();
     await press('finish');
-    await page.locator('.report .wire').waitFor();
-    assert.equal(Number(await page.locator('#hp').innerText()), hp);
+  }
+
+  async function preparedBuild() {
+    await menu('gallery');
+    const catalogue = await collect('#dialog [data-act="build"]', 'id');
+    assert.deepEqual(catalogue.sort(), builds.map(b => b.id).sort());
     await layout(page);
-  };
-  await press('settings');
-  await page.locator('[data-do="try"][data-id="switchboard"]').click();
-  await resolve(10);
-  assert.equal(await page.locator('.report .wire strong').innerText(), '0 HP');
-  await page.goto(home + '#try/lanterns');
-  await page.locator('#location').filter({ hasText: '41029' }).waitFor();
-  await resolve(0);
-  assert.equal(await page.locator('.report .wire strong').innerText(), '7 HP');
-  await press('rewind');
-  await press('sites');
-  await page.locator('[data-do="pick-site"][data-id="2"]').click();
-  await page.locator('[data-do="fit"][data-id="escapement-throw"]').click();
-  await resolve(10);
+    await press('build', 'toss1');
+    const original = await counters();
+    assert.equal(await fitted(), 2);
+    await activate(page.locator('[data-act="part"][aria-pressed="true"]').first());
+    assert.equal(await fitted(), 1);
+    await menu('undo');
+    assert.equal(await fitted(), 2);
+    await menu('clear');
+    assert.equal(await fitted(), 0);
+    await menu('retry');
+    assert.equal(await fitted(), 2);
+    await activate(page.locator('[data-act="part"][aria-pressed="false"]').first());
+    assert.equal(await fitted(), 3);
+    await menu('share');
+    const link = new URL(await page.locator('#url').inputValue());
+    assert.equal(link.origin + link.pathname, new URL(home).origin + new URL(home).pathname);
+    const stored = decode(link.hash);
+    assert.equal(stored.config.build, 'toss1');
+    assert.equal(stored.towers[0].parts.length, 3);
+    await layout(page);
+    await press('copy');
+    await press('resume');
+    await page.goto(link.href);
+    await page.reload();
+    await button('part').waitFor();
+    assert.equal(await fitted(), 3);
+    assert.deepEqual(await counters(), original);
+    await fight();
+    await dialog.locator('.comparison').waitFor();
+    assert.equal(await value('hp'), act(stored, ['wave']).hp);
+    assert.equal(await dialog.locator('.comparison strong').count(), 2);
+    await press('rewind');
+    assert.equal(await fitted(), 3);
+    assert.equal(await value('hp'), stored.hp);
+    await menu('versions');
+    assert.deepEqual(await collect('#dialog [data-act="version"]', 'id'),
+      Array.from({ length: LATEST }, (_, i) => String(i + 1)));
+    await press('version', 1);
+    await menu('versions');
+    await press('version', LATEST);
+    await menu('run');
+    await menu('rules');
+    assert.deepEqual((await collect('#dialog [data-act="pick-mode"]', 'id')).sort(), modes.map(m => m.id).sort());
+    await press('pick-mode', 'direct');
+    assert.ok(await button('launch').isDisabled());
+  }
+
+  async function examples() {
+    // Short links must work through hash navigation as well as on reload.
+    if (!smoke) {
+      await page.goto(home + '#build/fold2');
+      const fold = decode('#build/fold2');
+      await button('part', fold.towers[0].parts[0]).waitFor();
+      assert.equal(await fitted(), 2);
+      await fight();
+      await dialog.locator('.comparison').waitFor();
+      assert.equal(await value('hp'), act(fold, ['wave']).hp);
+    }
+    for (const name of ['retort', 'skipper']) {
+      await page.goto(home + '#try/' + name);
+      await dialog.locator('[data-act="choose"]').first().waitFor();
+      assert.equal(await value('cash'), 80);
+      await press('resume');
+    }
+    const resolve = async hp => {
+      await fight();
+      await dialog.locator('.wire').waitFor();
+      assert.equal(await value('hp'), hp);
+      await layout(page);
+    };
+    await menu('gallery');
+    await press('try', 'switchboard');
+    await resolve(10);
+    assert.equal(await dialog.locator('.wire strong').innerText(), '0 HP');
+    await page.goto(home + '#try/lanterns');
+    await page.locator('#island').filter({ hasText: '41029' }).waitFor();
+    await resolve(0);
+    assert.equal(await dialog.locator('.wire strong').innerText(), '7 HP');
+    await press('rewind');
+    await press('sites');
+    await press('pick-site', 2);
+    await press('part', 'escapement-throw');
+    await resolve(10);
+  }
 }

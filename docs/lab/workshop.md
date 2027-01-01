@@ -10,7 +10,11 @@ a component do. A rough draw and a lost run are acceptable outcomes.
 
 ## Five minutes with the build
 
-1. **Test build** launches two Foldgates. A survivor returns to its old
+The ordinary link starts on wave one of a six-wave Discovery run. These
+examples are also available in **Menu → Try a build**.
+
+1. Open [Double stitch](https://argarot.github.io/ascii-defense/#build/fold2).
+   Press **Launch wave** to test two Foldgates. A survivor returns to its old
    road and the seam cuts through bystanders on the way back. On this
    selected field the Core ends at 0 HP with neither part, 0 with either
    alone and 14 with both. Rewind and try a third part. Change both
@@ -28,9 +32,9 @@ a component do. A rough draw and a lost run are acceptable outcomes.
    The Core goes from 0 to 10 HP with 21 pulses either way. An earlier
    kill changes which road another tower attacks. See the
    [targeting trace](../../studies/workshop/lab/wire-loss.md).
-4. **Discovery run** starts empty. Try a fresh draw. Use the Forge's
-   **Change** control to compare rules and the game menu for earlier
-   generations. Share captures decisions, including the exact draw.
+4. Return to a fresh island. Use **Menu → Forge rules** to compare
+   rules and **Menu → Versions** for earlier generations. **Share run**
+   captures decisions, including the exact draw.
 
 ## When does it pay to change plans?
 

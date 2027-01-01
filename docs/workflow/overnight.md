@@ -20,6 +20,10 @@ A short request can narrow the scope to one area, such as placement.
    decisions that matter most. Record the requested breadth, rounds,
    release boundary, start and deadline in the user's time zone. Keep playable
    variety ahead of completeness when exploring a design.
+4. Give every implementation specialist the [D139 presentation
+   constraints](../PRD.md#interface-art-and-sound). Mechanics approval
+   leaves art direction, camera and controls intact. Use The Crossing
+   at `?classic=1` as the reference for a Workshop comparison.
 
 ## Make the work resumable
 
@@ -115,6 +119,11 @@ are identical, propose a small observed comparison and close that test.
 
 ## Verify, checkpoint and report
 
+- Compare the ordinary opening with the reference at the same viewport.
+  Check terrain depth, glyphs, camera, HUD and menus. For the Workshop,
+  start empty, preview a purchase in both selection orders, confirm,
+  launch wave one and earn a part. Open prepared examples separately.
+  Report any change to that experience even when the simulation agrees.
 - Record seed, viewport, input order, expected and actual state. For a fix,
   test the failure and a valid nearby action. Check tap, drag,
   multi-touch, interruption, retry and keyboard. For visuals check the live

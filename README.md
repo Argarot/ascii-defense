@@ -2,37 +2,38 @@
 
 [**Play current build**](https://argarot.github.io/ascii-defense/) · [Workshop findings and replays](docs/lab/workshop.md) · [Play The Crossing](https://argarot.github.io/ascii-defense/?classic=1)
 
-Two roads cross an ASCII island. Keep the raiders away from the Core on
-the east edge. The **Forge Workshop** lets you try a weapon combination
-immediately, then see what you can build from the parts you actually find.
+Defend the blue Core on the east edge of a shifting ASCII island. Build
+beside the two roads and fit parts that change how your towers fight.
 
-## Try the Workshop
+## Play the Forge Workshop
 
-1. Press **Test build**. Watch the Foldgates move raiders across the
-   island. A returning raider cuts through enemies between the gates.
-   Check the result against the same towers with their parts removed.
-2. Choose **Rewind wave** and change a fitting. Try **All 20 builds**
-   to see another pair on the same island. **Load demo island** takes
-   you to a field selected to show the interaction.
-3. Select a numbered site to preview a tower and its range. **Confirm
-   build** spends Scrap. Use the arrow keys on the island to cycle sites.
-   **Escape** cancels. **Share** copies a link to your decisions so far.
-   A fight in progress reopens just before its launch.
+1. Start on wave one with an empty island. Pick a tower and a numbered
+   site in either order. Check the range, then **Confirm build**.
+   You can afford two towers. Try covering both roads.
+2. Tap a road to scout, then **Launch wave**. Towers fire automatically.
+   After the wave, choose a part. On a matching tower press **Fit**.
+   The same design can go on every copy. Each tower holds three parts.
+3. Defend for six waves. You start with 15 Core HP and 100 Scrap.
+   Towers cost 50, sell for 35, and each of the first five surviving
+   waves pays 40.
 
-## Start a Discovery run
+Drag to pan. Pinch or scroll to zoom. **Fit** under the island resets
+the camera. **Build sites** lists the numbered pads. **Escape** cancels
+a preview. **Menu → Share run → Copy link** saves your decisions in a
+link. A fight in progress reopens just before launch.
 
-Choose **Discovery run** to start with 100 Scrap and a 15 HP Core.
-Build two towers or bank the second purchase. Towers cost 50 Scrap,
-sell for 35, and each of the first five surviving waves pays 40.
-Choose a discovery or skip it. Select a compatible tower and fit up to
-three parts. All later copies can use those designs until the run ends.
+## Try a prepared defence
 
-Use **Change** beside Forge rules to try Direct fit, Assembly, Salvage,
-Evolution, Shared plans or Switchboard. Changing rules starts a fresh attempt.
-The menu also lets you switch generations, retry the same setup or
-generate a new island. The workshop is a playtest. Its ten new weapons,
-forty components, sixteen enemy behaviours and six ground effects are
-still under evaluation.
+**Menu → Try a build** has twenty examples and four recorded runs. Open
+[Double stitch](https://argarot.github.io/ascii-defense/#build/fold2) and
+**Launch wave** to see two Foldgates move raiders between roads. Compare
+the result with the parts removed. **Rewind wave** lets you change a
+fitting and retry. Use **Menu → Load demo island** for the selected field.
+
+**Menu → Forge rules** lets you try Direct fit, Assembly, Salvage,
+Evolution, Shared plans or Switchboard. Changing rules starts a fresh
+attempt. This is a playtest of ten weapons, forty parts, sixteen enemy
+behaviours and six ground effects.
 
 [Product requirements](docs/PRD.md) · [Roadmap and decisions](docs/ROADMAP.md) · [Compare all twenty builds](studies/workshop/evidence/pairs-v3.md)
 

@@ -19,7 +19,11 @@ After [setup](../development/setup.md), choose one command at the repository
 root. Each builds the production site and prints a link to The Crossing
 on island 1. Remove the `seed` parameter and keep `cb` to test the
 [Forge Workshop](../lab/workshop.md) at the same site root. Check both
-paths and the menu link to `?classic=1`.
+paths and the menu link to `?classic=1`. Compare both openings at the
+same viewport. Verify the projected island, camera, ASCII artwork and
+build panel. The Workshop starts on wave one with an empty island.
+Build with a preview and confirmation, launch and fit one earned part.
+Verify prepared builds stay behind **Menu → Try a build** and direct links.
 
 - **On this machine** run `npm run candidate`. In Cloud use
   `sh tools/cloud.sh npm run candidate`. The link stays on that machine.
