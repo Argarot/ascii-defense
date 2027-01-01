@@ -74,6 +74,18 @@ Changing screen size, panning, turning a tablet and zooming cannot regenerate
 land or alter simulation. A seed identifies terrain within a generator and
 rules version. Keep retry immediate.
 
+**Map generation · [D140](ROADMAP.md#decisions).** The Crossing is an
+intermediate QA milestone. Its visual reference covers the art, camera
+and controls. Both its own generator and the Workshop's two equal roads,
+late junction and twelve numbered sites describe particular builds.
+Experiment with route networks, approach directions, map size, usable
+ground, terrain effects and the distribution of strong sites. Preserve
+the [visual direction](#interface-art-and-sound) and version old replays.
+Judge variety by whether reading the ground changes a placement or a
+purchase against the same threat. Challenge it with a repeatable opening
+and include cases where a committed strategy still works. See the
+[placement comparison](lab/map-variety.md).
+
 **The Crossing.** [Island C000001](https://argarot.github.io/ascii-defense/?seed=1)
 uses the same cell generator as other Crossing islands. Draw four irregular coasts
 around a connected interior on a 23×27 grid. Extend terrain toward the

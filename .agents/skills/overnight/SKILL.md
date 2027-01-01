@@ -15,7 +15,10 @@ exclude the legacy weapons, Frost, Missile Rack, Hinge, relics and fixed branche
 Keep the [D139 presentation and controls](../../../docs/PRD.md#interface-art-and-sound)
 in every mechanics brief. Compare the opening against The Crossing at
 `?classic=1`. Check the projected island, camera, HUD and menus, then
-build and launch from wave one. Redesign requires separate approval.
+build and launch from wave one. Art and control redesign requires separate approval.
+The Crossing is a visual QA reference. For broad passes include [D140
+map generation](../../../docs/lab/map-variety.md). Vary the routes and
+useful ground. Challenge a fixed placement on matched armies and offers.
 
 For discovery, screen new enemy, tower and component behaviours together.
 For development return a playable trial, paired outcomes and a failed prediction replay.

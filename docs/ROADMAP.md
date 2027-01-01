@@ -10,7 +10,9 @@ requires the familiar projected island, camera, interface and opening of
 [The Crossing](https://argarot.github.io/ascii-defense/?classic=1).
 Start a six-wave run on empty ground. Keep the 20 prepared builds in
 Menu and preserve replay links. The permanent roster and Forge rules
-await playtesting.
+await playtesting. [D140](#decisions) reopens map generation. The
+[opening comparison](lab/map-variety.md) found the same three sites
+could reach the entire common road on 120 distinct Workshop maps.
 
 In The Crossing, D134 and D136 retire the three free relics, their
 preview and two weapons from the eight-weapon build of
@@ -86,7 +88,7 @@ player availability, revision cost and release scope.
 
 | Sequence | Likely sessions from this point | Prerequisite | What the player gains | Decision before proceeding |
 | --- | ---: | --- | --- | --- |
-| [Island](#island) | Adopted | Cell generator selected | Wider coast and ground access at fit | Revisit exposure alongside terrain and biome interactions |
+| [Island](#island) | Reopened for trials | Cell generator tested in The Crossing | Defences that use different ground | Does a familiar opening lose its advantage on a different layout? |
 | [Combat](#combat) | 6–11 | Three populations and six weapon families available | Visual review in sections, threat recognition, speed controls, XP, calls and an escorted boss | Does changing the plan improve a losing fight? |
 | [Discovery](#discovery) | 3–6 | Compare discovery methods now. Review the selected approach with combat before a build. | Earned discoveries, visible combinations and one intervention | Does a run diverge when a hoped-for offer is missing? |
 | [Full battle and alpha](#full-battle-and-alpha) | 7–12 | Integrated battle review and production approval | Longer encounters, varied populations, complete navigation, teaching, feedback and a reason to retry | Which content and duration merit shipping? |
@@ -133,6 +135,13 @@ opening](PRD.md#interface-art-and-sound) on a fresh Workshop run.
 Compare its decisions with the [four earlier trials](https://argarot.github.io/ascii-defense/rosters/)
 and [measured outcomes](lab/rosters.md).
 
+**MAP.4 · Does the island change the plan?** Compare different routes
+and buildable ground alongside earned parts. Keep the army, offers and
+budget the same. Test whether the same sites, a junction rule or a mixed
+placement works everywhere. Keep the art and controls consistent.
+[The first comparison](lab/map-variety.md) shows why moving the merge
+alone leaves a good compromise on many fields.
+
 **REL.0 · Does a drop change the next purchase?** [The historical menu study](lab/overnight.md)
 addressed part of [#493](https://github.com/Argarot/ascii-defense/issues/493).
 It cannot answer the new question. Apply the [eligibility rules](PRD.md#design-roster)
@@ -164,7 +173,7 @@ and [measurement protocol](lab/cell-islands.md).
 | MAP.1 | Complete. Draw the connected island, roads and terrain cell by cell. | Map identity survives display changes. The generator excludes eastern spawns and tests affordable openings. |
 | MAP.2 | Adopted. Run the new coast into the corners of the field and retire the selector. | [500-seed comparison](lab/arsenal.md) and touch checks. The director accepted this geography for now. |
 | MAP.3 | With MAP.4, recheck foundation openings against improving a ready site for equal funds. | The strongest rough site beat the best ready coverage on 150 of 500 maps. Measure whether exposure justifies its price before moving it. |
-| MAP.4 | Revisit exposure and site quality with different formations, terrain interactions and biomes. | Test whether a location weak for Gunner supports another plan. Keep scenic features cosmetic until a player decision calls for change. |
+| MAP.4 | Reopened under D140. Vary approach routes and useful sites with current Workshop weapons and their parts. | Compare placement decisions on matched armies. Challenge the strongest fixed opening. [First test](lab/map-variety.md). |
 
 ## Combat
 
@@ -423,6 +432,7 @@ default approvals have no standing authority today.
 
 | ID | Decision | Applies to | Status |
 | --- | --- | --- | --- |
+| D140 | **Vary how islands play.** The Crossing was a QA milestone. D139 protects the art, camera and controls. Map generation remains open, including route structure and where a defence can work. | MAP.4 and future mechanics trials | Daniil reports repetitive play. Reopens the geography deferred in D102. [Measure placement choices](lab/map-variety.md) alongside visual variety. No new generator adopted. |
 | D139 | **Preserve the game's identity in mechanical trials.** The flat map, replacement controls and prepared fifth-wave opening in [#506](https://github.com/Argarot/ascii-defense/pull/506) made the objective and first action unclear. Reuse the [Crossing presentation and controls](PRD.md#interface-art-and-sound). | Workshop and future mechanics work | Daniil's correction narrows D138. The Workshop keeps the root. Art direction and interface changes need separate approval. |
 | D138 | **Make the Forge Workshop the current build.** Prioritise a wide range of working mechanical choices over a finished campaign. Challenge successive generations with informed play and repetitive strategies, then publish the results as soon as verified. | REL.0, COM.3, TIME.1 | Delivered in [#506](https://github.com/Argarot/ascii-defense/pull/506). Supersedes the separate route for new work in D137. Preserve the earlier battle and studies. Adoption remains open. See D139 for presentation. |
 | D137 | **Develop new rosters together.** Generic starters carry the opening. Finishing with only ordinary reinforcements should be exceptional. Several changing offers can reveal a strategy, including powerful combinations for informed players. Preserve varied difficulty, losses and the option to commit. | REL.0, COM.3, TIME.1 | Daniil delegates changing any non-pillar rule in these experiments, including families, terrain, costs, health and mechanics. Supersedes starting new work from a fixed live roster or paper examples. Keep D134–136. Publish four trials and evidence via PR, checks and a separate Pages route. No adoption decision. |
