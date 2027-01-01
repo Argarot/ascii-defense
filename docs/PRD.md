@@ -11,7 +11,8 @@ They want to try a different defence on the same island.
 through a returning player's next battle. *The Crossing* names the first
 playable milestone. Every increment changes the same game. The
 [roadmap](ROADMAP.md#playable-release-plan) sets delivery order and review
-points. Release scope still needs an explicit decision.
+points. [D142](workflow/release.md) covers delivery of requested playable
+changes. Permanent adoption remains a separate decision.
 
 **Current trial · D141.** Start on an empty island before wave one.
 Defend the Core for six waves and earn components between them. The

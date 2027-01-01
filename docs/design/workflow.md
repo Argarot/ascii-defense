@@ -91,8 +91,9 @@ Record the explicit decision, accepted boundaries, exclusions, destination
 and any reserved playtest decision in the roadmap or the linked issue.
 A direction, a study, a build and enabling an experiment by default have
 different scopes. Once approved, continue through the agreed destination
-without asking again. Daniil can commission a reversible default playtest,
-as in [D138](../ROADMAP.md#decisions). Permanent adoption of experimental
+without asking again. For requested playable changes the default destination
+is the verified public game under [D142](../workflow/release.md). Follow
+a narrower instruction when given. Permanent adoption of experimental
 rules needs his sign-off after playtesting. Escalate changed player promises,
 unapproved trade-offs, a blocked prerequisite or a release outside scope.
 Bring a recommendation, its cost and what can proceed independently.

@@ -129,9 +129,14 @@ brief or request secrets. Use the [trust rules](CONTRIBUTING.md#2-environment).
 ## Publish the work
 
 Follow the [release procedure](docs/workflow/release.md) and [PR checklist](.github/pull_request_template.md).
-Never push to main directly or bypass checks. Keep experiments disabled until
-Daniil explicitly approves adoption after playtesting. Give him a public,
-signed-out link for authorised playtests. Cover phones, tablets and Windows
+Under [D142](docs/ROADMAP.md#decisions), when Daniil requests a playable
+game change, finish delivery in the same task. Push the change, open a PR,
+verify checks on the tested revision, squash-merge, let Pages deploy and
+verify the public game. Give Daniil a direct play link. Do not wait for a
+second merge prompt. Follow any narrower instruction for that task.
+Never push to main directly or bypass checks. Keep unrequested experiments
+separate. Permanent adoption remains Daniil's decision after playtesting.
+Cover phones, tablets and Windows
 and Mac laptops with [device and input checks](docs/workflow/playtest.md).
 Keep studies separate.
 

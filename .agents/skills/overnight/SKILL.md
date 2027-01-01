@@ -7,8 +7,9 @@ If the request is unclear or contradictory, ask before acting.
 Before editing, check for an active lead and verify what remains open against
 the latest request, [handoff](../../../docs/HANDOFF.md),
 [roadmap](../../../docs/ROADMAP.md#the-next-session) and remote state.
-“Run overnight” alone authorises investigation. Only implement or publish
-within a current approval. A completed release grants no further authority.
+“Run overnight” alone authorises investigation. For requested playable
+implementation, [D142](../../../docs/workflow/release.md) covers delivery
+through verified Pages deployment unless Daniil limits the scope.
 Read [AGENTS](../../../AGENTS.md) and the [design roster](../../../docs/PRD.md#design-roster).
 Pass the allowed families, excluded systems and specific new mechanic to
 each researcher. Check actual inputs including fallbacks. Ordinary Forge

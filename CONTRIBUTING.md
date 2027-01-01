@@ -90,8 +90,9 @@ Group related questions and continue independent approved work.
 
 Review open calls and their replies. Leave unanswered questions open.
 Record accepted decisions with their rationale in the roadmap and link
-the issue. Implement routine details inside scope independently. Approval
-to trial a mechanic leaves default adoption for a separate decision.
+the issue. Implement routine details inside scope independently. Follow
+[D142](docs/workflow/release.md) for playable delivery. Permanent adoption
+of a trial remains a separate decision.
 
 ### 4. Two rounds on one subsystem
 
