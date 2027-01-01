@@ -92,6 +92,7 @@ export function mitigate(b,e,amount,kind) {
   let hit = Math.ceil(amount);
   if (e.armour) {
     if (kind === 'ap') count(b,'ap');
+    else if (kind === 'plasma') count(b,'plasma');
     else if (kind !== 'acid' && kind !== 'electric') {
       hit = kind === 'bullet' ? Math.max(1,hit-e.armour) : Math.ceil(hit/2);
       event(b,'armour',e,e,'#','#a7b4ca');
@@ -111,7 +112,7 @@ export function mitigate(b,e,amount,kind) {
         activate(b,e);
         return hit - absorbed;
       }
-      if (e.guard > 0 && kind === 'plasma') count(b,'plasma');
+      if (!e.armour && e.guard > 0 && kind === 'plasma') count(b,'plasma');
       break;
     case 'insulation':
       if (kind === 'electric') {

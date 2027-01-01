@@ -16,6 +16,8 @@
   text-transform: uppercase;
   letter-spacing: 1px;
 }
+.heavy-pair { display: contents; }
+.terrain-label { display: none; }
 #tools .loadout .arsenal {
   grid-template-rows: none;
   flex: none;
@@ -51,19 +53,36 @@
   color: var(--quiet);
 }
 .fittings .upgrade[aria-pressed="true"] { color: var(--mint); }
-.aiming > small { grid-column: 1/-1; }
+.placement > small { grid-column: 1/-1; }
+.placement .commit:disabled,
+.fittings .secondary:disabled {
+  color: #d2bf99;
+  border-image-source: var(--frame-quiet);
+  background: var(--panel);
+}
 @media (max-width: 760px) and (min-height: 601px), (orientation: portrait) {
   #tools .loadout .arsenal {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
   }
   #tools .loadout .arsenal .tile { min-height: 46px; }
-  #tools .loadout .rack-label { margin: 0; }
+  #tools .loadout .rack-label { margin: 0; line-height: 16px; }
+  /* The rotating shop has just one heavy weapon. Share its row with
+     Foundation to keep both actions in reach above the forecast. */
+  .heavy-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .terrain-label { display: block; grid-area: 1 / 2; }
+  #tools .loadout .heavy-pair .arsenal { grid-template-columns: 1fr; }
+  #tools .heavy-pair .tile.base .price { margin-inline: 0; }
   #tools .loadout .picked, #tools .loadout .selected-tool { margin-bottom: 0; }
   #tools .loadout .tile { flex: none; }
   #tools .tile.field-host { justify-content: flex-start; }
   #tools .tile.field-host small { margin-left: auto; }
   .fittings .site-name { display: inline; }
+  .fittings p { margin-block: 0; }
   .fittings .upgrade { align-content: start; }
   .fittings .upgrade b { margin-bottom: 4px; }
   .selected-tool small { font-size: 12px; line-height: 16px; }
@@ -79,7 +98,7 @@
   #tools .tile.field-host small { display: block; font-size: 11px; }
   #tools .tile.field-host { font-size: 12px; gap: 4px; }
   .selected-tool .badge { width: 20px; }
-  .aiming > small,
+  .placement > small,
   .selected-tool small {
     font-size: 12px;
     line-height: 15px;

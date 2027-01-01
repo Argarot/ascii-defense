@@ -67,7 +67,7 @@ function repeat(plan) {
   };
 }
 
-export const spam = repeat(plans.gun);
+export const spam = repeat(plans.mg);
 
 function checkInputs() {
   assert.equal(pilot.length, 15);
@@ -120,7 +120,8 @@ function launch(s) {
   const hash = encode(s);
   assert.deepEqual(decode(hash), s);
   const battle = finish(createBattle({ ...s, visual: false }));
-  return { hp: act(s, ['wave'], battle).hp, escaped: battle.escaped, hash };
+  const { escaped, stats, gearStats } = battle;
+  return { hp: act(s, ['wave'], battle).hp, escaped, stats, gearStats, hash };
 }
 
 function toggle(s, towers, key) {
@@ -132,7 +133,7 @@ function toggle(s, towers, key) {
   return s;
 }
 
-function witness(id, draw, remove, add, cell) {
+function witness(id, draw, remove, add, ...cells) {
   const config = pilot.find(c => c.draw === draw);
   assert.ok(config && Object.hasOwn(plans, id));
   const { hp, trace } = campaign(config, plans[id]);
@@ -153,10 +154,11 @@ function witness(id, draw, remove, add, cell) {
   assert.equal(stay.hp, hp);
   const output = { config, id, trace: trace.map(({ wave, before, cards, choice, hp }) => ({
     wave, cards, choice, hp, kit: before.towers[0].parts, sites: before.towers.map(t => t.site),
-  })), reserve: before.known, stay };
+  })), reserve: before.known, scrap: before.scrap, stay };
   if (remove || add) {
     const location = t => coord(before.map.sites[t.site]);
-    const towers = before.towers.filter(t => !cell || location(t) === cell);
+    const towers = before.towers.filter(t => !cells.length || cells.includes(location(t)));
+    if (cells.length) assert.equal(towers.length, cells.length);
     assert.ok(towers.length && towers.every(t => t.parts.includes(remove) && !t.parts.includes(add)));
     const empty = toggle(before, towers, remove);
     output.refit = { remove, add, cells: towers.map(location) };
@@ -176,6 +178,6 @@ if (import.meta.main) {
   } else if (argv[2] === '--bare') {
     assert.ok([...starters, ...specialists].includes(argv[3]));
     summary(argv[3] + '-bare', { order: [argv[3]], priority: [] });
-  } else if (argv[2] && argv[2] !== '--detail') witness(argv[2], Number(argv[3]), argv[4], argv[5], argv[6]);
+  } else if (argv[2] && argv[2] !== '--detail') witness(argv[2], Number(argv[3]), ...argv.slice(4));
   else screen();
 }

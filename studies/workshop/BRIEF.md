@@ -2,7 +2,7 @@
 
 [D138 and results](../../docs/lab/workshop.md) · [Play](https://argarot.github.io/ascii-defense/?workshop=1) · [Design roster](../../docs/PRD.md#design-roster)
 
-This is the previous playtest. The [Field trial](../field/README.md) opens at the root of the new branch. Keep the encounter sandbox separate from
+This is an earlier playtest. The [Arsenal trial](../arsenal/README.md) opens at the root. The [Field trial](../field/README.md) uses `?field=1`. Keep the encounter sandbox separate from
 the six-wave Discovery run when comparing outcomes. The trial uses ten
 new families, forty freely fitted parts, sixteen enemy behaviours and
 six ground effects. It has no paid specialisations, starting relics or

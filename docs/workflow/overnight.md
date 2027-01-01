@@ -28,7 +28,8 @@ A short request can narrow the scope to one area, such as placement.
    constraints](../PRD.md#interface-art-and-sound). Mechanics approval
    leaves art direction, camera and controls intact. Use The Crossing
    at `?classic=1` as a visual QA reference. Save changes of visual
-   direction for a dedicated session.
+   direction for a dedicated session. Reuse fitting sprites from older
+   weapons. A sprite never determines an attack's eligibility.
 5. Include [D140 geography](../lab/map-variety.md) in broad mechanics
    passes. Change route structure and useful ground. Pair the same army,
    offers and budget across layouts. Record where the stronger placement
@@ -42,6 +43,10 @@ A short request can narrow the scope to one area, such as placement.
    work across several families by a shared property. Check whether the
    name and action let a player predict the result before reading details.
    Collect that evidence from people. Simulations can verify the rules.
+7. For [D143](../PRD.md#enemies-and-encounter-design) start from the
+   [Arsenal trial](../../studies/arsenal/). Keep six-wave Field, the
+   earlier Workshop and The Crossing as separate comparisons. Check the
+   active version of each link and replay before drawing conclusions.
 
 ## Make the work resumable
 
@@ -100,6 +105,24 @@ with its own plain gun against both a tank and infantry. For a longer
 chain, remove one link at a time and check the action that disappears.
 Then test how often the opportunity occurs in earned drafts. Record
 the rules version, island, army, draw and action sequence.
+
+### Comparing arsenals and equipped enemies
+
+- Check that different purchases and fits leave the announced enemy
+  orders unchanged. Verify the scout against the battle before a draft.
+  On the same squad switch equipment and health scaling independently.
+  Look for two affordable responses, including one without a lucky part.
+  Record which equipment actually triggered and the strongest case for
+  staying committed.
+- [Match island, army and draw](../../studies/arsenal/lab/campaign.md)
+  across Full, Rotating and Discovery. Distinguish a missing weapon, an
+  unaffordable one and a player passing it up. Equal random seeds can
+  yield different offers after earlier choices. Compare the spread of
+  effective builds as well as wins gained and lost.
+- Compare saving against immediate purchases from the same wallet.
+  Include losses before the weapon is affordable. Then measure the heavy
+  against equivalent spending at purchase, with and without earned parts.
+  Keep the two denominators separate.
 
 ## Spend the budget on distinctions
 
@@ -163,7 +186,8 @@ are identical, propose a small observed comparison and close that test.
 - Once the agreed work passes review, proceed through the authorised
   [release stages](release.md) promptly. For a default workshop release,
   verify the signed-out homepage itself in Chromium and WebKit, then check
-  the secondary battle and replay links. Report any failed stage explicitly.
+  the arsenal variants, secondary battles and replay links. Report any
+  failed stage explicitly.
 - Deliver as soon as ready unless a specific delivery time was requested.
   At the deadline report partial work and blockers if necessary. Distinguish
   completed rounds, active work duration, interruptions and scheduled time.

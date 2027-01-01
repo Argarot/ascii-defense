@@ -64,13 +64,13 @@ test('heat shields absorb damage after armour, leak excess and let plasma straig
   const b = scene();
   const e = unit(b,'armoured','heat');
   assert.equal(mitigate(b,e,40,'fire'),0);
-  assert.equal(mitigate(b,e,40,'plasma'),20);
+  assert.equal(mitigate(b,e,40,'plasma'),40);
   assert.equal(e.guard,12);
   assert.equal(mitigate(b,e,40,'fire'),8);
   assert.equal(e.guard,0);
   assert.equal(mitigate(b,e,40,'fire'),20);
-  assert.equal(mitigate(b,e,40,'plasma'),20);
-  assert.equal(b.stats.plasma,1);
+  assert.equal(mitigate(b,e,40,'plasma'),40);
+  assert.equal(b.stats.plasma,2);
   assert.equal(b.gearStats.heat,2);
   assert.deepEqual(b.events.filter(e => e.gear === 'heat').map(e => e.broken),[false,true]);
 });

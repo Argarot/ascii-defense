@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { argv, stdout } from 'node:process';
 import { island } from '../../field/islands.mjs';
-import { family, parts, validKit } from '../catalog.mjs';
+import { coord, family, parts, validKit } from '../catalog.mjs';
 import { shuffle } from '../../workshop/rng.mjs';
-import { arsenals, decode, encode } from '../replay.mjs';
+import { act, arsenals, decode, encode } from '../replay.mjs';
 import { heavies, pilot, play, policies, starters } from './harness.mjs';
 import { spam } from './spam.mjs';
 import { route, routes } from './strategies.mjs';
@@ -40,7 +40,7 @@ function verify({trace}) {
   for (const {entry,wave,draft,cards} of trace) {
     if (draft !== 'part') continue;
     const raw = shuffle(parts,entry.draw,'drop'+(wave-1)).map(p => p.id);
-    const expected = raw.filter(id => !entry.known.includes(id));
+    const expected = raw.filter(id => !entry.known.includes(id) && entry.available.some(f => validKit(f,[id])));
     const usable = key => starters.some(id => validKit(id,[key]));
     const shown = expected.slice(0,3);
     if (!shown.some(usable)) shown[2] = expected.find(usable);
@@ -145,7 +145,26 @@ function simple(s) {
   return state;
 }
 
-function example(arsenal,name,seed,army,draw) {
+// A selected counterexample. Fix the entering board and compare each copy
+// independently, including removal alone. Never feed this into the policies.
+function refits(before,id,remove,add) {
+  const launch = state => {
+    const {hp,trace} = play(state.config,() => {},{state});
+    assert.equal(trace.length,1);
+    const {kills,escaped} = trace[0];
+    return {hp,kills,escaped};
+  };
+  for (const t of before.towers.filter(t => t.family === id)) {
+    assert.ok(t.parts.includes(remove) && !t.parts.includes(add));
+    const off = act(before,['fit',t.site,remove]);
+    assert.notEqual(off,before);
+    const on = act(off,['fit',t.site,add]);
+    assert.notEqual(on,off);
+    print({site:t.site,cell:coord(before.map.sites[t.site]),empty:launch(off),refit:launch(on),hash:encode(on)});
+  }
+}
+
+function example(arsenal,name,seed,army,draw,id,remove,add) {
   const config = {arsenal,seed:Number(seed),army:Number(army),draw:Number(draw)};
   const result = play(config,plans[name]);
   verify(result);
@@ -153,6 +172,7 @@ function example(arsenal,name,seed,army,draw) {
   const hash = encode(before);
   assert.deepEqual(decode(hash),before);
   print({summary:measure(name,result),actions:result.state.actions,hash});
+  if (id) refits(before,id,remove,add);
   for (const row of result.trace) {
     const {entry,before,...other} = row;
     print({...other,available:entry.available,known:before.known,towers:before.towers});
@@ -164,7 +184,7 @@ if (cmd === '--example') example(...args);
 else {
   if (!['--pilot','--confirm'].includes(cmd)) throw new Error('Select --pilot, --confirm or --example mode policy seed army draw');
   const cases = cmd === '--pilot' ? pilot : confirmation();
-  const rows = [], second = [], traces = {adapt:[],heavy:[]};
+  const rows = [], second = [], traces = {adapt:[],heavy:[],commit:[]};
   let uniqueBattles = 0, waves = 0;
   for (const c of cases) {
     const memo = new Map();

@@ -16,6 +16,7 @@ const base = {
 const weapon = id => id === 'base' ? base : family(id);
 const badge = f => `<span class="badge">${f === base ? icon('base') + icon('base', true) : stamp(f.id) + stamp(f.id, true)}</span>`;
 const reserve = family('gun').cost;
+const spendable = (s, f) => s.scrap - (f === base && !s.towers.length ? reserve : 0);
 const rough = (s, site) => s.map.sites[site]?.terrain === 'rough' && !s.foundations.includes(site);
 const terrain = (s, site) => rough(s, site) ? 'Rough ground' :
   s.foundations.includes(site) ? 'Foundation' : 'Open ground';
@@ -23,6 +24,9 @@ const shortName = { grenade: 'Grenade', flame: 'Flame' };
 const range = f => 'Range ' + (f.minRange ? f.minRange + '–' : '') + f.range;
 const spec = f => f.damage + ' damage every ' + f.period / 20 + ' s · ' + range(f);
 const info = f => f === base ? f.description : `${f.role}. ${f.weakness} ${range(f)}.`;
+const railHint = (f, kit = []) => f.id !== 'rail' ? '' :
+  '<p>Gold dots show one possible shot. Auto-aim follows ' +
+  (kit.includes('smart') ? 'the earliest arrival.' : 'the enemy closest to the Core.') + '</p>';
 const draftHint = s => 'Open the Forge to choose a ' + (s.draft === 'weapon' ? 'weapon.' : 'part.');
 
 export function hint(s, map, selected, hover, tool, active, route) {
@@ -56,7 +60,7 @@ function compatibleParts(s, f) {
 // Selecting any tool or tile is reversible until the separate preview.
 function selectedTool(s, f) {
   return `<div class="selected-tool">
-    <div>${badge(f)}<strong>${f.name}</strong>${price(f.cost, s.scrap)}${cancel()}</div>
+    <div>${badge(f)}<strong>${f.name}</strong>${price(f.cost, spendable(s, f))}${cancel()}</div>
     <small>${f === base ? 'Pick rough ground.' : 'Pick open ground. ' + spec(f)}</small>
     ${button('sites', 'Choose tile by coordinates (C)', 'Choose tile [C]', 'secondary')}
     <small>${f.description} ${f.weakness ?? ''}</small>${f === base ? '' : compatibleParts(s, f)}
@@ -72,7 +76,7 @@ function buildMenu(s, selected, tool) {
     return `<button class="tile ${f.id}" data-act="${f.id}" aria-label="${f.name}, ${f.cost} Scrap" aria-pressed="${tool === f.id}"
       aria-description="${label}" title="${label}${key ? ' (' + key + ')' : ''}" ${key ? 'aria-keyshortcuts="' + key + '"' : ''}>
       ${badge(f)}
-      <span class="tile-text"><b>${shortName[f.id] ?? f.name}</b><small>${f.role}</small></span>${price(f.cost, s.scrap)}</button>`;
+      <span class="tile-text"><b>${shortName[f.id] ?? f.name}</b><small>${f.role}</small></span>${price(f.cost, spendable(s, f))}</button>`;
   }
   const help = !s.towers.length ? 'Cover the roads to the blue Core. Pick a weapon, tap open ground and confirm.' :
     s.known.length ? 'Tap a tower to fit saved parts for free.' :
@@ -86,12 +90,16 @@ function buildMenu(s, selected, tool) {
       <div class="arsenal" role="group" aria-label="${name}">${list.map(tile).join('')}</div>` : '';
   }
   const weapons = s.available.map(family);
+  const heavy = weapons.filter(f => f.tier === 'heavy');
+  const lastRow = heavy.length === 1 && !needBase ?
+    `<div class="heavy-pair">${group('Heavy weapon', heavy)}
+      <div class="rack-label terrain-label">Terrain</div>${tile(base)}</div>` :
+    group('Heavy weapons', heavy) + (needBase ? '' : tile(base));
   return `<section class="field-build loadout">${top}
     ${needBase ? tile(base) : ''}
     ${group('Starters', weapons.filter(f => f.tier === 'starter'))}
     ${group('Specialists', weapons.filter(f => f.tier === 'specialist'))}
-    ${group('Heavy weapons', weapons.filter(f => f.tier === 'heavy'))}
-    ${needBase ? '' : tile(base)}
+    ${lastRow}
     ${!tool && !picked && s.towers.length ? heading('Defence') + towers(s) : ''}
   </section>`;
 }
@@ -106,21 +114,24 @@ function preview(s, site, f) {
     const d = Math.hypot(p.x - pos.x, p.y - pos.y);
     if (d >= f.minRange && d <= f.range) cells.add(p.y * s.map.width + p.x);
   }
-  const preserve = f === base && !s.towers.length && s.scrap - f.cost < reserve;
-  const why = blocked ? (needsBase ? 'Rough ground. Build a foundation first.' : 'Already open. Pick rough ground.')
-    : preserve ? `Keep ${reserve} Scrap for your first tower.`
-    : f === base ? 'Opens this tile for a weapon.' : cells.size ? cells.size + ' road tile' + (cells.size === 1 ? '' : 's') +
-      ' in range' : f.id === 'mine' ? 'No road in reach. Mines cannot be planted here.' : 'No road tiles in range. Try another spot.';
-  const enough = s.scrap >= f.cost;
-  return `<section class="detail aiming">
+  const enough = spendable(s, f) >= f.cost;
+  let why;
+  if (blocked) why = needsBase ? 'Rough ground. Build a foundation first.' : 'Already open. Pick rough ground.';
+  else if (f === base && !s.towers.length && !enough) why = `Keep ${reserve} Scrap for your first tower.`;
+  else if (f === base) why = 'Opens this tile for a weapon.';
+  else if (cells.size) why = cells.size + ' road tile' + (cells.size === 1 ? '' : 's') + ' in range';
+  else why = f.id === 'mine' ? 'No road in reach. Mines cannot be planted here.' : 'No road tiles in range. Try another spot.';
+  if (!blocked && s.scrap < f.cost) why += ' · Need ' + (f.cost - s.scrap) + ' more Scrap';
+  return `<section class="detail aiming placement">
     ${back('Preview')}
     <div class="featured">${f === base ? icon('base') : stamp(f.id)}<strong>${f.name} / ${name}</strong></div>
-    <div class="aim-status${blocked || preserve || (!cells.size && f !== base) ? ' warning' : ''}">${why}</div>
-    <button class="primary commit" data-act="confirm" ${blocked || preserve || !enough ? 'disabled' : ''}
+    <div class="aim-status${blocked || !enough || (!cells.size && f !== base) ? ' warning' : ''}">${why}</div>
+    <button class="primary commit" data-act="confirm" ${blocked || !enough ? 'disabled' : ''}
       aria-label="Confirm build of ${f.name} at ${name} for ${f.cost} Scrap">
-      ${enough ? 'Confirm build' : 'Need'}${price(f.cost, s.scrap)}</button>
+      ${enough ? 'Confirm build' : 'Cost'}${price(f.cost, spendable(s, f))}</button>
     ${button('cancel', 'Cancel placement', 'Cancel', 'secondary abandon')}
     ${blocked && needsBase ? button('base', 'Preview a foundation', 'Preview foundation', 'secondary') : ''}
+    ${!blocked && cells.size ? railHint(f) : ''}
     ${f === base ? '' : `<p>${spec(f)}</p>${compatibleParts(s, f)}`}<p>${f.description} ${f.weakness ?? ''}</p>
   </section>`;
 }
@@ -157,6 +168,7 @@ function inspect(s, t, locked) {
     ${back(coord(s.map.sites[t.site]))}
     <div class="featured">${stamp(f.id)}<strong>${f.name}<span class="site-name"> / ${coord(s.map.sites[t.site])}</span></strong></div>
     <p>${kit.length ? 'Base ' + f.damage + ' damage / ' + f.period / 20 + ' s · ' + range(effective(f.id, kit)) : spec(f)}</p>
+    ${locked ? '' : railHint(f, kit)}
     <p>${payload(f.id, kit)}</p>
     <p class="part-count">${kit.length} / 3 parts · ${active.map(tag => tagName[tag]).join(' · ')}</p>
     ${[...fitted, ...open, ...unavailable].join('') || '<p>Survive a wave to find a part.</p>'}

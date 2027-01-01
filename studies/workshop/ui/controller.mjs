@@ -346,9 +346,9 @@ export function mountIsland(root, {
     if (e.detail) {
       button.blur();
       const {clientX:x,clientY:y,timeStamp:t}=e;
-      if (lastPress && lastPress.key!==key && t-lastPress.t<400 &&
+      if (lastPress && (lastPress.key!==key || key==='part') && t-lastPress.t<400 &&
           Math.hypot(lastPress.x-x,lastPress.y-y)<10 &&
-          ['sell','confirm','choose','rewind','undo','shuffle','launch','arsenal'].includes(key)) return;
+          ['sell','confirm','choose','rewind','undo','shuffle','launch','arsenal','part'].includes(key)) return;
       lastPress={key,x,y,t};
     }
     command(key,button.dataset.id,button);

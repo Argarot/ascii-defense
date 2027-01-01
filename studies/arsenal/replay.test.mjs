@@ -12,7 +12,7 @@ const go=(s,...args)=>{
 
 test('the three shops share their islands, enemy orders and early drop streams',()=>{
   const layouts=new Set(), shelves=new Set();
-  for(let seed=1;seed<=30;seed++) {
+  for(let seed=1;seed<=60;seed++) {
     const [full,rotating,discovery]=arsenals.map(arsenal=>start({seed,arsenal}));
     assert.deepEqual([full,rotating,discovery].map(s=>s.available.length),[16,9,4]);
     assert.deepEqual(rotating.available.slice(0,4),discovery.available);
@@ -25,7 +25,12 @@ test('the three shops share their islands, enemy orders and early drop streams',
     const a=wave(full), b=wave(discovery);
     assert.equal(a.draft,'part');
     assert.equal(new Set(a.cards).size,3);
-    assert.deepEqual(a.cards,b.cards);
+    const c=wave(rotating);
+    for(const state of [a,b,c]) {
+      assert.ok(state.cards.every(id=>state.available.some(f=>validKit(f,[id]))));
+    }
+    if(!a.cards.includes('capacitor')) assert.deepEqual(a.cards,b.cards);
+    if(seed===58) assert.ok(!c.cards.includes('capacitor'));
     assert.ok(a.cards.some(key=>discovery.available.some(id=>validKit(id,[key]))));
     assert.deepEqual(formation(a.map,a.army,14),formation(b.map,b.army,14));
     layouts.add(a.map.layout);
@@ -81,4 +86,19 @@ test('closed runs reject edits and invalid links cannot grant weapons or change 
   assert.equal(decode('#arsenal1.bad'),null);
   assert.throws(()=>replay(s.config,[['buy',110,'frost']]));
   assert.throws(()=>replay(s.config,[['buy',110,'missile']]));
+});
+test('saved decisions reproduce the earned drops, the one-slot rescue and the late change of plan',()=>{
+  const load=id=>decode('#arsenal/'+id);
+  const decision=load('choice');
+  assert.equal(decision.wave,10);
+  assert.deepEqual(decision.cards,['shock','burst','residue']);
+  const [repeat,refit,commit,pivot]=['repeat','refit','commit','pivot'].map(load);
+  assert.deepEqual(refit.actions.slice(0,-2),repeat.actions);
+  for(const s of [commit,pivot]) {
+    assert.deepEqual(s.actions.slice(0,decision.actions.length),decision.actions);
+    assert.equal(s.hp,15);
+  }
+  assert.deepEqual(commit.known,pivot.known);
+  assert.deepEqual([repeat,refit,commit,pivot].map(s=>go(s,'wave').hp),[0,9,0,15]);
+  assert.equal(load('constructor'),null);
 });

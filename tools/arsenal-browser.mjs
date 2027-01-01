@@ -37,7 +37,9 @@ export async function exerciseArsenal(page, home, { touch, dev, smoke, path, rep
 
   const response = await page.goto(home, { timeout: 40000 });
   assert.equal(response.status(), 200);
-  await board.waitFor();
+  // Loading the entry HTML precedes the dynamic import and first painted
+  // terrain. Use the same cold-start allowance as the Crossing board.
+  await board.waitFor({ timeout: 30000 });
   await page.locator('.loadout').waitFor();
   assert.equal(page.url(), home);
   if (!dev) await verifyRelease(page);

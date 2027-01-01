@@ -18,7 +18,10 @@ playable delivery cover the matrix below. No single device sets the design.
 After [setup](../development/setup.md), choose one command at the repository
 root. Each builds the production site and prints a link to The Crossing
 on island 1. Remove the `seed` parameter and keep `cb` to test the
-[Field Workshop](../../studies/field/README.md) at the same root.
+[Arsenal trial](../../studies/arsenal/README.md) at the same root.
+Try `?arsenal=full`, `?arsenal=rotating` and `?arsenal=discovery`.
+Add `&field=1` for matched starts or use `?field=1` alone for the older
+[Field Workshop](../../studies/field/README.md).
 Use `?workshop=1` for the [previous Workshop](../lab/workshop.md) and
 `?classic=1` for The Crossing. Compare the same viewport. Verify the
 projected island, camera, ASCII artwork and build panel. Start with
@@ -46,9 +49,9 @@ not publish anything. Follow [release](release.md) for public playtests.
 ## Automated evidence
 
 Use the [test guide](../development/testing.md). After building, run
-`node tools/field-browser.mjs` to check the new trial on laptop,
+`node tools/arsenal-browser.mjs` to check the new trial on laptop,
 phone and tablet layouts in Chromium and WebKit. After deployment repeat
-with `node tools/field-browser.mjs https://argarot.github.io/ascii-defense/`.
+with `node tools/arsenal-browser.mjs https://argarot.github.io/ascii-defense/`.
 Use `npm run test:workshop:browser` separately for the previous Workshop.
 In Cloud prefix the commands with `sh tools/cloud.sh`.
 
@@ -63,6 +66,11 @@ Use real hardware for device claims. Document any missing release evidence.
 
 ## Manual checks
 
+- **Test Arsenal.** Start with an empty board. Verify that weapon access
+  matches the selected shop. Check both forecast waves before choosing a
+  part. Compare `#arsenal/repeat` with `#arsenal/refit` at normal speed.
+  Open the earlier replays in the same tab. Check that undo, retry,
+  placement cancellation and free refits survive touch and keyboard input.
 - **Test the Field Workshop.** Check free placement, paid foundations, the
   range warning, keyboard tile picker, changing an aim and both old and
   new replay links. Compare one, two and three approaches. Ask the player

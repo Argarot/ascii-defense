@@ -1,5 +1,6 @@
 import { shuffle } from '../workshop/rng.mjs';
 import { families, family, parts, validKit } from './catalog.mjs';
+import { examples } from './encounters.mjs';
 import { island } from '../field/islands.mjs';
 import { createBattle, finish } from './simulation.mjs';
 
@@ -39,7 +40,9 @@ function offer(s) {
     return {draft:'weapon',cards};
   }
   if ([1,3,5,7,9,11,13,14].includes(s.wave) || (s.frequency==='often' && [2,4,6,8].includes(s.wave))) {
-    const pool=shuffle(parts,s.draw,'drop'+s.wave).map(p=>p.id).filter(id=>!s.known.includes(id));
+    // The draw can invite a new purchase, but it must have a host in this shop.
+    const pool=shuffle(parts,s.draw,'drop'+s.wave).map(p=>p.id)
+      .filter(id=>!s.known.includes(id) && s.available.some(f=>validKit(f,[id])));
     const usable=id=>starters.some(f=>validKit(f,[id]));
     const cards=pool.slice(0,3);
     if(!cards.some(usable)) cards[2]=pool.find(usable);
@@ -116,8 +119,11 @@ export function encode(s) {
 }
 
 export function decode(hash) {
-  if(typeof hash!=='string' || !hash.startsWith(prefix) || hash.length>65536) return null;
+  if(typeof hash!=='string' || hash.length>65536) return null;
   try {
+    const alias=hash.slice('#arsenal/'.length);
+    if(hash.startsWith('#arsenal/') && Object.hasOwn(examples,alias)) return replay(...examples[alias]);
+    if(!hash.startsWith(prefix)) return null;
     const data=JSON.parse(globalThis.atob(hash.slice(prefix.length).replaceAll('-','+').replaceAll('_','/')));
     if(!Array.isArray(data) || !arsenals.includes(data[0]?.arsenal) || data[0]?.frequency || data.length!==2 || !['seed','army','draw'].every(key=>validSeed(data[0]?.[key]))) return null;
     return replay(...data);

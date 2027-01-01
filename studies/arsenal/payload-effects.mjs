@@ -62,7 +62,7 @@ export function napalm(b,t,p) {
 
 function burnSource(b,e) {
   // Ordinary fire cannot cancel a plasma bypass or extend its duration.
-  const shield = e.gear === 'heat' && e.guard > 0;
+  const shield = e.armour > 0 || (e.gear === 'heat' && e.guard > 0);
   if (shield && e.plasmaUntil > b.tick) return e.plasmaFrom;
   let source = e.burnUntil > b.tick ? e.burnFrom : null;
   if (e.air || (source && !shield)) return source;

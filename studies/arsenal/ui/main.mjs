@@ -5,6 +5,7 @@ import { createBattle, step, finish } from '../simulation.mjs';
 import { start, act, replay, decode, encode, atEditLimit, waveCount, arsenals, defaultArsenal } from '../replay.mjs';
 import { FieldView } from '../../field/ui/view.mjs';
 import { renderActors } from './actors.mjs';
+import { railLine, drawRailLine } from './rail-preview.mjs';
 import { overview, briefing, waveOf } from './scout.mjs';
 import { hint, inspector, launchLabel } from './panels.mjs';
 import { contents } from './dialogs.mjs';
@@ -12,6 +13,19 @@ import { contents } from './dialogs.mjs';
 class ArsenalView extends FieldView {
   constructor(board,map,seed) {
     super(board,map,seed,effective,renderActors);
+  }
+
+  scene(b,opts) {
+    const layers=super.scene(b,opts);
+    if(opts.phase!=='planning' || opts.selected<0 || layers.weapon?.id!=='rail') return layers;
+    const tower=b.towers.find(t=>t.site===opts.selected);
+    const line=railLine(b.map,opts.selected,layers.weapon.range,!!tower?.parts.includes('ghost'));
+    const ground=layers.ground;
+    layers.ground=(land,ms)=>{
+      ground(land,ms);
+      drawRailLine(land.world,line);
+    };
+    return layers;
   }
 }
 

@@ -8,7 +8,7 @@ also told the player which tower to pick without explaining what the shot
 would do. This revision keeps the projected ASCII island, frames, gestures,
 wave controls and replay workflow. It changes the choices inside them.
 
-Run `npm run dev` and open the game root. The published version can differ
+Run `npm run dev` and open `?field=1`. The [Arsenal trial](../arsenal/README.md) now occupies the game root. The published version can differ
 from your checkout. See the [handoff](../../docs/HANDOFF.md). For comparison
 use `?workshop=1` for the previous Workshop, `?classic=1` for The Crossing
 and `?seed=1` for its recorded island. The old replay formats still work.

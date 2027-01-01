@@ -9,7 +9,7 @@ function weapon(id,name,glyph,color,cost,range,minRange,period,damage,tags,role,
 const bullet = ['bullet','projectile'];
 const shell = ['blast','projectile'];
 const lineup = [
-  stock('gun'),stock('mg'),stock('grenade'),{...stock('flame'),tags:['fire','spray']},
+  {...stock('gun'),period:17},stock('mg'),{...stock('grenade'),period:24},{...stock('flame'),tags:['fire','spray']},
   stock('sniper'),stock('artillery'),
   weapon('mine','Minelayer','X','#ffb258',60,3.5,0,36,36,['blast'],
     'Traps a road','Drones fly over mines. Sweepers clear them.',
@@ -34,7 +34,7 @@ const lineup = [
     'Fires at up to 5 enemies in a 60° cone. Deals double damage inside 2 tiles.'),
   weapon('rail','Railgun','I','#8de2dd',190,13,0,54,88,[...bullet,'energy'],
     'Punches through a column','Slow reload. Needs a straight lane.',
-    'Shoots through up to 6 targets in a line. Aim along the road.'),
+    'Shoots through up to 6 targets in a line. Place it at the end of a straight.'),
   weapon('bomber','Carpet bomber','B','#ffb258',190,15,3,60,55,shell,
     'Bombs a stretch of road','Long reload. Cannot aim inside 3 tiles.',
     'Drops 3 bombs spaced 2 tiles apart along the road, centred on the target. Each hits within 1.6 tiles.'),
@@ -70,7 +70,7 @@ export const parts = [
   component('corrosive','Corrosive mix','spray|blast','acid',
     'Each spray or blast strips 1 armour before damage. Works even on a gas burst.','#b4db79','%'),
   component('plasma','Plasma','fire',null,
-    'Your fire cuts straight through heat shields.','#e3a1fe','^'),
+    'Your fire cuts straight through armour and heat shields.','#e3a1fe','^'),
   component('conductor','Arc wire','spray|energy',null,
     'Forks an electric hit at half power to a neighbour within 2 tiles. One arc per spray, pulse or direct Railgun hit.','#a7d9ff','Z'),
   component('residue','Sticky spray','spray',null,

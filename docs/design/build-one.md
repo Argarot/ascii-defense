@@ -1,15 +1,19 @@
 # ASCII Defence · Playtest guide
 
 [Play current build](https://argarot.github.io/ascii-defense/).
-This branch opens the [Field Workshop](../../studies/field/README.md).
+The [Arsenal trial](../../studies/arsenal/README.md) opens at the root.
 Check the [handoff](../HANDOFF.md) for the published revision.
 
-Scout a road, pick a weapon and tap open ground. Preview the range and
-**Confirm build**. A rough cell first needs a foundation. Defend the Core
-through six waves. Pick one discovery after a clear, then fit it on
-any number of compatible weapons. Check a fitted weapon to see how its
-shot changed. Try **Menu → Gas and fire** and **Gas and grenades** for
-the [matched final wave](../../studies/field/lab/ignition.md).
+Scout this wave and the next, pick a weapon and tap open ground. Preview
+the range and **Confirm build**. A rough cell first needs a foundation.
+Defend the Core through 15 waves. After the first wave, pick one part and
+fit it to any number of compatible towers. Ask the player to predict what
+will happen on the first wave with enemy gear. Check their prediction
+against combat details. Restart via **Menu** to try different access to
+weapons without changing opponents.
+
+[Six-wave Field](https://argarot.github.io/ascii-defense/?field=1)
+keeps its earlier [matched final wave](../../studies/field/lab/ignition.md).
 
 [Play the previous Forge Workshop](https://argarot.github.io/ascii-defense/?workshop=1)
 with numbered sites. **Menu → Forge rules** and **Menu → Versions** restart the attempt.
